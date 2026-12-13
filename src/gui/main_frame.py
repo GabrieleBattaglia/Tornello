@@ -7969,10 +7969,11 @@ class MainFrame(wx.Frame):
                                         int(b_p.get("initial_elo", 1399))
                                     )
 
-                                    exporter = chess.pgn.StringExporter(
-                                        headers=True, comments=True, variations=True
-                                    )
-                                    p_text = game.accept(exporter)
+                                    # Il testo da tournament.py, lo stesso
+                                    # con python-chess 1.11 e 2 (issue 95).
+                                    from tournament import pgn_in_testo
+
+                                    p_text = pgn_in_testo(game)
                             except Exception as e:
                                 print(
                                     _("Errore durante l'elaborazione PGN: {}").format(e)
