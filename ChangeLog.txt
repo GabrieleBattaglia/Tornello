@@ -1,5 +1,11 @@
 CHANGELOG DI TORNELLO
 
+10.19.72 (2026.12.21)
+	+ Fix: Chi fa partire Tornello dai sorgenti installa la libreria degli scacchi col suo nome di oggi: requirements.txt chiede chess e non più python-chess, il nome vecchio, che su PyPI è fermo e tiene lontana la versione 2.0.0. Tornello gira con la 1.11 e con la 2.0.0, e non mette un tetto, issue 95. Il programma installato non cambia: porta con sé la sua libreria.
+
+10.19.71 (2026.12.21)
+	+ Fix: Il PGN di una partita, nel torneo e nella raccolta, ha lo stesso testo con python-chess 1.11 e con python-chess 2.0.0, uscita il 6 dicembre 2026. La versione nuova lascerebbe nei commenti gli spazi e gli a capo che hanno intorno nel testo incollato, e ripeterebbe le graffe per più commenti di fila dopo una mossa: Tornello li scrive come ha sempre fatto, un commento per mossa, ripulito. Così un torneo passa da una macchina all'altra, aggiornate una alla volta, senza che la raccolta veda partite cambiate. Un commento di soli spazi non si scrive più, issue 95.
+
 10.19.70 (2026.12.17)
 	+ Fix: Confermando il risultato di una partita con un PGN incollato nella finestra del risultato, l'intestazione Date del PGN tiene la data della partita. Vale la prima data completa fra: la Date del PGN incollato, per esempio [Date "2026.10.09"]; la sua UTCDate, che hanno i PGN di Lichess; la data della programmazione della partita, dalla finestra Pianifica Partita; l'inizio del turno; l'inizio del torneo. Una Date incompleta, per esempio 2026.??.??, o che non è una data vera, passa alla data successiva dell'elenco. Gli altri dati che Tornello scrive nel PGN restano quelli del torneo, come prima: il nome del torneo, il luogo, il turno, i nomi e gli Elo dei giocatori e il risultato. Fino alla 10.19.69, e già dalla 9.0, la Date diventava sempre l'inizio del turno, o del torneo, anche quando il PGN incollato aveva la sua: in Autunneo2 tutte le 70 partite con il PGN avevano la data d'inizio del loro turno, per esempio 2026.09.15 per una partita giocata il 16 settembre. I PGN già salvati restano come sono, finché non si conferma di nuovo il risultato con un PGN che ha la sua data (segnalazione di un utente, 17 dicembre 2026). Il manuale lo dice nella sezione 6.2.
 
