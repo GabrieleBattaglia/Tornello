@@ -1371,6 +1371,29 @@ def motivo_per_tenere_il_risultato(torneo, numero_turno, partita):
     return None
 
 
+def pgn_in_testo(partita):
+    """Il PGN della partita letta da python-chess, con intestazioni,
+    commenti e varianti: e' il testo che Tornello tiene nel torneo e nella
+    raccolta, lo stesso con python-chess 1.11 e con python-chess 2 (issue
+    95, decisione di Gabriele del 13 dicembre 2026).
+
+    La 2 non toglie piu' gli spazi e gli a capo ai bordi dei commenti, e
+    scrive fra graffe loro i commenti di fila dopo una mossa, che la 1.11
+    univa con uno spazio. Qui escono come dalla 1.11: uno per mossa,
+    ripulito. Un commento di soli spazi non si scrive. Tutte le
+    esportazioni di Tornello passano da qui: lo controlla una prova."""
+    import chess.pgn
+
+    class Esportatore(chess.pgn.StringExporter):
+        def visit_comment(self, comment):
+            voci = [comment] if isinstance(comment, str) else comment
+            testo = " ".join(filter(None, voci)).strip()
+            if testo:
+                super().visit_comment(testo)
+
+    return partita.accept(Esportatore(headers=True, comments=True, variations=True))
+
+
 def pgn_senza_risultato(testo):
     """Il PGN con il risultato in sospeso, *, nell'intestazione e in fondo
     alle mosse. Un testo che python-chess non legge resta com'e'."""
@@ -1385,9 +1408,7 @@ def pgn_senza_risultato(testo):
     if partita is None:
         return testo
     partita.headers["Result"] = "*"
-    return partita.accept(
-        chess.pgn.StringExporter(headers=True, comments=True, variations=True)
-    )
+    return pgn_in_testo(partita)
 
 
 def cancella_risultato(torneo, numero_turno, partita):
