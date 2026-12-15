@@ -1,5 +1,8 @@
 CHANGELOG DI TORNELLO
 
+10.19.69 (2026.12.15)
+	+ Fix: Dai cataloghi delle traduzioni in inglese, spagnolo, francese e portoghese sono uscite le voci obsolete, 174 per lingua: frasi che Tornello non usa più, scritte in coda ai file con #~, che il programma non legge, perché le traduzioni arrivano dai messages.mo. Il .mo compilato prima e dopo la pulizia è identico byte per byte in tutte e quattro le lingue, e le traduzioni in uso sono le stesse. Il prontuario delle release aggiorna ora i cataloghi con --ignore-obsolete, così le voci obsolete non tornano (richiesta di Gabriele del 15 dicembre 2026).
+
 10.19.68 (2026.11.20), pubblicata su GitHub il 20 novembre 2026
 	+ Fix: Nella versione a riga di comando, mentre si scarica un aggiornamento, la riga dell'avanzamento, per esempio "40%, 36,2 MB su 90,4.", passa dalla traduzione come le altre frasi dell'aggiornamento: in inglese diventa "40%, 36,2 MB of 90,4.", e così in spagnolo, francese e portoghese. I numeri tengono la virgola decimale, come prima. La frase la scrive GBUtils, che dalla V294, con gestisci_aggiornamento 1.3.2, la fa passare dalla traduzione, ed entra nella tupla delle frasi dell'aggiornamento, che la prova tests/test_aggiornamento.py confronta con GBUtils: le frasi sono 15. Fino alla 10.19.67 la parola su restava in italiano in tutte le lingue. La riga la scrive la versione che scarica l'aggiornamento: chi passa dalla 10.19.67 alla 10.19.68 la legge ancora in italiano, e tradotta la vede dagli aggiornamenti successivi (decisione di Gabriele del 14 novembre 2026, nata dalla revisione della issue 72 di Orologic).
 
