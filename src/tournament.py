@@ -1390,6 +1390,49 @@ def pgn_senza_risultato(testo):
     )
 
 
+def _data_pgn_completa(testo, formato):
+    """La data nella forma del PGN, AAAA.MM.GG, se testo e' una data vera
+    scritta nel formato dato; altrimenti None."""
+    if not isinstance(testo, str):
+        return None
+    try:
+        data = datetime.strptime(testo.strip(), formato)
+    except ValueError:
+        return None
+    return data.strftime("%Y.%m.%d")
+
+
+def data_della_partita_pgn(intestazioni, partita, torneo):
+    """La data da scrivere nell'intestazione Date del PGN di una partita,
+    dalla 10.19.70. Vale la prima data completa fra: la Date del PGN
+    incollato, la sua UTCDate, la data della programmazione della partita,
+    l'inizio del turno, l'inizio del torneo. Senza nessuna, ????.??.??.
+    intestazioni sono quelle del PGN letto, partita e torneo i dizionari
+    del file del torneo."""
+    for chiave in ("Date", "UTCDate"):
+        data = _data_pgn_completa(intestazioni.get(chiave), "%Y.%m.%d")
+        if data:
+            return data
+    programmazione = partita.get("schedule_info") or {}
+    data = _data_pgn_completa(programmazione.get("date"), DATE_FORMAT_ISO)
+    if data:
+        return data
+    numero_turno = partita.get("round", 1)
+    periodo = next(
+        (
+            rd
+            for rd in torneo.get("round_dates", [])
+            if rd.get("round") == numero_turno
+        ),
+        None,
+    )
+    for grezza in ((periodo or {}).get("start_date"), torneo.get("start_date")):
+        data = _data_pgn_completa(grezza, DATE_FORMAT_ISO)
+        if data:
+            return data
+    return "????.??.??"
+
+
 def cancella_risultato(torneo, numero_turno, partita):
     """Riporta fra quelle da giocare una partita giocata del turno corrente,
     dalla 10.14.0 (issue 71). Fa quello che fa [cancella] della console:

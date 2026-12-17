@@ -246,6 +246,7 @@ Per inserire il risultato di una partita, selezionala nell'albero, nel ramo "da 
 - "F - 1 (vince Russo Marco a tavolino, non si è presentato Bianchi Luca)": il Bianco è assente o perde a tavolino; il Nero ottiene il punto.
 - "0 - 0F (non si è presentato nessuno dei due)": entrambi i giocatori sono assenti (doppia sconfitta a tavolino).
 Sotto le voci c'è il campo "Incolla qui il pgn della partita (opzionale):", per la partita in formato PGN. Un testo che non è un PGN valido spegne il pulsante di conferma, finché non viene corretto o cancellato: nel frattempo INVIO non registra niente, si sente il suono dell'errore e la finestra resta aperta. Sui pulsanti Annulla, Pianifica Partita e Ritira Giocatore INVIO li preme come sempre, e nel campo del PGN va a capo.
+Confermando, Tornello scrive nel PGN i dati del torneo: il nome del torneo, il luogo, il turno, i nomi e gli Elo dei giocatori e il risultato. La data della partita, l'intestazione Date, resta quella del PGN incollato; se manca, o non è completa, vale la UTCDate, che hanno i PGN di Lichess, poi la data della programmazione della partita, poi l'inizio del turno, e infine l'inizio del torneo (dalla versione 10.19.70).
 
 Altre opzioni nel dialogo:
 - "Pianifica Partita...": apre la finestra di programmazione, descritta nella sezione 6.2.1, dove si scelgono giorno, ora, sala o URL e arbitro.

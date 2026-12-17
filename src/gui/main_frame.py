@@ -7927,35 +7927,18 @@ class MainFrame(wx.Frame):
                                         "site", "N/D"
                                     )
 
-                                    # Date
+                                    # Dalla 10.19.70 la data del PGN incollato
+                                    # resta: l'inizio del turno vale solo
+                                    # quando mancano anche UTCDate e la data
+                                    # della programmazione.
+                                    from tournament import data_della_partita_pgn
+
                                     r_num = actual_match.get("round", 1)
-                                    date_val = "????.??.??"
-                                    round_dates_info = self.current_tournament.get(
-                                        "round_dates", []
+                                    game.headers["Date"] = data_della_partita_pgn(
+                                        game.headers,
+                                        actual_match,
+                                        self.current_tournament,
                                     )
-                                    current_round_period_info = next(
-                                        (
-                                            rd
-                                            for rd in round_dates_info
-                                            if rd.get("round") == r_num
-                                        ),
-                                        None,
-                                    )
-                                    raw_date = None
-                                    if (
-                                        current_round_period_info
-                                        and current_round_period_info.get("start_date")
-                                    ):
-                                        raw_date = current_round_period_info.get(
-                                            "start_date"
-                                        )
-                                    elif self.current_tournament.get("start_date"):
-                                        raw_date = self.current_tournament.get(
-                                            "start_date"
-                                        )
-                                    if raw_date:
-                                        date_val = raw_date.replace("-", ".")
-                                    game.headers["Date"] = date_val
                                     game.headers["Round"] = str(r_num)
 
                                     # Players
