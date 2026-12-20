@@ -1,0 +1,22 @@
+﻿Torneo: Autunneo2
+Sito: Online, Data Inizio Torneo: Martedì 15 settembre 2026
+Dettaglio del turno 4 concluso
+	Periodo del Turno: Lunedì 2 novembre 2026 - Mercoledì 18 novembre 2026
+	Sc | ID  | Bianco                       [Elo] (Pt) - Nero                         [Elo] (Pt) | Risultato
+	1  | 40  | Catia Susana Brites Pereira Lima [1483] (3   ) - Claudio Gasperoni        [1844] (4   ) | 0-1
+	2  | 41  | Gabriele Battaglia       [1505] (2   ) - Gennaro Vilone           [1499] (3.5 ) | 0-1
+	3  | 42  | Cosetta Trapletti        [1497] (2   ) - Savino Nicolini          [1399] (3.5 ) | 0-1
+	4  | 43  | Luca Davanzo             [1399] (2   ) - Filippa Tolaro           [1515] (3   ) | 0-1
+	5  | 44  | Augusto Di Folca         [1399] (3   ) - Valeria Calzolari        [1442] (2   ) | 1-0
+	6  | 45  | Vincenzo Di Bari         [1372] (2.5 ) - Alessia Mereu            [1350] (2   ) | 1/2-1/2
+	7  | 46  | Erica Pezzolato          [1616] (2.5 ) - Mario Patalano           [1399] (1.5 ) | 1-0
+	8  | 47  | Lorenzo Ionata           [1492] (2   ) - Paolo Rivalta            [1495] (1.5 ) | 1/2-1/2
+	9  | 48  | Serena Gori              [1189] (2   ) - Rita Valleriani          [1438] (1   ) | 1-0
+	10 | 49  | Luigi Ventura            [1402] (2   ) - Piero Riccardi           [1376] (1   ) | 1-0
+	11 | 50  | Mariangela Cassano       [1390] (1   ) - Alessandra Testori       [1345] (2   ) | 0-1
+	12 | 51  | Giulia Paglia            [1317] (2   ) - Martina Forte            [1302] (0   ) | 1-0
+	13 | 52  | Virginio Paglia          [1346] (1   ) - Milena Rossi             [1399] (0   ) | 1-0
+
+
+Tornello (10.19.68, 2026.11.14 by Gabriele Battaglia (IZ4APU) & ClaudIA (Claude Opus 5.5, UltraCode)
+	using BBP Pairings (v6.0.0), a Swiss-system chess tournament engine created by Bierema Boyz Programming.)

@@ -1,0 +1,1626 @@
+[Event "Autunneo2"]
+[Site "Online"]
+[Date "2026.09.15"]
+[Round "1"]
+[White "Gasperoni, Claudio"]
+[Black "Di Folca, Augusto"]
+[Result "1-0"]
+[GameId "QVRtg59o"]
+[UTCDate "2026.09.16"]
+[UTCTime "18:55:38"]
+[WhiteElo "1844"]
+[BlackElo "1399"]
+[WhiteRatingDiff "+32"]
+[BlackRatingDiff "-28"]
+[Variant "Standard"]
+[TimeControl "2700+15"]
+[ECO "E11"]
+[Opening "Bogo-Indian Defense: Nimzowitsch Variation"]
+[Termination "Normal"]
+
+1. d4 e6 2. Nf3 Nf6 3. c4 Bb4+ 4. Bd2 Qe7 5. g3 Ne4 6. Bg2 f5 7. O-O b6 8. Bf4
+Bd6 9. Bxd6 Qxd6 10. Nbd2 Bb7 11. e3 O-O 12. Nb3 Qe7 13. Qc2 d6 14. Rfd1 Nd7
+15. Nfd2 Ndf6 16. Nxe4 Nxe4 17. Nd2 d5 18. cxd5 exd5 19. Nxe4 fxe4 20. Rac1 c6
+21. Qe2 Rf6 22. Rd2 Qf7 23. Rdc2 a5 24. Qe1 h6 25. a3 Rf8 26. b4 axb4 27. axb4
+b5 28. Ra1 Ra8 29. Rca2 Rxa2 30. Rxa2 Qe8 31. Ra7 Qb8 32. Qa1 g5 33. Qa2 Kg7
+34. Qa5 Kg6 35. Qb6 Rf7 36. Bh3 h5 37. Be6 Re7 38. Bxd5 Qc8 39. Bxc6 Re6 40.
+Qxb7 Qxb7 41. Bxb7 h4 42. Ra6 Rxa6 43. Bxa6 hxg3 44. hxg3 Kf6 45. Bxb5 Ke6 46.
+Bc6 Kd6 47. Bxe4 Kc7 48. b5 Kb6 49. Bc6 Kc7 50. f4 g4 51. e4 1-0
+
+[Event "Autunneo2"]
+[Site "Online"]
+[Date "2026.09.15"]
+[Round "1"]
+[White "Nicolini, Savino"]
+[Black "Pezzolato, Erica"]
+[Result "1-0"]
+[WhiteElo "1399"]
+[BlackElo "1616"]
+[TimeControl "2700+15"]
+[Annotator "Orologic V8.21.2 by Gabriele Battaglia (IZ4APU) & ClaudIA (Claude Opus 5, UltraCode)"]
+[ECO "A05"]
+[Opening "Reti"]
+[Variation "King's Indian attack"]
+
+1. Nf3 Nf6 2. g3 g6 3. Bg2 Bg7 4. O-O O-O 5. d4 d5 6. Nc3 Bf5 7. Bg5 Nc6 8. Qd2
+Re8 9. Rfe1 Ne4 10. Nxe4 dxe4 11. Nh4 Nxd4 12. Nxf5 Nxf5 13. Bxe4 Qxd2 14. Bxd2
+Nd6 15. Bg2 c6 16. c3 Nc4 17. Bc1 Rad8 18. f4 Rd6 19. e4 Red8 20. Bf3 Rd3 21.
+Be2 Nxb2 22. Bxb2 Rd2 23. Rab1 1-0
+
+[Event "Autunneo2"]
+[Site "Online"]
+[Date "2026.09.15"]
+[Round "1"]
+[White "Tolaro, Filippa"]
+[Black "Patalano, Mario"]
+[Result "1/2-1/2"]
+[WhiteElo "1515"]
+[BlackElo "1399"]
+
+1/2-1/2
+
+[Event "Autunneo2"]
+[Site "Online"]
+[Date "2026.09.15"]
+[Round "1"]
+[White "Rossi, Milena"]
+[Black "Battaglia, Gabriele"]
+[Result "0-1"]
+[WhiteElo "1399"]
+[BlackElo "1505"]
+[TimeControl "2700+15"]
+[Annotator "Orologic V8.21.2 by Gabriele Battaglia (IZ4APU) & ClaudIA (Claude Opus 5, UltraCode)"]
+[ECO "A45"]
+[Opening "Queen's pawn game"]
+
+1. d4 Nf6 2. Qd3 e6 3. Bf4 d5 4. Nd2 c5 5. O-O-O c4 6. Nxc4 dxc4 7. Qa3 Bxa3 8.
+bxa3 Qb6 9. e3 Ne4 10. Bd3 cxd3 11. cxd3 Nxf2 12. Rd2 Nxh1 13. Nh3 e5 14. Bxe5
+Bxh3 15. gxh3 O-O 16. a4 Nd7 17. Bf4 Rac8+ 18. Kd1 Qb1+ 19. Ke2 Rc2 20. Rxc2
+Qxc2+ 21. Kf3 Qf2+ 22. Ke4 g6 23. Bh6 Qh4+ 24. Kd5 Qxh6 25. Kd6 Qxh3 26. d5 Rc8
+27. e4 Qe6+ 28. dxe6 Nb6 29. a5 Na4 30. e7 b5 31. Kd7 Ra8 32. e8=Q+ Rxe8 33.
+Kxe8 b4 34. e5 Nc3 35. e6 fxe6 36. a6 Nxa2 37. Kd8 b3 38. Kc8 b2 39. Kb8 b1=Q+
+40. Kxa7 Qxd3 41. Kb6 Qd4+ 42. Ka5 Qc5+ 43. Ka4 Qb6 44. Ka3 Nc3 45. h3 Nd1 46.
+h4 h5 47. a7 Qxa7+ 48. Kb3 Qa5 49. Kc2 Nc3 50. Kd2 Qa3 0-1
+
+[Event "Autunneo2"]
+[Site "Online"]
+[Date "2026.09.15"]
+[Round "1"]
+[White "Vilone, Gennaro"]
+[Black "Cassano, Mariangela"]
+[Result "1-0"]
+[WhiteElo "1499"]
+[BlackElo "1390"]
+
+1. e4 e5 2. Nf3 d6 3. h3 Be6 4. c3 Nf6 5. d3 Nc6 6. Na3 g6 7. Ng5 Bd7 8. Be2
+Bh6 9. Nxf7 Kxf7 10. Bxh6 Ne7 11. Qb3+ Ke8 12. Bg7 Rg8 13. Bxf6 Rf8 14. Bh4 Rf4
+15. Bxe7 Qxe7 16. Qxb7 Rd8 17. Nb5 Bxb5 18. Qxb5+ Rd7 19. Bg4 Qh4 20. Qxd7+ Kf8
+21. g3 Qxg4 22. hxg4 Rxg4 23. Rxh7 Kg8 24. Qg7# 1-0
+
+[Event "Autunneo2"]
+[Site "Online"]
+[Date "2026.09.15"]
+[Round "1"]
+[White "Riccardi, Piero"]
+[Black "Trapletti, Cosetta"]
+[Result "1-0"]
+[WhiteElo "1376"]
+[BlackElo "1497"]
+[TimeControl "2700+15"]
+[Annotator "Orologic V8.21.0 by Gabriele Battaglia (IZ4APU) & ClaudIA (Claude Fable 5.1, modalita' auto)"]
+[ECO "C50"]
+[Opening "Giuoco Pianissimo"]
+[Variation "Canal variation"]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. Nc3 Bc5 5. d3 d6 6. Bg5 O-O 7. O-O Be6 8. Bb5
+h6 9. Bxf6 Qxf6 10. a3 Nd4 11. Nxd4 exd4 12. Ne2 d5 13. exd5 Bxd5 14. Re1 Bd6
+15. c3 Qg6 16. g3 Be6 17. Nxd4 Bd5 18. c4 a6 19. cxd5 axb5 20. Nxb5 Bc5 21. d4
+Bb6 22. d6 cxd6 23. Rc1 Ra5 24. Nc3 Qf6 25. d5 Qxf2+ 26. Kh1 h5 27. Ne4 Qxb2
+28. Nxd6 Rxa3 29. Nxb7 Ra2 30. Rc2 Qa3 31. d6 Qa7 32. d7 Bd8 33. Nxd8 Qa8+ 34.
+Nc6 Ra6 35. Kg1 Rxc6 36. Rxc6 Qxc6 37. d8=Q Qc5+ 38. Kf1 Rxd8 39. Qxd8+ Kh7 40.
+Re7 Qf5+ 41. Ke2 Qg4+ 42. Ke3 h4 43. gxh4 Qxh4 44. Qd6 f5 45. Qe5 Qg5+ 46. Kf3
+Qg4+ 47. Kf2 f4 48. Qe4+ Kh6 49. Qc6+ Kh5 50. Qd5+ 1-0
+
+[Event "Autunneo2"]
+[Site "Online"]
+[Date "2026.09.15"]
+[Round "1"]
+[White "Rivalta, Paolo"]
+[Black "Di Bari, Vincenzo"]
+[Result "0-1"]
+[WhiteElo "1495"]
+[BlackElo "1372"]
+[TimeControl "2700+15"]
+[Annotator "Orologic V8.21.0 by Gabriele Battaglia (IZ4APU) & ClaudIA (Claude Fable 5.1, modalita' auto)"]
+
+1. e4 c5 2. Nf3 d6 3. Bc4 e6 4. c3 Nc6 5. O-O Nf6 6. Re1 Be7 7. d4 d5 8. exd5
+exd5 9. Bb3 O-O 10. Bg5 Bg4 11. Nbd2 Qd6 12. Qc2 c4 13. Ba4 Bd8 14. Ne5 Nxe5
+15. dxe5 Qa6 16. exf6 gxf6 17. Bh6 Bb6 18. Bxf8 Rxf8 19. Qc1 Qxa4 20. b3 cxb3
+21. axb3 Qf4 22. Nf3 { Mosse annullate: Nf3 } 22... Qf5 23. Nd4 Bxd4 24. cxd4
+Qg6 25. Re3 h5 26. h4 Kh7 27. Rg3 Qe4 28. Qd2 Re8 29. f3 Bxf3 30. Rxf3 Qxh4 31.
+Rh3 Qg4 32. Re1 Rg8 33. Qd3+ Rg6 34. Re2 a5 35. Rf3 Qh4 0-1
+
+[Event "Autunneo2"]
+[Site "Online"]
+[Date "2026.09.15"]
+[Round "1"]
+[White "Mereu, Alessia"]
+[Black "Ionata, Lorenzo"]
+[Result "1/2-1/2"]
+[GameId "qxMUpgaP"]
+[UTCDate "2026.09.18"]
+[UTCTime "15:01:01"]
+[WhiteElo "1350"]
+[BlackElo "1492"]
+[WhiteRatingDiff "+13"]
+[BlackRatingDiff "-8"]
+[Variant "Standard"]
+[TimeControl "2700+15"]
+[ECO "B01"]
+[Opening "Scandinavian Defense: Modern Variation"]
+[Termination "Normal"]
+
+1. e4 d5 2. exd5 Nf6 3. Nc3 Nxd5 4. Nxd5 Qxd5 5. Nf3 Bg4 6. h3 Bxf3 7. Qxf3
+Qxf3 8. gxf3 e5 9. d3 Bc5 10. Be3 Bxe3 11. fxe3 O-O 12. O-O-O Nc6 13. Bg2 Rad8
+14. f4 Nb4 15. a3 Na2+ 16. Kb1 Nc3+ 17. bxc3 exf4 18. exf4 c6 19. c4 Rd4 20.
+Rhf1 Rc8 21. c3 Rdd8 22. d4 c5 23. Bxb7 Rb8 24. Kc1 Rxb7 25. d5 Rb3 26. Kc2
+Rxa3 27. Ra1 Rxa1 28. Rxa1 h5 29. Rxa7 Re8 30. d6 Re2+ 31. Kd3 Re8 32. d7 Rd8
+33. Rc7 f6 34. Rc8 Rxc8 35. dxc8=Q+ Kh7 36. Qf5+ Kg8 37. Qxc5 g5 38. Qd5+ Kg7
+39. fxg5 f5 40. Qxf5 h4 41. Qf6+ Kh7 42. g6+ Kh6 43. g7+ Kh5 44. g8=Q 1/2-1/2
+
+[Event "Autunneo2"]
+[Site "Online"]
+[Date "2026.09.15"]
+[Round "1"]
+[White "Brites Pereira Lima, Catia Susana"]
+[Black "Paglia, Virginio"]
+[Result "1-0"]
+[TimeControl "2700+15"]
+[WhiteElo "1483"]
+[BlackElo "1346"]
+
+1. d4 d5 2. Nf3 e6 3. c4 Bd7 4. Nc3 Nf6 5. Bg5 Be7 6. cxd5 exd5 7. Bxf6 Bxf6 8.
+Nxd5 Nc6 9. Nxf6+ Qxf6 10. d5 Nb4 11. a3 Qxb2 12. axb4 Qxb4+ 13. Qd2 Qxd2+ 14.
+Nxd2 O-O 15. e4 Rae8 16. Bc4 Re7 17. Rxa7 b6 18. O-O b5 19. Bb3 Bg4 20. d6 Rd7
+21. e5 Re8 22. Rxc7 Rxe5 23. Rc8+ Rd8 24. Rxd8+ Re8 25. Rxe8# 1-0
+
+[Event "Autunneo2"]
+[Site "Online"]
+[Date "2026.09.15"]
+[Round "1"]
+[White "Testori, Alessandra"]
+[Black "Calzolari, Valeria"]
+[Result "1-0"]
+[TimeControl "2700+15"]
+[WhiteElo "1345"]
+[BlackElo "1442"]
+
+1. d4 d5 2. Nf3 Bf5 3. Bf4 Nf6 4. e3 e6 5. Nbd2 c6 6. c3 Bd6 7. Bg5 h6 8. Bf4
+O-O 9. Bxd6 Qxd6 10. Ne5 Nbd7 11. Be2 Rfe8 12. O-O Nxe5 13. dxe5 Qxe5 14. Qb3
+Rab8 15. Nf3 Qd6 16. Qa4 Ra8 17. Rad1 Be4 18. Nd4 a6 19. Bd3 Rac8 20. h3 Qe5
+21. Qb4 Qg5 22. Bxe4 Nxe4 23. Nf3 Qe7 24. Ne5 Ng5 25. Rfe1 Ne4 26. a3 Rc7 27.
+f3 Ng3 28. e4 c5 29. Qb3 Nh5 30. exd5 Nf4 31. d6 Qg5 32. Kf2 Qxg2+ 33. Ke3 Nd5+
+34. Ke4 Qg6+ 35. Nxg6 Rd7 36. Qc4 Rxd6 37. Qxc5 Nf6+ 38. Kf4 Nh5+ 39. Ke4 Nf6+
+40. Ke5 Rxd1 41. Rxd1 fxg6 42. Qd4 g5 43. Rg1 Nh5 44. Qg4 Nf6 45. h4 h5 46. Qg3
+Kf7 47. hxg5 Nd7+ 48. Kd6 Re7 49. g6+ Ke8 50. Qg5 e5 51. Qxe7# 1-0
+
+[Event "Autunneo2"]
+[Site "Online"]
+[Date "2026.09.15"]
+[Round "1"]
+[White "Valleriani, Rita"]
+[Black "Paglia, Giulia"]
+[Result "1-0"]
+[WhiteElo "1438"]
+[BlackElo "1317"]
+[TimeControl "2700+15"]
+[Annotator "Orologic V8.21.2 by Gabriele Battaglia (IZ4APU) & ClaudIA (Claude Opus 5, UltraCode)"]
+[ECO "C00"]
+[Opening "French defence"]
+
+1. e4 e6 2. Nf3 Bc5 3. d4 Bb4+ 4. Nc3 c5 5. Bg5 f6 6. Bf4 Nc6 7. Bc4 Nxd4 8.
+Nxd4 cxd4 9. Qxd4 e5 10. Bxe5 fxe5 11. Qxe5+ Ne7 12. Qh5+ g6 13. Qf3 d6 14.
+Bb5+ Bd7 15. Bc4 b5 16. Qf7# 1-0
+
+[Event "Autunneo2"]
+[Site "Online"]
+[Date "2026.09.15"]
+[Round "1"]
+[White "Forte, Martina"]
+[Black "Ventura, Luigi"]
+[Result "0-1"]
+[WhiteElo "1302"]
+[BlackElo "1402"]
+[TimeControl "2700+15"]
+[Annotator "Orologic V3.16.13 by Gabriele Battaglia & AIs"]
+[WhiteClock "00:21:18"]
+[BlackClock "00:21:01"]
+[ECO "C26"]
+[Opening "Vienna game"]
+
+1. e4 e5 2. Nc3 Nf6 3. Bc4 Bc5 4. Nf3 O-O 5. Nxe5 d6 6. Nf3 Re8 7. O-O Be6 8.
+d3 Nc6 9. Bf4 Rc8 10. Rb1 d5 { Mosse annullate: d5 Bxd5 Bxd5 Nxd5 } 11. exd5
+Bxd5 12. Bxd5 Nxd5 13. Nxd5 Qxd5 14. b4 Nxb4 15. c3 Nxa2 16. Qd2 b6 17. Rb2 Bd6
+18. Bg5 Nxc3 19. Qxc3 h6 20. Be3 Rcd8 21. Rd1 Re6 22. Re1 Rg6 23. g3 Qxf3 24.
+Kf1 Rg5 25. Bd4 f6 26. Rc1 Rh5 27. Qd2 Rxh2 0-1
+
+[Event "Autunneo2"]
+[Site "Online"]
+[Date "2026.09.15"]
+[Round "1"]
+[White "Davanzo, Luca"]
+[Black "Gori, Serena"]
+[Result "1-0"]
+[TimeControl "2700+15"]
+[WhiteElo "1399"]
+[BlackElo "1189"]
+
+1. e4 e6 2. d4 d5 3. Nc3 dxe4 4. Nxe4 Nf6 5. Nxf6+ Qxf6 6. Nf3 Qd8 7. Bd3 Nd7
+8. O-O Nf6 9. Re1 Be7 10. Ne5 O-O 11. a3 Re8 12. Qf3 c5 13. dxc5 Bxc5 14. Bf4
+Qb6 15. Rad1 Qxb2 16. Bc1 Qb6 17. Bg5 Bd7 18. Be4 Nxe4 19. Qxf7+ Kh8 20. Rxe4
+Rf8 21. Qxd7 Rad8 22. Bxd8 Qxd8 23. Qxd8 Rxd8 24. Rxd8+ Bf8 25. Rxf8# 1-0
+
+[Event "Autunneo2"]
+[Site "Online"]
+[Date "2026.10.01"]
+[Round "2"]
+[White "Ventura, Luigi"]
+[Black "Gasperoni, Claudio"]
+[Result "0-1"]
+[WhiteElo "1402"]
+[BlackElo "1844"]
+[TimeControl "2700+15"]
+[Annotator "Orologic V4.7.2 by Gabriele Battaglia & AIs"]
+[WhiteClock "00:00:00"]
+[BlackClock "00:27:36"]
+[ECO "A48"]
+[Opening "King's Indian"]
+[Variation "East Indian defence"]
+
+1. d4 Nf6 2. Nf3 g6 3. e3 Bg7 4. Bc4 d5 5. Bb3 O-O 6. O-O b6 7. Nbd2 Bb7 8. c4
+c6 9. Re1 Na6 10. Bc2 Rc8 11. a3 c5 12. Bd3 cxd4 13. Nxd4 Nc5 14. N2f3 Nxd3 15.
+Qxd3 dxc4 16. Qc3 Nd5 17. Qd2 e5 18. Nb5 a6 19. Na7 Ra8 20. e4 Nf4 21. Qe3 Nd3
+22. Rd1 Qc7 23. Bd2 Rxa7 24. Rab1 Raa8 25. b3 b5 26. Bb4 Nxb4 27. axb4 cxb3 28.
+Rxb3 Qc4 29. Rd7 Bxe4 30. h4 Bxf3 31. Qxf3 e4 32. Qe3 Rad8 33. Re7 Rfe8 34. Rc3
+Bxc3 35. Qa7 Bxb4 0-1
+
+[Event "Autunneo2"]
+[Site "Online"]
+[Date "2026.10.01"]
+[Round "2"]
+[White "Battaglia, Gabriele"]
+[Black "Davanzo, Luca"]
+[Result "0-1"]
+[GameId "VSu9qxLi"]
+[UTCDate "2026.10.06"]
+[UTCTime "19:03:20"]
+[WhiteElo "1505"]
+[BlackElo "1399"]
+[WhiteRatingDiff "-28"]
+[BlackRatingDiff "+99"]
+[Variant "Standard"]
+[TimeControl "2700+15"]
+[ECO "A22"]
+[Opening "English Opening: King's English Variation, Adhiban Gambit"]
+[Termination "Normal"]
+[Annotator "lichess.org"]
+
+1. c4 { [%clk 0:45:00] } 1... e5 { [%clk 0:45:00] } 2. Nc3 { [%clk 0:45:07] }
+2... Nf6 { [%clk 0:44:59] } 3. Nf3 { [%clk 0:45:09] } 3... e4
+{ [%clk 0:44:28] } 4. Ng5 { [%clk 0:45:14] } 4... c6
+{ [%clk 0:43:52] A22 English Opening: King's English Variation, Adhiban Gambit }
+5. Ngxe4 { [%clk 0:45:18] } 5... Nxe4 { [%clk 0:43:24] } 6. Nxe4
+{ [%clk 0:45:26] } 6... d5 { [%clk 0:42:52] } 7. cxd5 { [%clk 0:44:57] } 7...
+cxd5 { [%clk 0:42:29] } 8. Ng3 { [%clk 0:44:44] } 8... Nc6 { [%clk 0:41:43] }
+9. d4 { [%clk 0:44:42] } 9... Bd6 { [%clk 0:41:33] } 10. e4 { [%clk 0:44:07] }
+10... dxe4 { [%clk 0:40:33] } 11. Nxe4 { [%clk 0:44:04] } 11... Bb4+
+{ [%clk 0:38:23] } 12. Nc3 { [%clk 0:43:42] } 12... O-O { [%clk 0:37:07] } 13.
+Be3 { [%clk 0:43:20] } 13... Re8 { [%clk 0:36:23] } 14. Be2 { [%clk 0:42:54] }
+14... Bd7 { [%clk 0:35:57] } 15. O-O { [%clk 0:42:37] } 15... Rc8
+{ [%clk 0:35:39] } 16. Qd3 { [%clk 0:41:04] } 16... a6 { [%clk 0:34:09] } 17.
+Rad1 { [%clk 0:40:56] } 17... Ne7 { [%clk 0:32:57] } 18. d5 { [%clk 0:40:16] }
+18... Nf5 { [%clk 0:32:39] } 19. Bc1 { [%clk 0:38:50] } 19... Bd6
+{ [%clk 0:30:26] } 20. Ne4 { [%clk 0:37:22] } 20... Bb5 { [%clk 0:29:04] } 21.
+Qf3 { [%clk 0:35:47] } 21... Bxe2 { [%clk 0:27:37] } 22. Qxe2
+{ [%clk 0:35:43] } 22... Qe7 { [%clk 0:24:32] } 23. Rfe1 { [%clk 0:35:10] }
+23... b5 { [%clk 0:23:28] } 24. Qg4 { [%clk 0:33:03] } 24... Qe5
+{ [%clk 0:22:35] } 25. Nc5 { [%clk 0:31:32] } 25... Qxh2+ { [%clk 0:17:29] }
+26. Kf1 { [%clk 0:31:33] } 26... Qh1#
+{ [%clk 0:15:31] Black wins by checkmate. } 0-1
+
+[Event "Autunneo2"]
+[Site "Online"]
+[Date "2026.10.01"]
+[Round "2"]
+[White "Nicolini, Savino"]
+[Black "Vilone, Gennaro"]
+[Result "1/2-1/2"]
+[WhiteElo "1399"]
+[BlackElo "1499"]
+[TimeControl "2700+15"]
+[Annotator "Orologic V8.21.5 by Gabriele Battaglia (IZ4APU) & ClaudIA (Claude Opus 5.5, UltraCode)"]
+[ECO "C67"]
+[Opening "Ruy Lopez"]
+[Variation "Berlin defence, open variation"]
+
+1. e4 e5 2. Nf3 Nc6 3. Bb5 Nf6 4. O-O Nxe4 5. Re1 Nd6 6. Bxc6 dxc6 7. Nxe5 Be7
+8. Nc3 O-O 9. d3 f6 10. Nf3 Bg4 11. h3 Bh5 12. Qe2 Re8 13. g4 Bf7 14. Be3 a6
+15. Qd2 Qd7 16. Re2 h5 17. Nh2 b5 18. Rae1 a5 19. b3 Bf8 20. f3 c5 21. Ne4 c4
+22. bxc4 Nxe4 23. fxe4 bxc4 1/2-1/2
+
+[Event "Autunneo2"]
+[Site "Online"]
+[Date "2026.10.01"]
+[Round "2"]
+[White "Riccardi, Piero"]
+[Black "Brites Pereira Lima, Catia Susana"]
+[Result "0-1"]
+[GameId "kNA12Xqd"]
+[UTCDate "2026.10.01"]
+[UTCTime "19:15:46"]
+[WhiteElo "1376"]
+[BlackElo "1483"]
+[WhiteRatingDiff "-44"]
+[BlackRatingDiff "+4"]
+[Variant "Standard"]
+[TimeControl "2700+15"]
+[ECO "B50"]
+[Opening "Sicilian Defense"]
+[Termination "Time forfeit"]
+
+1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Bc4 Nf6 5. Qxd4 Nbd7 6. O-O g6 7. Nc3 Bg7 8.
+e5 Nh5 9. Re1 Nxe5 10. Nxe5 Bxe5 11. Qd1 O-O 12. a3 Bg7 13. Nd5 Be6 14. Bg5 Re8
+15. Rb1 Bxd5 16. Bxd5 Qc7 17. c4 e6 18. Bf3 Nf6 19. Bxf6 Bxf6 20. b3 Rab8 21.
+a4 Qb6 22. Re4 Rbc8 23. b4 Red8 24. a5 Qa6 25. h3 Rxc4 26. Rxc4 Qxc4 27. b5 b6
+28. Be2 Qf4 29. f3 bxa5 30. Kf1 Rc8 31. b6 axb6 32. Rxb6 Bh4 33. Rxd6 Qg3 0-1
+
+[Event "Autunneo2"]
+[Site "Online"]
+[Date "2026.10.01"]
+[Round "2"]
+[White "Di Bari, Vincenzo"]
+[Black "Valleriani, Rita"]
+[Result "1-0"]
+[WhiteElo "1372"]
+[BlackElo "1438"]
+[TimeControl "2700+15"]
+[Annotator "Orologic V8.21.5 by Gabriele Battaglia (IZ4APU) & ClaudIA (Claude Opus 5.5, UltraCode)"]
+[ECO "C55"]
+[Opening "Two knights defence (Modern bishop's opening)"]
+
+1. e4 e5 2. Bc4 Nc6 3. Nf3 Nf6 4. d3 Bb4+ 5. c3 Bc5 6. O-O O-O 7. d4 exd4 8.
+cxd4 Bxd4 9. Nxd4 Nxd4 10. Qxd4 Ne8 11. Nd2 Qg5 12. Nf3 Qg6 13. b3 d6 14. Ng5
+h6 15. Qe3 hxg5 16. Qg3 Qxe4 17. Bxg5 d5 18. Rfe1 Qd4 19. Rad1 Qc3 20. Qxc3
+dxc4 21. bxc4 b6 22. Qd4 c5 23. Qh4 f6 24. Bf4 Ba6 25. Re3 Bxc4 26. Rh3 a5 27.
+Rg3 Bxa2 28. Bh6 Bb3 29. Rd7 Rf7 30. Rxf7 Bxf7 31. Bxg7 Nxg7 32. Qxf6 Kf8 33.
+Rxg7 Ke8 34. Rxf7 Ra7 35. Rxa7 c4 36. Qh8# 1-0
+
+[Event "Autunneo2"]
+[Site "Online"]
+[Date "2026.10.01"]
+[Round "2"]
+[White "Ionata, Lorenzo"]
+[Black "Testori, Alessandra"]
+[Result "1-0"]
+[WhiteElo "1492"]
+[BlackElo "1345"]
+[TimeControl "2700+15"]
+[ECO "A21"]
+[Opening "English opening"]
+[Termination "Checkmate"]
+[Annotator "Ericlock2.65"]
+
+1. c4 e5 2. Nc3 Bc5 3. e3 Nc6 4. Nf3 d6 5. d4 exd4 6. exd4 Bb4 7. d5 Ne5 8.
+Qa4+ Bd7 9. Qxb4 b6 10. Nxe5 dxe5 11. g3 Ne7 12. Bg2 O-O 13. d6 cxd6 14. Bxa8
+Qxa8 15. Rg1 Qb8 16. Be3 Nc6 17. Qb3 Re8 18. O-O-O Bg4 19. Rd3 Rd8 20. Bg5 f6
+21. c5+ d5 22. Rxd5 Re8 23. Rd8+ Kf8 24. Rxb8 Rxb8 25. Be3 Na5 26. Qd5 g6 27.
+Qd6+ Kg7 28. Qxb8 Nc6 29. Qc7+ Ne7 30. Qxe7+ Kg8 31. Bh6 f5 32. Qg7# 1-0
+
+[Event "Autunneo2"]
+[Site "Online"]
+[Date "2026.10.01"]
+[Round "2"]
+[White "Patalano, Mario"]
+[Black "Mereu, Alessia"]
+[Result "0-1"]
+[WhiteElo "1399"]
+[BlackElo "1350"]
+[TimeControl "2700+15"]
+[Annotator "Orologic V8.21.5 by Gabriele Battaglia (IZ4APU) & ClaudIA (Claude Opus 5.5, UltraCode)"]
+[ECO "C01"]
+[Opening "French"]
+[Variation "exchange variation"]
+
+1. d4 e6 2. e4 d5 3. exd5 exd5 4. Nf3 Nf6 5. Bd3 Bb4+ 6. c3 Be7 7. O-O Nc6 8.
+Ne5 Nxe5 9. dxe5 Ng4 10. Qa4+ Bd7 11. Qd4 c6 12. f3 Qb6 13. Qxb6 axb6 14. fxg4
+Bxg4 15. h3 Bd7 16. a4 O-O 17. Bf5 Bc5+ 18. Kh2 Be8 19. Ra2 g6 20. Bd3 Bd7 21.
+b4 Be7 22. Bh6 Rfe8 23. Nd2 b5 24. a5 c5 25. Rb1 c4 26. Bc2 Bd8 27. Nf3 f6 28.
+Rd1 Bc6 29. Bf4 fxe5 30. Bxe5 Re6 31. Bb1 Rc8 32. Kg3 Kf7 33. Rf2 h6 34. Nd4+
+Ke7 35. Nxe6 Kxe6 36. Re1 Bg5 37. Bf6+ Kd6 38. Be5+ Ke6 39. Bxg6 Rg8 40. Bf7+
+Ke7 41. Bxg8 Bd2 42. Ree2 Bxc3 43. Bxc3+ Kd7 44. Be6+ Kc7 45. Be5+ Kd8 46. Rf8+
+Ke7 47. Rf5 Kxe6 48. Kf4 Kd7 49. a6 bxa6 50. Ra2 Bb7 51. Rf7+ Kc6 52. Rf6+ Kd7
+53. Rfxa6 Bxa6 54. Rxa6 Ke7 55. Ra7+ Ke6 56. Ra6+ Kf7 57. Rf6+ Kg7 58. Rxh6+
+Kxh6 59. Bf6 Kh5 60. g4+ Kg6 61. Bh4 Kf7 62. Bg5 c3 63. h4 c2 64. h5 c1=Q+ 65.
+Kf5 Qf1+ 0-1
+
+[Event "Autunneo2"]
+[Site "Online"]
+[Date "2026.10.01"]
+[Round "2"]
+[White "Pezzolato, Erica"]
+[Black "Tolaro, Filippa"]
+[Result "1/2-1/2"]
+[WhiteElo "1616"]
+[BlackElo "1515"]
+[TimeControl "2700+15"]
+[Annotator "Orologic V8.21.5 by Gabriele Battaglia (IZ4APU) & ClaudIA (Claude Opus 5.5, UltraCode)"]
+[ECO "A15"]
+[Opening "English opening"]
+
+1. c4 Nf6 2. Nf3 c6 3. Nc3 d5 4. cxd5 cxd5 5. d4 Bf5 6. g3 e6 7. Bg2 Nc6 8. O-O
+Be7 9. e3 O-O 10. a3 Ne4 11. Nxe4 Bxe4 12. Bd2 Qb6 13. b4 a5 14. bxa5 Nxa5 15.
+Ne5 Qc7 16. Bxe4 dxe4 17. Bb4 Nc6 18. Nxc6 bxc6 19. Bxe7 Qxe7 20. a4 Qc7 21.
+Qc2 Rfb8 22. Qxe4 Rb4 23. Qc2 Qb6 24. Rfb1 Rxb1+ 25. Rxb1 Qa6 26. Ra1 g6 27. a5
+Qb5 28. Qc5 1/2-1/2
+
+[Event "Autunneo2"]
+[Site "Online"]
+[Date "2026.10.01"]
+[Round "2"]
+[White "Trapletti, Cosetta"]
+[Black "Cassano, Mariangela"]
+[Result "1-0"]
+[WhiteElo "1497"]
+[BlackElo "1390"]
+[TimeControl "2700+15"]
+[Annotator "Orologic V8.21.5 by Gabriele Battaglia (IZ4APU) & ClaudIA (Claude Opus 5.5, UltraCode)"]
+[ECO "A34"]
+[Opening "English"]
+[Variation "symmetrical variation"]
+
+1. c4 c5 2. Nc3 e5 3. e4 d6 4. d3 Nc6 5. Be3 Be7 6. Nf3 Nf6 7. Be2 O-O 8. Nd5
+Re8 9. Qd2 Be6 10. Bg5 h6 11. Rc1 Nh7 12. Bxe7 Rxe7 13. Nxe7+ Qxe7 14. Qe3 Nd4
+15. Bd1 Nf5 16. exf5 Bxf5 17. O-O e4 18. dxe4 Ng5 19. Nxg5 hxg5 20. Qf3 Qd7 21.
+exf5 g6 22. fxg6 fxg6 23. Bc2 a6 24. Bxg6 Qg7 25. Qd5+ Kf8 26. Qxd6+ Qe7 27.
+Qxe7+ Kxe7 28. f4 gxf4 29. Rxf4 Rg8 30. Bd3 Rg5 31. g3 Re5 32. Rcf1 Re6 33.
+Rf7+ Kd6 34. Bf5 Re2 35. Rd7+ Kc6 36. Rd8 Rxb2 37. a3 b5 38. cxb5+ axb5 39.
+Rc8+ Kd5 40. Rd1+ Kc4 41. Be6+ Kc3 42. Rxc5# 1-0
+
+[Event "Autunneo2"]
+[Site "Online"]
+[Date "2026.10.01"]
+[Round "2"]
+[White "Paglia, Virginio"]
+[Black "Rivalta, Paolo"]
+[Result "0-1"]
+[WhiteElo "1346"]
+[BlackElo "1495"]
+[TimeControl "2700+15"]
+
+1. c3 b6 2. e3 Bb7 3. Nf3 d5 4. Nd4 Nf6 5. Nf5 e6 6. Bb5+ c6 7. Ba4 exf5 8. Bc2
+g6 9. d3 Bg7 10. O-O O-O 11. Nd2 c5 12. Nf3 Nbd7 13. c4 dxc4 14. dxc4 Be4 15.
+Bxe4 fxe4 16. Ng5 Re8 17. Bd2 Ne5 18. Rc1 Nd3 19. Rc2 Re5 20. Nh3 Qd7 21. Bc3
+Re7 22. Ng5 h6 23. Bxf6 Bxf6 24. Nh3 Nxb2 25. Qb1 Nd3 26. Rd2 Rb8 27. Qb3 Qc7
+28. f3 Rd8 29. a3 Ne5 30. Re2 exf3 31. gxf3 Qc6 32. Nf4 Nxf3+ 33. Kf2 Bh4+ 34.
+Kg2 Nd4+ 35. e4 Nxb3 36. Nd5 Re5 37. Nf6+ Bxf6 38. Re3 Rd2+ 39. Kf3 Nd4+ 40.
+Kf4 g5+ 41. Kg3 Kg7 42. a4 Rxe4 43. Rxe4 Qxe4 44. a5 Qg2# 0-1
+
+[Event "Autunneo2"]
+[Site "Online"]
+[Date "2026.10.01"]
+[Round "2"]
+[White "Calzolari, Valeria"]
+[Black "Paglia, Giulia"]
+[Result "1-0"]
+[ECO "D00"]
+[Opening "Queen's pawn, Mason variation"]
+[WhiteElo "1442"]
+[BlackElo "1317"]
+[PlyCount "95"]
+[TimeControl "2700+15"]
+[Termination "Checkmate"]
+[Annotator "Ericlock2.65 Revisione e correzione GB"]
+
+1. d4 d5 2. Bf4 Nc6 3. e3 f6 4. c3 e5 5. dxe5 fxe5 6. Bg3 Nf6 7. Nf3 Bd6 8.
+Nbd2 O-O 9. Bb5 e4 10. Bxd6 cxd6 11. Nd4 Nxd4 12. cxd4 Bg4 13. Qc1 Rc8 14. Qb1
+Qa5 15. Be2 Bd7 16. Qd1 Ba4 17. b3 Bb5 18. O-O Qa6 19. Bxb5 Qxb5 20. Re1 Qd7
+21. Rf1 Ng4 22. h3 Nxf2 23. Qe2 Rc2 24. Rxf2 Rf5 25. a4 Qf7 26. Raf1 g6 27. Qd1
+Rc8 28. Qe2 b6 29. b4 a5 30. b5 h5 31. Nb1 Qe6 32. Rf4 Rf7 33. Rxf7 Qe8 34.
+Rf8+ Kg7 35. Rxe8 Rxe8 36. Qf2 Re7 37. Qf4 Kh7 38. Qxd6 Re8 39. Qd7+ Kh6 40.
+Qxe8 h4 41. Qh8+ Kg5 42. Qd8+ Kh5 43. Qxd5+ g5 44. Qxe4 Kh6 45. Rf6+ Kg7 46.
+Qf5 Kg8 47. Qxg5+ Kh7 48. Rh6# 1-0
+
+[Event "Autunneo2"]
+[Site "Online"]
+[Date "2026.10.01"]
+[Round "2"]
+[White "Di Folca, Augusto"]
+[Black "Forte, Martina"]
+[Result "1-0"]
+[GameId "oawXtChE"]
+[UTCDate "2026.09.28"]
+[UTCTime "19:25:18"]
+[WhiteElo "1399"]
+[BlackElo "1302"]
+[WhiteRatingDiff "+0"]
+[BlackRatingDiff "-1"]
+[Variant "Standard"]
+[TimeControl "2700+15"]
+[ECO "A00"]
+[Opening "Grob Opening"]
+[Termination "Normal"]
+[Annotator "lichess.org"]
+
+1. g4 { [%clk 0:45:00] A00 Grob Opening } 1... e5 { [%clk 0:45:00] } 2. Bg2
+{ [%clk 0:45:08] } 2... Nf6 { [%clk 0:44:55] } 3. g5 { [%clk 0:45:07] } 3...
+Be7 { [%clk 0:44:14] } 4. gxf6 { [%clk 0:45:14] } 4... Bxf6 { [%clk 0:44:13] }
+5. d3 { [%clk 0:45:23] } 5... d5 { [%clk 0:44:01] } 6. Nc3 { [%clk 0:45:30] }
+6... O-O { [%clk 0:43:59] } 7. Nxd5 { [%clk 0:45:38] } 7... Bg5
+{ [%clk 0:42:56] } 8. Bxg5 { [%clk 0:45:02] } 8... Qd7 { [%clk 0:41:19] } 9.
+Be4 { [%clk 0:45:01] } 9... Nc6 { [%clk 0:39:46] } 10. Nf3 { [%clk 0:45:07] }
+10... Rb8 { [%clk 0:37:33] } 11. Rg1 { [%clk 0:45:09] } 11... g6
+{ [%clk 0:37:22] } 12. Qd2 { [%clk 0:45:13] } 12... Re8 { [%clk 0:36:00] } 13.
+Nf6+ { [%clk 0:45:20] } 13... Kf8 { [%clk 0:35:15] } 14. Nxd7+
+{ [%clk 0:45:30] } 14... Bxd7 { [%clk 0:35:19] } 15. Bf6 { [%clk 0:45:44] }
+15... Re6 { [%clk 0:34:26] } 16. Qh6+ { [%clk 0:45:56] } 16... Ke8
+{ [%clk 0:34:13] } 17. Qg7 { [%clk 0:46:05] } 17... Re7 { [%clk 0:32:17] } 18.
+Qg8# { [%clk 0:46:00] White wins by checkmate. } 1-0
+
+[Event "Autunneo2"]
+[Site "Online"]
+[Date "2026.10.01"]
+[Round "2"]
+[White "Gori, Serena"]
+[Black "Rossi, Milena"]
+[Result "1-0"]
+[WhiteElo "1189"]
+[BlackElo "1399"]
+[TimeControl "2700+15"]
+[Annotator "Orologic V8.21.5 by Gabriele Battaglia (IZ4APU) & ClaudIA (Claude Opus 5.5, UltraCode)"]
+[ECO "A02"]
+[Opening "Bird's opening"]
+
+1. f4 c5 2. e3 b6 3. c3 Bb7 4. d4 Nc6 5. a3 Qc7 6. Nf3 O-O-O 7. Bd3 Nf6 8. O-O
+g6 9. Ne5 Na5 10. Nd2 Bh6 11. Ndf3 e6 12. Nxf7 Rdf8 13. Nxh8 Rxh8 14. Bd2 Nd5
+15. Re1 e5 16. fxe5 cxd4 17. cxd4 d6 18. Rc1 dxe5 19. dxe5 Nc4 20. Bxc4 Qxc4
+21. Rxc4+ Kb8 22. Qa4 Re8 23. Qxe8+ 1-0
+
+[Event "Autunneo2"]
+[Site "Online"]
+[Date "2026.10.17"]
+[Round "3"]
+[White "Gasperoni, Claudio"]
+[Black "Davanzo, Luca"]
+[Result "1-0"]
+[GameId "RM457kSD"]
+[UTCDate "2026.10.25"]
+[UTCTime "19:58:12"]
+[WhiteElo "1844"]
+[BlackElo "1399"]
+[WhiteRatingDiff "+2"]
+[BlackRatingDiff "-2"]
+[Variant "Standard"]
+[TimeControl "2700+15"]
+[ECO "D43"]
+[Opening "Semi-Slav Defense"]
+[Termination "Time forfeit"]
+
+1. d4 d5 2. Nf3 Nf6 3. c4 e6 4. Nc3 c6 5. Bf4 Nbd7 6. c5 b6 7. b4 b5 8. e3 Nh5
+9. Bg5 f6 10. Bh4 Be7 11. Bd3 f5 12. Bxe7 Qxe7 13. Ne2 O-O 14. O-O Nhf6 15. Nf4
+a5 16. a3 axb4 17. axb4 Rxa1 18. Qxa1 Bb7 19. Qb2 Ra8 20. Ra1 Rxa1+ 21. Qxa1
+Qd8 22. Nxe6 Qc8 23. Bxf5 Nf8 24. Nxg7 Qc7 25. Ne6 Nxe6 26. Bxe6+ Kg7 27. Qa7
+Ne4 28. Bf5 Nc3 29. Bd3 h6 30. Ne5 Kf6 31. h3 Kg5 32. Qa1 Kf6 33. Qxc3 1-0
+
+[Event "Autunneo2"]
+[Site "Online"]
+[Date "2026.10.17"]
+[Round "3"]
+[White "Brites Pereira Lima, Catia Susana"]
+[Black "Di Bari, Vincenzo"]
+[Result "1-0"]
+[GameId "iMXuyssp"]
+[UTCDate "2026.10.20"]
+[UTCTime "19:33:48"]
+[WhiteElo "1483"]
+[BlackElo "1372"]
+[WhiteRatingDiff "+1"]
+[BlackRatingDiff "-5"]
+[Variant "Standard"]
+[TimeControl "2700+15"]
+[ECO "A80"]
+[Opening "Dutch Defense"]
+[Termination "Time forfeit"]
+
+1. d4 f5 2. Nf3 Nf6 3. c4 g6 4. Nc3 Bg7 5. h3 O-O 6. Bf4 e6 7. e3 d5 8. cxd5
+Nxd5 9. Nxd5 Qxd5 10. Be2 Qa5+ 11. Qd2 Qxd2+ 12. Nxd2 c6 13. O-O Bd7 14. Nb3 b6
+15. Rac1 Na6 16. Bxa6 Rfe8 17. Bb7 Rab8 18. Bxb8 Rxb8 19. Bxc6 Bxc6 20. Rxc6
+Rd8 21. Rxe6 Kf7 22. Rc6 Rd7 23. Rfc1 Ke7 24. Rc7 Rxc7 25. Rxc7+ Kd8 26. Rxg7
+a5 27. Rxh7 Kc8 28. Rh6 g5 29. Rxb6 Kc7 30. Ra6 Kd7 31. Rxa5 Ke7 32. Rc5 Kf8
+33. a4 g4 34. a5 gxh3 35. a6 h2+ 36. Kxh2 f4 37. Rc6 fxe3 38. fxe3 Ke7 39. a7
+Kd7 40. Ra6 Kc7 41. a8=Q Kd7 42. Rh6 Kc7 43. Qa7+ 1-0
+
+[Event "Autunneo2"]
+[Site "Online"]
+[Date "2026.10.17"]
+[Round "3"]
+[White "Vilone, Gennaro"]
+[Black "Ionata, Lorenzo"]
+[Result "1-0"]
+[GameId "bdb7HYhN"]
+[UTCDate "2026.10.22"]
+[UTCTime "19:02:00"]
+[WhiteElo "1499"]
+[BlackElo "1492"]
+[WhiteRatingDiff "+3"]
+[BlackRatingDiff "-2"]
+[Variant "Standard"]
+[TimeControl "2700+0"]
+[ECO "B00"]
+[Opening "Nimzowitsch Defense: Scandinavian Variation, Advance Variation"]
+[Termination "Time forfeit"]
+
+1. e4 d5 2. e5 Nc6 3. d4 e6 4. Nf3 Nce7 5. Nc3 b6 6. Be2 c5 7. Nb5 Nf5 8. c3 g6
+9. Bg5 Nge7 10. Bf6 Rg8 11. g4 Ng7 12. Nd6+ Kd7 13. Bb5+ Kc7 14. Nxf7 Qd7 15.
+Bxd7 Bxd7 16. h4 h5 17. N3g5 Nc6 18. Nh6 Rh8 19. Nhf7 Rg8 20. gxh5 gxh5 21. Nh6
+Rh8 22. Ngf7 Rh7 23. Qd3 Nf5 24. Bg5 c4 25. Qd2 Nxh6 26. Nxh6 Bxh6 27. Bxh6 Rf7
+28. Kd1 Na5 29. Rg1 Ba4+ 30. Ke2 Rf5 31. Be3 Nc6 32. Rg7+ Kb8 33. Rag1 Nd8 34.
+Rg8 Kc8 35. R1g7 Bd7 36. Bg5 Rxg5 37. Qxg5 Kb7 38. Rxd8 Ka6 39. Rxa8 Ka5 40.
+Rxa7+ Kb5 41. a4+ Kc6 42. Ra6 1-0
+
+[Event "Autunneo2"]
+[Site "Online"]
+[Date "2026.10.17"]
+[Round "3"]
+[White "Mereu, Alessia"]
+[Black "Nicolini, Savino"]
+[Result "0-1"]
+[WhiteElo "1350"]
+[BlackElo "1399"]
+[TimeControl "2700+15"]
+[Annotator "Orologic V8.21.5 by Gabriele Battaglia (IZ4APU) & ClaudIA (Claude Opus 5.5, UltraCode)"]
+[ECO "B20"]
+[Opening "Sicilian defence"]
+
+1. e4 c5 2. c4 Nc6 3. Nf3 g6 4. d3 Bg7 5. Be2 d6 6. O-O e6 7. Nc3 Nge7 8. Nd5
+exd5 9. exd5 Nd4 10. Nxd4 Bxd4 11. Bf3 O-O 12. Rb1 Bf5 13. Qe2 Re8 14. Be3 Nc8
+15. Qd2 Bg7 16. Rfe1 Nb6 17. b3 Qd7 18. Rbc1 a5 19. Qc2 Be5 20. Be4 a4 21. Bxf5
+Qxf5 22. Bh6 Qh5 23. Bd2 Qxh2+ 24. Kf1 Qh1+ 25. Ke2 Bd4+ 26. Kd1 Qh5+ 27. Re2
+Qxe2# 0-1
+
+[Event "Autunneo2"]
+[Site "Online"]
+[Date "2026.10.17"]
+[Round "3"]
+[White "Tolaro, Filippa"]
+[Black "Ventura, Luigi"]
+[Result "1-0"]
+[WhiteElo "1515"]
+[BlackElo "1402"]
+[TimeControl "2700+15"]
+[Annotator "Orologic V8.21.5 by Gabriele Battaglia (IZ4APU) & ClaudIA (Claude Opus 5.5, UltraCode)"]
+[ECO "D05"]
+[Opening "Queen's pawn game"]
+
+1. Nf3 Nf6 2. d4 d5 3. e3 e6 4. b3 Bd6 5. Bb2 O-O 6. Nbd2 b6 7. Be2 Bb7 8. Ne5
+Nbd7 9. f4 c5 10. O-O Rc8 11. c4 a6 12. Bf3 b5 13. cxb5 axb5 14. Be2 Bc6 15. a4
+Rb8 16. Bd3 Qc8 17. Nxc6 Qxc6 18. axb5 Qc7 19. Ba3 Rfe8 20. Nf3 Be7 21. Qc1
+Rbc8 22. Ne5 Nb6 23. dxc5 Nbd7 24. c6 Nb6 25. Bxe7 Rxe7 26. Nd7 Ree8 27. Nxf6+
+gxf6 28. Rf3 Kf8 29. Qa3+ Re7 30. Qc5 Rd8 31. Bxh7 Qd6 32. Qxd6 Rxd6 33. Rg3
+Red7 34. Ra6 Rd8 35. Rxb6 d4 36. Rg8+ Ke7 37. Rb7+ R8d7 38. cxd7 Rxd7 39. Rxd7+
+Kxd7 40. exd4 Kc7 41. Rf8 Kb6 42. Rxf7 f5 43. d5 1-0
+
+[Event "Autunneo2"]
+[Site "Online"]
+[Date "2026.10.17"]
+[Round "3"]
+[White "Valleriani, Rita"]
+[Black "Battaglia, Gabriele"]
+[Result "0-1"]
+[WhiteElo "1438"]
+[BlackElo "1505"]
+[TimeControl "2700+15"]
+
+1. e3 Nf6 2. Nc3 d5 3. d4 e6 4. Nf3 c5 5. Ne5 Nc6 6. Bb5 a6 7. Bxc6+ bxc6 8. b3
+Qc7 9. Na4 c4 10. O-O Bd6 11. Nf3 O-O 12. Rb1 e5 13. bxc4 e4 14. c5 exf3 15.
+cxd6 Qxd6 16. Qxf3 Bd7 17. Nb6 Ng4 18. Re1 Rab8 19. Nxd7 Qxd7 20. Ba3 Rfe8 21.
+Qf4 Rb5 22. h3 Nf6 23. c4 dxc4 24. e4 Nxe4 25. Rxe4 Rxb1+ 26. Bc1 h6 27. Rxe8+
+Qxe8 28. Qf5 Rxc1+ 29. Kh2 Qe6 30. Qf4 Rd1 31. Qb8+ Kh7 32. d5 cxd5 33. Qf4 c3
+34. g4 c2 35. g5 c1=Q 36. Qh4 Qxg5 37. Qg3 Qxg3+ 38. fxg3 Qe2# 0-1
+
+[Event "Autunneo2"]
+[Site "Online"]
+[Date "2026.10.17"]
+[Round "3"]
+[White "Testori, Alessandra"]
+[Black "Trapletti, Cosetta"]
+[Result "0-1"]
+[WhiteElo "1345"]
+[BlackElo "1497"]
+[TimeControl "2700+15"]
+[Annotator "Orologic V8.21.5 by Gabriele Battaglia (IZ4APU) & ClaudIA (Claude Opus 5.5, UltraCode)"]
+[ECO "C50"]
+[Opening "Giuoco Pianissimo"]
+
+1. e4 e5 2. Bc4 Bc5 3. d3 Nf6 4. Nf3 Nc6 5. O-O O-O 6. Nbd2 d6 7. Ng5 Bg4 8.
+Ndf3 a6 9. Re1 Nd4 10. h3 Bh5 11. Be3 h6 12. h4 hxg5 13. hxg5 Ng4 14. Bxd4 Bxd4
+15. Nxd4 exd4 16. Bd5 c6 17. Bc4 Qf6 18. c3 Qg6 19. e5 Qxg5 20. Re4 dxe5 21.
+cxd4 exd4 22. Rxd4 Qf5 23. Qe2 Rae8 24. Qd1 Qxf2+ 25. Kh1 Qxd4 26. Rb1 Nf2+ 27.
+Kh2 Qh4+ 28. Kg1 Nxd1 29. Rxd1 Bxd1 30. b4 Qe1+ 31. Kh2 g5 32. g3 Qf2+ 33. Kh3
+Kg7 34. a4 Kh6 35. b5 cxb5 36. axb5 axb5 37. Bxb5 Re5 38. Bd7 f5 39. Bb5 Bg4#
+0-1
+
+[Event "Autunneo2"]
+[Site "Online"]
+[Date "2026.10.17"]
+[Round "3"]
+[White "Rivalta, Paolo"]
+[Black "Di Folca, Augusto"]
+[Result "0-1"]
+[WhiteElo "1495"]
+[BlackElo "1399"]
+[TimeControl "2700+15"]
+[Annotator "Orologic V8.21.5 by Gabriele Battaglia (IZ4APU) & ClaudIA (Claude Opus 5.5, UltraCode)"]
+[ECO "B01"]
+[Opening "Scandinavian (centre counter) defence"]
+
+1. e4 d5 2. e5 c5 3. Nf3 Nc6 4. d4 cxd4 5. g3 Bg4 6. Bg2 e6 7. Nbd2 Bb4 8. O-O
+Nxe5 9. a3 Bd6 10. Nb3 Qf6 11. Nbxd4 Bc5 12. Qe2 Bxd4 13. c3 Nxf3+ 14. Bxf3
+Bxf3 15. Qb5+ Kf8 16. cxd4 Qf5 17. Qb3 Nf6 18. Re1 Ng4 19. Bf4 Nxh2 20. Re3 Qh3
+21. Rxf3 Ng4 22. Bd6+ Kg8 23. Qxb7 Qh2+ 24. Kf1 h6 25. Rxf7 Qh1+ 26. Ke2 Qe4+
+27. Kd2 Qxd4+ 28. Kc1 Kh7 29. Rf4 Rac8+ 30. Bc7 Qc5+ 31. Kd1 Rxc7 0-1
+
+[Event "Autunneo2"]
+[Site "Online"]
+[Date "2026.10.17"]
+[Round "3"]
+[White "Calzolari, Valeria"]
+[Black "Riccardi, Piero"]
+[Result "1-0"]
+[WhiteElo "1442"]
+[BlackElo "1376"]
+[TimeControl "2700+15"]
+
+1. d4 d5 2. Bf4 e6 3. e3 Nc6 4. c3 Nf6 5. h3 g6 6. Nf3 Bg7 7. Nbd2 O-O 8. Bd3
+Re8 9. O-O Nh5 10. Bh2 a6 11. Re1 Ne7 12. Qc2 c6 13. Rab1 b5 14. e4 Bb7 15. e5
+Qd7 16. b4 a5 17. Nh4 axb4 18. Rxb4 Rab8 19. Rb3 Nc8 20. Nhf3 Ba6 21. Re3 Nb6
+22. Ra3 Qa7 23. Ng5 f6 24. Ngf3 Qb7 25. Qb1 fxe5 26. Nxe5 Bxe5 27. Bxe5 Ra8 28.
+Nf3 Nc4 29. Bxc4 dxc4 30. Ng5 h6 31. Ne4 Red8 32. Nc5 Qb6 33. Qxg6+ Kf8 34.
+Rf3+ Ke7 35. Qxe6# 1-0
+
+[Event "Autunneo2"]
+[Site "Online"]
+[Date "2026.10.17"]
+[Round "3"]
+[White "Patalano, Mario"]
+[Black "Gori, Serena"]
+[Result "1-0"]
+[WhiteElo "1399"]
+[BlackElo "1189"]
+[TimeControl "2700+15"]
+[Annotator "Orologic V8.21.5 by Gabriele Battaglia (IZ4APU) & ClaudIA (Claude Opus 5.5, UltraCode)"]
+[ECO "D30"]
+[Opening "QGD Slav"]
+
+1. e3 d5 2. c4 c6 3. Nf3 e6 4. d4 Nf6 5. Nbd2 Be7 6. c5 O-O 7. Bd3 Nbd7 8. O-O
+b6 9. Qa4 b5 10. Qb3 Bb7 11. a4 Re8 12. axb5 cxb5 13. Bxb5 Qc7 14. g3 Rab8 15.
+Rxa7 Ne4 16. c6 Nxd2 17. Bxd2 Nf6 18. cxb7 Rf8 19. Ba5 Qc8 20. bxc8=Q Rbxc8 21.
+Rxe7 Ra8 22. Ra1 g6 23. Kg2 Kg7 24. Ng5 Ng8 25. Rc7 Kf6 26. Nxh7+ Kg7 27. Nxf8
+Rxf8 28. e4 dxe4 29. Qxe6 Kh6 30. Rxf7 Rxf7 31. Qxf7 Kh5 32. Qh7+ Nh6 33. Be8
+Kg5 34. Qxg6# 1-0
+
+[Event "Autunneo2"]
+[Site "Online"]
+[Date "2026.10.17"]
+[Round "3"]
+[White "Rossi, Milena"]
+[Black "Pezzolato, Erica"]
+[Result "0-1"]
+[WhiteElo "1399"]
+[BlackElo "1616"]
+[TimeControl "2700+15"]
+[Annotator "Orologic V8.22.0 by Gabriele Battaglia (IZ4APU) & ClaudIA (Claude Opus 5.5, UltraCode)"]
+[ECO "A45"]
+[Opening "Queen's pawn game"]
+
+1. d4 Nf6 2. e3 g6 3. Bc4 Bg7 4. Nf3 O-O 5. O-O d5 6. c3 dxc4 7. b4 cxb3 8.
+axb3 Nc6 9. Qd2 Bg4 10. h3 Bxf3 11. gxf3 e5 12. Qa2 exd4 13. exd4 Qd5 14. Re1
+Qxf3 15. Kf1 Qxh3+ 16. Ke2 Rfe8+ 17. Be3 Bh6 18. b4 Bxe3 19. Nd2 Bxd2+ 20. Kd1
+Bxe1 21. Rb1 Qd3+ 22. Kc1 Re2 23. Qa3 Qc2# 0-1
+
+[Event "Autunneo2"]
+[Site "Online"]
+[Date "2026.10.17"]
+[Round "3"]
+[White "Cassano, Mariangela"]
+[Black "Forte, Martina"]
+[Result "1-0"]
+[WhiteElo "1390"]
+[BlackElo "1302"]
+[TimeControl "2700+15"]
+[Annotator "Orologic V8.21.5 by Gabriele Battaglia (IZ4APU) & ClaudIA (Claude Opus 5.5, UltraCode)"]
+[ECO "D05"]
+[Opening "Queen's pawn game"]
+
+1. d4 e6 2. Nf3 d5 3. e3 Nf6 4. Be2 Be7 5. O-O O-O 6. c3 Nc6 7. Bd2 b6 8. Ne5
+Nxe5 9. dxe5 Ng4 10. Bxg4 Bd7 11. Re1 c5 12. Bf3 Bc6 13. b4 c4 14. Bc1 Qe8 15.
+Nd2 Rd8 16. e4 Ba4 17. Qxa4 Qxa4 18. exd5 exd5 19. Bxd5 Rxd5 20. Nxc4 Qc6 21.
+Ne3 Rxe5 22. Bd2 Rd8 23. Ng4 Re4 24. Rxe4 Rxd2 25. Rxe7 Rd8 26. Ne5 Qxc3 27.
+Rf1 Kf8 28. Rxf7+ Kg8 29. a3 Qxe5 30. Rxa7 Qb8 31. Re7 Kf8 32. Re6 Qc8 33. Re5
+Qc7 34. Rf5+ Kg8 35. Re1 Qc8 36. Rh5 1-0
+
+[Event "Autunneo2"]
+[Site "Online"]
+[Date "2026.10.17"]
+[Round "3"]
+[White "Paglia, Giulia"]
+[Black "Paglia, Virginio"]
+[Result "1-0"]
+[WhiteElo "1317"]
+[BlackElo "1346"]
+[TimeControl "2700+15"]
+[Annotator "Orologic V8.22.0 by Gabriele Battaglia (IZ4APU) & ClaudIA (Claude Opus 5.5, UltraCode)"]
+[ECO "A00"]
+[Opening "Van't Kruijs opening"]
+
+1. e3 e6 2. Nf3 d5 3. Nc3 Nf6 4. Be2 Nc6 5. O-O Bd6 6. a3 e5 7. b4 O-O 8. b5
+Ne7 9. Bd3 { rischia la forchetta } 9... Qe8 10. Ng5 Bd7 11. Qf3 d4 12. exd4
+Bg4 13. Qg3 Rd8 14. Qh4 a6 15. dxe5 Bxe5 16. Nce4 Rd4 17. Nxf6+ gxf6 18. Qxh7#
+1-0
+
+[Event "Autunneo2"]
+[Site "Online"]
+[Date "2026.11.02"]
+[Round "4"]
+[White "Battaglia, Gabriele"]
+[Black "Vilone, Gennaro"]
+[Result "0-1"]
+[GameId "ivjM6scB"]
+[UTCDate "2026.11.05"]
+[UTCTime "19:59:50"]
+[WhiteElo "1505"]
+[BlackElo "1499"]
+[WhiteRatingDiff "-5"]
+[BlackRatingDiff "+14"]
+[Variant "Standard"]
+[TimeControl "2700+15"]
+[ECO "A22"]
+[Opening "English Opening: King's English Variation, Two Knights Variation"]
+[Termination "Normal"]
+[Annotator "lichess.org"]
+
+1. c4 e5 2. Nc3 Nf6
+{ A22 English Opening: King's English Variation, Two Knights Variation } 3. d4
+exd4 4. Qxd4 Nc6 5. Qd1 Bb4 6. Bd2 O-O 7. e3 Re8 8. Be2 Bxc3 9. Bxc3 Ne4 10.
+Qc2 Qh4 11. Bf3 d6 12. Bxe4 Rxe4 13. Nf3 $6
+{ (-0.77 → -1.87) Inaccuracy. Qd2 was best. } ( 13. Qd2 Bd7 14. Ne2 Rae8 15.
+O-O Rxc4 16. f3 Qg5 17. b3 Rc5 18. Nf4 a5 ) 13... Rxe3+ 14. Kd1 Rxf3 15. gxf3
+Qxc4 16. Re1 $6 { (-1.74 → -2.55) Inaccuracy. Qe4 was best. } ( 16. Qe4 Be6 17.
+Qxc4 Bxc4 18. Kd2 Be6 19. b4 Kf8 20. b5 Ne7 21. a4 g6 ) 16... Qd5+ 17. Bd4 $4
+{ (-2.07 → -8.83) Blunder. Kc1 was best. } ( 17. Kc1 Bf5 18. Qe2 f6 19. b3 a5
+20. Kb2 a4 21. Rad1 Qc5 22. Qe3 Qb5 ) 17... Qxd4+ 18. Qd2 Qxd2+ 19. Kxd2 Bf5
+{ Black offers draw } 20. Re3 Ne5 21. Rae1 Nc4+ { White resigns. } 0-1
+
+[Event "Autunneo2"]
+[Site "Online"]
+[Date "2026.11.02"]
+[Round "4"]
+[White "Trapletti, Cosetta"]
+[Black "Nicolini, Savino"]
+[Result "0-1"]
+[WhiteElo "1497"]
+[BlackElo "1399"]
+[TimeControl "2700+15"]
+[Annotator "Orologic V8.21.5 by Gabriele Battaglia (IZ4APU) & ClaudIA (Claude Opus 5.5, UltraCode)"]
+[ECO "E91"]
+[Opening "King's Indian"]
+[Variation "6.Be2"]
+
+1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. Be2 O-O 6. Nf3 c5 7. Be3 Nc6 8. O-O
+cxd4 9. Nxd4 Nd7 10. Nxc6 bxc6 11. Qb3 Rb8 12. Qa3 a5 13. c5 Nxc5 14. Bxc5 dxc5
+15. Qxc5 Rxb2 16. Bf3 Ba6 17. Rfd1 Qc7 18. Ne2 Rfb8 19. g3 Bxe2 20. Bxe2 Rxe2
+21. e5 Rbb2 22. Rf1 Bxe5 23. Qc4 Bxg3 24. hxg3 Qxg3+ 25. Kh1 Rxf2 26. Qxc6 Qh2#
+0-1
+
+[Event "Autunneo2"]
+[Site "Online"]
+[Date "2026.11.02"]
+[Round "4"]
+[White "Davanzo, Luca"]
+[Black "Tolaro, Filippa"]
+[Result "0-1"]
+[WhiteElo "1399"]
+[BlackElo "1515"]
+[TimeControl "2700+15"]
+[Annotator "Orologic V8.21.5 by Gabriele Battaglia (IZ4APU) & ClaudIA (Claude Opus 5.5, UltraCode)"]
+[ECO "B18"]
+[Opening "Caro-Kann"]
+[Variation "classical, 6.h4"]
+
+1. e4 c6 2. d4 d5 3. Nc3 dxe4 4. Nxe4 Bf5 5. Ng3 Bg6 6. h4 Nf6 7. h5 Be4 8. f3
+Bd5 9. Bg5 Nbd7 10. N1e2 h6 11. Bxf6 Nxf6 12. Nc3 Qa5 13. a3 e6 14. b4 Qc7 15.
+Bd3 Qxg3+ 16. Kf1 Qc7 17. Qd2 Bd6 18. Rh3 O-O 19. Re1 Rfe8 20. Kg1 e5 21. dxe5
+Bxe5 22. Na4 Bf4 23. Qe2 Rxe2 24. Rxe2 Be6 25. c3 Bxh3 0-1
+
+[Event "Autunneo2"]
+[Site "Online"]
+[Date "2026.11.02"]
+[Round "4"]
+[White "Di Folca, Augusto"]
+[Black "Calzolari, Valeria"]
+[Result "1-0"]
+[ECO "C24"]
+[Opening "Bishop's opening"]
+[Variation "Berlin defence"]
+[Time "16:00:46"]
+[UTCTime "15:00:46"]
+[UTCDate "2026.11.05"]
+[WhiteElo "1399"]
+[BlackElo "1442"]
+[PlyCount "91"]
+[TimeControl "2700+15"]
+[WhiteTimeLeft "1473"]
+[BlackTimeLeft "270"]
+[Termination "Abandoned"]
+[Mode "TC"]
+[Annotator "Ericlock2.65"]
+
+1. e4 e5 2. Bc4 Nf6 3. Nf3 d6 4. Ng5 d5 5. exd5 Bd6 6. d3 h6 7. Ne4 Nxe4 8.
+dxe4 Nd7 9. Qg4 Qf6 10. Nc3 a6 11. Be3 O-O 12. g3 b5 13. Bd3 Rb8 14. f4 Re8 15.
+fxe5 Nxe5 16. Qe2 Nf3+ 17. Kd1 Bb7 18. Rf1 Bc8 19. Qg2 Bg4 20. Be2 Bb4 21. Bxf3
+Bxc3 22. Bxg4 Qe7 23. bxc3 Rf8 24. Be2 Rbd8 25. Bd3 Rd7 26. g4 Qa3 27. Kd2 b4
+28. Bd4 c6 29. dxc6 Rc7 30. g5 bxc3+ 31. Bxc3 Rxc6 32. Be5 Qb4+ 33. Ke2 Rg6 34.
+h4 h5 35. Rab1 Qe7 36. Qg3 Qe6 37. Rb8 Qg4+ 38. Qxg4 hxg4 39. Rxf8+ Kxf8 40.
+Rb1 Ke7 41. Ke3 Ke6 42. Bd4 g3 43. Rb6+ Ke7 44. Rxg6 fxg6 45. Kf3 g2 46. Kxg2
+1-0
+
+[Event "Autunneo2"]
+[Site "Online"]
+[Date "2026.11.02"]
+[Round "4"]
+[White "Pezzolato, Erica"]
+[Black "Patalano, Mario"]
+[Result "1-0"]
+[WhiteElo "1616"]
+[BlackElo "1399"]
+[TimeControl "2700+15"]
+[Annotator "Orologic V8.32.2 by Gabriele Battaglia (IZ4APU) & ClaudIA (Claude Opus 5.5, UltraCode)"]
+[ECO "A10"]
+[Opening "English"]
+[Variation "Anglo-Dutch defense"]
+
+1. c4 f5 2. Nf3 Nf6 3. g3 e6 4. Bg2 Be7 5. O-O O-O 6. Nc3 d5 7. cxd5 exd5 8. d4
+Ne4 9. Nxe4 fxe4 10. Ne1 Qd6 11. Bf4 Qf6 12. Bxc7 Na6 13. Be5 Qe6 14. Nc2 e3
+15. Nxe3 Nb4 16. a3 Nc6 17. Bxd5 Rf6 18. Bxe6+ Rxe6 19. Qb3 Nxe5 20. dxe5 Kf8
+21. f4 Rb6 22. Qc2 Bh3 23. Rfd1 Rc8 24. Qxh7 Be6 25. Rac1 Bc5 26. Kf2 Bxe3+ 27.
+Kxe3 Rbc6 28. Rxc6 bxc6 29. Rd6 Ke7 30. Qxg7+ Bf7 31. Qf6+ Ke8 32. Qh8+ Bg8 33.
+Qxg8+ Ke7 34. Qxc8 Kf7 35. Qc7+ Kg8 36. Rd8# 1-0
+
+[Event "Autunneo2"]
+[Site "Online"]
+[Date "2026.11.02"]
+[Round "4"]
+[White "Ionata, Lorenzo"]
+[Black "Rivalta, Paolo"]
+[Result "1/2-1/2"]
+[ECO "A22"]
+[Opening "English opening"]
+[Time "21:05:33"]
+[UTCTime "20:05:33"]
+[UTCDate "2026.11.03"]
+[WhiteElo "1492"]
+[BlackElo "1495"]
+[PlyCount "58"]
+[TimeControl "2700+15"]
+[WhiteTimeLeft "955"]
+[BlackTimeLeft "899"]
+[Termination "By agreement"]
+[Mode "TC"]
+[Annotator "Ericlock2.65"]
+
+1. c4 e5 2. Nc3 Nf6 3. e3 c5 4. Be2 g6 5. e4 Bg7 6. Nf3 d6 7. O-O O-O 8. d3 Nc6
+9. Bg5 Be6 10. Nd5 Bxd5 11. exd5 Nd4 12. Nxd4 exd4 13. Re1 Re8 14. Bg4 Rxe1+
+15. Qxe1 h6 16. Bxf6 Qxf6 17. Qd2 Re8 18. Re1 Re5 19. Rxe5 dxe5 20. h3 h5 21.
+Bc8 b6 22. Qc2 Qd8 23. Ba6 Bh6 24. Qe2 Qg5 25. Qc2 Qf5 26. a3 Bf4 27. g3 Bh6
+28. Kg2 g5 29. Qe2 Qg6 1/2-1/2
+
+[Event "Autunneo2"]
+[Site "Online"]
+[Date "2026.11.02"]
+[Round "4"]
+[White "Gori, Serena"]
+[Black "Valleriani, Rita"]
+[Result "1-0"]
+[ECO "D00"]
+[Opening "Queen's pawn game"]
+[Time "21:08:47"]
+[UTCTime "20:08:47"]
+[UTCDate "2026.11.04"]
+[WhiteElo "1189"]
+[BlackElo "1438"]
+[PlyCount "131"]
+[TimeControl "2700+15"]
+[WhiteTimeLeft "495"]
+[BlackTimeLeft "637"]
+[Termination "Checkmate"]
+[Mode "TC"]
+[Annotator "Ericlock2.65"]
+
+1. d4 d5 2. e3 e6 3. Bd3 Nf6 4. Nf3 Nc6 5. c3 Bd6 6. Nbd2 O-O 7. Ne5 Nxe5 8.
+dxe5 Bxe5 9. f4 Bd6 10. O-O Bc5 11. Re1 c6 12. Nf3 Qb6 13. Qd2 Ng4 14. b3 Bd7
+15. Bb2 Bd6 16. c4 e5 17. fxe5 Nxe5 18. Bxe5 Bxe5 19. Nxe5 Be6 20. h3 dxc4 21.
+bxc4 Rad8 22. Rab1 f6 23. Nf3 Qc7 24. e4 b5 25. a3 Qb6+ 26. Qf2 Qa5 27. Ra1 Qc3
+28. Be2 Bxc4 29. Bxc4+ bxc4 30. Qxa7 h6 31. Qc7 Rd3 32. Qxc6 Qc2 33. Qe6+ Kh7
+34. Qe7 Rd1 35. a4 Rxa1 36. Rxa1 Rb8 37. Ne1 Qe2 38. e5 Rb2 39. Qa3 Qf2+ 40.
+Kh2 Re2 41. Qg3 Qf1 42. h4 c3 43. Qxc3 Qf4+ 44. Qg3 Qd2 45. a5 fxe5 46. a6 Re3
+47. a7 Rxg3 48. Kxg3 Qe3+ 49. Nf3 Qf4+ 50. Kf2 e4 51. a8=Q exf3 52. gxf3 Qd2+
+53. Kg3 Qd6+ 54. Kf2 Qh2+ 55. Ke3 Qe5+ 56. Kf2 Qd4+ 57. Kg3 Qd6+ 58. Kf2 Qh2+
+59. Ke3 Qxh4 60. Qa4 Qe7+ 61. Kf2 Qc5+ 62. Kg3 Qg5+ 63. Kf2 Qh4+ 64. Qxh4 h5
+65. Qxh5+ Kg8 66. Ra8# 1-0
+
+[Event "Autunneo2"]
+[Site "Online"]
+[Date "2026.11.02"]
+[Round "4"]
+[White "Ventura, Luigi"]
+[Black "Riccardi, Piero"]
+[Result "1-0"]
+[WhiteElo "1402"]
+[BlackElo "1376"]
+[TimeControl "2700+15"]
+[Annotator "Orologic V8.45.4 by Gabriele Battaglia (IZ4APU) & ClaudIA (Claude Opus 5.5, modalita' auto)"]
+[ECO "D02"]
+[Opening "Queen's pawn game, Chigorin variation"]
+
+1. d4 d5 2. Nf3 Nc6 3. Bf4 e6 4. e3 Bb4+ 5. Nc3 Nf6 6. a3 Ba5 7. Bd3 O-O 8. O-O
+b5 9. Bxb5 Bb7 10. Rb1 a6 11. Ba4 Ne7 12. Bg5 Bc6 13. Bxf6 gxf6 14. b4 Bb6 15.
+Ra1 Bxa4 16. Nxa4 Qd7 17. Nc3 Nc6 18. Re1 e5 19. Ne2 e4 20. Nh4 Qg4 21. g3 f5
+22. Nf4 Qg7 23. Nxd5 Rab8 24. Nxf5 Qg5 25. Nde7+ Nxe7 26. Nxe7+ Qxe7 27. Qg4+
+Kh8 28. f3 Rg8 29. Qh5 f6 30. Rf1 Rg5 31. Qh4 Kg8 32. fxe4 Kf7 33. Qf4 Ke8 34.
+Rae1 c6 35. Qxb8+ Qd8 36. Qf4 Bc7 37. Qxf6 Qxf6 38. Rxf6 Rg4 39. e5 Ke7
+{ Mosse annullate: Kd7 } 40. Ref1 Kd7 41. e6+ Kd6 42. e7+ Kxe7 43. Rf7+ Kd6 44.
+Rxh7 a5 45. Rff7 axb4 46. axb4 Bb6 47. Rh6+ Kd5 48. Rff6 Kc4 49. Rxc6+ Kb5 50.
+c3 Bd8 51. Rc5+ Ka4 52. Ra5+ Bxa5 53. Rh5 Bc7 54. Kg2 Re4 55. Re5 Bxe5 56. h4
+Bd6 57. Kf3 Re7 58. h5 Rg7 59. g4 Rg5 60. e4 Kb3 61. e5 Bc7 62. Kf4 Rg8 63. h6
+Rf8+ 64. Kg5 Kxc3 65. Kg6 Rf4 66. g5 Kxd4 67. e6 1-0
+
+[Event "Autunneo2"]
+[Site "Online"]
+[Date "2026.11.02"]
+[Round "4"]
+[White "Cassano, Mariangela"]
+[Black "Testori, Alessandra"]
+[Result "0-1"]
+[WhiteElo "1390"]
+[BlackElo "1345"]
+[TimeControl "2700+15"]
+[Annotator "Orologic V8.21.5 by Gabriele Battaglia (IZ4APU) & ClaudIA (Claude Opus 5.5, UltraCode)"]
+[ECO "D04"]
+[Opening "Queen's pawn game"]
+
+1. d4 d5 2. Nf3 Nf6 3. e3 Bg4 4. h3 Bh5 5. c3 Nbd7 6. Be2 e6 7. Nbd2 Bd6 8. O-O
+O-O 9. b3 Ne4 10. Bd3 Nxd2 11. Bxd2 a6 12. c4 dxc4 13. bxc4 Qf6 14. Re1 Rfe8
+15. d5 Be5 16. Rb1 b6 17. Qb3 Bxf3 18. gxf3 Qg5+ 19. Kf1 exd5 20. cxd5 Rab8 21.
+f4 Qh5 22. fxe5 Nxe5 23. Be2 Qxh3+ 24. Kg1 f5 25. Qa4 Rf8 26. Bc3 Rf6 27. Bxe5
+Rg6+ 28. Bg3 Rh6 29. Bd3 Qh1# 0-1
+
+[Event "Autunneo2"]
+[Site "Online"]
+[Date "2026.11.02"]
+[Round "4"]
+[White "Paglia, Giulia"]
+[Black "Forte, Martina"]
+[Result "1-0"]
+[WhiteElo "1317"]
+[BlackElo "1302"]
+[TimeControl "2400+20"]
+[Annotator "Orologic V8.3.1 by Gabriele Battaglia & AIs"]
+[WhiteClock "00:38:49"]
+[BlackClock "00:35:49"]
+[ECO "C00"]
+[Opening "French"]
+[Variation "Steinitz attack"]
+
+1. e4 e6 2. e5 Nc6 3. d4 Bb4+ 4. c3 d6 5. cxb4 Nxb4 6. Bd2 Nd5 7. Be2 Nge7 8.
+Nf3 O-O 9. O-O b6 10. Qc2 Bb7 11. Qe4 Re8 12. Bd3 f6 13. Qxh7+ Kf8 14. Qh8+ Kf7
+15. Qh5+ Ng6 16. Bxg6+ Kf8 17. Qh8+ Ke7 18. Qxg7# 1-0
+
+[Event "Autunneo2"]
+[Site "Online"]
+[Date "2026.11.02"]
+[Round "4"]
+[White "Paglia, Virginio"]
+[Black "Rossi, Milena"]
+[Result "1-0"]
+[WhiteElo "1346"]
+[BlackElo "1399"]
+[TimeControl "2700+15"]
+[Annotator "Orologic V8.32.2 by Gabriele Battaglia (IZ4APU) & ClaudIA (Claude Opus 5.5, UltraCode)"]
+[ECO "C20"]
+[Opening "KP"]
+[Variation "Indian opening"]
+
+1. e4 e5 2. d3 Nf6 3. Nf3 Nc6 4. Nc3 Bb4 5. a3 Bd6 6. Be3 b6 7. Be2 O-O 8. Bg5
+Bb7 9. Nd5 Qe8 { grave errore } 10. O-O { andava preso il cavallo in f6 } 10...
+Nxd5 11. exd5 Ne7 12. Qd2 Nf5
+{ grave errore, bisognava prendere il pedone gratuito in d5 } 13. Rae1 c5 14.
+Nh4 Nxh4 15. Bxh4 Bxd5 16. c4 Be6 17. Bf3 Rb8 18. Qe3 h6 19. Qe4 Qc8 20. Bg4
+Bxg4 21. Qxg4 g5 22. Qf5 Qd8 23. Bg3 b5 24. Bxe5 Bxe5 25. Rxe5 bxc4 26. Rxc5
+Rxb2 27. Rxc4 Qb8 28. Qxd7 Rb1 29. f3 Rxf1+ 30. Kxf1 Qb3 31. Rc8 Rxc8 32. Qxc8+
+Kg7 33. g4 { Mosse annullate: f4 } 33... Qxd3+ 34. Kg2 1-0
+
+[Event "Autunneo2"]
+[Site "Online"]
+[Date "2026.11.19"]
+[Round "5"]
+[White "Gasperoni, Claudio"]
+[Black "Vilone, Gennaro"]
+[Result "1-0"]
+[GameId "wKqlhvxT"]
+[UTCDate "2026.11.19"]
+[UTCTime "19:59:31"]
+[WhiteElo "1844"]
+[BlackElo "1499"]
+[WhiteRatingDiff "+48"]
+[BlackRatingDiff "-44"]
+[Variant "Standard"]
+[TimeControl "2700+15"]
+[ECO "D02"]
+[Opening "Queen's Gambit Declined: Baltic Defense, Pseudo-Slav"]
+[Termination "Normal"]
+
+1. d4 d5 2. Nf3 Bf5 3. c4 c6 4. Nc3 e6 5. Bf4 Bb4 6. e3 Ne7 7. Be2 Bxc3+ 8.
+bxc3 O-O 9. c5 Qa5 10. Qb3 b6 11. Bd6 Re8 12. O-O b5 13. a4 a6 14. Ne5 Nc8 15.
+Bxb8 Ne7 16. Bd6 Qd8 17. Bxe7 Qxe7 18. Nxc6 Qc7 19. Ne5 bxa4 20. Qxa4 f6 21.
+Nf3 Reb8 22. c4 Rb2 23. Rfe1 Bc2 24. Qa3 Qb7 25. cxd5 Rb3 26. Qa5 Qxd5 27. Nd2
+Rb2 28. Bf3 Rb5 29. Bxd5 Rxa5 30. Bxe6+ Kf8 31. Rxa5 1-0
+
+[Event "Autunneo2"]
+[Site "Online"]
+[Date "2026.11.19"]
+[Round "5"]
+[White "Nicolini, Savino"]
+[Black "Brites Pereira Lima, Catia Susana"]
+[Result "1-0"]
+[WhiteElo "1399"]
+[BlackElo "1483"]
+[TimeControl "2700+15"]
+[Annotator "Orologic V9.11.1 by Gabriele Battaglia (IZ4APU) & ClaudIA (Claude Opus 5.5, modalita' auto)"]
+[ECO "B50"]
+[Opening "Sicilian Defense"]
+[Variation "Delayed Alapin Variation"]
+[SubVariation "with d6"]
+
+1. e4 c5 2. Nf3 d6 3. c3 Qa5 4. Na3 Nf6 5. Nc4 Qd8 6. e5 dxe5 7. Ncxe5 e6 8.
+Bc4 Nc6 9. Nxc6 bxc6 10. O-O Bd7 11. Re1 Be7 12. Ne5 O-O 13. d4 cxd4 14. Qxd4
+Qc7 15. Bg5 Rfd8 16. Qh4 c5 17. Rad1 Rab8 18. Rd2 Bb5 19. Rxd8+ Qxd8 20. Bxb5
+Rxb5 21. b3 Qa5 22. Qc4 Rb6 23. a4 Rd6 24. h3 Qb6 25. b4 { Forse è buoona Rd5 }
+25... cxb4 26. Bxf6 Bxf6 27. Qc8+ Qd8 28. Qxd8+ Rxd8 29. Nc6 Bxc3 30. Rb1 Rd2
+31. Nxb4 Rd4 32. Nc6 Rxa4 33. Rb8# 1-0
+
+[Event "Autunneo2"]
+[Site "Online"]
+[Date "2026.11.19"]
+[Round "5"]
+[White "Tolaro, Filippa"]
+[Black "Di Folca, Augusto"]
+[Result "0-1"]
+[WhiteElo "1515"]
+[BlackElo "1399"]
+[TimeControl "2700+15"]
+
+0-1
+
+[Event "Autunneo2"]
+[Site "Online"]
+[Date "2026.11.19"]
+[Round "5"]
+[White "Mereu, Alessia"]
+[Black "Battaglia, Gabriele"]
+[Result "0-1"]
+[WhiteElo "1350"]
+[BlackElo "1505"]
+[Variant "Standard"]
+[TimeControl "2700+15"]
+[ECO "B00"]
+[Opening "Pirc Defense"]
+
+1. e4 d6 2. Bc4 Nf6 3. d3 g6 4. Nf3 Bg7 5. O-O O-O 6. b3 Nxe4 7. Nc3 Nxc3 8.
+Qd2 Ne2+ 9. Qxe2 Bxa1 10. Be3 Bg7 11. d4 Nc6 12. c3 Bg4 13. h3 Bxf3 14. Qxf3
+Qd7 15. Bd3 e5 16. d5 Ne7 17. c4 Rad8 18. Bxa7 b6 19. Re1 Ra8 0-1
+
+[Event "Autunneo2"]
+[Site "Online"]
+[Date "2026.11.19"]
+[Round "5"]
+[White "Davanzo, Luca"]
+[Black "Trapletti, Cosetta"]
+[Result "1-0"]
+[WhiteElo "1399"]
+[BlackElo "1497"]
+[TimeControl "2700+15"]
+[Annotator "Orologic V9.6.0 by Gabriele Battaglia (IZ4APU) & ClaudIA (Claude Opus 5.5, modalita' auto)"]
+[ECO "C55"]
+[Opening "Two knights defence (Modern bishop's opening)"]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. d3 d5 5. exd5 Nxd5 6. Bb5 Be7 7. O-O Bd7 8.
+c3 a6 9. Ba4 b5 10. Bc2 Be6 11. Re1 O-O 12. Nxe5 f6 13. Nxc6 Qd7 14. Nxe7+ Qxe7
+15. Nd2 Nf4 16. Nf1 Qf7 17. Bxf4 Rac8 18. Ng3 Bd7 19. Bb3 Be6 20. Bxe6 Qxe6 21.
+Rxe6 g5 22. Qd2 gxf4 23. Qxf4 Rcd8 24. d4 Kf7 25. Rae1 c6 26. Nf5 Rh8 27. Re7+
+Kf8 28. Qg3 Rg8 29. Qc7 Rg5 30. Rf7+ Kg8 31. Qxd8+ Kxf7 32. Qe8# 1-0
+
+[Event "Autunneo2"]
+[Site "Online"]
+[Date "2026.11.19"]
+[Round "5"]
+[White "Calzolari, Valeria"]
+[Black "Gori, Serena"]
+[Result "1-0"]
+[WhiteElo "1442"]
+[BlackElo "1189"]
+[TimeControl "2700+15"]
+
+1. d4 d5 2. Bf4 e6 3. e3 Be7 4. Bd3 Nf6 5. h3 Nbd7 6. Nf3 b6 7. c3 Bb7 8. O-O
+O-O 9. Nbd2 c6 10. Re1 Re8 11. Ne5 c5 12. Ndf3 cxd4 13. exd4 Rc8 14. Qc2 g6 15.
+Nxd7 Qxd7 16. Rac1 Bc6 17. Bh6 Bf8 18. Qd2 Bxh6 19. Qxh6 Qe7 20. Ne5 Qf8 21.
+Qg5 Bb7 22. Qxf6 Qg7 23. Qg5 f6 24. Qg3 fxe5 25. Rxe5 Rc7 26. Qg5 Rf7 27. Bb5
+Ref8 28. Rc2 Rf5 29. Qg3 Rxe5 30. dxe5 Bc8 31. Be2 Rf5 32. Bg4 Rxe5 33. c4 dxc4
+34. Rxc4 Re1+ 35. Kh2 Ra1 36. Rxc8+ Kf7 37. Rc7+ Kf8 38. Rxg7 Kxg7 39. Qe5+ Kf7
+40. Bxe6+ Ke7 41. Bg8+ Kd7 42. Qe6+ Kc7 43. a4 Rxa4 44. Bxh7 Rb4 45. Qe5+ Kb7
+46. Bxg6 a5 47. Be8 a4 48. Qe7+ Ka6 49. Qxb4 Kb7 50. Qb5 a3 51. bxa3 Kb8 52.
+Bd7 Kb7 53. a4 Ka7 54. Bc8 Kb8 55. Bd7 Kc7 56. Be8 Kb7 57. a5 Kb8 58. Qxb6+ Kc8
+59. Qc6+ Kd8 60. Qd7# 1-0
+
+[Event "Autunneo2"]
+[Site "Online"]
+[Date "2026.11.19"]
+[Round "5"]
+[White "Testori, Alessandra"]
+[Black "Ventura, Luigi"]
+[Result "1/2-1/2"]
+[WhiteElo "1345"]
+[BlackElo "1402"]
+[TimeControl "2700+15"]
+[Annotator "Orologic V8.46.7 by Gabriele Battaglia (IZ4APU) & ClaudIA (Claude Opus 5.5, modalita' auto)"]
+[ECO "D02"]
+[Opening "Queen's bishop game"]
+
+1. d4 d5 2. Bf4 Nf6 3. Nf3 e6 4. e3 Bd6 5. Nbd2 O-O 6. Bd3 Nc6 7. O-O b6 8. c3
+Bb7 9. Ne5 Re8 10. Re1 Rb8 11. h3 Ne4 12. Nxe4 dxe4 13. Bxe4 Ne7 14. Bxb7 Rxb7
+15. c4 c5 16. d5 exd5 17. cxd5 Rc7 18. Rc1 Rc8 19. b3 b5 20. a4 a6 21. axb5
+axb5 22. Rc3 b4 23. Rd3 Qc7 24. Qh5 g6 25. Qg5 f6 26. Qxf6 Rf8 27. Qg5 Rf5 28.
+Qg4 Bxe5 29. d6 Bxd6 30. Bxd6 Qd7 31. e4 h5 32. Qxg6+ Nxg6 33. exf5 Qxf5 34.
+Rde3 Rd8 35. Bc7 Rf8 36. Bd6 Qxf2+ 37. Kh2 Rf5 38. Re8+ Kf7 39. R1e2 Qf4+ 40.
+Bxf4 Rxf4 41. R2e6 c4 42. bxc4 Rxc4 43. g3 b3 44. Rb6 Rc3 45. Ree6 h4 46. Rxg6
+hxg3+ 47. Kg2 Ke7 48. Rb7+ Kf8 49. Rf6+ Ke8 50. h4 Rc2+ 51. Kxg3 b2 52. h5 b1=Q
+53. Rxb1 Ke7 54. Rbb6 Rc3+ 55. Kg4 Rc4+ 56. Kg5 Rc5+ 57. Kh4 Rc8 58. Rb7+ Ke8
+59. Rff7 Rd8 60. h6 Rd7 61. Rbxd7 1/2-1/2
+
+[Event "Autunneo2"]
+[Site "Online"]
+[Date "2026.11.19"]
+[Round "5"]
+[White "Riccardi, Piero"]
+[Black "Valleriani, Rita"]
+[Result "0-1"]
+[WhiteElo "1376"]
+[BlackElo "1438"]
+[TimeControl "2700+15"]
+[Annotator "Orologic V9.9.3 by Gabriele Battaglia (IZ4APU) & ClaudIA (Claude Opus 5.5, modalita' auto)"]
+[ECO "C41"]
+[Opening "Philidor Defense"]
+
+1. e4 e5 2. Nf3 d6 3. Bc4 Nf6 4. Nc3 Nc6 5. d3 Be7 6. O-O Bd7 7. h3 O-O 8. a3
+a6 9. Bg5 Na5 10. Rb1 b5 11. Ba2 Be6 12. Ra1 Rb8 13. Re1 Nc6 14. Qd2 b4 15.
+axb4 Nxb4 16. Bxe6 fxe6 17. Na4 Nc6 18. c3 Rb5 19. b4 a5 20. d4 Nxe4 21. Rxe4
+d5 22. Ree1 e4 23. Ne5 Nxe5 24. dxe5 axb4 25. cxb4 Bxg5 26. Qc3 d4 27. Qc4 Rxe5
+28. b5 Bh4 29. Rab1 Bxf2+ 30. Kh1 e3 31. Red1 e2 32. Rdc1 h6 33. Qxc7 Qxc7 34.
+Rxc7 e1=Q+ 35. Rxe1 Bxe1 36. b6 Bg3 37. b7 Re1# 0-1
+
+[Event "Autunneo2"]
+[Site "Online"]
+[Date "2026.11.19"]
+[Round "5"]
+[White "Cassano, Mariangela"]
+[Black "Paglia, Virginio"]
+[Result "0-1"]
+[WhiteElo "1390"]
+[BlackElo "1346"]
+[TimeControl "2700+15"]
+[Annotator "Orologic V9.0.0 by Gabriele Battaglia (IZ4APU) & ClaudIA (Claude Opus 5.5, modalita' auto)"]
+[ECO "C23"]
+[Opening "Bishop's opening"]
+
+1. e4 e5 2. Bc4 d6 3. Nf3 Nc6 4. O-O Nf6 5. h3 Nxe4 6. Bd3 d5 7. Bxe4 dxe4 8.
+Nxe5 Nxe5 9. Qh5 Bd6 10. d4 g6 11. Qe2 Nd7 12. Nd2 Nf6 13. f3 Qe7 14. fxe4 O-O
+15. d5 Bc5+ 16. Kh1 Nh5 17. g4 Ng3+ 18. Kg2 Nxe2 19. Re1 Nf4+ 20. Kh2 Qh4 21.
+Nf3 Qf2+ 22. Kh1 Qg2# 0-1
+
+[Event "Autunneo2"]
+[Site "Online"]
+[Date "2026.11.19"]
+[Round "5"]
+[White "Forte, Martina"]
+[Black "Rossi, Milena"]
+[Result "0-1"]
+[WhiteElo "1302"]
+[BlackElo "1399"]
+[TimeControl "2700+15"]
+[Annotator "Orologic V9.10.3 by Gabriele Battaglia (IZ4APU) & ClaudIA (Claude Opus 5.5, modalita' auto)"]
+[ECO "B02"]
+[Opening "Alekhine Defense"]
+[Variation "Maróczy Variation"]
+
+1. e4 Nf6 2. d3 e5 3. Nc3 Bc5 4. Nf3 d6 5. Be2 O-O 6. O-O Bd7 7. Bd2 Bg4 8. Nb5
+Nc6 9. c3 a6 10. Na3 b5 11. h3 Bh5 12. Bg5 h6 13. Bd2 Qd7 14. c4 bxc4 15. dxc4
+Rab8 16. Rb1 Nb4 17. Bxb4 Bxb4 18. Nc2 Ba5 19. b3 Rb6 { Mosse annullate: Rb4 }
+20. Ne3 c5 21. Qc2 d5 22. Rbd1 dxe4 23. Rxd7 Nxd7 24. Nd5 Rb7 25. Ne7+ Kh8 26.
+Qxe4 Rbb8 27. Bd3 g6 28. Nxe5 Nxe5 29. Qxe5+ Kh7 30. Nxg6 fxg6 31. f3 Rbe8 32.
+Qb2 Rd8 33. Bc2 Bc7 34. g4 Bxg4 35. hxg4 Rd2 36. Rc1 Rxf3 37. Qc3 Rxc3 38. Re1
+Rh2 39. Be4 Bf4 40. Bd5 Kg7 41. Re7+ Kf6 42. Re4 Rc1+ 43. Re1 Rxe1# 0-1
+
+[Event "Autunneo2"]
+[Site "Online"]
+[Date "2026.12.05"]
+[Round "6"]
+[White "Nicolini, Savino"]
+[Black "Gasperoni, Claudio"]
+[Result "0-1"]
+[WhiteElo "1399"]
+[BlackElo "1844"]
+[TimeControl "2700+15"]
+[Annotator "Orologic V9.13.10 by Gabriele Battaglia (IZ4APU) & ClaudIA (Claude Opus 5.5, modalita' auto)"]
+[ECO "C48"]
+[Opening "Four Knights Game"]
+[Variation "Spanish Variation"]
+
+1. e4 e5 2. Nf3 Nc6 3. Bb5 Nf6 4. Nc3 d6 5. O-O g6 6. Nxe5 dxe5 7. d3 Bg7 8.
+Be3 O-O 9. Bxc6 bxc6 10. Qd2 Qe7 11. Bh6 Rd8 12. Bxg7 Kxg7 13. Qe3 c5 14. Na4
+Nd7 15. b3 Bb7 16. f4 Qd6 17. Rf3 Qd4 18. Raf1 exf4 19. Qxd4+ cxd4 20. Rxf4 Rf8
+21. Nb2 Ne5 22. Nc4 Nxc4 23. bxc4 Rab8 24. Rb1 Bc6 0-1
+
+[Event "Autunneo2"]
+[Site "Online"]
+[Date "2026.12.05"]
+[Round "6"]
+[White "Di Folca, Augusto"]
+[Black "Di Bari, Vincenzo"]
+[Result "1-0"]
+[WhiteElo "1399"]
+[BlackElo "1372"]
+[TimeControl "2700+15"]
+[Annotator "Orologic V9.13.10 by Gabriele Battaglia (IZ4APU) & ClaudIA (Claude Opus 5.5, modalita' auto)"]
+[ECO "C33"]
+[Opening "King's Gambit Accepted"]
+[Variation "Villemson Gambit"]
+
+1. e4 e5 2. f4 exf4 3. d4 Nf6 4. Nc3 Be7 5. Bxf4 d6 6. Nf3 O-O 7. Ng5 Nbd7 8.
+Bd3 b6 9. e5 dxe5 10. dxe5 Bb7 11. exf6 Nxf6 12. Qe2 Qd4 13. Be5 Qh4+ 14. Qf2
+Qxg5 15. Bf4 Qh5 16. Be2 Qf5 17. Bd3 Qd7 18. O-O-O Bc5 19. Qh4 Rfe8 20. Bxh7+
+Nxh7 21. Rxd7 Bxg2 22. Rhd1 Nf6 23. R7d2 Re4 24. Nxe4 Nxe4 25. Rxg2 Nf6 26.
+Qxf6 1-0
+
+[Event "Autunneo2"]
+[Site "Online"]
+[Date "2026.12.05"]
+[Round "6"]
+[White "Tolaro, Filippa"]
+[Black "Calzolari, Valeria"]
+[Result "0-1"]
+[WhiteElo "1515"]
+[BlackElo "1442"]
+[TimeControl "2700+15"]
+[Annotator "Orologic V9.14.5 by Gabriele Battaglia (IZ4APU) & ClaudIA (Claude Fable 5.2, modalita' auto)"]
+[ECO "D02"]
+[Opening "Queen's Pawn Game"]
+[Variation "London System"]
+
+1. Nf3 d5 2. d4 Nf6 3. Bf4 Bf5 4. e3 e6 5. Bd3 Bxd3 6. Qxd3 Nbd7 7. Qd1 Ne4 8.
+a3 Ndf6 9. Bg5 Be7 10. Nbd2 Nxd2 11. Qxd2 h6 12. Bxf6 Bxf6 13. O-O O-O 14. b3
+c6 15. c4 dxc4 16. bxc4 Rb8 17. Rab1 b6 18. Ne5 Bxe5 19. f4 Bf6 20. Rf3 Qd6 21.
+c5 bxc5 22. Qc1 cxd4 23. g3 Qd5 24. Kf2 Qa2+ 25. Kg1 Rxb1 26. Rf2 Rxc1+ 27. Kg2
+Qxa3 28. Kf3 0-1
+
+[Event "Autunneo2"]
+[Site "Online"]
+[Date "2026.12.05"]
+[Round "6"]
+[White "Battaglia, Gabriele"]
+[Black "Paglia, Giulia"]
+[Result "1-0"]
+[WhiteElo "1505"]
+[BlackElo "1317"]
+[TimeControl "2700+15"]
+[Annotator "Orologic V9.13.9 by Gabriele Battaglia (IZ4APU) & ClaudIA (Claude Opus 5.5, modalita' auto)"]
+[ECO "A34"]
+[Opening "English Opening"]
+[Variation "Symmetrical Variation"]
+[SubVariation "Fianchetto Variation"]
+
+1. c4 c5 2. Nc3 Nf6 3. g3 d6 4. Bg2 Bd7 5. Bxb7 Bc6 6. Bxa8 Bxa8 7. Nf3 Nc6 8.
+O-O Qc7 9. b3 Nh5 10. Bb2 Ne5 11. Nxe5 dxe5 12. e4 e6 13. Qxh5 g6 14. Qg5 Be7
+15. Qe3 f5 16. d3 fxe4 17. dxe4 Bc6 18. Rad1 Qb8 19. Ne2 Qa8 20. f3 g5 21. Bxe5
+O-O 22. Bd6 Bf6 23. Bxf8 Qxf8 24. e5 Bg7 25. Qxg5 Qa8 26. Rd8+ Kf7 27. Rxa8
+Bxa8 28. Nf4 Bf8 29. Qh5+ Ke7 30. Qxh7+ Kd8 31. Nxe6+ Ke8 32. Nc7+ Kd8 33. Nxa8
+Kc8 34. Qc7# 1-0
+
+[Event "Autunneo2"]
+[Site "Online"]
+[Date "2026.12.05"]
+[Round "6"]
+[White "Brites Pereira Lima, Catia Susana"]
+[Black "Davanzo, Luca"]
+[Result "1-0"]
+[GameId "AKBYZrrm"]
+[UTCDate "2026.12.20"]
+[UTCTime "09:00:32"]
+[WhiteElo "1483"]
+[BlackElo "1399"]
+[WhiteRatingDiff "+2"]
+[BlackRatingDiff "-14"]
+[Variant "Standard"]
+[TimeControl "2700+15"]
+[ECO "D43"]
+[Opening "Semi-Slav Defense"]
+[Termination "Normal"]
+
+1. d4 d5 2. Nf3 Nf6 3. c4 e6 4. Nc3 c6 5. cxd5 cxd5 6. Bg5 Be7 7. e3 Nc6 8. Bb5
+O-O 9. Bxc6 bxc6 10. O-O Qc7 11. Bxf6 Bxf6 12. e4 dxe4 13. Nxe4 Qd8 14. Nxf6+
+Qxf6 15. Rc1 Bd7 16. Ne5 Qe7 17. Nxc6 Qd6 18. Ne5 f6 19. Nxd7 Qxd7 20. Qd2 Rfe8
+21. Rfd1 Rac8 22. Rxc8 Rxc8 23. h3 h6 24. d5 exd5 25. Qxd5+ Qxd5 26. Rxd5 Kh7
+27. Ra5 Rc7 28. Kf1 Re7 29. Rc5 Kg6 30. Rc1 Re6 31. b4 a6 32. Rb1 f5 33. a4 Re5
+34. b5 axb5 35. axb5 Kh5 36. b6 Re8 37. b7 g5 38. b8=Q Rxb8 39. Rxb8 g4 40. Rb5
+Kg5 41. hxg4 Kxg4 42. Ke2 h5 43. Ke3 Kg5 44. f4+ Kg4 45. Rb8 Kg3 46. Rg8+ Kh2
+47. Kf2 h4 48. Rg5 1-0
+
+[Event "Autunneo2"]
+[Site "Online"]
+[Date "2026.12.05"]
+[Round "6"]
+[White "Ventura, Luigi"]
+[Black "Pezzolato, Erica"]
+[Result "0-1"]
+[WhiteElo "1402"]
+[BlackElo "1616"]
+[TimeControl "2700+15"]
+[Annotator "Orologic V9.13.10 by Gabriele Battaglia (IZ4APU) & ClaudIA (Claude Opus 5.5, modalita' auto)"]
+[ECO "A48"]
+[Opening "London System"]
+
+1. d4 Nf6 2. Bf4 g6 3. Nf3 Bg7 4. e3 O-O 5. Bd3 d6 6. O-O Nbd7 7. Nbd2 Re8 8.
+Re1 e5 9. dxe5 Nxe5 10. e4 Bg4 11. h3 Nxf3+ 12. Nxf3 Bxf3 13. Qxf3 Nd7 14. Rab1
+Ne5 15. Qe3 Qd7 16. Qg3 Qe6 17. a3 Re7 18. b3 Rae8 19. Bc4 Nxc4 20. bxc4 b6 21.
+Rb4 Be5 22. Rd1 Bxf4 23. Qxf4 Qxe4 24. Qd2 Qb7 25. Qh6 Re1+ 26. Rxe1 Rxe1+ 27.
+Kh2 Re2 28. Kg3 Rxc2 29. c5 Rxc5 30. Rh4 Rh5 31. Rxh5 gxh5 32. Qxh5 Qe4 33. f3
+Qg6+ 34. Qg4 Qxg4+ 35. fxg4 c5 36. Kf3 d5 37. Ke3 b5 38. Kd3 a5 39. Kc3 Kg7 40.
+g3 Kg6 41. h4 h5 42. Kb2 hxg4 0-1
+
+[Event "Autunneo2"]
+[Site "Online"]
+[Date "2026.12.05"]
+[Round "6"]
+[White "Rivalta, Paolo"]
+[Black "Testori, Alessandra"]
+[Result "1-0"]
+[ECO "C50"]
+[Opening "Giuoco piano"]
+[Time "21:32:18"]
+[UTCTime "20:32:18"]
+[UTCDate "2026.12.10"]
+[WhiteElo "1495"]
+[BlackElo "1345"]
+[PlyCount "55"]
+[TimeControl "2700+10"]
+[WhiteTimeLeft "2380"]
+[BlackTimeLeft "669"]
+[Termination "Abandoned"]
+[Mode "TC"]
+[Annotator "Ericlock2.65"]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. Bb3 d6 5. O-O Nge7 6. c3 O-O 7. d4 exd4 8.
+cxd4 Nxd4 9. Nxd4 Bxd4 10. Qxd4 Nc6 11. Qc4 Re8 12. Re1 Ne5 13. Qc3 h6 14. f4
+Ng4 15. Nd2 Be6 16. h3 Nf6 17. Nf3 Bxb3 18. Qxb3 Nxe4 19. Qxb7 Ng3 20. Rxe8+
+Qxe8 21. Bd2 Ne2+ 22. Kf2 c6 23. Re1 g5 24. Rxe2 Qd8 25. fxg5 hxg5 26. Bxg5
+Qxg5 27. Nxg5 f6 28. Qf7+ 1-0
+
+[Event "Autunneo2"]
+[Site "Online"]
+[Date "2026.12.05"]
+[Round "6"]
+[White "Trapletti, Cosetta"]
+[Black "Mereu, Alessia"]
+[Result "0-1"]
+[WhiteElo "1497"]
+[BlackElo "1350"]
+[TimeControl "2700+15"]
+[Annotator "Orologic V9.14.5 by Gabriele Battaglia (IZ4APU) & ClaudIA (Claude Fable 5.2, modalita' auto)"]
+[ECO "D00"]
+[Opening "Queen's Pawn Game"]
+[Variation "Accelerated London System"]
+
+1. d4 d5 2. Bf4 e6 3. c3 Nf6 4. Nd2 Bd6 5. e3 O-O 6. Ngf3 Nc6 7. Be2 a6 8. h3
+b5 9. a3 Ne4 10. O-O Nxd2 11. Qxd2 Re8 12. Bd3 g6 13. Qc2 Bb7 14. Bg5 Qd7 15.
+Bf6 Ne7 16. Rfe1 Nf5 17. e4 Ne7 18. e5 Nf5 19. exd6 Qxd6 20. Ne5 Rac8 21. Re2
+Qb6 22. Qd2 c5 23. Bxf5 exf5 24. Qh6 Qxf6 25. b3 cxd4 26. cxd4 a5 27. Rc1 Qd6
+28. h4 Qxa3 29. Rc7 Rxc7 30. h5 Qxb3 31. hxg6 fxg6 32. Qd2 Qb1+ 33. Re1 Qb3 34.
+Qxa5 Rc2 35. Qb6 Qb2 36. Qxb7 Rf8 37. Nd7 Qxd4 38. Nxf8 Qxf2+ 39. Kh2 Qxg2# 0-1
+
+[Event "Autunneo2"]
+[Site "Online"]
+[Date "2026.12.05"]
+[Round "6"]
+[White "Gori, Serena"]
+[Black "Ionata, Lorenzo"]
+[Result "0-1"]
+[WhiteElo "1189"]
+[BlackElo "1492"]
+[TimeControl "2700+15"]
+[Annotator "Orologic V9.14.4 by Gabriele Battaglia (IZ4APU) & ClaudIA (Claude Fable 5.2, modalita' auto)"]
+[ECO "D00"]
+[Opening "Queen's Pawn Game"]
+[Variation "Mason Attack"]
+
+1. f4 d5 2. d4 e6 3. e3 c5 4. c3 Nc6 5. Nf3 Nf6 6. Bd3 Be7 7. O-O O-O 8. Bd2
+Qb6 9. Be1 Qxb2 10. Nbd2 Qxc3 11. Bc2 Qxe3+ 12. Rf2 Ng4 13. Nb3 Nxf2 14. Bxf2
+Qxf4 15. Nxc5 b6 16. Nd3 Qf6 17. Qd2 Nxd4 18. Bxd4 Qg6 19. Re1 f5 20. Nde5 Qe8
+21. Qd3 Bb4 22. Rf1 Bc5 23. Bb3 Bxd4+ 24. Qxd4 Ba6 25. Re1 Bc4 26. h3
+{ Mosse annullate: a3 } 26... Bxb3 27. axb3 Qb5 28. Rb1 Qc5 29. Rd1 Qxd4+ 30.
+Rxd4 Rac8 31. Rd1 a5 32. Nd7 Rfd8 33. Nxb6 Rc2 34. Nd2 Rb8 35. Nd7 Rb4 36. Nc5
+e5 37. Ne6 a4 38. bxa4 Rxa4 39. Ng5 e4 40. Nf1 Raa2 41. Nd2 e3 42. Ngf3 exd2
+43. Nxd2 Rxd2 44. Rxd2 Rxd2 45. Kh2 Rd1 46. Kg3 Rf1 47. Kh4 d4 48. Kg5 d3 49.
+g4 Rg1 50. Kxf5 d2 51. h4 d1=Q 52. h5 Qxg4+ 53. Ke5 Qxh5+ 54. Ke6 Rd1 55. Ke7
+Qf7# 0-1
+
+[Event "Autunneo2"]
+[Site "Online"]
+[Date "2026.12.05"]
+[Round "6"]
+[White "Valleriani, Rita"]
+[Black "Paglia, Virginio"]
+[Result "1-0"]
+[WhiteElo "1438"]
+[BlackElo "1346"]
+[TimeControl "2700+15"]
+
+1. e4 c5 2. Nf3 Nf6 3. Nc3 g6 4. Bb5 Bg7 5. Bc4 O-O 6. b3 Nc6 7. Ba3 Qb6 8. O-O
+d6 9. Nd5 Qd8 10. Bb2 Nxe4 11. Bxg7 Kxg7 12. Qe1 Nf6 13. Nxf6 Kxf6 14. d3 Kg7
+15. Qc3+ e5 16. Rae1 Re8 17. Re4 Re6 18. d4 Rf6 19. dxe5 Bf5 20. exf6+ Kh6 21.
+Rh4# 1-0
+
+[Event "Autunneo2"]
+[Site "Online"]
+[Date "2026.12.05"]
+[Round "6"]
+[White "Patalano, Mario"]
+[Black "Cassano, Mariangela"]
+[Result "1-0"]
+[WhiteElo "1399"]
+[BlackElo "1390"]
+[TimeControl "2700+15"]
+[Annotator "Orologic V9.13.10 by Gabriele Battaglia (IZ4APU) & ClaudIA (Claude Opus 5.5, modalita' auto)"]
+[ECO "C34"]
+[Opening "King's Gambit Accepted"]
+[Variation "Fischer Defense"]
+
+1. e4 e5 2. f4 exf4 3. Nf3 d6 4. d4 Be7 5. Bxf4 c6 6. Nc3 d5 7. exd5 cxd5 8.
+Bb5+ Bd7 9. Nxd5 Nf6 10. Bxd7+ Nbxd7 11. Nc7+ Qxc7 12. Bxc7 Rc8 13. Bg3 O-O 14.
+O-O h6 15. Qd3 Rc6 16. Rae1 Re8 17. Ne5 Rd6 18. Nxd7 Rxd7 19. Qc4 a6 20. c3 Bd6
+21. Rxe8+ Nxe8 22. Qc8 Re7 23. Bxd6 Re6 24. d5 Rf6 25. Qxe8+ Kh7 26. Rxf6 gxf6
+27. Qxf7+ Kh8 28. Bf8 b5 29. Qg7# 1-0
+
+[Event "Autunneo2"]
+[Site "Online"]
+[Date "2026.12.05"]
+[Round "6"]
+[White "Rossi, Milena"]
+[Black "Riccardi, Piero"]
+[Result "1-0"]
+[WhiteElo "1399"]
+[BlackElo "1376"]
+[TimeControl "2700+15"]
+[Annotator "Orologic V9.13.9 by Gabriele Battaglia (IZ4APU) & ClaudIA (Claude Opus 5.5, modalita' auto)"]
+[ECO "D02"]
+[Opening "Queen's Pawn Game"]
+[Variation "London System"]
+[SubVariation "with e6"]
+
+1-0

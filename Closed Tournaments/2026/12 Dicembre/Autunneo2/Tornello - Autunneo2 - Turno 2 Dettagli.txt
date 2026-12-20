@@ -1,0 +1,22 @@
+﻿Torneo: Autunneo2
+Sito: Online, Data Inizio Torneo: Martedì 15 settembre 2026
+Dettaglio del turno 2 concluso
+	Periodo del Turno: Giovedì 1 ottobre 2026 - Venerdì 16 ottobre 2026
+	Sc | ID  | Bianco                       [Elo] (Pt) - Nero                         [Elo] (Pt) | Risultato
+	1  | 14  | Luigi Ventura            [1402.0] (1   ) - Claudio Gasperoni        [1844.0] (2   ) | 0-1
+	2  | 21  | Erica Pezzolato          [1616.0] (0.5 ) - Filippa Tolaro           [1515.0] (1   ) | 1/2-1/2
+	3  | 15  | Gabriele Battaglia       [1505.0] (1   ) - Luca Davanzo             [1399.0] (2   ) | 0-1
+	4  | 16  | Savino Nicolini          [1399.0] (1.5 ) - Gennaro Vilone           [1499.0] (1.5 ) | 1/2-1/2
+	5  | 22  | Cosetta Trapletti        [1497.0] (1   ) - Mariangela Cassano       [1390.0] (0   ) | 1-0
+	6  | 17  | Piero Riccardi           [1376.0] (1   ) - Catia Susana Brites Pereira Lima [1483.0] (2   ) | 0-1
+	7  | 23  | Virginio Paglia          [1346.0] (0   ) - Paolo Rivalta            [1495.0] (1   ) | 0-1
+	8  | 19  | Lorenzo Ionata           [1492.0] (1.5 ) - Alessandra Testori       [1345.0] (1   ) | 1-0
+	9  | 18  | Vincenzo Di Bari         [1372.0] (2   ) - Rita Valleriani          [1438.0] (1   ) | 1-0
+	10 | 24  | Valeria Calzolari        [1442.0] (1   ) - Giulia Paglia            [1317.0] (0   ) | 1-0
+	11 | 20  | Mario Patalano           [1399.0] (0.5 ) - Alessia Mereu            [1350.0] (1.5 ) | 0-1
+	12 | 25  | Augusto Di Folca         [1399.0] (1   ) - Martina Forte            [1302.0] (0   ) | 1-0
+	13 | 26  | Serena Gori              [1189.0] (1   ) - Milena Rossi             [1399.0] (0   ) | 1-0
+
+
+Tornello (10.13.44, 2026.10.01 by Gabriele Battaglia (IZ4APU) & ClaudIA (Claude Opus 5.5, UltraCode)
+	using BBP Pairings (v6.0.0), a Swiss-system chess tournament engine created by Bierema Boyz Programming.)

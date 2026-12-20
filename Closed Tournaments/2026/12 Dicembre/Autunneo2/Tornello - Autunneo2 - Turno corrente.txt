@@ -1,0 +1,23 @@
+﻿Nome Torneo: Autunneo2 - Turno: 6
+ Periodo Turno: Sabato 5 dicembre 2026 - Domenica 20 dicembre 2026
+ Mancano 0 giorni e 0 ore al termine del periodo utile per questo turno.
+
+  Partite già giocate o con risultato convalidato (12):
+  IDG:66 Savino Nicolini (1399) - Claudio Gasperoni (1844)  0-1
+  IDG:67 Augusto Di Folca (1399) - Vincenzo Di Bari (1372)  1-0
+  IDG:68 Filippa Tolaro (1515) - Valeria Calzolari (1442)  0-1
+  IDG:69 Gabriele Battaglia (1505) - Giulia Paglia (1317)  1-0
+  IDG:70 Catia Susana Brites Pereira Lima (1483) - Luca Davanzo (1399)  1-0
+  IDG:71 Luigi Ventura (1402) - Erica Pezzolato (1616)  0-1
+  IDG:72 Paolo Rivalta (1495) - Alessandra Testori (1345)  1-0
+  IDG:73 Cosetta Trapletti (1497) - Alessia Mereu (1350)  0-1
+  IDG:74 Serena Gori (1189) - Lorenzo Ionata (1492)  0-1
+  IDG:75 Rita Valleriani (1438) - Virginio Paglia (1346)  1-0
+  IDG:76 Mario Patalano (1399) - Mariangela Cassano (1390)  1-0
+  IDG:77 Milena Rossi (1399) - Piero Riccardi (1376)  1-0
+
+ Martina Forte (1302) ha il BYE
+
+
+Tornello (10.19.69, 2026.12.15 by Gabriele Battaglia (IZ4APU) & ClaudIA (Claude Opus 5.5, UltraCode)
+	using BBP Pairings (v6.0.0), a Swiss-system chess tournament engine created by Bierema Boyz Programming.)

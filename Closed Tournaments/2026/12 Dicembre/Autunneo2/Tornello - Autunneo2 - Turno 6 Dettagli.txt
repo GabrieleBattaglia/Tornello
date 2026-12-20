@@ -1,0 +1,22 @@
+﻿Torneo: Autunneo2
+Sito: Online, Data Inizio Torneo: Martedì 15 settembre 2026
+Dettaglio del turno 6 concluso
+	Periodo del Turno: Sabato 5 dicembre 2026 - Domenica 20 dicembre 2026
+	Sc | ID  | Bianco                       [Elo] (Pt) - Nero                         [Elo] (Pt) | Risultato
+	1  | 66  | Savino Nicolini          [1399] (4.5 ) - Claudio Gasperoni        [1844] (6   ) | 0-1
+	2  | 67  | Augusto Di Folca         [1399] (5   ) - Vincenzo Di Bari         [1372] (3.5 ) | 1-0
+	3  | 68  | Filippa Tolaro           [1515] (3   ) - Valeria Calzolari        [1442] (4   ) | 0-1
+	4  | 69  | Gabriele Battaglia       [1505] (4   ) - Giulia Paglia            [1317] (3   ) | 1-0
+	5  | 70  | Catia Susana Brites Pereira Lima [1483] (4   ) - Luca Davanzo             [1399] (3   ) | 1-0
+	6  | 71  | Luigi Ventura            [1402] (2.5 ) - Erica Pezzolato          [1616] (3.5 ) | 0-1
+	7  | 72  | Paolo Rivalta            [1495] (3.5 ) - Alessandra Testori       [1345] (2.5 ) | 1-0
+	8  | 73  | Cosetta Trapletti        [1497] (2   ) - Alessia Mereu            [1350] (3   ) | 0-1
+	9  | 74  | Serena Gori              [1189] (2   ) - Lorenzo Ionata           [1492] (3   ) | 0-1
+	10 | 75  | Rita Valleriani          [1438] (3   ) - Virginio Paglia          [1346] (2   ) | 1-0
+	11 | 76  | Mario Patalano           [1399] (2.5 ) - Mariangela Cassano       [1390] (1   ) | 1-0
+	12 | 77  | Milena Rossi             [1399] (2   ) - Piero Riccardi           [1376] (1   ) | 1-0
+	bye| 78  | Martina Forte            [1302] (0.5 ) - BYE                             | BYE
+
+
+Tornello (10.19.69, 2026.12.15 by Gabriele Battaglia (IZ4APU) & ClaudIA (Claude Opus 5.5, UltraCode)
+	using BBP Pairings (v6.0.0), a Swiss-system chess tournament engine created by Bierema Boyz Programming.)

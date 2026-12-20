@@ -5,12 +5,12 @@
    "id": "GASCL001",
    "first_name": "Claudio",
    "last_name": "Gasperoni",
-   "current_elo": 1837,
+   "current_elo": 1848,
    "registration_date": "2025-05-01",
    "birth_date": "1975-01-01",
-   "games_played": 24,
+   "games_played": 30,
    "medals": {
-    "gold": 3,
+    "gold": 4,
     "silver": 0,
     "bronze": 0,
     "wood": 0
@@ -47,6 +47,17 @@
      "total_players": 31,
      "date_started": "2026-03-21",
      "date_completed": "2026-06-30"
+    },
+    {
+     "tournament_name": "Autunneo2",
+     "tournament_id": "AUTUNNEO2",
+     "rank": 1,
+     "total_players": 26,
+     "date_started": "2026-09-15",
+     "date_completed": "2026-12-21",
+     "elo_field": "current_elo",
+     "elo_before": 1837,
+     "elo_after": 1848
     }
    ],
    "fide_title": "1N",
@@ -264,10 +275,10 @@
    "id": "TRACO001",
    "first_name": "Cosetta",
    "last_name": "Trapletti",
-   "current_elo": 1497,
+   "current_elo": 1458,
    "registration_date": "2025-05-01",
    "birth_date": "1968-01-01",
-   "games_played": 17,
+   "games_played": 23,
    "medals": {
     "gold": 0,
     "silver": 0,
@@ -298,6 +309,17 @@
      "total_players": 31,
      "date_started": "2026-03-21",
      "date_completed": "2026-06-30"
+    },
+    {
+     "tournament_name": "Autunneo2",
+     "tournament_id": "AUTUNNEO2",
+     "rank": 22,
+     "total_players": 26,
+     "date_started": "2026-09-15",
+     "date_completed": "2026-12-21",
+     "elo_field": "current_elo",
+     "elo_before": 1497,
+     "elo_after": 1458
     }
    ],
    "fide_title": "3N",
@@ -326,10 +348,10 @@
    "id": "TOLFI001",
    "first_name": "Filippa",
    "last_name": "Tolaro",
-   "current_elo": 1515,
+   "current_elo": 1491,
    "registration_date": "2025-05-01",
    "birth_date": "1966-01-01",
-   "games_played": 11,
+   "games_played": 17,
    "medals": {
     "gold": 0,
     "silver": 0,
@@ -360,6 +382,17 @@
      "total_players": 31,
      "date_started": "2026-03-21",
      "date_completed": "2026-06-30"
+    },
+    {
+     "tournament_name": "Autunneo2",
+     "tournament_id": "AUTUNNEO2",
+     "rank": 12,
+     "total_players": 26,
+     "date_started": "2026-09-15",
+     "date_completed": "2026-12-21",
+     "elo_field": "current_elo",
+     "elo_before": 1515,
+     "elo_after": 1491
     }
    ],
    "fide_title": "3N",
@@ -441,10 +474,10 @@
    "id": "BATGA001",
    "first_name": "Gabriele",
    "last_name": "Battaglia",
-   "current_elo": 1505,
+   "current_elo": 1508,
    "registration_date": "2025-05-01",
    "birth_date": "1974-09-13",
-   "games_played": 29,
+   "games_played": 35,
    "medals": {
     "gold": 0,
     "silver": 1,
@@ -483,6 +516,17 @@
      "total_players": 31,
      "date_started": "2026-03-21",
      "date_completed": "2026-06-30"
+    },
+    {
+     "tournament_name": "Autunneo2",
+     "tournament_id": "AUTUNNEO2",
+     "rank": 5,
+     "total_players": 26,
+     "date_started": "2026-09-15",
+     "date_completed": "2026-12-21",
+     "elo_field": "current_elo",
+     "elo_before": 1505,
+     "elo_after": 1508
     }
    ],
    "fide_title": "3N",
@@ -610,10 +654,10 @@
    "id": "IONLO001",
    "first_name": "Lorenzo",
    "last_name": "Ionata",
-   "current_elo": 1492,
+   "current_elo": 1487,
    "registration_date": "2025-05-01",
    "birth_date": "1978-01-01",
-   "games_played": 28,
+   "games_played": 33,
    "medals": {
     "gold": 1,
     "silver": 0,
@@ -660,6 +704,17 @@
      "total_players": 31,
      "date_started": "2026-03-21",
      "date_completed": "2026-06-30"
+    },
+    {
+     "tournament_name": "Autunneo2",
+     "tournament_id": "AUTUNNEO2",
+     "rank": 15,
+     "total_players": 26,
+     "date_started": "2026-09-15",
+     "date_completed": "2026-12-21",
+     "elo_field": "current_elo",
+     "elo_before": 1492,
+     "elo_after": 1487
     }
    ],
    "fide_title": "NC",
@@ -731,10 +786,10 @@
    "id": "CALVA001",
    "first_name": "Valeria",
    "last_name": "Calzolari",
-   "current_elo": 1442,
+   "current_elo": 1456,
    "registration_date": "2025-05-01",
    "birth_date": "1966-01-01",
-   "games_played": 22,
+   "games_played": 28,
    "medals": {
     "gold": 0,
     "silver": 0,
@@ -773,6 +828,17 @@
      "total_players": 31,
      "date_started": "2026-03-21",
      "date_completed": "2026-06-30"
+    },
+    {
+     "tournament_name": "Autunneo2",
+     "tournament_id": "AUTUNNEO2",
+     "rank": 6,
+     "total_players": 26,
+     "date_started": "2026-09-15",
+     "date_completed": "2026-12-21",
+     "elo_field": "current_elo",
+     "elo_before": 1442,
+     "elo_after": 1456
     }
    ],
    "fide_title": "NC",
@@ -801,10 +867,10 @@
    "id": "CASMA001",
    "first_name": "Mariangela",
    "last_name": "Cassano",
-   "current_elo": 1390,
+   "current_elo": 1344,
    "registration_date": "2025-05-01",
    "birth_date": "1958-01-01",
-   "games_played": 5,
+   "games_played": 10,
    "medals": {
     "gold": 0,
     "silver": 0,
@@ -819,6 +885,17 @@
      "total_players": 28,
      "date_started": "2025-05-04",
      "date_completed": "2025-06-15"
+    },
+    {
+     "tournament_name": "Autunneo2",
+     "tournament_id": "AUTUNNEO2",
+     "rank": 25,
+     "total_players": 26,
+     "date_started": "2026-09-15",
+     "date_completed": "2026-12-21",
+     "elo_field": "current_elo",
+     "elo_before": 1390,
+     "elo_after": 1344
     }
    ],
    "fide_title": "NC",
@@ -899,10 +976,10 @@
    "id": "FORMA001",
    "first_name": "Martina",
    "last_name": "Forte",
-   "current_elo": 1302,
+   "current_elo": 1239,
    "registration_date": "2025-05-01",
    "birth_date": "1992-01-01",
-   "games_played": 20,
+   "games_played": 24,
    "medals": {
     "gold": 0,
     "silver": 0,
@@ -941,6 +1018,17 @@
      "total_players": 31,
      "date_started": "2026-03-21",
      "date_completed": "2026-06-30"
+    },
+    {
+     "tournament_name": "Autunneo2",
+     "tournament_id": "AUTUNNEO2",
+     "rank": 26,
+     "total_players": 26,
+     "date_started": "2026-09-15",
+     "date_completed": "2026-12-21",
+     "elo_field": "current_elo",
+     "elo_before": 1302,
+     "elo_after": 1239
     }
    ],
    "fide_title": "NC",
@@ -966,10 +1054,10 @@
    "id": "GORSE001",
    "first_name": "Serena",
    "last_name": "Gori",
-   "current_elo": 1189,
+   "current_elo": 1221,
    "registration_date": "2025-05-01",
    "birth_date": "1948-01-01",
-   "games_played": 26,
+   "games_played": 32,
    "medals": {
     "gold": 0,
     "silver": 0,
@@ -1016,6 +1104,17 @@
      "total_players": 31,
      "date_started": "2026-03-21",
      "date_completed": "2026-06-30"
+    },
+    {
+     "tournament_name": "Autunneo2",
+     "tournament_id": "AUTUNNEO2",
+     "rank": 20,
+     "total_players": 26,
+     "date_started": "2026-09-15",
+     "date_completed": "2026-12-21",
+     "elo_field": "current_elo",
+     "elo_before": 1189,
+     "elo_after": 1221
     }
    ],
    "fide_title": "NC",
@@ -1043,10 +1142,10 @@
    "id": "MERAL001",
    "first_name": "Alessia",
    "last_name": "Mereu",
-   "current_elo": 1350,
+   "current_elo": 1381,
    "registration_date": "2025-05-01",
    "birth_date": "1998-01-01",
-   "games_played": 22,
+   "games_played": 28,
    "medals": {
     "gold": 0,
     "silver": 0,
@@ -1085,6 +1184,17 @@
      "total_players": 31,
      "date_started": "2026-03-21",
      "date_completed": "2026-06-30"
+    },
+    {
+     "tournament_name": "Autunneo2",
+     "tournament_id": "AUTUNNEO2",
+     "rank": 13,
+     "total_players": 26,
+     "date_started": "2026-09-15",
+     "date_completed": "2026-12-21",
+     "elo_field": "current_elo",
+     "elo_before": 1350,
+     "elo_after": 1381
     }
    ],
    "fide_title": "NC",
@@ -1113,10 +1223,10 @@
    "id": "PAGGI001",
    "first_name": "Giulia",
    "last_name": "Paglia",
-   "current_elo": 1317,
+   "current_elo": 1321,
    "registration_date": "2025-05-01",
    "birth_date": "2018-01-01",
-   "games_played": 16,
+   "games_played": 21,
    "medals": {
     "gold": 0,
     "silver": 0,
@@ -1147,6 +1257,17 @@
      "total_players": 31,
      "date_started": "2026-03-21",
      "date_completed": "2026-06-30"
+    },
+    {
+     "tournament_name": "Autunneo2",
+     "tournament_id": "AUTUNNEO2",
+     "rank": 14,
+     "total_players": 26,
+     "date_started": "2026-09-15",
+     "date_completed": "2026-12-21",
+     "elo_field": "current_elo",
+     "elo_before": 1317,
+     "elo_after": 1321
     }
    ],
    "fide_title": "NC",
@@ -1174,10 +1295,10 @@
    "id": "PAGVI001",
    "first_name": "Virginio",
    "last_name": "Paglia",
-   "current_elo": 1346,
+   "current_elo": 1330,
    "registration_date": "2025-05-01",
    "birth_date": "1981-01-01",
-   "games_played": 21,
+   "games_played": 27,
    "medals": {
     "gold": 0,
     "silver": 0,
@@ -1216,6 +1337,17 @@
      "total_players": 31,
      "date_started": "2026-03-21",
      "date_completed": "2026-06-30"
+    },
+    {
+     "tournament_name": "Autunneo2",
+     "tournament_id": "AUTUNNEO2",
+     "rank": 21,
+     "total_players": 26,
+     "date_started": "2026-09-15",
+     "date_completed": "2026-12-21",
+     "elo_field": "current_elo",
+     "elo_before": 1346,
+     "elo_after": 1330
     }
    ],
    "fide_title": "NC",
@@ -1297,10 +1429,10 @@
    "id": "TESAL001",
    "first_name": "Alessandra",
    "last_name": "Testori",
-   "current_elo": 1345,
+   "current_elo": 1360,
    "registration_date": "2025-05-01",
    "birth_date": "1950-01-01",
-   "games_played": 20,
+   "games_played": 26,
    "medals": {
     "gold": 0,
     "silver": 0,
@@ -1339,6 +1471,17 @@
      "total_players": 31,
      "date_started": "2026-03-21",
      "date_completed": "2026-06-30"
+    },
+    {
+     "tournament_name": "Autunneo2",
+     "tournament_id": "AUTUNNEO2",
+     "rank": 18,
+     "total_players": 26,
+     "date_started": "2026-09-15",
+     "date_completed": "2026-12-21",
+     "elo_field": "current_elo",
+     "elo_before": 1345,
+     "elo_after": 1360
     }
    ],
    "fide_title": "NC",
@@ -1366,10 +1509,10 @@
    "id": "VALRI001",
    "first_name": "Rita",
    "last_name": "Valleriani",
-   "current_elo": 1438,
+   "current_elo": 1410,
    "registration_date": "2025-05-01",
    "birth_date": "1986-01-01",
-   "games_played": 21,
+   "games_played": 27,
    "medals": {
     "gold": 0,
     "silver": 0,
@@ -1408,6 +1551,17 @@
      "total_players": 31,
      "date_started": "2026-03-21",
      "date_completed": "2026-06-30"
+    },
+    {
+     "tournament_name": "Autunneo2",
+     "tournament_id": "AUTUNNEO2",
+     "rank": 16,
+     "total_players": 26,
+     "date_started": "2026-09-15",
+     "date_completed": "2026-12-21",
+     "elo_field": "current_elo",
+     "elo_before": 1438,
+     "elo_after": 1410
     }
    ],
    "fide_title": "NC",
@@ -1489,10 +1643,10 @@
    "id": "VENLU001",
    "first_name": "Luigi",
    "last_name": "Ventura",
-   "current_elo": 1402,
+   "current_elo": 1405,
    "registration_date": "2025-05-02",
    "birth_date": "1974-01-01",
-   "games_played": 21,
+   "games_played": 27,
    "medals": {
     "gold": 0,
     "silver": 0,
@@ -1531,6 +1685,17 @@
      "total_players": 31,
      "date_started": "2026-03-21",
      "date_completed": "2026-06-30"
+    },
+    {
+     "tournament_name": "Autunneo2",
+     "tournament_id": "AUTUNNEO2",
+     "rank": 17,
+     "total_players": 26,
+     "date_started": "2026-09-15",
+     "date_completed": "2026-12-21",
+     "elo_field": "current_elo",
+     "elo_before": 1402,
+     "elo_after": 1405
     }
    ],
    "fide_title": "NC",
@@ -1557,15 +1722,15 @@
    "id": "BRICA001",
    "first_name": "Catia Susana",
    "last_name": "Brites Pereira Lima",
-   "current_elo": 1483,
+   "current_elo": 1510,
    "registration_date": "2025-05-02",
    "birth_date": "1978-01-01",
-   "games_played": 26,
+   "games_played": 32,
    "medals": {
     "gold": 0,
     "silver": 1,
     "bronze": 0,
-    "wood": 0
+    "wood": 1
    },
    "tournaments_played": [
     {
@@ -1599,6 +1764,17 @@
      "total_players": 31,
      "date_started": "2026-03-21",
      "date_completed": "2026-06-30"
+    },
+    {
+     "tournament_name": "Autunneo2",
+     "tournament_id": "AUTUNNEO2",
+     "rank": 4,
+     "total_players": 26,
+     "date_started": "2026-09-15",
+     "date_completed": "2026-12-21",
+     "elo_field": "current_elo",
+     "elo_before": 1483,
+     "elo_after": 1510
     }
    ],
    "fide_title": "NC",
@@ -1627,10 +1803,10 @@
    "id": "DIBVI001",
    "first_name": "Vincenzo",
    "last_name": "Di Bari",
-   "current_elo": 1372,
+   "current_elo": 1389,
    "registration_date": "2025-05-02",
    "birth_date": "1986-01-01",
-   "games_played": 21,
+   "games_played": 26,
    "medals": {
     "gold": 0,
     "silver": 0,
@@ -1669,6 +1845,17 @@
      "total_players": 31,
      "date_started": "2026-03-21",
      "date_completed": "2026-06-30"
+    },
+    {
+     "tournament_name": "Autunneo2",
+     "tournament_id": "AUTUNNEO2",
+     "rank": 7,
+     "total_players": 26,
+     "date_started": "2026-09-15",
+     "date_completed": "2026-12-21",
+     "elo_field": "current_elo",
+     "elo_before": 1372,
+     "elo_after": 1389
     }
    ],
    "fide_title": "NC",
@@ -1985,10 +2172,10 @@
    "id": "PEZER001",
    "first_name": "Erica",
    "last_name": "Pezzolato",
-   "current_elo": 1603,
+   "current_elo": 1598,
    "registration_date": "2025-07-21",
    "birth_date": "1983-01-01",
-   "games_played": 6,
+   "games_played": 11,
    "medals": {
     "gold": 0,
     "silver": 0,
@@ -2003,6 +2190,17 @@
      "total_players": 17,
      "date_started": "2025-07-21",
      "date_completed": "2025-07-27"
+    },
+    {
+     "tournament_name": "Autunneo2",
+     "tournament_id": "AUTUNNEO2",
+     "rank": 9,
+     "total_players": 26,
+     "date_started": "2026-09-15",
+     "date_completed": "2026-12-21",
+     "elo_field": "current_elo",
+     "elo_before": 1603,
+     "elo_after": 1598
     }
    ],
    "fide_title": "",
@@ -2084,10 +2282,10 @@
    "id": "VILGE001",
    "first_name": "Gennaro",
    "last_name": "Vilone",
-   "current_elo": 1499,
+   "current_elo": 1521,
    "registration_date": "2025-07-21",
    "birth_date": "1965-01-01",
-   "games_played": 7,
+   "games_played": 12,
    "medals": {
     "gold": 0,
     "silver": 0,
@@ -2102,6 +2300,17 @@
      "total_players": 17,
      "date_started": "2025-07-21",
      "date_completed": "2025-07-27"
+    },
+    {
+     "tournament_name": "Autunneo2",
+     "tournament_id": "AUTUNNEO2",
+     "rank": "RIT",
+     "total_players": 26,
+     "date_started": "2026-09-15",
+     "date_completed": "2026-12-21",
+     "elo_field": "current_elo",
+     "elo_before": 1499,
+     "elo_after": 1521
     }
    ],
    "fide_title": "",
@@ -2382,10 +2591,10 @@
    "id": "RICPI001",
    "first_name": "Piero",
    "last_name": "Riccardi",
-   "current_elo": 1376,
+   "current_elo": 1318,
    "registration_date": "2026-03-17",
    "birth_date": null,
-   "games_played": 7,
+   "games_played": 13,
    "medals": {
     "gold": 0,
     "silver": 0,
@@ -2400,6 +2609,17 @@
      "total_players": 31,
      "date_started": "2026-03-21",
      "date_completed": "2026-06-30"
+    },
+    {
+     "tournament_name": "Autunneo2",
+     "tournament_id": "AUTUNNEO2",
+     "rank": 24,
+     "total_players": 26,
+     "date_started": "2026-09-15",
+     "date_completed": "2026-12-21",
+     "elo_field": "current_elo",
+     "elo_before": 1376,
+     "elo_after": 1318
     }
    ],
    "fide_title": "NC",
@@ -2515,10 +2735,10 @@
    "id": "RIVPA001",
    "first_name": "Paolo",
    "last_name": "Rivalta",
-   "current_elo": 1495,
+   "current_elo": 1481,
    "registration_date": "2026-03-17",
    "birth_date": "1969-01-01",
-   "games_played": 7,
+   "games_played": 12,
    "medals": {
     "gold": 0,
     "silver": 0,
@@ -2533,6 +2753,17 @@
      "total_players": 31,
      "date_started": "2026-03-21",
      "date_completed": "2026-06-30"
+    },
+    {
+     "tournament_name": "Autunneo2",
+     "tournament_id": "AUTUNNEO2",
+     "rank": 8,
+     "total_players": 26,
+     "date_started": "2026-09-15",
+     "date_completed": "2026-12-21",
+     "elo_field": "current_elo",
+     "elo_before": 1495,
+     "elo_after": 1481
     }
    ],
    "fide_title": "",
@@ -2650,7 +2881,7 @@
    "id": "ROSMI001",
    "first_name": "Milena",
    "last_name": "Rossi",
-   "current_elo": 1399,
+   "current_elo": 1356,
    "registration_date": "2026-09-05",
    "birth_date": "1969-09-25",
    "sex": "w",
@@ -2658,14 +2889,26 @@
    "federation": "ITA",
    "fide_title": "NC",
    "club": "",
-   "games_played": 0,
+   "games_played": 6,
    "medals": {
     "gold": 0,
     "silver": 0,
     "bronze": 0,
     "wood": 0
    },
-   "tournaments_played": [],
+   "tournaments_played": [
+    {
+     "tournament_name": "Autunneo2",
+     "tournament_id": "AUTUNNEO2",
+     "rank": 23,
+     "total_players": 26,
+     "date_started": "2026-09-15",
+     "date_completed": "2026-12-21",
+     "elo_field": "current_elo",
+     "elo_before": 1399,
+     "elo_after": 1356
+    }
+   ],
    "fide_id_num_str": "",
    "results_history": [],
    "opponents": [],
@@ -2724,7 +2967,7 @@
    "id": "PATMA001",
    "first_name": "Mario",
    "last_name": "Patalano",
-   "current_elo": 1399,
+   "current_elo": 1403,
    "registration_date": "2026-09-06",
    "birth_date": "1984-12-01",
    "sex": "m",
@@ -2732,14 +2975,26 @@
    "federation": "ITA",
    "fide_title": "",
    "club": "",
-   "games_played": 0,
+   "games_played": 5,
    "medals": {
     "gold": 0,
     "silver": 0,
     "bronze": 0,
     "wood": 0
    },
-   "tournaments_played": [],
+   "tournaments_played": [
+    {
+     "tournament_name": "Autunneo2",
+     "tournament_id": "AUTUNNEO2",
+     "rank": 19,
+     "total_players": 26,
+     "date_started": "2026-09-15",
+     "date_completed": "2026-12-21",
+     "elo_field": "current_elo",
+     "elo_before": 1399,
+     "elo_after": 1403
+    }
+   ],
    "fide_id_num_str": "",
    "results_history": [],
    "opponents": [],
@@ -2798,7 +3053,7 @@
    "id": "DAVLU001",
    "first_name": "Luca",
    "last_name": "Davanzo",
-   "current_elo": 1399,
+   "current_elo": 1427,
    "registration_date": "2026-09-13",
    "birth_date": "1971-07-18",
    "sex": "m",
@@ -2806,14 +3061,26 @@
    "federation": "ITA",
    "fide_title": "",
    "club": "ASCID",
-   "games_played": 0,
+   "games_played": 6,
    "medals": {
     "gold": 0,
     "silver": 0,
     "bronze": 0,
     "wood": 0
    },
-   "tournaments_played": [],
+   "tournaments_played": [
+    {
+     "tournament_name": "Autunneo2",
+     "tournament_id": "AUTUNNEO2",
+     "rank": 11,
+     "total_players": 26,
+     "date_started": "2026-09-15",
+     "date_completed": "2026-12-21",
+     "elo_field": "current_elo",
+     "elo_before": 1399,
+     "elo_after": 1427
+    }
+   ],
    "fide_id_num_str": "",
    "results_history": [],
    "opponents": [],
@@ -2835,7 +3102,7 @@
    "id": "DIFAU001",
    "first_name": "Augusto",
    "last_name": "Di Folca",
-   "current_elo": 1690,
+   "current_elo": 1794,
    "elo_club": 0,
    "elo_rapid": 1806,
    "elo_blitz": 0,
@@ -2856,15 +3123,76 @@
    "federation": "ITA",
    "fide_title": "",
    "club": "",
-   "games_played": 0,
+   "games_played": 6,
    "medals": {
     "gold": 0,
-    "silver": 0,
+    "silver": 1,
     "bronze": 0,
     "wood": 0
    },
-   "tournaments_played": [],
+   "tournaments_played": [
+    {
+     "tournament_name": "Autunneo2",
+     "tournament_id": "AUTUNNEO2",
+     "rank": 2,
+     "total_players": 26,
+     "date_started": "2026-09-15",
+     "date_completed": "2026-12-21",
+     "elo_field": "current_elo",
+     "elo_before": 1690,
+     "elo_after": 1794,
+     "id_nel_torneo": "FIDE_552017923"
+    }
+   ],
    "fide_id_num_str": "552017923"
+  },
+  {
+   "id": "FIDE_805165",
+   "first_name": "Savino",
+   "last_name": "Nicolini",
+   "current_elo": 1500,
+   "elo_club": 0,
+   "elo_rapid": 0,
+   "elo_blitz": 0,
+   "fide_k_factor": 0,
+   "fide_rapid_k": 0,
+   "fide_blitz_k": 0,
+   "fide_standard_games": 0,
+   "fide_rapid_games": 0,
+   "fide_blitz_games": 0,
+   "w_title": "",
+   "o_title": "",
+   "foa_title": "",
+   "flag": "",
+   "registration_date": "2026-12-20",
+   "birth_date": "1960-01-01",
+   "sex": "m",
+   "gender": "M",
+   "federation": "ITA",
+   "fide_title": "",
+   "club": "",
+   "games_played": 6,
+   "medals": {
+    "gold": 0,
+    "silver": 0,
+    "bronze": 1,
+    "wood": 0
+   },
+   "tournaments_played": [
+    {
+     "tournament_name": "Autunneo2",
+     "tournament_id": "AUTUNNEO2",
+     "rank": 3,
+     "total_players": 26,
+     "date_started": "2026-09-15",
+     "date_completed": "2026-12-21",
+     "elo_field": "current_elo",
+     "elo_before": 1399.0,
+     "elo_after": 1500,
+     "created_by_finalization": true
+    }
+   ],
+   "fide_id_num_str": "805165"
   }
  ]
 }
