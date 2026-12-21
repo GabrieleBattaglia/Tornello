@@ -686,12 +686,15 @@ EVENTI = {
     "controllo_risultati": "meditimer_banco_fase",
     # Dalla 10.10.0 un ripristino riuscito dalla finestra Copie di
     # sicurezza: tre tic veloci che salgono, un preset che Tornello non usa
-    # per nient'altro. Provvisorio fino all'ascolto di Gabriele (issue 39).
+    # per nient'altro. All'ascolto del 27 settembre 2026 Gabriele gli ha
+    # dato 2 su 5, «un po debole come avviso ma ok», e resta questo
+    # (issue 39).
     "ripristino": "meditimer_banco_salvato",
     # Dalla 10.12.0 la finestra della composizione manuale del turno: due
     # tic che salgono per una coppia aggiunta, una scivolata verso il basso
     # per una coppia tolta. Preset che Tornello non usa per nient'altro
-    # (issue 38).
+    # (issue 38). Voti dell'ascolto del 27 settembre 2026: 3 su 5 la coppia
+    # aggiunta, 5 la coppia tolta.
     "coppia_aggiunta": "doppio_tic_conferma",
     "coppia_tolta": "espelli",
     # Dalla 10.13.42 gli avvertimenti hanno un suono loro, una nota sola che
@@ -707,15 +710,20 @@ EVENTI = {
     # allo specchio fra sinistra e destra, oppure due note uguali che si
     # spengono in un tonfo; per la proposta due accordi in portamento, oppure
     # un arpeggio minore lento. Con gli avvertimenti, dalla 10.13.42, li
-    # segue il suono dell'avvertimento (issue 38).
+    # segue il suono dell'avvertimento (issue 38). All'ascolto del 27
+    # settembre 2026: 4 su 5 i colori invertiti e 5 la proposta; le due
+    # versioni con avvertimenti hanno preso 1, con la richiesta di accodare
+    # loro il suono dell'avvertimento, e riascoltate col suono accodato, lo
+    # stesso giorno, hanno preso 5, come la coppia aggiunta con avvertimenti.
     "coppia_invertita": "pokermachine_coppia_gemella",
     "coppia_invertita_avvertimento": "pokermachine_coppia_muta",
     "proposta_coppie": "perfect_match",
     "proposta_coppie_avvertimento": "arpeggio_pensoso",
     # Dalla 10.13.62 la campanella, il preset notifica, acuta e lunga, non
     # suona piu' in nessun punto: i tre eventi che la usavano hanno ciascuno
-    # il suo preset, che Tornello non usa per nient'altro, provvisorio fino
-    # all'ascolto di Gabriele (issue 57). All'avvio della procedura di un
+    # il suo preset, che Tornello non usa per nient'altro; all'ascolto del
+    # 13 novembre 2026 Gabriele ha dato 4 su 5 alla partenza, 5 agli omonimi
+    # e 4 alla prova del volume (issue 57). All'avvio della procedura di un
     # torneo nuovo una scivolata grave e morbida che sale, un processo che
     # comincia; quando la sincronizzazione in blocco lascia omonimi da
     # risolvere, quattro note che ricadono e restano sospese, cose ancora da
