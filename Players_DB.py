@@ -30,7 +30,13 @@ from db_players import (
     save_players_db,
 )
 from ui import get_input_with_default
-from utils import format_date_locale, format_rank_ordinal, sanitize_filename
+from utils import (
+    elo_da_scrivere,
+    elo_nei_conti,
+    format_date_locale,
+    format_rank_ordinal,
+    sanitize_filename,
+)
 
 VERSION = "4.4.0 (Modulo Tornello)"
 
@@ -54,6 +60,16 @@ def find_players_partial(search_term, players_db_dict):
     return matches
 
 
+def _elo_da_mostrare(player_data, chiave):
+    """Un Elo della scheda o degli elenchi di questo programma, com'e' nel
+    database, e N/D se manca. Dalla correzione della issue 79 un Elo null,
+    che un database scritto a mano puo' avere, si scrive ?, con
+    elo_da_scrivere di utils, come nella finestra Gestione database dalla
+    10.19.65: fino alla 10.19.73 qui si scriveva None."""
+    elo = player_data.get(chiave, "N/D")
+    return elo_da_scrivere(elo) if elo is None else elo
+
+
 def display_player_details(player_data):
     print(_("Scheda Giocatore Dettagliata"))
     if not player_data:
@@ -70,10 +86,10 @@ def display_player_details(player_data):
     print(
         f"{_('Titolo FIDE'):<30}: {player_data.get('fide_title', 'N/D') if player_data.get('fide_title') else _('Nessuno')}"
     )
-    print(f"{_('Elo Standard (FIDE)'):<30}: {player_data.get('current_elo', 'N/D')}")
-    print(f"{_('Elo Rapid (FIDE)'):<30}: {player_data.get('elo_rapid', 'N/D')}")
-    print(f"{_('Elo Blitz (FIDE)'):<30}: {player_data.get('elo_blitz', 'N/D')}")
-    print(f"{_('Elo Club'):<30}: {player_data.get('elo_club', 'N/D')}")
+    print(f"{_('Elo Standard (FIDE)'):<30}: {_elo_da_mostrare(player_data, 'current_elo')}")
+    print(f"{_('Elo Rapid (FIDE)'):<30}: {_elo_da_mostrare(player_data, 'elo_rapid')}")
+    print(f"{_('Elo Blitz (FIDE)'):<30}: {_elo_da_mostrare(player_data, 'elo_blitz')}")
+    print(f"{_('Elo Club'):<30}: {_elo_da_mostrare(player_data, 'elo_club')}")
     print(f"{_('Sesso'):<30}: {str(player_data.get('sex', 'N/D')).upper()}")
     print(
         f"{_('Federazione'):<30}: {str(player_data.get('federation', 'N/D')).upper()}"
@@ -308,10 +324,11 @@ def edit_player_data(player_id_to_edit, players_db_dict_ref):
         new_last_name if new_last_name else original_last_name
     )
 
-    try:
-        current_elo_val = float(player_data_ref.get("current_elo", DEFAULT_ELO))
-    except ValueError:
-        current_elo_val = DEFAULT_ELO
+    # Il valore proposto per l'Elo corrente viene da elo_nei_conti di utils,
+    # dalla correzione della issue 79: DEFAULT_ELO anche per un Elo null, che
+    # un database scritto a mano puo' avere. Fino alla 10.19.73 float(None)
+    # fermava il programma con un TypeError, che l'except non prendeva.
+    current_elo_val = elo_nei_conti(player_data_ref.get("current_elo", DEFAULT_ELO))
     player_data_ref["current_elo"] = dgt(
         _("Elo Corrente (range 0-3500)"),
         kind="f",
@@ -320,9 +337,11 @@ def edit_player_data(player_id_to_edit, players_db_dict_ref):
         default=current_elo_val,
     )
 
+    # Un Elo club null propone 0, dalla correzione della issue 79, come uno
+    # che non e' un numero: fino alla 10.19.73 si fermava con un TypeError.
     try:
         elo_club_val = float(player_data_ref.get("elo_club", 0.0))
-    except ValueError:
+    except (ValueError, TypeError):
         elo_club_val = 0.0
     player_data_ref["elo_club"] = dgt(
         _("Elo Club (range 0-3500)"),
@@ -561,7 +580,7 @@ def main_interactive_db_tool_loop(players_db_main_dict):
                         else ""
                     )
                     print(
-                        f" ID: {p_list_item.get('id'):<10} | {title_p_list}{p_list_item.get('first_name', 'N/D')} {p_list_item.get('last_name', 'N/D')} | Elo: {p_list_item.get('current_elo', 'N/D')}"
+                        f" ID: {p_list_item.get('id'):<10} | {title_p_list}{p_list_item.get('first_name', 'N/D')} {p_list_item.get('last_name', 'N/D')} | Elo: {_elo_da_mostrare(p_list_item, 'current_elo')}"
                     )
             continue
 
@@ -649,7 +668,7 @@ def main_interactive_db_tool_loop(players_db_main_dict):
                     else ""
                 )
                 print(
-                    f"  {i}. ID: {p_match_item_disp.get('id', 'N/D'):<10} - {title_p_list_multi}{p_match_item_disp.get('first_name', 'N/D')} {p_match_item_disp.get('last_name', 'N/D')} (Elo: {p_match_item_disp.get('current_elo', 'N/D')})"
+                    f"  {i}. ID: {p_match_item_disp.get('id', 'N/D'):<10} - {title_p_list_multi}{p_match_item_disp.get('first_name', 'N/D')} {p_match_item_disp.get('last_name', 'N/D')} (Elo: {_elo_da_mostrare(p_match_item_disp, 'current_elo')})"
                 )
 
     print(_("\nSalvataggio finale del database prima di uscire..."))

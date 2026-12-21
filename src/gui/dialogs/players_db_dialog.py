@@ -12,7 +12,7 @@ from db_players import (
 from gui.accessibility import NomeAccessibile
 from gui.dialogs.accessible_msg_dialog import AccessibleMsgDialog
 from gui.settings import apply_visual_settings
-from utils import elo_da_scrivere, play_sound
+from utils import elo_da_scrivere, elo_intero_da_scrivere, elo_nei_conti, play_sound
 
 _ = getattr(builtins, "_", lambda s: s)
 
@@ -131,9 +131,14 @@ class PlayersDbDialog(wx.Dialog):
             if not search_terms or all(t in full_name for t in search_terms):
                 matching.append((p_id, p))
 
-        # Ordina per ELO decrescente
+        # Ordina per ELO decrescente. Dalla correzione della issue 79 l'Elo
+        # passa da elo_nei_conti di utils: un Elo standard null, che un
+        # database scritto a mano puo' avere, vale 1399, come un Elo che
+        # manca, e la voce scrive Std: ?, come dalla 10.19.65. Fino alla
+        # 10.19.73, e gia' nella 10.0.0, con almeno due giocatori sorted si
+        # fermava con un TypeError, e la finestra non si apriva.
         matching_sorted = sorted(
-            matching, key=lambda item: item[1].get("current_elo", 1399), reverse=True
+            matching, key=lambda item: elo_nei_conti(item[1].get("current_elo")), reverse=True
         )
 
         for p_id, p in matching_sorted:
@@ -241,8 +246,13 @@ class PlayersDbDialog(wx.Dialog):
         # 2. ELO
         node_elo = self.tree_ctrl.AppendItem(root_node, _("ELO e Titoli"))
 
-        elo_std_val = p.get("current_elo")
-        elo_std = int(float(elo_std_val)) if elo_std_val is not None else 1399
+        # I tre Elo con elo_intero_da_scrivere, dalla correzione della issue
+        # 79: interi come prima, e ? per un Elo null, come nella voce
+        # dell'elenco dalla 10.19.65; un Elo che manca resta 1399 per lo
+        # standard e 0 per il rapid e il blitz. Fino alla 10.19.73 la scheda
+        # scriveva ELO Standard: 1399 ed ELO Rapid: 0 anche per un Elo null,
+        # mentre l'elenco accanto scriveva Std: ? e Rap: ?.
+        elo_std = elo_intero_da_scrivere(p.get("current_elo", 1399))
         item_elo_std = self.tree_ctrl.AppendItem(
             node_elo, _("ELO Standard: {}").format(elo_std)
         )
@@ -250,8 +260,7 @@ class PlayersDbDialog(wx.Dialog):
             item_elo_std, {"type": "field", "key": "current_elo", "is_int": True}
         )
 
-        elo_rap_val = p.get("elo_rapid")
-        elo_rap = int(float(elo_rap_val)) if elo_rap_val is not None else 0
+        elo_rap = elo_intero_da_scrivere(p.get("elo_rapid", 0))
         item_elo_rap = self.tree_ctrl.AppendItem(
             node_elo, _("ELO Rapid: {}").format(elo_rap)
         )
@@ -259,8 +268,7 @@ class PlayersDbDialog(wx.Dialog):
             item_elo_rap, {"type": "field", "key": "elo_rapid", "is_int": True}
         )
 
-        elo_blz_val = p.get("elo_blitz")
-        elo_blz = int(float(elo_blz_val)) if elo_blz_val is not None else 0
+        elo_blz = elo_intero_da_scrivere(p.get("elo_blitz", 0))
         item_elo_blz = self.tree_ctrl.AppendItem(
             node_elo, _("ELO Blitz: {}").format(elo_blz)
         )
@@ -414,11 +422,15 @@ class PlayersDbDialog(wx.Dialog):
         if "key_nested" in data:
             parent_key, child_key = data["key_nested"]
             parent_dict = p.setdefault(parent_key, {})
-            current_val = str(parent_dict.get(child_key, 0))
+            valore = parent_dict.get(child_key, 0)
             key_name = child_key
         else:
             key_name = data["key"]
-            current_val = str(p.get(key_name, ""))
+            valore = p.get(key_name, "")
+        # Un valore null, che un database scritto a mano puo' avere, per
+        # esempio un Elo, propone il campo vuoto, dalla correzione della
+        # issue 79: fino alla 10.19.73 il campo proponeva None.
+        current_val = "" if valore is None else str(valore)
 
         field_names = {
             "last_name": _("Cognome"),

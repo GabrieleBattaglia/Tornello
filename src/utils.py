@@ -9,7 +9,7 @@ import tempfile
 from babel.dates import format_date
 from GBUtils import enter_escape as enter_escape_condivisa
 
-from config import DATE_FORMAT_ISO, _, lingua_rilevata
+from config import DATE_FORMAT_ISO, DEFAULT_ELO, _, lingua_rilevata
 
 
 def scrivi_json_atomico(percorso, dati, indent=1):
@@ -521,6 +521,25 @@ def elo_da_scrivere(elo):
     if isinstance(elo, float) and elo.is_integer():
         return int(elo)
     return elo
+
+
+def elo_nei_conti(elo):
+    """L'Elo come numero, per i conti e per gli ordinamenti: float(elo), e
+    DEFAULT_ELO, 1399, l'Elo che Tornello da' a chi non lo ha, quando non e'
+    un numero. Cosi' un Elo null, None, che i file del programma non hanno
+    ma un json scritto a mano puo' avere, nei conti vale come un Elo che
+    manca, mentre per l'utente si scrive ?, con elo_da_scrivere. Un Elo che
+    manca arriva qui come None, da get senza valore di ripiego, oppure con il
+    ripiego di chi chiama.
+    Nata con la correzione della issue 79 per l'ordine dell'elenco della
+    finestra Gestione database, per Elo standard decrescente: fino alla
+    10.19.73, e gia' nella 10.0.0, un Elo standard null fermava sorted con
+    un TypeError, confrontando None con un numero, e con almeno due
+    giocatori nel database la finestra non si apriva."""
+    try:
+        return float(elo)
+    except (ValueError, TypeError):
+        return float(DEFAULT_ELO)
 
 
 def sanitize_filename(name):

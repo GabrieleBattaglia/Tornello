@@ -14,6 +14,13 @@ com'e'. Il database tiene gli Elo come prima.
 Dalla 10.19.65 (decisione di Gabriele del 9 novembre 2026) un Elo null, che
 un database scritto a mano puo' avere, si scrive ?, come nei file dei
 dettagli: fino alla 10.19.64 la finestra e il file scrivevano None.
+Dalla correzione della issue 79 l'elenco, in ordine di Elo standard, mette
+il giocatore con l'Elo standard null dove starebbe con 1399, come un
+giocatore senza Elo, con elo_nei_conti di utils: fino alla 10.19.73, con
+almeno due giocatori nel database, la finestra non si apriva. Dalla stessa
+correzione la scheda dell'albero scrive ? per un Elo null, e il campo della
+modifica lo propone vuoto; Players_DB.py, il programma a parte del
+database, scrive ? e modifica il giocatore senza fermarsi.
 La finestra e' quella vera, aperta con il comando del menu della finestra
 principale vera, mostrate tutte e due sul desktop nascosto delle prove; il
 campo della modifica e' finto. Tutto sta nella cartella temporanea della
@@ -23,6 +30,7 @@ import json
 import sys
 
 import pytest
+from test_prompt_della_console import players_db  # noqa: F401
 
 # Le schede del database: Bianchi ha l'Elo rapid e l'Elo blitz, Rossi no, e
 # Verdi ha l'Elo rapid con i decimali, che i file del programma non hanno.
@@ -139,6 +147,18 @@ class TestIlFileDelDatabase:
         with open(config.PLAYER_DB_FILE, encoding="utf-8") as f:
             salvate = {s["id"]: s for s in json.load(f)["players"]}
         assert (salvate["ROSMA001"]["elo_rapid"], salvate["ROSMA001"]["elo_blitz"], salvate["VERLU001"]["current_elo"]) == (None, None, None)
+
+
+def test_la_funzione_dei_conti():
+    """elo_nei_conti di utils, dalla correzione della issue 79: l'Elo come
+    numero, e 1399, DEFAULT_ELO, quando e' null, manca o non e' un numero."""
+    from config import DEFAULT_ELO
+    from utils import elo_nei_conti
+
+    casi = [(1844, 1844.0), (1844.0, 1844.0), (1612.5, 1612.5), ("1600", 1600.0), (0, 0.0), (0.0, 0.0), (None, 1399.0), ("?", 1399.0), ("N/D", 1399.0)]
+    assert DEFAULT_ELO == 1399.0
+    assert [(elo, elo_nei_conti(elo)) for elo, _atteso in casi] == casi
+    assert all(isinstance(elo_nei_conti(elo), float) for elo, _atteso in casi)
 
 
 def _principale_vera(monkeypatch):
@@ -300,12 +320,30 @@ def test_la_finestra_gestione_database_scrive_gli_elo_interi(app_grafica, monkey
     [
         (SCHEDE_CON_GLI_ELO_NULL, ["Bianchi Anna (Std: 1600, Rap: ? - ID: BIAAN001)", "Rossi Mario (Std: 1500, Rap: ? - ID: ROSMA001)"]),
         (({"id": "ROSMA001", "first_name": "Mario", "last_name": "Rossi", "current_elo": None, "elo_rapid": None},), ["Rossi Mario (Std: ?, Rap: ? - ID: ROSMA001)"]),
+        (
+            (
+                {"id": "VERLU001", "first_name": "Luca", "last_name": "Verdi", "current_elo": 1300, "elo_rapid": 0.0},
+                {"id": "ROSMA001", "first_name": "Mario", "last_name": "Rossi", "current_elo": None, "elo_rapid": 0.0},
+                {"id": "BIAAN001", "first_name": "Anna", "last_name": "Bianchi", "current_elo": 1600, "elo_rapid": 1650.0},
+            ),
+            [
+                "Bianchi Anna (Std: 1600, Rap: 1650 - ID: BIAAN001)",
+                "Rossi Mario (Std: ?, Rap: 0 - ID: ROSMA001)",
+                "Verdi Luca (Std: 1300, Rap: 0 - ID: VERLU001)",
+            ],
+        ),
     ],
-    ids=["l'Elo rapid null", "l'Elo standard null del solo giocatore"],
+    ids=["l'Elo rapid null", "l'Elo standard null del solo giocatore", "l'Elo standard null fra altri giocatori"],
 )
 def test_la_finestra_gestione_database_con_gli_elo_null(app_grafica, monkeypatch, schede, attese):
     """10.19.65: nella finestra vera, sul desktop nascosto, un Elo null si
-    scrive ?; fino alla 10.19.64 None. Il database resta com'era."""
+    scrive ?; fino alla 10.19.64 None. Il database resta com'era.
+    Dalla correzione della issue 79 l'elenco, in ordine di Elo standard
+    decrescente, mette il giocatore con l'Elo standard null dove starebbe
+    con 1399, come un giocatore senza Elo: Rossi fra Bianchi, 1600, e
+    Verdi, 1300. Fino alla 10.19.73, con almeno due giocatori nel database,
+    l'ordinamento si fermava con un TypeError, e la finestra non si
+    apriva."""
     import config
 
     prima = _scrivi_il_database(schede)
@@ -325,3 +363,145 @@ def test_la_finestra_gestione_database_con_gli_elo_null(app_grafica, monkeypatch
     assert visto["suoni"] == [] and suonati == []
     with open(config.PLAYER_DB_FILE, "rb") as f:
         assert f.read() == prima
+
+
+def _voci_dell_albero(dlg):
+    """Le voci della scheda del giocatore scelto, nell'albero del dialogo,
+    per testo."""
+    albero = dlg.tree_ctrl
+    voci = {}
+
+    def visita(voce):
+        figlio, segno = albero.GetFirstChild(voce)
+        while figlio.IsOk():
+            voci[albero.GetItemText(figlio)] = figlio
+            visita(figlio)
+            figlio, segno = albero.GetNextChild(voce, segno)
+
+    visita(albero.GetRootItem())
+    return voci
+
+
+@pytest.mark.finestre_vere
+@pytest.mark.skipif(sys.platform != "win32", reason="il desktop nascosto esiste solo in Windows")
+def test_la_scheda_con_gli_elo_null(app_grafica, monkeypatch):
+    """Dalla correzione della issue 79 la scheda del giocatore, nell'albero
+    della finestra vera, scrive ? per un Elo null, come la voce dell'elenco
+    dalla 10.19.65; un Elo che manca resta 1399 per lo standard e 0 per il
+    rapid e il blitz, e un Elo con i decimali si tronca, come prima. INVIO
+    sull'ELO Standard null di Rossi apre il campo della modifica, finto,
+    vuoto; con 1450 la voce dell'elenco e quella dell'albero si riscrivono.
+    Fino alla 10.19.73 la scheda scriveva ELO Standard: 1399, ELO Rapid: 0
+    ed ELO Blitz: 0 per gli Elo null, e il campo proponeva None, che
+    confermato dava Inserisci un valore numerico valido."""
+    import wx
+
+    from gui.dialogs import players_db_dialog
+
+    _scrivi_il_database(
+        (
+            {"id": "BIAAN001", "first_name": "Anna", "last_name": "Bianchi", "current_elo": 1600, "elo_rapid": 1612.5},
+            {"id": "ROSMA001", "first_name": "Mario", "last_name": "Rossi", "current_elo": None, "elo_rapid": None, "elo_blitz": None},
+            {"id": "VERLU001", "first_name": "Luca", "last_name": "Verdi", "elo_blitz": 0.0},
+        )
+    )
+    campi = []
+
+    class CampoFinto:
+        def __init__(self, genitore, messaggio, titolo, valore):
+            campi.append((titolo, messaggio, valore))
+
+        def ShowModal(self):
+            return wx.ID_OK
+
+        def GetValue(self):
+            return "1450"
+
+        def Destroy(self):
+            pass
+
+    visto = {"schede": {}}
+    suonati = []
+
+    def durante(dlg):
+        visto["voci"] = [dlg.list_players.GetString(i) for i in range(dlg.list_players.GetCount())]
+        for indice in range(dlg.list_players.GetCount()):
+            dlg.list_players.SetSelection(indice)
+            dlg.on_player_selected(None)
+            visto["schede"][dlg.selected_player_id] = [t for t in _voci_dell_albero(dlg) if t.startswith("ELO ") and ": " in t]
+        dlg.list_players.SetSelection(1)
+        dlg.on_player_selected(None)
+        voce = _voci_dell_albero(dlg)["ELO Standard: ?"]
+        monkeypatch.setattr(players_db_dialog.wx, "TextEntryDialog", CampoFinto)
+        dlg.on_tree_item_activated(type("Evento", (), {"GetItem": lambda self: voce})())
+        visto["voce_dopo_la_modifica"] = dlg.list_players.GetString(1)
+        visto["albero_dopo_la_modifica"] = dlg.tree_ctrl.GetItemText(voce)
+
+    suonati.extend(_nella_gestione(monkeypatch, durante))
+
+    assert visto["voci"] == [
+        "Bianchi Anna (Std: 1600, Rap: 1612.5 - ID: BIAAN001)",
+        "Rossi Mario (Std: ?, Rap: ? - ID: ROSMA001)",
+        "Verdi Luca (Std: 1399, Rap: 0 - ID: VERLU001)",
+    ]
+    assert visto["schede"] == {
+        "BIAAN001": ["ELO Standard: 1600", "ELO Rapid: 1612", "ELO Blitz: 0"],
+        "ROSMA001": ["ELO Standard: ?", "ELO Rapid: ?", "ELO Blitz: ?"],
+        "VERLU001": ["ELO Standard: 1399", "ELO Rapid: 0", "ELO Blitz: 0"],
+    }
+    assert campi == [("Modifica Campo", "Modifica valore per 'ELO Standard':", "")]
+    assert visto["voce_dopo_la_modifica"] == "Rossi Mario (Std: 1450, Rap: ? - ID: ROSMA001)"
+    assert visto["albero_dopo_la_modifica"] == "ELO Standard: 1450"
+    assert suonati == ["timbratura"]
+
+
+def test_players_db_con_gli_elo_null(monkeypatch, capsys, players_db):  # noqa: F811
+    """Players_DB.py, il programma a parte del database, con Mario Rossi che
+    ha l'Elo standard, l'Elo rapid e l'Elo club null: L, la lista, poi la
+    ricerca di rossi, che trova anche Anna Rossi, poi mario, M per la
+    modifica con INVIO a tutto, S e S. La lista, le corrispondenze e la
+    scheda scrivono ? per gli Elo null, N/D per uno che manca, e gli altri
+    com'erano; la modifica propone 1399 per l'Elo corrente e 0 per l'Elo
+    club, e il programma arriva in fondo. Dalla correzione della issue 79:
+    fino alla 10.19.73 si scriveva None, e la modifica fermava il programma
+    con un TypeError, float() argument must be a string or a real number,
+    not 'NoneType'. I salvataggi sono finti: niente tocca il disco."""
+    mario = {"id": "ROSMA001", "first_name": "Mario", "last_name": "Rossi", "current_elo": None, "elo_rapid": None, "elo_club": None, "fide_title": "", "sex": "m", "federation": "ITA", "fide_id_num_str": "0", "birth_date": None, "experienced": False, "tournaments_played": []}
+    anna = {"id": "ROSAN001", "first_name": "Anna", "last_name": "Rossi", "current_elo": 1500, "elo_rapid": 0.0, "elo_club": 0.0, "fide_title": "", "sex": "w", "federation": "ITA", "fide_id_num_str": "0", "birth_date": None, "experienced": False, "tournaments_played": []}
+    database = {"ROSAN001": anna, "ROSMA001": mario}
+    proposti = []
+    salvataggi = []
+
+    def dgt_finto(domanda, **opzioni):
+        proposti.append((domanda, opzioni.get("default")))
+        return opzioni.get("default")
+
+    monkeypatch.setattr(players_db, "dgt", dgt_finto)
+    monkeypatch.setattr(players_db, "save_players_db", lambda giocatori: salvataggi.append(len(giocatori)) or True)
+    ricerche = ["l", "rossi", "mario", "s"]
+    azioni = ["m", "s"]
+
+    def risposta(domanda=""):
+        if domanda.startswith("Cerca"):
+            return ricerche.pop(0)
+        if "Azione:" in domanda:
+            return azioni.pop(0)
+        return ""
+
+    monkeypatch.setattr("builtins.input", risposta)
+
+    players_db.main_interactive_db_tool_loop(database)
+    stampato = capsys.readouterr().out.splitlines()
+
+    assert ricerche == [] and azioni == []
+    assert f" ID: {'ROSAN001':<10} | Anna Rossi | Elo: 1500" in stampato
+    assert f" ID: {'ROSMA001':<10} | Mario Rossi | Elo: ?" in stampato
+    assert f"  2. ID: {'ROSMA001':<10} - Mario Rossi (Elo: ?)" in stampato
+    for etichetta, valore in (("Elo Standard (FIDE)", "?"), ("Elo Rapid (FIDE)", "?"), ("Elo Blitz (FIDE)", "N/D"), ("Elo Club", "?")):
+        assert f"{etichetta:<30}: {valore}" in stampato, etichetta
+    assert not any("None" in riga for riga in stampato if "Elo" in riga)
+    assert proposti[:2] == [("Elo Corrente (range 0-3500)", 1399.0), ("Elo Club (range 0-3500)", 0.0)]
+    # Dopo la modifica la scheda ha gli Elo proposti, scritti com'erano.
+    assert (mario["current_elo"], mario["elo_club"], mario["elo_rapid"]) == (1399.0, 0.0, None)
+    assert f"{'Elo Standard (FIDE)':<30}: 1399.0" in stampato
+    assert salvataggi == [2, 2]
