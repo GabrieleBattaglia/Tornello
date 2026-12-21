@@ -38,6 +38,11 @@ from omonimi import (
 # la usa anche la console.
 from utils import descrizione_del_motivo as _descrizione_del_motivo
 
+# L'Elo intero, come lo scriveva int(), e ? per un Elo null, come nei file dei
+# dettagli dei turni, dalla correzione della issue 78:
+# elo_intero_da_scrivere di utils.py.
+from utils import elo_intero_da_scrivere
+
 # Ogni quanto il pie' di pagina ricalcola le sue percentuali quando non ha il
 # focus. Il valore che si muove piu' in fretta, TT, con un decimale cambia
 # ogni 23 minuti circa in un turno di 16 giorni: un minuto basta e avanza.
@@ -2526,10 +2531,17 @@ class MainFrame(wx.Frame):
         )
 
         for p in players:
+            # Dalla correzione della issue 78 l'Elo lo scrive
+            # elo_intero_da_scrivere, intero come prima, anche con i decimali,
+            # e un Elo null, che un file del torneo scritto a mano puo' avere,
+            # e' ?, come nei file dei dettagli dalla 10.19.65. Fino alla
+            # 10.19.73, e gia' nella 10.0.0, int() si fermava con un
+            # TypeError: il torneo non si apriva, e l'albero restava a meta' a
+            # ogni ridisegno, finche' il file era nella cartella.
             p_label = _("{last} {first} (Elo: {elo}, Naz: {fed})").format(
                 last=p.get("last_name", ""),
                 first=p.get("first_name", ""),
-                elo=int(p.get("initial_elo", 1399)),
+                elo=elo_intero_da_scrivere(p.get("initial_elo", 1399)),
                 fed=p.get("federation", "ITA"),
             )
             if p.get("withdrawn"):
@@ -3146,7 +3158,9 @@ class MainFrame(wx.Frame):
                     num=idx + 1,
                     last=p.get("last_name", ""),
                     first=p.get("first_name", ""),
-                    elo=int(p.get("initial_elo", 1399)),
+                    # Elo null ?, dalla correzione della issue 78, come
+                    # nell'albero.
+                    elo=elo_intero_da_scrivere(p.get("initial_elo", 1399)),
                     fed=p.get("federation", "ITA"),
                     withdrawn=withdrawn_str,
                 )
@@ -3163,8 +3177,9 @@ class MainFrame(wx.Frame):
         info.append(_("SCHEDA DETTAGLIATA GIOCATORE"))
         info.append(_("Cognome: {last_name}").format(last_name=p.get("last_name", "")))
         info.append(_("Nome: {first_name}").format(first_name=p.get("first_name", "")))
+        # Elo null ?, dalla correzione della issue 78, come nell'albero.
         info.append(
-            _("Elo Iniziale: {elo}").format(elo=int(p.get("initial_elo", 1399)))
+            _("Elo Iniziale: {elo}").format(elo=elo_intero_da_scrivere(p.get("initial_elo", 1399)))
         )
         info.append(_("ID Interno: {id}").format(id=p.get("id", "")))
         info.append(
@@ -3357,10 +3372,12 @@ class MainFrame(wx.Frame):
 
         w_p = players_dict.get(w_id, {})
         w_name = f"{w_p.get('last_name', '')} {w_p.get('first_name', '')}".strip()
+        # I due Elo con elo_intero_da_scrivere, ? per un Elo null, dalla
+        # correzione della issue 78, come nell'albero.
         info.append(
             _("Bianco (White): {name} (Elo: {elo}, Naz: {fed})").format(
                 name=w_name,
-                elo=int(w_p.get("initial_elo", 1399)),
+                elo=elo_intero_da_scrivere(w_p.get("initial_elo", 1399)),
                 fed=w_p.get("federation", "ITA"),
             )
         )
@@ -3371,7 +3388,7 @@ class MainFrame(wx.Frame):
             info.append(
                 _("Nero (Black): {name} (Elo: {elo}, Naz: {fed})").format(
                     name=b_name,
-                    elo=int(b_p.get("initial_elo", 1399)),
+                    elo=elo_intero_da_scrivere(b_p.get("initial_elo", 1399)),
                     fed=b_p.get("federation", "ITA"),
                 )
             )
@@ -7981,13 +7998,21 @@ class MainFrame(wx.Frame):
                                     }
                                     game.headers["Result"] = res_map.get(res, "*")
 
-                                    # Elos
-                                    game.headers["WhiteElo"] = str(
-                                        int(w_p.get("initial_elo", 1399))
-                                    )
-                                    game.headers["BlackElo"] = str(
-                                        int(b_p.get("initial_elo", 1399))
-                                    )
+                                    # Elos. Dalla correzione della issue
+                                    # 78 con elo_intero_da_scrivere:
+                                    # interi come prima. Un Elo null e'
+                                    # il trattino, -, che lo standard del
+                                    # PGN (9.1.2) da' a un giocatore senza
+                                    # Elo (decisione di Gabriele del 21
+                                    # dicembre 2026); un Elo che manca
+                                    # resta 1399, come prima. Con un Elo
+                                    # null int() si sarebbe fermato qui,
+                                    # ma fino alla 10.19.73 un torneo
+                                    # cosi' nella finestra non si apriva.
+                                    elo_bianco = w_p.get("initial_elo", 1399)
+                                    elo_nero = b_p.get("initial_elo", 1399)
+                                    game.headers["WhiteElo"] = "-" if elo_bianco is None else str(elo_intero_da_scrivere(elo_bianco))
+                                    game.headers["BlackElo"] = "-" if elo_nero is None else str(elo_intero_da_scrivere(elo_nero))
 
                                     # Il testo da tournament.py, lo stesso
                                     # con python-chess 1.11 e 2 (issue 95).
@@ -8276,9 +8301,11 @@ class MainFrame(wx.Frame):
             sex=player.get("gender", "M"),
             fed=player.get("federation", "ITA"),
         )
+        # I due Elo con elo_intero_da_scrivere, ? per un Elo null, dalla
+        # correzione della issue 78, come nell'albero.
         report += _("ELO Iniziale: {init} | ELO Attuale: {curr}\n").format(
-            init=int(player.get("initial_elo", 1399)),
-            curr=int(player.get("current_elo", 1399)),
+            init=elo_intero_da_scrivere(player.get("initial_elo", 1399)),
+            curr=elo_intero_da_scrivere(player.get("current_elo", 1399)),
         )
         if player.get("withdrawn"):
             report += _("Stato: RITIRATO DAL TORNEO\n")

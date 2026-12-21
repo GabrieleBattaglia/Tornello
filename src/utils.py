@@ -474,6 +474,23 @@ def format_points(points):
         return str(points)
 
 
+def elo_intero_da_scrivere(elo):
+    """L'Elo come lo scrivono la finestra principale, il turno corrente e la
+    classifica: intero, con int(), che tronca i decimali, come e' sempre
+    stato, per esempio 1612 per 1612.5, e ? per un Elo null, come
+    elo_da_scrivere; un valore che non e' un numero resta com'e', come in
+    elo_da_scrivere. Cosi' la colonna dell'Elo iniziale della classifica
+    resta allineata.
+    Nata con la correzione della issue 78: un Elo null, che un file del
+    torneo scritto a mano puo' avere, fermava int() con un TypeError, e la
+    finestra non apriva il torneo. elo_da_scrivere, la funzione dei file dei
+    dettagli, tiene invece i decimali (10.19.63)."""
+    try:
+        return int(float(elo))
+    except (ValueError, TypeError, OverflowError):
+        return elo_da_scrivere(elo)
+
+
 def elo_da_scrivere(elo):
     """L'Elo come lo scrivono i file dei dettagli dei turni, la versione a
     riga di comando e i suoi file: intero, 1844, anche quando e' tenuto con
