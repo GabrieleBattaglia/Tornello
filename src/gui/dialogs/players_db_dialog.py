@@ -365,11 +365,15 @@ class PlayersDbDialog(wx.Dialog):
         node_hist = self.tree_ctrl.AppendItem(root_node, _("Storico Tornei"))
         history = p.get("tournaments_played", [])
         for idx, entry in enumerate(history):
+            # Dalla correzione della issue 87 una data di fine null, o vuota,
+            # si scrive N/D come una che manca: Players_DB.py da allora salva
+            # null il torneo aggiunto con INVIO alla data, e la voce diceva
+            # (None), in inglese.
             label = _("{}: Pos. {}/{} ({})").format(
                 entry.get("tournament_name", _("Torneo")),
                 entry.get("rank", _("N/D")),
                 entry.get("total_players", _("N/D")),
-                entry.get("date_completed", _("N/D")),
+                entry.get("date_completed") or _("N/D"),
             )
             item_h = self.tree_ctrl.AppendItem(node_hist, label)
             self.tree_ctrl.SetItemData(

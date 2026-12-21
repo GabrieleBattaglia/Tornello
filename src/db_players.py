@@ -951,6 +951,32 @@ def togli_torneo_dallo_storico(scheda, indice):
     return voce
 
 
+def storico_dal_piu_recente(storico):
+    """Le voci dello storico dei tornei di un giocatore, dalla piu' recente
+    alla piu' vecchia per la data di fine: una voce senza la data di fine va
+    in fondo, come se fosse finita il primo gennaio 1900. Se una data di fine
+    non e' nel formato AAAA-MM-GG, le voci restano nell'ordine in cui sono.
+    La usano il file TXT del database e Players_DB.py, il programma a parte
+    del database dei giocatori, nella scheda e nella modifica dello storico.
+    Nata con la correzione della issue 87: da allora una data di fine null,
+    o vuota, conta come una che manca. Players_DB.py la scrive null quando si
+    aggiunge allo storico un torneo con INVIO alla data. Fino alla 10.19.73
+    strptime riceveva None: la modifica dello storico fermava Players_DB.py
+    con TypeError, senza il salvataggio finale, la sua scheda mostrava lo
+    storico nell'ordine in cui era, e il file TXT si fermava a quel
+    giocatore, con un errore."""
+    try:
+        return sorted(
+            storico,
+            key=lambda voce: datetime.strptime(
+                voce.get("date_completed") or "1900-01-01", DATE_FORMAT_ISO
+            ),
+            reverse=True,
+        )
+    except (TypeError, ValueError):
+        return list(storico)
+
+
 def save_players_db_txt(players_db, percorso=None):
     """Genera un file TXT leggibile con lo stato del database giocatori,
     includendo partite giocate totali e K-Factor attuale.
@@ -1068,18 +1094,10 @@ def save_players_db_txt(players_db, percorso=None):
                 tournaments = player.get("tournaments_played", [])
                 f.write(_("({count}) tornei:\n").format(count=len(tournaments)))
                 if tournaments:
-                    try:
-                        tournaments_sorted = sorted(
-                            tournaments,
-                            key=lambda t: datetime.strptime(
-                                t.get("date_completed", "1900-01-01"), DATE_FORMAT_ISO
-                            ),
-                            reverse=True,
-                        )
-                    except ValueError:
-                        tournaments_sorted = (
-                            tournaments  # Mantieni ordine originale se date non valide
-                        )
+                    # Con storico_dal_piu_recente dalla correzione della
+                    # issue 87: una data di fine null non ferma piu' il file
+                    # a questo giocatore.
+                    tournaments_sorted = storico_dal_piu_recente(tournaments)
                     for t in tournaments_sorted:  # Non serve più l'indice 'i' separato
                         rank_val = t.get("rank", "?")
                         t_name = t.get("tournament_name", _("Nome Torneo Mancante"))

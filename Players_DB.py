@@ -28,6 +28,7 @@ from db_players import (
     generate_player_id,
     load_players_db,
     save_players_db,
+    storico_dal_piu_recente,
 )
 from ui import get_input_with_default
 from utils import (
@@ -116,16 +117,10 @@ def display_player_details(player_data):
     tournaments = player_data.get("tournaments_played", [])
     print(f"{_('Storico Tornei Giocati'):<30}: {len(tournaments)} registrati")
     if tournaments:
-        try:
-            tournaments_s_list = sorted(
-                tournaments,
-                key=lambda t_item: datetime.strptime(
-                    t_item.get("date_completed", "1900-01-01"), DATE_FORMAT_ISO
-                ),
-                reverse=True,
-            )
-        except Exception:
-            tournaments_s_list = tournaments
+        # Con storico_dal_piu_recente di db_players dalla correzione della
+        # issue 87: un torneo con la data di fine null va in fondo, come uno
+        # senza; prima tutto lo storico restava nell'ordine in cui era.
+        tournaments_s_list = storico_dal_piu_recente(tournaments)
         for i, t_rec_item in enumerate(tournaments_s_list):
             total_p_val = t_rec_item.get("total_players", "?")
             start_d = format_date_locale(t_rec_item.get("date_started"))
@@ -445,16 +440,15 @@ def edit_player_data(player_id_to_edit, players_db_dict_ref):
         if not tournaments_data_ref:
             print(_("  Nessun torneo registrato nello storico."))
         else:
-            try:
-                sorted_tournaments_for_display = sorted(
-                    tournaments_data_ref,
-                    key=lambda t_item: datetime.strptime(
-                        t_item.get("date_completed", "1900-01-01"), DATE_FORMAT_ISO
-                    ),
-                    reverse=True,
-                )
-            except ValueError:
-                sorted_tournaments_for_display = tournaments_data_ref
+            # Con storico_dal_piu_recente di db_players dalla correzione
+            # della issue 87: con la data di fine null, che l'aggiunta qui
+            # sotto scrive con INVIO alla data, strptime riceveva None e il
+            # programma si fermava, senza il salvataggio finale. Adesso quel
+            # torneo va in fondo, come uno senza data, e il numero da
+            # cancellare e' quello mostrato qui.
+            sorted_tournaments_for_display = storico_dal_piu_recente(
+                tournaments_data_ref
+            )
 
             for i, t_disp in enumerate(sorted_tournaments_for_display):
                 rank_disp = format_rank_ordinal(t_disp.get("rank", "?"))
