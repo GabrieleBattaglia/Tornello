@@ -4,7 +4,7 @@ from collections import Counter
 from datetime import datetime
 
 from config import DATE_FORMAT_ISO, DEFAULT_ELO, DEFAULT_K_FACTOR
-from utils import format_points, get_player_by_id
+from utils import elo_nei_conti, format_points, get_player_by_id
 
 
 def is_forfeit_result(result_str):
@@ -437,11 +437,11 @@ def calculate_expected_score(player_elo, opponent_elo, category="standard"):
 
 def _elo_di_partenza(player):
     """L'Elo di partenza del giocatore, initial_elo, come numero: DEFAULT_ELO
-    se manca o non e' un numero, come in calculate_elo_change."""
-    try:
-        return float(player.get("initial_elo", DEFAULT_ELO))
-    except (ValueError, TypeError):
-        return float(DEFAULT_ELO)
+    se manca o non e' un numero, come un Elo null, come in
+    calculate_elo_change. Dalla correzione della issue 83 il numero lo da'
+    elo_nei_conti di utils, la funzione dei conti di tutto Tornello, con la
+    stessa regola."""
+    return elo_nei_conti(player.get("initial_elo", DEFAULT_ELO))
 
 
 def partite_valide_per_elo(player, tournament_players_dict, avvisa=None, category="standard"):
@@ -485,7 +485,18 @@ def partite_valide_per_elo(player, tournament_players_dict, avvisa=None, categor
             continue
 
         try:
-            opponent_elo = float(opponent["initial_elo"])
+            # Dalla correzione della issue 83 l'Elo dell'avversario passa da
+            # elo_nei_conti di utils: un Elo null, che un file del torneo
+            # scritto a mano puo' avere, o uno che non e' un numero, vale
+            # DEFAULT_ELO, come nello start rank e come l'Elo del giocatore
+            # stesso. Con il codice fino alla 10.19.73 la partita sarebbe
+            # rimasta fuori, con un Warning nel prompt dei comandi, dalla
+            # variazione Elo e dalle partite giocate dell'avversario, ma un
+            # Elo null qui non arrivava: la finestra non apriva il torneo, e
+            # la console lo cambiava aprendolo, fino alla stessa versione
+            # (models.Player.from_dict). Lo stesso vale per la performance,
+            # l'ARO, il TPR, il PTP e l'APRO.
+            opponent_elo = elo_nei_conti(opponent["initial_elo"])
             score = float(score)
         except (ValueError, TypeError):
             if avvisa:
@@ -553,6 +564,13 @@ def calculate_elo_change(player, tournament_players_dict, category="standard"):
     games_played_count = 0  # Rinomina variabile locale per chiarezza
     initial_elo = player["initial_elo"]
     try:
+        # Un Elo di partenza null vale DEFAULT_ELO senza l'avviso, come per
+        # gli avversari: dalla correzione della issue 83 la console lo tiene
+        # null, come la finestra, e l'avviso sarebbe uscito a ogni
+        # salvataggio, che ricalcola la colonna Elo Var. Un valore che non e'
+        # un numero ha l'avviso come prima.
+        if initial_elo is None:
+            initial_elo = DEFAULT_ELO
         initial_elo = float(initial_elo)
     except (ValueError, TypeError):
         print(
@@ -628,7 +646,9 @@ def calculate_performance_rating(player, tournament_players_dict):
             )
             continue
         try:
-            opponent_elo = float(opponent["initial_elo"])
+            # Un Elo null vale DEFAULT_ELO, come in partite_valide_per_elo,
+            # dalla correzione della issue 83.
+            opponent_elo = elo_nei_conti(opponent["initial_elo"])
             total_score += float(score)
             opponent_elos.append(opponent_elo)
             games_played_for_perf += 1
@@ -938,18 +958,11 @@ def compute_aro(player_id, torneo):
         ):
             opponent = players_dict.get(opponent_id)
             if opponent and "initial_elo" in opponent:
-                try:
-                    opponent_elos.append(float(opponent["initial_elo"]))
-                except (ValueError, TypeError):
-                    print(
-                        _(
-                            "Warning: Elo iniziale non valido ({elo}) per avversario {opponent_id} in ARO di {player_id}."
-                        ).format(
-                            elo=opponent["initial_elo"],
-                            opponent_id=opponent_id,
-                            player_id=player_id,
-                        )
-                    )
+                # Un Elo null vale DEFAULT_ELO, come in partite_valide_per_elo,
+                # dalla correzione della issue 83: con il codice fino alla
+                # 10.19.73 l'avversario sarebbe rimasto fuori dalla media,
+                # con un Warning.
+                opponent_elos.append(elo_nei_conti(opponent["initial_elo"]))
                 opponent_ids_encountered.add(opponent_id)
             # else: Giocatore non trovato o senza Elo iniziale, non includere in ARO
 
@@ -1432,10 +1445,12 @@ def compute_tournament_pairing_number(player_id, torneo):
         return 0
 
     def sort_key(p):
-        try:
-            elo = float(p.get("initial_elo", 0))
-        except (ValueError, TypeError):
-            elo = 0.0
+        # Dalla correzione della issue 83 l'Elo passa da elo_nei_conti di
+        # utils: un Elo null vale DEFAULT_ELO, come nello start rank, e il
+        # TPN coincide con il numero di partenza degli abbinamenti; con il
+        # codice fino alla 10.19.73 sarebbe valso 0. Un Elo che manca vale
+        # ancora 0, come prima.
+        elo = elo_nei_conti(p.get("initial_elo", 0))
         last = str(p.get("last_name", "")).lower()
         first = str(p.get("first_name", "")).lower()
         return (-elo, last, first)
@@ -1577,10 +1592,10 @@ def compute_aro_generic(player_id, torneo, cut1=False):
 
         opponent = players_dict.get(opponent_id)
         if opponent and "initial_elo" in opponent:
-            try:
-                opponent_elos.append(float(opponent["initial_elo"]))
-            except (ValueError, TypeError):
-                pass
+            # Un Elo null vale DEFAULT_ELO, come in partite_valide_per_elo,
+            # dalla correzione della issue 83: con il codice fino alla
+            # 10.19.73 l'avversario sarebbe rimasto fuori dalla media.
+            opponent_elos.append(elo_nei_conti(opponent["initial_elo"]))
 
     if not opponent_elos:
         return 0
@@ -1646,7 +1661,9 @@ def compute_tpr(player_id, torneo):
             continue
 
         try:
-            opp_elo = float(opponent["initial_elo"])
+            # Un Elo null vale DEFAULT_ELO, come in partite_valide_per_elo,
+            # dalla correzione della issue 83, e con lui l'APRO.
+            opp_elo = elo_nei_conti(opponent["initial_elo"])
             total_score += float(score)
             opponent_elos.append(opp_elo)
             games_played += 1
@@ -1729,7 +1746,9 @@ def compute_ptp(player_id, torneo):
             continue
 
         try:
-            opp_elo = float(opponent["initial_elo"])
+            # Un Elo null vale DEFAULT_ELO, come in partite_valide_per_elo,
+            # dalla correzione della issue 83, e con lui l'APPO.
+            opp_elo = elo_nei_conti(opponent["initial_elo"])
             total_score += float(score)
             opponent_elos.append(opp_elo)
         except (ValueError, TypeError):
@@ -1837,16 +1856,26 @@ def compute_appo(player_id, torneo):
     return math.floor(avg + 0.5)
 
 
+def elo_dello_spareggio(player):
+    """Il valore di RTNG, lo spareggio sull'Elo iniziale, di un giocatore:
+    initial_elo arrotondato. Dalla correzione della issue 83 un Elo null,
+    che un file del torneo scritto a mano puo' avere, o uno che non e' un
+    numero, vale DEFAULT_ELO, con elo_nei_conti di utils, come nello start
+    rank; con il codice fino alla 10.19.73 sarebbe valso 0, ma la classifica
+    con un Elo null si fermava prima. Un Elo che manca vale ancora 0, come
+    prima. La usano compute_rating_tiebreak e la classifica dei tornei
+    finalizzati prima della 10.13.19, _valore_salvato di reports."""
+    return round(elo_nei_conti(player.get("initial_elo", 0)))
+
+
 def compute_rating_tiebreak(player_id, torneo):
-    """RTNG: restituisce l'Elo iniziale del giocatore come criterio di spareggio."""
+    """RTNG: restituisce l'Elo iniziale del giocatore come criterio di spareggio,
+    con elo_dello_spareggio."""
     player = get_player_by_id(torneo, player_id)
     if not player:
         return 0
 
-    try:
-        return round(float(player.get("initial_elo", 0)))
-    except (ValueError, TypeError):
-        return 0
+    return elo_dello_spareggio(player)
 
 
 # ---------------------------------------------------------------------------

@@ -16,6 +16,7 @@ from utils import (
     _ensure_players_dict,
     create_backup,
     descrizione_del_motivo,
+    elo_nei_conti,
     format_date_locale,
     get_player_by_id,
     sanitize_filename,
@@ -925,7 +926,17 @@ def pulisci_esito_abbinamento(torneo):
 
 
 def _elo_per_lo_start_rank(giocatore):
-    elo = float(giocatore.get("initial_elo", DEFAULT_ELO))
+    """L'Elo di partenza che ordina i giocatori per lo start rank: initial_elo
+    come numero, e DEFAULT_ELO se manca o non e' positivo. Dalla correzione
+    della issue 83 il numero lo da' elo_nei_conti di utils, e un Elo null,
+    che un file del torneo scritto a mano puo' avere, vale come un Elo che
+    manca: fino alla 10.19.73 float() si fermava con un TypeError, e
+    l'abbinamento del turno, con bbpPairings o composto a mano, non arrivava
+    in fondo. Dalla stessa correzione la usano anche l'ordine di partenza
+    della classifica, _ordine_di_partenza di reports, e il ramo initial_elo
+    di get_criterion_value, che fino ad allora ne avevano una copia
+    ciascuno, con lo stesso errore."""
+    elo = elo_nei_conti(giocatore.get("initial_elo", DEFAULT_ELO))
     return elo if elo > 0 else DEFAULT_ELO
 
 

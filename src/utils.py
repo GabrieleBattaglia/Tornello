@@ -1,5 +1,6 @@
 import datetime
 import json
+import math
 import os
 import re
 import shutil
@@ -535,11 +536,20 @@ def elo_nei_conti(elo):
     finestra Gestione database, per Elo standard decrescente: fino alla
     10.19.73, e gia' nella 10.0.0, un Elo standard null fermava sorted con
     un TypeError, confrontando None con un numero, e con almeno due
-    giocatori nel database la finestra non si apriva."""
+    giocatori nel database la finestra non si apriva. Dalla correzione della
+    issue 83 la usano anche lo start rank, _elo_per_lo_start_rank di
+    tournament, che da' anche l'ordine di partenza della classifica, l'Elo
+    del file TRF per bbpPairings, in engine, e _elo_di_partenza di stats,
+    che aveva gia' questa regola; e, nei conti di stats, l'Elo degli
+    avversari nella variazione Elo, nella performance, nell'ARO, nel TPR e
+    nel PTP, lo spareggio sull'Elo iniziale, RTNG, e il TPN. Dalla stessa
+    correzione anche NaN e infinito, che un json scritto a mano puo' avere,
+    valgono DEFAULT_ELO: round() e int() si sarebbero fermati."""
     try:
-        return float(elo)
+        valore = float(elo)
     except (ValueError, TypeError):
         return float(DEFAULT_ELO)
+    return valore if math.isfinite(valore) else float(DEFAULT_ELO)
 
 
 def sanitize_filename(name):

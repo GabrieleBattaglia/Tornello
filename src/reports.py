@@ -15,6 +15,7 @@ from stats import (
     compute_played_rounds_rep,
     compute_sonneborn_berger,
     compute_tiebreak_value,
+    elo_dello_spareggio,
 )
 from tiebreak_criteria import (
     get_column_header,
@@ -26,6 +27,7 @@ from tiebreak_criteria import (
 from utils import (
     _ensure_players_dict,
     elo_da_scrivere,
+    elo_intero_da_scrivere,
     format_date_locale,
     format_points,
     sanitize_filename,
@@ -135,22 +137,28 @@ def get_current_round_report_text(torneo, round_num=None):
         wp_obj = players_dict.get(match.get("white_player_id"))
         bp_obj = players_dict.get(match.get("black_player_id"))
 
+        # Gli Elo con elo_intero_da_scrivere, dalla correzione della issue
+        # 83: interi come prima, troncati come faceva int(), e ? per un Elo
+        # null, che un file del torneo scritto a mano puo' avere, come nei
+        # file dei dettagli dalla 10.19.65. Fino alla 10.19.73 int() si
+        # fermava con un TypeError, e il file del turno corrente non si
+        # scriveva.
         if bp_obj is None and wp_obj is not None:
             bye_player_display_line = _(
                 " {first_name} {last_name} ({elo}) ha il BYE"
             ).format(
                 first_name=wp_obj.get("first_name", "?"),
                 last_name=wp_obj.get("last_name", "?"),
-                elo=int(wp_obj.get("initial_elo", 0)),
+                elo=elo_intero_da_scrivere(wp_obj.get("initial_elo", 0)),
             )
             continue
         if bp_obj is None or wp_obj is None:
             continue
 
-        wp_name = f"{wp_obj.get('first_name', _('Bianco?'))} {wp_obj.get('last_name', '')} ({int(wp_obj.get('initial_elo', 0))})"
+        wp_name = f"{wp_obj.get('first_name', _('Bianco?'))} {wp_obj.get('last_name', '')} ({elo_intero_da_scrivere(wp_obj.get('initial_elo', 0))})"
         if wp_obj.get("withdrawn"):
             wp_name += " [RIT]"
-        bp_name = f"{bp_obj.get('first_name', _('Nero?'))} {bp_obj.get('last_name', '')} ({int(bp_obj.get('initial_elo', 0))})"
+        bp_name = f"{bp_obj.get('first_name', _('Nero?'))} {bp_obj.get('last_name', '')} ({elo_intero_da_scrivere(bp_obj.get('initial_elo', 0))})"
         if bp_obj.get("withdrawn"):
             bp_name += " [RIT]"
 
@@ -859,8 +867,16 @@ def get_criterion_value(player_item, criterion, torneo):
             val = compute_aro(p_id, torneo)
             return val if val is not None else 0.0
         if criterion == "initial_elo":
-            elo_initial_raw = float(player_item.get("initial_elo", 0))
-            return elo_initial_raw if elo_initial_raw > 0 else DEFAULT_ELO
+            # Dalla correzione della issue 83 l'Elo e' quello dello start
+            # rank, _elo_per_lo_start_rank di tournament, con la stessa
+            # regola: DEFAULT_ELO se manca, non e' positivo o e' null; prima
+            # float() si sarebbe fermato con un Elo null. Oggi il ramo non si
+            # raggiunge: normalize_tiebreak_entry traduce initial_elo in
+            # RTNG, che da' anche lui DEFAULT_ELO per un Elo null, e 0 per uno
+            # che manca, con elo_dello_spareggio di stats.
+            from tournament import _elo_per_lo_start_rank
+
+            return _elo_per_lo_start_rank(player_item)
         if criterion == "sonneborn_berger":
             return compute_sonneborn_berger(p_id, torneo)
         if criterion == "direct_encounter":
@@ -970,10 +986,11 @@ def _valore_salvato(player, criterio):
     if isinstance(salvati, dict) and intestazione in salvati:
         return True, salvati[intestazione]
     if chiave == "RTNG":
-        try:
-            return True, round(float(player.get("initial_elo", 0)))
-        except (ValueError, TypeError):
-            return False, None
+        # Il valore di compute_rating_tiebreak, con elo_dello_spareggio di
+        # stats, dalla correzione della issue 83: un Elo null vale
+        # DEFAULT_ELO; con il codice fino alla 10.19.73 la colonna avrebbe
+        # scritto n.d., ma la classifica si fermava prima.
+        return True, elo_dello_spareggio(player)
     campo = CAMPI_DELLE_VECCHIE_FINALIZZAZIONI.get(intestazione)
     if campo and player.get(campo) is not None:
         return True, player.get(campo)
@@ -1164,20 +1181,16 @@ def posizioni_con_i_pari_merito(ordinati, chiave_di, e_ritirato):
 def _ordine_di_partenza(players):
     """I giocatori nell'ordine di partenza, il tabellone: Elo iniziale
     decrescente, con l'Elo di ripiego per chi non lo ha, poi cognome e nome.
-    Da' la colonna Tab della classifica e l'ordine dell'elenco iniziale."""
+    Da' la colonna Tab della classifica e l'ordine dell'elenco iniziale.
+    Dalla correzione della issue 83 e' l'ordine dello start rank,
+    ordina_per_start_rank di tournament, che aveva gia' la stessa regola: un
+    Elo null vale DEFAULT_ELO, come un Elo che manca. Fino alla 10.19.73 la
+    copia che stava qui si fermava con un Elo null, float() argument must
+    be a string or a real number, not 'NoneType', e la classifica non si
+    scriveva."""
+    from tournament import ordina_per_start_rank
 
-    def get_effective_elo(p):
-        elo = float(p.get("initial_elo", DEFAULT_ELO))
-        return elo if elo > 0 else DEFAULT_ELO
-
-    return sorted(
-        players,
-        key=lambda p: (
-            -get_effective_elo(p),
-            p.get("last_name", "").lower(),
-            p.get("first_name", "").lower(),
-        ),
-    )
+    return ordina_per_start_rank(players)
 
 
 def _ha_risultati_veri(players):
@@ -1726,7 +1739,10 @@ def get_standings_text(torneo, final=False, players_db=None):
 
         title_display_str = f"{fide_title:<3}"
         name_display_str = f"{player_name_str:<27.27}"
-        elo_ini_str = f"[{int(player.get('initial_elo', DEFAULT_ELO)):4d}]"
+        # Con elo_intero_da_scrivere, dalla correzione della issue 83: intero
+        # come prima, anche con i decimali, che la colonna resti allineata,
+        # e [   ?] per un Elo null, come nei file dei dettagli.
+        elo_ini_str = f"[{elo_intero_da_scrivere(player.get('initial_elo', DEFAULT_ELO)):>4}]"
 
         # Costruzione dinamica della riga dati
         pts_val = float(player.get("points", 0.0))

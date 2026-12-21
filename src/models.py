@@ -36,7 +36,8 @@ class Player:
     id: str
     first_name: str
     last_name: str
-    initial_elo: float
+    # None per un Elo di partenza null, come nel json: vedi from_dict.
+    initial_elo: float | None
     fide_title: str = ""
     sex: str = "m"
     federation: str = "ITA"
@@ -149,11 +150,25 @@ class Player:
         gender_val = "W" if sex_val in ("w", "f") else "M"
         sex_val = "w" if gender_val == "W" else "m"
 
+        # Un Elo di partenza null, "initial_elo": null, che i file del
+        # programma non hanno ma un file del torneo scritto a mano puo'
+        # avere, resta None, come nella finestra, che tiene il torneo nei
+        # dizionari del json: nei conti vale DEFAULT_ELO, 1399, con
+        # elo_nei_conti di utils, per l'utente si scrive ?, e il file del
+        # torneo lo tiene null. Dalla correzione della issue 83 (decisione di
+        # Gabriele del 21 dicembre 2026): fino alla 10.19.73 diventava l'Elo
+        # standard del giocatore nel torneo, current_elo, o 1399, la console
+        # lo scriveva nel file al primo salvataggio, e la sua finalizzazione
+        # dava al database un risultato diverso da quella della finestra.
+        # Una chiave che manca, uno 0 e gli altri valori restano come prima.
+        elo_null = "initial_elo" in d and d["initial_elo"] is None
+        initial_elo = None if elo_null else float(d.get("initial_elo") or d.get("current_elo") or 1399.0)
+
         return cls(
             id=d.get("id", ""),
             first_name=d.get("first_name", ""),
             last_name=d.get("last_name", ""),
-            initial_elo=float(d.get("initial_elo") or d.get("current_elo") or 1399.0),
+            initial_elo=initial_elo,
             fide_title=d.get("fide_title", ""),
             sex=sex_val,
             gender=gender_val,

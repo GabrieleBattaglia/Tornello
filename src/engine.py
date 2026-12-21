@@ -13,6 +13,7 @@ from config import (
     BBP_SUBDIR,
     DATE_FORMAT_ISO,
 )
+from utils import elo_nei_conti
 
 
 def handle_bbpairings_failure(torneo, round_number, error_message, esaurito=False):
@@ -203,7 +204,12 @@ def genera_stringa_trf_per_bbpairings(
             raw_last_name = player_data.get("last_name", _("Cognome"))
             raw_first_name = player_data.get("first_name", _("Nome"))
             nome_completo = f"{raw_last_name}, {raw_first_name}"
-            elo = int(player_data.get("initial_elo", 1399))
+            # Dalla correzione della issue 83 l'Elo passa da elo_nei_conti
+            # di utils: un Elo null, in un file del torneo scritto a mano,
+            # vale 1399, come un Elo che manca. Fino alla 10.19.73 int() si
+            # fermava, e il turno non si abbinava: Non e' stato possibile
+            # preparare i dati per bbpPairings.
+            elo = int(elo_nei_conti(player_data.get("initial_elo", 1399)))
             federazione_giocatore = str(player_data.get("federation", "ITA")).upper()[
                 :3
             ]
