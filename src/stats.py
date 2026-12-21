@@ -1,7 +1,7 @@
 import math
 import re
 from collections import Counter
-from datetime import datetime, timedelta
+from datetime import datetime
 
 from config import DATE_FORMAT_ISO, DEFAULT_ELO, DEFAULT_K_FACTOR
 from utils import format_points, get_player_by_id
@@ -1927,13 +1927,19 @@ def _secondi_trascorsi(inizio, fine, adesso, concluso):
     ferma per tutto il giorno e a mezzanotte saltava, di 6,25 punti in un
     turno di 16 giorni (issue 53). Le date sono dell'ora locale: il cambio
     dell'ora sposta il conto di un'ora, lo 0,04 per cento su 98 giorni.
+    Dalla correzione della issue 76 la mezzanotte dopo la data di fine si
+    conta in secondi, un giorno dopo l'inizio della data di fine, e non si
+    scrive piu' come data: dopo il 31 dicembre 9999, l'ultimo giorno che
+    datetime sa scrivere, non c'e', e fino alla 10.19.73 un torneo che finiva
+    quel giorno mandava il pie' di pagina in OverflowError. I secondi sono
+    gli stessi di prima.
     """
     try:
         dt_inizio = datetime.strptime(inizio, DATE_FORMAT_ISO)
-        dt_fine = datetime.strptime(fine, DATE_FORMAT_ISO) + timedelta(days=1)
+        dt_fine = datetime.strptime(fine, DATE_FORMAT_ISO)
     except (TypeError, ValueError):
         return None
-    totale = max((dt_fine - dt_inizio).total_seconds(), 1)
+    totale = max((dt_fine - dt_inizio).total_seconds() + SECONDI_AL_GIORNO, 1)
     if concluso:
         return totale, totale
     return min(max((adesso - dt_inizio).total_seconds(), 0), totale), totale

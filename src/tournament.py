@@ -811,13 +811,20 @@ def calculate_dates(start_date_str, end_date_str, total_rounds):
             # Assicura almeno 1 giorno per turno
             if current_round_days <= 0:
                 current_round_days = 1
-            # Calcola la data di fine
-            current_end_date = current_start_date + timedelta(
-                days=current_round_days - 1
+            # Calcola la data di fine, che l'ultimo turno, e ogni turno che
+            # andrebbe oltre, prendono dal torneo. Dalla correzione della
+            # issue 76 la fine del torneo si confronta con i giorni che
+            # restano prima di sommarli, e dopo l'ultimo turno non si cerca
+            # piu' il giorno dopo: con la fine al 9999-12-31, l'ultimo giorno
+            # che datetime sa scrivere, il giorno dopo non c'e'. Fino alla
+            # 10.19.73 la somma andava in OverflowError, e calculate_dates
+            # dava None da qualunque inizio. Le date sono quelle di prima.
+            giorni_che_restano = (end_date - current_start_date).days
+            current_end_date = (
+                end_date
+                if round_num == total_rounds or current_round_days - 1 > giorni_che_restano
+                else current_start_date + timedelta(days=current_round_days - 1)
             )
-            # Assicura che l'ultima data di fine sia quella del torneo
-            if round_num == total_rounds or current_end_date > end_date:
-                current_end_date = end_date
             round_dates.append(
                 {
                     "round": round_num,
@@ -825,15 +832,16 @@ def calculate_dates(start_date_str, end_date_str, total_rounds):
                     "end_date": current_end_date.strftime(DATE_FORMAT_ISO),
                 }
             )
-            # Prepara la data di inizio per il prossimo turno
-            next_start_candidate = current_end_date + timedelta(days=1)
-            # Se non c'è più spazio, usa l'ultimo giorno disponibile.
+            if round_num == total_rounds:
+                break
+            # Se non c'è più spazio, usa l'ultimo giorno disponibile: il
+            # turno dopo comincerebbe oltre la fine del torneo.
             # Dalla correzione della issue 75 qui arrivano solo i tornei con
             # almeno un giorno per turno, e l'avviso non si e' mai visto: non
             # esce in nessun torneo da 1 a 300 giorni, con ogni numero di
             # turni, ne' fino a 2000 giorni con fino a 40 turni. Resta come
             # riparo.
-            if next_start_candidate > end_date and round_num < total_rounds:
+            if current_end_date >= end_date:
                 print(
                     _(
                         "Avviso: Spazio insufficiente per i turni rimanenti. Il turno {round_num} inizierà il {date} (ultimo giorno)."
@@ -841,7 +849,8 @@ def calculate_dates(start_date_str, end_date_str, total_rounds):
                 )
                 current_start_date = end_date
             else:
-                current_start_date = next_start_candidate
+                # Prepara la data di inizio per il prossimo turno
+                current_start_date = current_end_date + timedelta(days=1)
         return round_dates
     except ValueError:
         print(

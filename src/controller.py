@@ -1,7 +1,7 @@
 import json
 import os
 from abc import ABC, abstractmethod
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 
 from config import (
     DATE_FORMAT_ISO,
@@ -667,10 +667,16 @@ class TournamentController:
         # messaggio della finestra, Formato data non valido. Usa AAAA-MM-GG.,
         # e la data si scriveva nel torneo come la si digitava (decisione di
         # Gabriele del 9 novembre 2026).
+        # Dalla correzione della issue 76 la data di fine proposta, sessanta
+        # giorni dopo l'inizio, non va oltre il 31 dicembre 9999, l'ultimo
+        # giorno che datetime sa scrivere: con l'inizio al 99991231 la
+        # proposta e' lo stesso giorno. Fino alla 10.19.73 la somma, fuori dal
+        # try, fermava la console con OverflowError: date value out of range.
         end_date = ""
         while not end_date:
             start_dt = datetime.strptime(start_date, DATE_FORMAT_ISO)
-            future_dt = start_dt + timedelta(days=60)
+            giorni_proposti = min(60, (date.max - start_dt.date()).days)
+            future_dt = start_dt + timedelta(days=giorni_proposti)
             default_end_iso = future_dt.strftime(DATE_FORMAT_ISO)
             default_end_locale = format_date_locale(future_dt)
             inp_date = self.ui.input_text(

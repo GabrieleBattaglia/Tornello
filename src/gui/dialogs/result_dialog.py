@@ -140,9 +140,14 @@ class ScheduleDialog(wx.Dialog):
         if not end_date:
             end_date = today + datetime.timedelta(days=7)
 
-        limit_date = end_date + datetime.timedelta(days=3)
+        # Dalla correzione della issue 76 il tetto dei trenta giorni da oggi
+        # vale prima di sommare i tre giorni alla fine del turno: con la fine
+        # al 9999-12-31, l'ultimo giorno che datetime sa scrivere, tre giorni
+        # dopo non ci sono, e fino alla 10.19.73 la finestra andava in
+        # OverflowError. I giorni proposti sono quelli di prima.
+        limit_date = min(end_date, today + datetime.timedelta(days=27))
+        limit_date = limit_date + datetime.timedelta(days=3)
         limit_date = max(limit_date, today + datetime.timedelta(days=3))
-        limit_date = min(limit_date, today + datetime.timedelta(days=30))
 
         dates_list = []
         curr = today

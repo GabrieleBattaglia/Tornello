@@ -343,16 +343,17 @@ class TestLeDateDelTorneoNuovo:
 
     @pytest.mark.parametrize(
         "scritta",
-        [s for s, (_prima, dopo) in DATE_DI_FINE.items() if dopo not in MESSAGGI_DELLA_FINE and not dopo.startswith("9999")],
+        [s for s, (_prima, dopo) in DATE_DI_FINE.items() if dopo not in MESSAGGI_DELLA_FINE],
     )
     def test_la_data_di_fine_nel_file_del_torneo(self, monkeypatch, muto, oggi_fisso, cestino_finto, scritta):
         """Ogni data di fine accettata, poi un turno, INVIO alle altre
         domande, nessun giocatore e s: nel file di Libero, sospeso, la data
         di fine e' quella della tabella, sempre AAAA-MM-GG, con lo zero, come
         la fine del turno 1 nel calendario dei turni. Fino alla 10.19.60 si
-        scriveva come la si digitava, per esempio 2026-12-5. L'anno 9999 non
-        c'e': il calendario dei turni non si sa calcolare fino a quella
-        data."""
+        scriveva come la si digitava, per esempio 2026-12-5. Dalla correzione
+        della issue 76 c'e' anche l'anno 9999: fino alla 10.19.73 il
+        calendario dei turni non si sapeva calcolare fino a quella data, e la
+        console usciva con il codice 1."""
         import config
         from controller import TournamentController
 
