@@ -1,5 +1,8 @@
 CHANGELOG DI TORNELLO
 
+10.19.73 (2026.12.21)
+	+ Fix: requirements.txt chiede chess 2.0.0, la versione provata: chi aggiorna le librerie con pip install -r requirements.txt passa alla 2.0.0 anche dalla 1.11, e la versione non cambia da sola. Prima chess>=1.11.0 lasciava la 1.11 dov'era. Tornello va ancora anche con la 1.11. Se c'è ancora il pacchetto vecchio python-chess, conviene toglierlo prima con pip uninstall python-chess, altrimenti pip avvisa di un conflitto. Decisione di Gabriele del 21 dicembre 2026.
+
 10.19.72 (2026.12.21)
 	+ Fix: Chi fa partire Tornello dai sorgenti installa la libreria degli scacchi col suo nome di oggi: requirements.txt chiede chess e non più python-chess, il nome vecchio, che su PyPI è fermo e tiene lontana la versione 2.0.0. Tornello gira con la 1.11 e con la 2.0.0, e non mette un tetto, issue 95. Il programma installato non cambia: porta con sé la sua libreria.
 
