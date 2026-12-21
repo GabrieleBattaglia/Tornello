@@ -7,6 +7,7 @@ from config import (
     DATE_FORMAT_ISO,
     FIDE_DB_JSON_LEGACY,
     FIDE_DB_LOCAL_FILE,
+    MAX_ROUNDS,
     user_data_path,
 )
 from db_players import (
@@ -698,9 +699,11 @@ class TournamentController:
                     _("La data calcolata risulta troppo lontana nel futuro.")
                 )
 
-        # Turni
+        # Turni. Dalla correzione della issue 75 al massimo MAX_ROUNDS, 99:
+        # oltre, input_int dice Il valore non puo' superare 99, e chiede di
+        # nuovo. Fino alla 10.19.73 non c'era tetto (vedi config.py).
         total_rounds = self.ui.input_int(
-            _("Inserisci il numero totale dei turni"), min_val=1
+            _("Inserisci il numero totale dei turni"), min_val=1, max_val=MAX_ROUNDS
         )
 
         # Dettagli aggiuntivi
@@ -754,14 +757,20 @@ class TournamentController:
 
         from tournament import calculate_dates
 
+        # Dalla correzione della issue 75 calculate_dates da' il calendario
+        # anche con meno giorni che turni, e dalle risposte valide il None non
+        # arriva piu'. Se arrivasse, la console fa come la finestra: il
+        # calendario dei turni resta vuoto, un avviso lo dice, e la creazione
+        # va avanti. Fino alla 10.19.73 usciva con il codice 1, e tutto quello
+        # che si era scritto andava perso.
         round_dates_raw = calculate_dates(start_date, end_date, total_rounds)
         if round_dates_raw is None:
             self.ui.show_error(
                 _(
-                    "Errore fatale nel calcolo delle date dei turni. Creazione torneo annullata."
+                    "Il calendario dei turni non si è potuto calcolare: il torneo nasce senza le date dei turni."
                 )
             )
-            self._exit_program(1)
+            round_dates_raw = []
 
         round_dates = [RoundDate.from_dict(rd) for rd in round_dates_raw]
         tournament_id = (

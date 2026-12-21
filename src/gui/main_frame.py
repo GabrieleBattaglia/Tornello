@@ -14,7 +14,7 @@ from version import __authors__, __bbp_info__, __date__, __version__
 _ = getattr(builtins, "_", lambda s: s)
 
 
-from config import ARCHIVED_TOURNAMENTS_DIR, user_data_path
+from config import ARCHIVED_TOURNAMENTS_DIR, MAX_ROUNDS, user_data_path
 
 # I controlli sui tornei con lo stesso nome e i loro aiuti stanno in
 # omonimi.py dalla 10.19.13, senza wx: la finalizzazione li usa anche in
@@ -3612,7 +3612,22 @@ class MainFrame(wx.Frame):
             )
             if dlg.ShowModal() == wx.ID_OK:
                 val = dlg.GetValue().strip()
-                if val.isdigit():
+                # Dalla correzione della issue 75 un numero oltre MAX_ROUNDS,
+                # 99, si rifiuta come un numero non valido, con un messaggio
+                # che dice il tetto, e i turni restano quelli di prima: con
+                # meno giorni che turni il calendario ha una voce per turno, e
+                # 10000000 turni bloccherebbero la creazione del torneo per
+                # oltre un minuto (vedi config.py). Fino alla 10.19.73 si
+                # accettava ogni numero.
+                if val.isdigit() and int(val) > MAX_ROUNDS:
+                    wx.MessageBox(
+                        _("Il numero dei turni non può superare {max_rounds}.").format(
+                            max_rounds=MAX_ROUNDS
+                        ),
+                        _("Errore"),
+                        wx.ICON_ERROR,
+                    )
+                elif val.isdigit():
                     play_sound("conferma")
                     self.creation_data["rounds"] = int(val)
                     self.tree_ctrl.SetItemText(
@@ -4257,6 +4272,11 @@ class MainFrame(wx.Frame):
 
         from tournament import calculate_dates
 
+        # Dalla correzione della issue 75 il calendario c'e' anche con meno
+        # giorni che turni, con piu' turni nello stesso giorno: fino alla
+        # 10.19.73 il torneo nasceva con il calendario dei turni vuoto. Vuoto
+        # resta con le date che calculate_dates rifiuta, come la fine prima
+        # dell'inizio, che la procedura guidata non controlla.
         round_dates_raw = (
             calculate_dates(
                 self.creation_data["start_date"],

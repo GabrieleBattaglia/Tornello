@@ -6,7 +6,7 @@ import os
 import traceback
 from datetime import datetime, timedelta
 
-from config import DATE_FORMAT_ISO, DEFAULT_ELO, user_data_path
+from config import DATE_FORMAT_ISO, DEFAULT_ELO, MAX_ROUNDS, user_data_path
 from engine import (
     genera_stringa_trf_per_bbpairings,
     parse_bbpairings_couples_output,
@@ -736,8 +736,28 @@ def save_tournament(torneo, filepath=None, motivi=None):
     return True
 
 
+def _piu_turni_al_giorno(start_date, total_duration, total_rounds):
+    """Il calendario di un torneo con meno giorni che turni: i turni si
+    distribuiscono sui giorni il piu' possibile alla pari, con i giorni in
+    piu' ai primi, e ogni turno comincia e finisce nel suo giorno, in ordine.
+    Un giorno e tre turni: tutti e tre in quel giorno; due giorni e cinque
+    turni: tre il primo giorno e due il secondo."""
+    per_giorno, giorni_con_uno_in_piu = divmod(total_rounds, total_duration)
+    round_dates = []
+    for giorno in range(total_duration):
+        data = (start_date + timedelta(days=giorno)).strftime(DATE_FORMAT_ISO)
+        turni_del_giorno = per_giorno + (1 if giorno < giorni_con_uno_in_piu else 0)
+        for _turno in range(turni_del_giorno):
+            round_dates.append(
+                {"round": len(round_dates) + 1, "start_date": data, "end_date": data}
+            )
+    return round_dates
+
+
 def calculate_dates(start_date_str, end_date_str, total_rounds):
-    """Calcola le date di inizio e fine per ogni turno, distribuendo il tempo."""
+    """Calcola le date di inizio e fine per ogni turno, distribuendo il tempo.
+    Con meno giorni che turni piu' turni cadono nello stesso giorno (vedi
+    _piu_turni_al_giorno)."""
     try:
         start_date = datetime.strptime(start_date_str, DATE_FORMAT_ISO)
         end_date = datetime.strptime(end_date_str, DATE_FORMAT_ISO)
@@ -748,18 +768,30 @@ def calculate_dates(start_date_str, end_date_str, total_rounds):
         if total_rounds <= 0:
             print(_("Errore: Il numero dei turni deve essere positivo."))
             return None
-        if total_duration < total_rounds:
+        # Dalla correzione della issue 75 i turni oltre il tetto di config.py,
+        # MAX_ROUNDS, si rifiutano qui, prima di costruire la lista, per
+        # riparo: la console e la procedura guidata non li fanno arrivare.
+        # Senza, con meno giorni che turni, 10000000 turni darebbero una voce
+        # per turno, oltre un minuto e gigabyte di memoria. Fino alla 10.19.73
+        # il tetto non c'era, e un numero assurdo si rifiutava soltanto perche'
+        # servivano altrettanti giorni.
+        if total_rounds > MAX_ROUNDS:
             print(
-                _(
-                    "ERRORE: La durata totale del torneo ({duration} giorni) è inferiore al numero di turni previsti ({rounds})."
-                ).format(duration=total_duration, rounds=total_rounds)
-            )
-            print(
-                _(
-                    "Impossibile programmare i turni senza sovrapposizioni. Ampliare la finestra temporale o ridurre i turni."
+                _("Errore: Il numero dei turni non può superare {max_rounds}.").format(
+                    max_rounds=MAX_ROUNDS
                 )
             )
             return None
+        # Dalla correzione della issue 75 un torneo con meno giorni che turni,
+        # per esempio un rapid di un giorno con tre turni, e' un caso normale,
+        # e ha piu' turni nello stesso giorno (decisione di Gabriele del 21
+        # dicembre 2026). Fino alla 10.19.73 il calendario si rifiutava, con
+        # La durata totale del torneo (1 giorni) e' inferiore al numero di
+        # turni previsti: la console usciva perdendo tutto, e la finestra
+        # creava il torneo con il calendario vuoto. Con almeno un giorno per
+        # turno il calendario e' quello di prima, byte per byte.
+        if total_duration < total_rounds:
+            return _piu_turni_al_giorno(start_date, total_duration, total_rounds)
         # Distribuzione più equa
         days_per_round_float = total_duration / total_rounds
         round_dates = []
@@ -795,7 +827,12 @@ def calculate_dates(start_date_str, end_date_str, total_rounds):
             )
             # Prepara la data di inizio per il prossimo turno
             next_start_candidate = current_end_date + timedelta(days=1)
-            # Se non c'è più spazio, usa l'ultimo giorno disponibile
+            # Se non c'è più spazio, usa l'ultimo giorno disponibile.
+            # Dalla correzione della issue 75 qui arrivano solo i tornei con
+            # almeno un giorno per turno, e l'avviso non si e' mai visto: non
+            # esce in nessun torneo da 1 a 300 giorni, con ogni numero di
+            # turni, ne' fino a 2000 giorni con fino a 40 turni. Resta come
+            # riparo.
             if next_start_candidate > end_date and round_num < total_rounds:
                 print(
                     _(

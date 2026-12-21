@@ -65,4 +65,12 @@ BBP_OUTPUT_CHECKLIST = os.path.join(BBP_SUBDIR, "output_checklist.txt")
 DATE_FORMAT_ISO = "%Y-%m-%d"
 DEFAULT_ELO = 1399.0
 DEFAULT_K_FACTOR = 20
+# Il tetto del numero dei turni, dalla correzione della issue 75 (decisione
+# di Gabriele del 21 dicembre 2026): la console, la procedura guidata e
+# calculate_dates rifiutano i turni oltre il tetto. Con meno giorni che turni
+# il calendario ha una voce per turno, e senza tetto un numero assurdo, come
+# 10000000 per un tasto ripetuto, bloccherebbe Tornello per oltre un minuto
+# con gigabyte di memoria. Fino alla 10.19.73 il tetto non c'era, e un numero
+# assurdo si fermava soltanto perche' servivano altrettanti giorni.
+MAX_ROUNDS = 99
 FIDE_XML_DOWNLOAD_URL = "https://ratings.fide.com/download/players_list_xml.zip"
