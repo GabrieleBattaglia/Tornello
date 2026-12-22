@@ -720,6 +720,11 @@ def _volume_del_suono(torneo):
     return _volume_base() if proprio is None else proprio
 
 
+# Il momento, su time.monotonic, in cui finisce l'ultimo suono partito o
+# messo in fila: accoda_suono fa partire il suo dopo.
+_fine_dei_suoni = 0.0
+
+
 def play_sound(event_name, torneo=None, sync=False):
     """
     Riproduce un effetto acustico per feedback utente.
@@ -731,14 +736,20 @@ def play_sound(event_name, torneo=None, sync=False):
     Dalla 10.20.3 il volume a zero e' silenzio: tre preset hanno note piu'
     forti del volume di base, e a zero si sentivano ancora (issue 74).
     """
+    import time
+
     from GBUtils import Acusticator
 
+    global _fine_dei_suoni
     volume = _volume_del_suono(torneo)
     if volume <= 0:
         return False
-    return Acusticator.play(
+    partito = Acusticator.play(
         EVENTI.get(event_name, event_name), sync=sync, volume=volume
     )
+    if partito:
+        _fine_dei_suoni = max(_fine_dei_suoni, time.monotonic() + durata_del_suono(event_name))
+    return partito
 
 
 def durata_del_suono(event_name):
@@ -776,6 +787,30 @@ def suona_in_fila(eventi, torneo=None, pausa=0.06):
             in_attesa.append(timer)
         ritardo += durata_del_suono(evento) + pausa
     return in_attesa
+
+
+def accoda_suono(evento, torneo=None, pausa=0.06):
+    """Suona l'evento quando e' finito il suono di prima, dopo una pausa
+    breve, senza fermare il programma; subito, se non sta suonando niente.
+    Dalla 10.29.4 per il risultato, il turno concluso e il ritiro, che
+    seguono la conferma della finestra del risultato e le suonavano sopra
+    (richiesta di Gabriele del 22 dicembre 2026, dopo la prova dei gironi).
+    Piu' chiamate di fila si mettono in coda una dopo l'altra. Restituisce il
+    timer di un suono che aspetta, o None."""
+    import threading
+    import time
+
+    global _fine_dei_suoni
+    adesso = time.monotonic()
+    attesa = _fine_dei_suoni + pausa - adesso
+    if attesa <= 0:
+        play_sound(evento, torneo)
+        return None
+    _fine_dei_suoni = adesso + attesa + durata_del_suono(evento)
+    timer = threading.Timer(attesa, play_sound, args=(evento, torneo))
+    timer.daemon = True
+    timer.start()
+    return timer
 
 
 def bip_di_scelta(indice, quante, torneo=None):

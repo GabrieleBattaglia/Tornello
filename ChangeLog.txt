@@ -1,5 +1,8 @@
 CHANGELOG DI TORNELLO
 
+10.29.4 (2026.12.22)
+	+ Miglioria: Confermando un risultato i suoni non si sovrappongono più: prima la conferma, la erre in Morse, poi il suono del risultato o quello di fine turno, e infine quello del ritiro, quando c'è. Vale anche per i tornei svizzeri (issue 92, richiesta di Gabriele del 22 dicembre 2026).
+
 10.29.3 (2026.12.22)
 	+ Miglioria: Il benvenuto cita anche i gironi all'italiana, e dice che cosa fa Ctrl+Z in un girone, nelle cinque lingue (issue 92, decisione di Gabriele del 22 dicembre 2026).
 

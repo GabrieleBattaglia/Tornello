@@ -348,6 +348,79 @@ class TestSuoniInFila:
         assert restituiti == timer
 
 
+class TestSuoniAccodati:
+    """Dalla 10.29.4 il suono del risultato, del turno concluso e del ritiro
+    aspettano la fine di quello che sta suonando, di solito la conferma della
+    finestra del risultato. Il timer e l'orologio qui sono finti."""
+
+    @pytest.fixture
+    def fila(self, monkeypatch):
+        import threading
+        import time
+        import types
+
+        import GBUtils
+
+        import utils
+
+        stato = types.SimpleNamespace(ora=100.0, partiti=[], timer=[])
+
+        class TimerFinto:
+            def __init__(self, ritardo, funzione, args=()):
+                self.ritardo, self.funzione, self.args = ritardo, funzione, args
+                self.daemon = self.avviato = False
+                stato.timer.append(self)
+
+            def start(self):
+                self.avviato = self.daemon
+
+        monkeypatch.setattr(threading, "Timer", TimerFinto)
+        monkeypatch.setattr(time, "monotonic", lambda: stato.ora)
+        monkeypatch.setattr(GBUtils.Acusticator, "play", lambda nome, **k: stato.partiti.append(nome) or True)
+        monkeypatch.setattr(utils, "_fine_dei_suoni", 0.0)
+        return stato
+
+    def test_senza_altri_suoni_parte_subito(self, fila):
+        import utils
+
+        assert utils.accoda_suono("risultato_1-0") is None
+        assert fila.partiti == ["tornello_risultato_1_0"]
+        assert fila.timer == []
+
+    def test_dopo_la_conferma_uno_alla_volta(self, fila):
+        import utils
+
+        torneo = {"base_volume": 0.4}
+        utils.play_sound("conferma", torneo)
+        primo = utils.accoda_suono("risultato_1-F", torneo)
+        secondo = utils.accoda_suono("ritiro_giocatore", torneo)
+
+        assert fila.partiti == ["roger_cw_conferma"]
+        assert fila.timer == [primo, secondo]
+        assert all(t.avviato and t.funzione is utils.play_sound for t in fila.timer)
+        assert [t.args for t in fila.timer] == [("risultato_1-F", torneo), ("ritiro_giocatore", torneo)]
+        conferma, risultato = (utils.durata_del_suono(e) for e in ("conferma", "risultato_1-F"))
+        assert primo.ritardo == pytest.approx(conferma + 0.06)
+        assert secondo.ritardo == pytest.approx(primo.ritardo + risultato + 0.06)
+
+    def test_finito_il_suono_di_prima_parte_subito(self, fila):
+        import utils
+
+        utils.play_sound("conferma")
+        fila.ora += 1
+        assert utils.accoda_suono("risultato_0-1") is None
+        assert fila.partiti == ["roger_cw_conferma", "tornello_risultato_0_1"]
+
+    def test_col_volume_a_zero_nessuno_aspetta(self, fila):
+        import utils
+
+        muto = {"base_volume": 0}
+        utils.play_sound("conferma", muto)
+        assert utils.accoda_suono("risultato_1-0", muto) is None
+        assert fila.partiti == []
+        assert fila.timer == []
+
+
 class TestFinestraDeiRisultati:
     def test_la_campanella_non_suona_piu(self):
         testo = _leggi(FINESTRA_DEI_RISULTATI)

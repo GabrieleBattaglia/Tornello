@@ -8843,14 +8843,15 @@ class MainFrame(wx.Frame):
                 append_completed_round_to_history_file(
                     self.current_tournament, curr_round_num
                 )
-            from utils import play_sound
+            from utils import accoda_suono
 
-            play_sound("conclusione_turno", self.current_tournament)
+            # Dalla 10.29.4 in fila, dopo la conferma della finestra.
+            accoda_suono("conclusione_turno", self.current_tournament)
         else:
             # Riproduci il suono specifico del risultato
-            from utils import play_sound
+            from utils import accoda_suono
 
-            play_sound(f"risultato_{result_str}", self.current_tournament)
+            accoda_suono(f"risultato_{result_str}", self.current_tournament)
 
         if "F" in result_str:
             forfeiting_name = (
@@ -8944,9 +8945,9 @@ class MainFrame(wx.Frame):
             self.set_status(
                 _("Giocatore '{name}' ritirato con successo.").format(name=p_name)
             )
-            from utils import play_sound
+            from utils import accoda_suono
 
-            play_sound("ritiro_giocatore", self.current_tournament)
+            accoda_suono("ritiro_giocatore", self.current_tournament)
 
     def _ritira_dal_girone(self, player_id):
         """Il ritiro da un girone all'italiana, dalla 10.27.0 (issue 92): le
@@ -8954,7 +8955,7 @@ class MainFrame(wx.Frame):
         completano hanno il loro file dei dettagli."""
         from reports import aggiorna_i_dettagli_del_girone
         from tournament import ritira_dal_girone
-        from utils import play_sound
+        from utils import accoda_suono
 
         chiuse = ritira_dal_girone(self.current_tournament, player_id)
         self._save_state()
@@ -8962,7 +8963,7 @@ class MainFrame(wx.Frame):
         self.set_status(
             _("{name} ritirato. Partite chiuse a forfait: {count}.").format(name=self._nome_del_giocatore(player_id), count=chiuse)
         )
-        play_sound("ritiro_giocatore", self.current_tournament)
+        accoda_suono("ritiro_giocatore", self.current_tournament)
 
     def show_player_detail(self, player):
         self.main_text.Clear()

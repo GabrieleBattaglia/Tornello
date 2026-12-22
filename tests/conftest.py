@@ -608,6 +608,16 @@ def nessun_suono():
         yield
 
 
+@pytest.fixture(autouse=True)
+def nessun_suono_in_corso(monkeypatch):
+    """Ogni prova comincia nel silenzio: accoda_suono aspetta la fine del
+    suono di prima, che altrimenti sarebbe quello della prova precedente
+    (10.29.4)."""
+    import utils
+
+    monkeypatch.setattr(utils, "_fine_dei_suoni", 0.0)
+
+
 def percorsi_della_shell(struttura):
     """I percorsi che una SHFILEOPSTRUCTW porta alla Shell. Dalla 10.20.2
     (issue 94) la chiamata parte da GBUtils, dove pFrom e' un indirizzo e non

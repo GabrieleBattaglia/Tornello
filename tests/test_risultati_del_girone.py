@@ -77,6 +77,21 @@ def copie(monkeypatch):
     return momenti
 
 
+def test_i_suoni_seguono_la_conferma(principale, monkeypatch):  # noqa: F811
+    """Dalla 10.29.4 il risultato, il turno concluso e il ritiro si mettono
+    in fila dopo la conferma della finestra, e non le suonano piu' sopra."""
+    import utils
+
+    in_fila = []
+    monkeypatch.setattr(utils, "accoda_suono", lambda evento, *a, **k: in_fila.append(evento))
+    _apri(principale, _avviato(4))
+    prima, seconda = _partite(principale.current_tournament, 1)
+    principale.apply_match_result(prima, "1-0")
+    principale.apply_match_result(seconda, "1/2-1/2")
+    principale.withdraw_player(prima["white_player_id"])
+    assert in_fila == ["risultato_1-0", "conclusione_turno", "ritiro_giocatore"]
+
+
 class TestOrdineSparso:
     @pytest.mark.parametrize(("quanti", "tipo"), [(5, ANDATA), (6, ANDATA), (5, ANDATA_E_RITORNO)])
     def test_gli_stessi_dati_in_qualunque_ordine(self, principale, suoni, tmp_path, quanti, tipo):  # noqa: F811
