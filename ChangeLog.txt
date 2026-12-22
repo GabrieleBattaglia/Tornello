@@ -1,5 +1,13 @@
 CHANGELOG DI TORNELLO
 
+10.27.0 (2026.12.22)
+	I gironi all'italiana, sesta tappa: i ritiri, secondo il regolamento FIDE per gli arbitri, C.05, articolo 6.6 (issue 92).
+	+ Novità: Il ritiro da un girone chiude da sé tutte le partite che mancano: le vincono a forfait gli avversari, e fra due ritirati è doppio forfait. La domanda, con No predefinito, dice prima quante partite ha giocato il giocatore, se resta in classifica e quante partite diventano forfait.
+	+ Novità: Un ritirato con meno della metà delle partite giocate sulla scacchiera esce dalla classifica: le sue partite non danno punti a nessuno e non entrano negli spareggi, ma quelle giocate valgono per l'Elo. Nella classifica sta in fondo, senza posizione, e una riga dice perché. Dalla metà in su i suoi risultati restano validi.
+	+ Novità: Il ritiro da un girone si annulla, con CANC sul giocatore fra gli iscritti: tornano da giocare le sole partite che il ritiro aveva chiuso.
+	+ Novità: Dopo un forfait, e dal pulsante Ritira Giocatore, in un girone la domanda è una sola. Il risultato di una partita con un ritirato non si cambia e non si cancella finché il ritiro non si annulla.
+	+ Negli svizzeri non cambia niente.
+
 10.26.0 (2026.12.22)
 	I gironi all'italiana, quinta tappa: le correzioni e la finalizzazione (issue 92). Il calendario di un girone non si tocca, perché nessun turno dipende dai risultati di un altro.
 	+ Novità: CANC su una partita di un girone toglie il suo risultato, in qualunque turno. Il riposo di quel turno perde i suoi punti finché il turno non è di nuovo completo.

@@ -238,6 +238,9 @@ class Match:
     is_scheduled: bool = False
     schedule_info: dict[str, Any] | None = None
     pgn: str | None = None
+    # Vero per una partita di un girone chiusa dal ritiro di un giocatore, che
+    # torna da giocare se il ritiro si annulla (issue 92).
+    forfeit_by_withdrawal: bool = False
 
     def to_dict(self) -> dict[str, Any]:
         d = {
@@ -252,6 +255,8 @@ class Match:
             d["schedule_info"] = self.schedule_info
         if self.pgn is not None:
             d["pgn"] = self.pgn
+        if self.forfeit_by_withdrawal:
+            d["forfeit_by_withdrawal"] = True
         return d
 
     @classmethod
@@ -265,6 +270,7 @@ class Match:
             is_scheduled=d.get("is_scheduled", False),
             schedule_info=d.get("schedule_info"),
             pgn=d.get("pgn"),
+            forfeit_by_withdrawal=bool(d.get("forfeit_by_withdrawal", False)),
         )
 
 

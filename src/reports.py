@@ -4,7 +4,7 @@ import traceback
 from datetime import datetime
 
 from config import DATE_FORMAT_ISO
-from gironi import e_un_girone, nome_della_tipologia, tipologia
+from gironi import e_un_girone, fuori_classifica, nome_della_tipologia, punti_in_classifica, tipologia
 from stats import (
     compute_aro,
     compute_buchholz,
@@ -856,13 +856,11 @@ def aggiorna_i_dettagli_del_girone(torneo, dal_turno=1, cartella=None):
     anche il file del turno 3. Si riscrivono soltanto i file che cambiano
     (issue 92)."""
     cartella = cartella or cartella_dei_report(torneo)
+    fuori = fuori_classifica(torneo)
     for numero in _numeri_dei_turni_completati(torneo):
         if numero < dal_turno:
             continue
-        giocatori = {
-            g.get("id"): {**g, "points": sum(float(v.get("score") or 0) for v in g.get("results_history", []) if (v.get("round") or 0) <= numero)}
-            for g in torneo.get("players", [])
-        }
+        giocatori = {g.get("id"): {**g, "points": punti_in_classifica(g, fuori, numero)} for g in torneo.get("players", [])}
         alla_fine_del_turno = {**torneo, "players": list(giocatori.values()), "players_dict": giocatori}
         _scrivi_i_dettagli_se_cambiano(alla_fine_del_turno, numero, cartella)
 
@@ -1893,6 +1891,15 @@ def get_standings_text(torneo, final=False, players_db=None):
 
         out.write(line + "\n")
 
+    fuori = fuori_classifica(torneo)
+    if fuori:
+        out.write(
+            "\n"
+            + _(
+                "Ritirati fuori classifica, con meno della metà delle partite giocate: {players}. Le partite con loro non danno punti e non entrano negli spareggi; quelle giocate valgono per l'Elo."
+            ).format(players=", ".join(f"{p.get('last_name', '')} {p.get('first_name', '')}".strip() for p in players if p.get("id") in fuori))
+            + "\n"
+        )
     if posizioni_dallo_storico_usate:
         out.write(
             "\n"

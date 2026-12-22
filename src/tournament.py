@@ -20,10 +20,12 @@ from gironi import (
     bye_predefinito,
     calendario,
     e_un_girone,
+    fuori_classifica,
     massimo_iscritti,
     nome_della_tipologia,
     numeri_completi,
     primo_turno_da_giocare,
+    punti_in_classifica,
     tipologia,
     turni_del_girone,
     turno_completo,
@@ -1499,6 +1501,51 @@ def aggiorna_il_girone(torneo):
     ricalcola_punti_tutti_giocatori(torneo)
 
 
+def ritira_dal_girone(torneo, player_id):
+    """Il ritiro di un giocatore da un girone all'italiana, C.05, articolo
+    6.6 (issue 92): le partite che gli mancano le vincono a forfait i suoi
+    avversari. Restituisce quante partite ha chiuso o cambiato."""
+    _ensure_players_dict(torneo)
+    torneo["players_dict"][player_id]["withdrawn"] = True
+    return _forfait_dei_ritirati(torneo)
+
+
+def annulla_il_ritiro(torneo, player_id):
+    """Il contrario di ritira_dal_girone: le partite chiuse dal ritiro tornano
+    da giocare, con la loro programmazione, e quelle con un altro ritirato
+    tornano vinte a forfait. Restituisce quante ne ha cambiate."""
+    _ensure_players_dict(torneo)
+    giocatore = torneo["players_dict"][player_id]
+    giocatore["withdrawn"] = False
+    giocatore["final_rank"] = None
+    return _forfait_dei_ritirati(torneo)
+
+
+def _forfait_dei_ritirati(torneo):
+    """Porta le partite di un girone allo stato che vogliono i ritiri di
+    adesso, qualunque sia l'ordine in cui sono arrivati: con un ritirato solo
+    vince a forfait l'altro, con due e' doppio forfait. Tocca soltanto le
+    partite senza risultato e quelle che ha chiuso un ritiro, che lo dicono
+    con forfeit_by_withdrawal: i risultati dell'arbitro restano."""
+    giocatori = torneo["players_dict"]
+    cambiate = 0
+    for turno in torneo.get("rounds", []):
+        for partita in turno.get("matches", []):
+            if e_un_riposo(partita) or (partita.get("result") is not None and not partita.get("forfeit_by_withdrawal")):
+                continue
+            bianco, nero = (bool(giocatori.get(partita.get(chi), {}).get("withdrawn")) for chi in ("white_player_id", "black_player_id"))
+            voluto = {(True, True): "0-0F", (True, False): "F-1", (False, True): "1-F"}.get((bianco, nero))
+            if partita.get("result") == voluto:
+                continue
+            _riporta_da_giocare(torneo, turno.get("round"), partita)
+            if voluto:
+                _apply_match_result_to_players(torneo, partita, voluto, float(voluto == "1-F"), float(voluto == "F-1"))
+                partita["forfeit_by_withdrawal"] = True
+            cambiate += 1
+    aggiorna_il_girone(torneo)
+    return cambiate
+
+
 def _togli_il_riposo(torneo, partite, numero_turno):
     """Il contrario di registra_bye_del_turno, per il turno di un girone che
     ha ancora partite da fare."""
@@ -1516,11 +1563,17 @@ def ricalcola_punti_tutti_giocatori(torneo):
     Forza il ricalcolo dei punti per tutti i giocatori partendo da zero,
     basandosi unicamente sulla loro cronologia dei risultati.
     Questa è la fonte di verità per i punteggi.
+    In un girone all'italiana un ritirato con meno della meta' delle partite
+    giocate e' fuori classifica, e nessuno ha punti per le partite con lui.
     """
     if not torneo or "players" not in torneo:
         return  # Non fare nulla se il torneo non è valido
 
+    fuori = fuori_classifica(torneo)
     for p in torneo.get("players", []):
+        if fuori:
+            p["points"] = punti_in_classifica(p, fuori)
+            continue
         p["points"] = 0.0  # Azzera i punti
         for res in p.get("results_history", []):
             p["points"] += float(res.get("score", 0.0))
@@ -1750,7 +1803,16 @@ def cancella_risultato(torneo, numero_turno, partita):
     motivo_per_tenere_il_risultato.
     In un girone all'italiana la partita puo' essere di qualunque turno, e
     quello che dipende dai risultati lo rifa' aggiorna_il_girone."""
+    _riporta_da_giocare(torneo, numero_turno, partita)
+    ricalcola_punti_tutti_giocatori(torneo)
+    aggiorna_il_girone(torneo)
+
+
+def _riporta_da_giocare(torneo, numero_turno, partita):
+    """Il lavoro di cancella_risultato sulla partita e sullo storico dei due
+    giocatori, senza ricalcolare i punti."""
     partita["result"] = None
+    partita.pop("forfeit_by_withdrawal", None)
     partita.pop("white_score", None)
     partita.pop("black_score", None)
     giocatori = torneo.get("players_dict", {})
@@ -1766,5 +1828,3 @@ def cancella_risultato(torneo, numero_turno, partita):
         partita["is_scheduled"] = True
     if partita.get("pgn"):
         partita["pgn"] = pgn_senza_risultato(partita["pgn"])
-    ricalcola_punti_tutti_giocatori(torneo)
-    aggiorna_il_girone(torneo)

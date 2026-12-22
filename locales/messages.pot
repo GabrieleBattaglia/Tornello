@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-22 18:31+0100\n"
+"POT-Creation-Date: 2026-12-22 18:39+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1195,6 +1195,9 @@ msgid "Annulla"
 msgstr ""
 
 msgid "Annulla Turno"
+msgstr ""
+
+msgid "Annulla ritiro"
 msgstr ""
 
 msgid "Anteprima Visuale"
@@ -3606,6 +3609,14 @@ msgstr ""
 
 #, python-brace-format
 msgid ""
+"Il risultato della scacchiera {board} del turno {round} non si cancella, "
+"perché {name} è ritirato dal torneo. Per correggerlo annulla prima il "
+"ritiro, con CANC sul suo nome fra gli iscritti; poi, se serve, ritiralo "
+"di nuovo."
+msgstr ""
+
+#, python-brace-format
+msgid ""
 "Il risultato della scacchiera {board} del turno {round} non si cancella: "
 "dopo quel turno è già stato abbinato il turno {next}, e i risultati del "
 "turno {round} ne hanno deciso gli abbinamenti. Per riaprire il turno "
@@ -5456,6 +5467,24 @@ msgstr ""
 msgid "Partite Vinte col Nero"
 msgstr ""
 
+#, python-brace-format
+msgid "Partite ancora da giocare, che gli avversari vincono a forfait: {count}."
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"Partite chiuse dal ritiro: {count}. Tornano da giocare, tranne quelle con"
+" un altro ritirato, che restano vinte a forfait. I risultati che avevi "
+"registrato tu restano, e tutti i suoi risultati contano di nuovo in "
+"classifica."
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"Partite con chi si è già ritirato, che diventano un doppio forfait: "
+"{count}."
+msgstr ""
+
 msgid "Partite da completare"
 msgstr ""
 
@@ -6050,6 +6079,13 @@ msgid ""
 msgstr ""
 
 #, python-brace-format
+msgid ""
+"Ritirati fuori classifica, con meno della metà delle partite giocate: "
+"{players}. Le partite con loro non danno punti e non entrano negli "
+"spareggi; quelle giocate valgono per l'Elo."
+msgstr ""
+
+#, python-brace-format
 msgid "Ritirati: {ritirati}"
 msgstr ""
 
@@ -6057,6 +6093,11 @@ msgid "Ritirato"
 msgstr ""
 
 msgid "Ritirato dal torneo"
+msgstr ""
+
+msgid ""
+"Ritirato dal torneo e fuori classifica, con meno della metà delle partite"
+" giocate"
 msgstr ""
 
 #, python-brace-format
@@ -6074,6 +6115,10 @@ msgid "Ritiro Giocatore dal Torneo"
 msgstr ""
 
 msgid "Ritiro annullato."
+msgstr ""
+
+#, python-brace-format
+msgid "Ritiro annullato: {name} è di nuovo nel torneo."
 msgstr ""
 
 msgid "Ritiro con pochi giocatori"
@@ -6307,6 +6352,11 @@ msgid ""
 "Se questo torneo è una nuova edizione dello stesso torneo, il nome si può"
 " usare: le edizioni restano distinte, nell'archivio e nello storico dei "
 "giocatori, perché hanno date di inizio diverse."
+msgstr ""
+
+msgid ""
+"Se è un errore, il ritiro si annulla con CANC sul suo nome, fra gli "
+"iscritti."
 msgstr ""
 
 msgid ""
@@ -7405,6 +7455,12 @@ msgstr ""
 msgid "Vuoi riprendere la creazione di '{name}'?"
 msgstr ""
 
+#, python-brace-format
+msgid ""
+"Vuoi ritirare {name} dal torneo {tournament}? Partite giocate sulla "
+"scacchiera: {played} su {total}."
+msgstr ""
+
 msgid "Vuoi ritirarlo comunque? Il pulsante predefinito è No."
 msgstr ""
 
@@ -7965,6 +8021,10 @@ msgid "{name} ritirato, risultato registrato: {res}."
 msgstr ""
 
 #, python-brace-format
+msgid "{name} ritirato. Partite chiuse a forfait: {count}."
+msgstr ""
+
+#, python-brace-format
 msgid "{name} {rank} invece di {history_rank}"
 msgstr ""
 
@@ -7978,6 +8038,10 @@ msgid ""
 " dei giocatori non ha, e nel database con l'identificativo {db_id}, con "
 "lo stesso identificativo FIDE: Elo, partite giocate, storico e medaglia "
 "sono andati alla scheda {db_id}, senza crearne un doppione."
+msgstr ""
+
+#, python-brace-format
+msgid "{name} è ritirato dal torneo {tournament}. Vuoi annullare il ritiro?"
 msgstr ""
 
 #, python-brace-format
@@ -8223,8 +8287,19 @@ msgid "{}: Pos. {}/{} ({})"
 msgstr ""
 
 msgid ""
+"È almeno la metà: i suoi risultati restano validi in classifica, e i "
+"forfait danno il punto agli avversari."
+msgstr ""
+
+msgid ""
 "È il numero avuto al sorteggio, e viene prima chi ha il numero più basso "
 "(Articolo 7.8)."
+msgstr ""
+
+msgid ""
+"È meno della metà: esce dalla classifica, e le sue partite non danno "
+"punti a nessuno, nemmeno quelle già giocate, che restano valide per "
+"l'Elo."
 msgstr ""
 
 msgid ""

@@ -21,8 +21,12 @@ from gironi import (
     SVIZZERO,
     bye_predefinito,
     e_un_girone,
+    fuori_classifica,
+    giocate_e_previste,
     nome_della_tipologia,
+    partite_del_giocatore,
     partite_senza_risultato,
+    resta_in_classifica,
     tipologia,
     tipologia_seguente,
     turni_del_girone,
@@ -3260,9 +3264,10 @@ class MainFrame(wx.Frame):
         )
         info.append(_("Punti correnti: {pts}").format(pts=p.get("points", 0.0)))
 
-        status_str = (
-            _("Ritirato dal torneo") if p.get("withdrawn") else _("Attivo nel torneo")
-        )
+        if p.get("id") in fuori_classifica(self.current_tournament):
+            status_str = _("Ritirato dal torneo e fuori classifica, con meno della metà delle partite giocate")
+        else:
+            status_str = _("Ritirato dal torneo") if p.get("withdrawn") else _("Attivo nel torneo")
         info.append(_("Stato: {status}").format(status=status_str))
 
         history = p.get("results_history", [])
@@ -5409,6 +5414,20 @@ class MainFrame(wx.Frame):
             )
             return
 
+        if e_un_girone(self.current_tournament):
+            # In un girone CANC ritira, e su un ritirato annulla il ritiro.
+            if giocatore.get("withdrawn"):
+                cambiato = self._annulla_il_ritiro_dal_girone(giocatore)
+            else:
+                cambiato = self._conferma_ritiro(giocatore.get("id"), filepath)
+                if cambiato:
+                    self.withdraw_player(giocatore.get("id"))
+            if cambiato:
+                self._tree_restore_target = {"action": "show_players", "filepath": filepath}
+                self.populate_tree()
+                self.show_players_list_verbose()
+            return
+
         if giocatore.get("withdrawn"):
             # Dalla 10.19.37 con il suono dell'errore, come gli altri messaggi
             # di CANC che lasciano il torneo com'e': fino alla 10.19.36, e gia'
@@ -5464,8 +5483,13 @@ class MainFrame(wx.Frame):
         falso: la finestra del risultato controlla poi con
         _bivio_ha_cambiato_il_torneo se il torneo e' cambiato sotto di lei.
         domanda e' la domanda di conferma della strada, se ne ha una: senza
-        avviso si pone da sola, con l'avviso ne diventa l'inizio."""
+        avviso si pone da sola, con l'avviso ne diventa l'inizio.
+        In un girone all'italiana non c'e' niente da abbinare, e la domanda e'
+        un'altra, con No predefinito: _domanda_del_ritiro_dal_girone."""
         from tournament import valuta_ritiro
+
+        if e_un_girone(self.current_tournament):
+            return self._si_o_no(_("Ritiro dal torneo"), self._domanda_del_ritiro_dal_girone(player_id))
 
         giocatore = self.current_tournament.get("players_dict", {}).get(player_id, {})
         nome = f"{giocatore.get('last_name', '')} {giocatore.get('first_name', '')}".strip()
@@ -5529,6 +5553,68 @@ class MainFrame(wx.Frame):
             conferma = dlg.ShowModal()
             dlg.Destroy()
             return conferma == wx.ID_YES
+        return True
+
+    def _si_o_no(self, titolo, testo):
+        """Una domanda con No predefinito. Vero con Si'."""
+        dlg = AccessibleMsgDialog(self, titolo, testo, style=wx.YES_NO, settings=self.settings, no_predefinito=True)
+        risposta = dlg.ShowModal()
+        dlg.Destroy()
+        return risposta == wx.ID_YES
+
+    def _domanda_del_ritiro_dal_girone(self, player_id):
+        """Che cosa succede con il ritiro da un girone all'italiana, prima di
+        farlo (issue 92, C.05, articolo 6.6): quante partite ha giocato, se i
+        suoi risultati restano in classifica, e quante partite diventano
+        forfait."""
+        torneo = self.current_tournament
+        giocate, previste = giocate_e_previste(torneo, player_id)
+        ritirati = {p.get("id") for p in torneo.get("players", []) if p.get("withdrawn")}
+        partite = partite_del_giocatore(torneo, player_id)
+        da_giocare = sum(p.get("result") is None for p in partite)
+        doppi = sum(bool(p.get("forfeit_by_withdrawal")) and bool(ritirati & {p.get("white_player_id"), p.get("black_player_id")}) for p in partite)
+        parti = [
+            _("Vuoi ritirare {name} dal torneo {tournament}? Partite giocate sulla scacchiera: {played} su {total}.").format(
+                name=self._nome_del_giocatore(player_id), tournament=torneo.get("name", _("Torneo Sconosciuto")), played=giocate, total=previste
+            ),
+            _("È almeno la metà: i suoi risultati restano validi in classifica, e i forfait danno il punto agli avversari.")
+            if resta_in_classifica(giocate, previste)
+            else _(
+                "È meno della metà: esce dalla classifica, e le sue partite non danno punti a nessuno, nemmeno quelle già giocate, che restano valide per l'Elo."
+            ),
+            _("Partite ancora da giocare, che gli avversari vincono a forfait: {count}.").format(count=da_giocare),
+        ]
+        if doppi:
+            parti.append(_("Partite con chi si è già ritirato, che diventano un doppio forfait: {count}.").format(count=doppi))
+        parti.append(_("Se è un errore, il ritiro si annulla con CANC sul suo nome, fra gli iscritti."))
+        parti.append(_("Il pulsante predefinito è No."))
+        return "\n\n".join(parti)
+
+    def _annulla_il_ritiro_dal_girone(self, giocatore):
+        """CANC su un ritirato di un girone all'italiana, dalla 10.27.0 (issue
+        92, decisione di Gabriele del 22 dicembre 2026): dopo una domanda con
+        No predefinito il ritiro si annulla, e le partite che aveva chiuso
+        tornano da giocare. Vero se il ritiro si e' annullato."""
+        from tournament import annulla_il_ritiro
+        from utils import play_sound
+
+        torneo = self.current_tournament
+        nome = self._nome_del_giocatore(giocatore.get("id"))
+        chiuse = sum(bool(p.get("forfeit_by_withdrawal")) for p in partite_del_giocatore(torneo, giocatore.get("id")))
+        parti = [
+            _("{name} è ritirato dal torneo {tournament}. Vuoi annullare il ritiro?").format(name=nome, tournament=torneo.get("name", _("Torneo Sconosciuto"))),
+            _(
+                "Partite chiuse dal ritiro: {count}. Tornano da giocare, tranne quelle con un altro ritirato, che restano vinte a forfait. I risultati che avevi registrato tu restano, e tutti i suoi risultati contano di nuovo in classifica."
+            ).format(count=chiuse),
+            _("Il pulsante predefinito è No."),
+        ]
+        if not self._si_o_no(_("Annulla ritiro"), "\n\n".join(parti)):
+            return False
+        annulla_il_ritiro(torneo, giocatore.get("id"))
+        self._save_state()
+        self.set_status(_("Ritiro annullato: {name} è di nuovo nel torneo.").format(name=nome))
+        play_sound("cancellato", torneo)
+        self._dettagli_dei_turni_riaperti()
         return True
 
     def _bivio_torneo_non_proseguibile(
@@ -6525,6 +6611,15 @@ class MainFrame(wx.Frame):
             return _("Turno chiuso"), _(
                 "Il risultato della scacchiera {board} del turno {round} non si cancella: dopo quel turno è già stato abbinato il turno {next}, e i risultati del turno {round} ne hanno deciso gli abbinamenti. Per riaprire il turno {round} c'è la Time Machine: CANC sulla voce Turno {round}, fra i Completati, toglie in una volta sola tutti i turni che vengono dopo, e il turno {round} torna il turno corrente con i suoi risultati; Ctrl+Z invece toglie l'ultimo turno abbinato, uno alla volta. Poi CANC su questa partita la riporta fra quelle da giocare."
             ).format(board=scacchiera, round=numero, next=numero + 1)
+        if motivo == "ritirato" and e_un_girone(self.current_tournament):
+            ritirato = next(
+                chi
+                for chi in (partita.get("white_player_id"), partita.get("black_player_id"))
+                if self.current_tournament.get("players_dict", {}).get(chi, {}).get("withdrawn")
+            )
+            return _("Giocatore ritirato"), _(
+                "Il risultato della scacchiera {board} del turno {round} non si cancella, perché {name} è ritirato dal torneo. Per correggerlo annulla prima il ritiro, con CANC sul suo nome fra gli iscritti; poi, se serve, ritiralo di nuovo."
+            ).format(board=scacchiera, round=numero, name=self._nome_del_giocatore(ritirato))
         if motivo == "ritirato":
             ritirati = [
                 self._nome_del_giocatore(chi)
@@ -8314,7 +8409,11 @@ class MainFrame(wx.Frame):
             if all_done:
                 is_round_concluded = True
 
-        disable_result_change = is_tournament_concluded or is_round_concluded
+        # In un girone il risultato di un ritirato si cambia annullando prima
+        # il ritiro, che decide lui i forfait.
+        girone = e_un_girone(torneo)
+        con_un_ritirato = girone and bool(w_p.get("withdrawn") or b_p.get("withdrawn"))
+        disable_result_change = is_tournament_concluded or is_round_concluded or con_un_ritirato
 
         from gui.dialogs.result_dialog import ResultDialog
 
@@ -8371,9 +8470,20 @@ class MainFrame(wx.Frame):
                     # (issue 62): il risultato segue la strada di quello
                     # scelto nella finestra, qui sotto, con il PGN che la
                     # partita aveva.
-                    forfait = self._proponi_forfait_dopo_il_ritiro(
-                        actual_match, dlg.withdrawn_player_id
-                    )
+                    # In un girone il ritiro ha gia' chiuso questa partita,
+                    # con tutte le altre, e il cursore ci resta.
+                    if girone:
+                        self._tree_restore_target = {
+                            "action": "activate_match",
+                            "filepath": self.active_filename,
+                            "match": actual_match,
+                            "round": round_num,
+                            "board_num": board_num,
+                        }
+                    else:
+                        forfait = self._proponi_forfait_dopo_il_ritiro(
+                            actual_match, dlg.withdrawn_player_id
+                        )
                 elif self._bivio_ha_cambiato_il_torneo(torneo, round_obj):
                     dlg.Destroy()
                     return
@@ -8469,9 +8579,11 @@ class MainFrame(wx.Frame):
                         else:
                             actual_match.pop("pgn", None)
 
+                        ritirati_prima = sum(bool(p.get("withdrawn")) for p in torneo.get("players", []))
                         self.apply_match_result(
                             actual_match, res, is_pgn_only=disable_result_change
                         )
+                        ritirato_adesso = girone and ritirati_prima < sum(bool(p.get("withdrawn")) for p in torneo.get("players", []))
                         # Dopo un forfait la domanda sul ritiro puo' arrivare
                         # al bivio, che riporta il torneo all'iscrizione o lo
                         # elimina: allora il risultato non va annunciato.
@@ -8490,7 +8602,7 @@ class MainFrame(wx.Frame):
                                         res=res,
                                     )
                                 )
-                            else:
+                            elif not ritirato_adesso:
                                 self.set_status(
                                     _("Risultato registrato: {res}.").format(res=res)
                                 )
@@ -8683,7 +8795,11 @@ class MainFrame(wx.Frame):
             # propone poi il forfait (issue 62): fino alla 10.16.0 chiedeva di
             # nuovo il ritiro, e Si' lo registrava una seconda volta.
             gia_ritirato = players_dict.get(forfeiting_id, {}).get("withdrawn")
-            if forfeiting_name and not gia_ritirato:
+            if forfeiting_name and not gia_ritirato and girone:
+                # In un girone la domanda e' una sola, e dice gia' tutto.
+                if self._conferma_ritiro(forfeiting_id, self.active_filename):
+                    self.withdraw_player(forfeiting_id)
+            elif forfeiting_name and not gia_ritirato:
                 msg = _(
                     "Il giocatore {name} si ritira definitivamente dal torneo?"
                 ).format(name=forfeiting_name)
@@ -8738,6 +8854,9 @@ class MainFrame(wx.Frame):
         return risultato if risposta == wx.ID_YES else None
 
     def withdraw_player(self, player_id):
+        if e_un_girone(self.current_tournament):
+            self._ritira_dal_girone(player_id)
+            return
         players_dict = self.current_tournament.get("players_dict", {})
         player = players_dict.get(player_id)
         if player:
@@ -8750,6 +8869,22 @@ class MainFrame(wx.Frame):
             from utils import play_sound
 
             play_sound("ritiro_giocatore", self.current_tournament)
+
+    def _ritira_dal_girone(self, player_id):
+        """Il ritiro da un girone all'italiana, dalla 10.27.0 (issue 92): le
+        partite che mancano diventano forfait, e i turni che cosi' si
+        completano hanno il loro file dei dettagli."""
+        from reports import aggiorna_i_dettagli_del_girone
+        from tournament import ritira_dal_girone
+        from utils import play_sound
+
+        chiuse = ritira_dal_girone(self.current_tournament, player_id)
+        self._save_state()
+        aggiorna_i_dettagli_del_girone(self.current_tournament)
+        self.set_status(
+            _("{name} ritirato. Partite chiuse a forfait: {count}.").format(name=self._nome_del_giocatore(player_id), count=chiuse)
+        )
+        play_sound("ritiro_giocatore", self.current_tournament)
 
     def show_player_detail(self, player):
         self.main_text.Clear()

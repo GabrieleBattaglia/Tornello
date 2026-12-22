@@ -183,6 +183,61 @@ def turno_completo(turno):
     return all(partita.get("result") is not None for partita in turno.get("matches", []))
 
 
+# Un ritirato resta in classifica se ha giocato almeno la meta' delle sue
+# partite, C.05, articolo 6.6. Contano soltanto quelle finite sulla
+# scacchiera, e non i forfait (decisione di Gabriele del 22 dicembre 2026).
+GIOCATE_SULLA_SCACCHIERA = ("1-0", "0-1", "1/2-1/2")
+
+
+def partite_del_giocatore(torneo, player_id):
+    """Le partite di un giocatore in tutto il girone, senza i riposi."""
+    return [
+        partita
+        for turno in torneo.get("rounds", [])
+        for partita in turno.get("matches", [])
+        if partita.get("black_player_id") is not None and player_id in (partita.get("white_player_id"), partita.get("black_player_id"))
+    ]
+
+
+def giocate_e_previste(torneo, player_id):
+    """Quante partite ha finito sulla scacchiera, e quante ne aveva in
+    calendario."""
+    partite = partite_del_giocatore(torneo, player_id)
+    return sum(p.get("result") in GIOCATE_SULLA_SCACCHIERA for p in partite), len(partite)
+
+
+def resta_in_classifica(giocate, previste):
+    """La regola del 50%: vero se un ritirato con queste partite ci resta."""
+    return 2 * giocate >= previste
+
+
+def fuori_classifica(torneo):
+    """Gli identificativi dei ritirati che escono dalla classifica di un
+    girone, C.05, articolo 6.6: i risultati loro, e quelli degli avversari
+    contro di loro, non danno punti e non entrano negli spareggi, e restano
+    nel torneo per l'Elo. In uno svizzero nessuno, articolo 6.7."""
+    if not e_un_girone(torneo):
+        return frozenset()
+    ritirati = [p.get("id") for p in torneo.get("players", []) if p.get("withdrawn")]
+    return frozenset(chi for chi in ritirati if not resta_in_classifica(*giocate_e_previste(torneo, chi)))
+
+
+def punti_in_classifica(giocatore, fuori, fino_al_turno=None):
+    """I punti di un giocatore dal suo storico, senza le partite con chi e'
+    fuori classifica, che a sua volta ne ha zero; con fino_al_turno, quelli
+    alla fine di quel turno."""
+    if giocatore.get("id") in fuori:
+        return 0.0
+    return sum(
+        (
+            float(voce.get("score") or 0.0)
+            for voce in giocatore.get("results_history", [])
+            if voce.get("opponent_id") not in fuori and (fino_al_turno is None or (voce.get("round") or 0) <= fino_al_turno)
+        ),
+        0.0,
+    )
+
+
 def partite_senza_risultato(torneo):
     """Le partite ancora da fare, turno per turno: coppie con il turno e la
     partita. Il riposo non e' una partita da fare."""

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: gabriele.battaglia@gmail.com\n"
-"POT-Creation-Date: 2026-12-22 18:31+0100\n"
+"POT-Creation-Date: 2026-12-22 18:39+0100\n"
 "PO-Revision-Date: 2025-06-27 22:45+0200\n"
 "Last-Translator: Gabriele Battaglia <gabriele.battaglia@gmail.com>\n"
 "Language-Team: es <LL@li.org>\n"
@@ -1382,6 +1382,9 @@ msgstr "Cancelar"
 
 msgid "Annulla Turno"
 msgstr "Anular ronda"
+
+msgid "Annulla ritiro"
+msgstr "Anular la retirada"
 
 msgid "Anteprima Visuale"
 msgstr "Vista previa visual"
@@ -4165,6 +4168,18 @@ msgstr ""
 
 #, python-brace-format
 msgid ""
+"Il risultato della scacchiera {board} del turno {round} non si cancella, "
+"perché {name} è ritirato dal torneo. Per correggerlo annulla prima il "
+"ritiro, con CANC sul suo nome fra gli iscritti; poi, se serve, ritiralo di "
+"nuovo."
+msgstr ""
+"El resultado del tablero {board} de la ronda {round} no se borra, porque "
+"{name} se ha retirado del torneo. Para corregirlo, anula primero la "
+"retirada, con SUPR sobre su nombre entre los inscritos; después, si hace "
+"falta, vuelve a retirarlo."
+
+#, python-brace-format
+msgid ""
 "Il risultato della scacchiera {board} del turno {round} non si cancella: "
 "dopo quel turno è già stato abbinato il turno {next}, e i risultati del "
 "turno {round} ne hanno deciso gli abbinamenti. Per riaprire il turno {round}"
@@ -6304,6 +6319,32 @@ msgstr "Partidas ganadas en el tablero"
 msgid "Partite Vinte col Nero"
 msgstr "Partidas ganadas con negras"
 
+#, python-brace-format
+msgid ""
+"Partite ancora da giocare, che gli avversari vincono a forfait: {count}."
+msgstr ""
+"Partidas aún por jugar, que los adversarios ganan por incomparecencia: "
+"{count}."
+
+#, python-brace-format
+msgid ""
+"Partite chiuse dal ritiro: {count}. Tornano da giocare, tranne quelle con un"
+" altro ritirato, che restano vinte a forfait. I risultati che avevi "
+"registrato tu restano, e tutti i suoi risultati contano di nuovo in "
+"classifica."
+msgstr ""
+"Partidas cerradas por la retirada: {count}. Vuelven a estar por jugar, salvo"
+" las que son contra otro retirado, que siguen ganadas por incomparecencia. "
+"Los resultados que habías registrado tú se quedan, y todos los suyos vuelven"
+" a contar en la clasificación."
+
+#, python-brace-format
+msgid ""
+"Partite con chi si è già ritirato, che diventano un doppio forfait: {count}."
+msgstr ""
+"Partidas con quien ya se ha retirado, que pasan a ser una doble "
+"incomparecencia: {count}."
+
 msgid "Partite da completare"
 msgstr "Partidas por completar"
 
@@ -6990,6 +7031,16 @@ msgstr ""
 "de dos jugadores ya no se empareja ninguna ronda, ni siquiera a mano."
 
 #, python-brace-format
+msgid ""
+"Ritirati fuori classifica, con meno della metà delle partite giocate: "
+"{players}. Le partite con loro non danno punti e non entrano negli spareggi;"
+" quelle giocate valgono per l'Elo."
+msgstr ""
+"Retirados fuera de la clasificación, con menos de la mitad de las partidas "
+"jugadas: {players}. Las partidas con ellos no dan puntos y no entran en los "
+"desempates; las jugadas valen para el Elo."
+
+#, python-brace-format
 msgid "Ritirati: {ritirati}"
 msgstr "Retirados: {ritirati}"
 
@@ -6998,6 +7049,13 @@ msgstr "Retirado"
 
 msgid "Ritirato dal torneo"
 msgstr "Retirado del torneo"
+
+msgid ""
+"Ritirato dal torneo e fuori classifica, con meno della metà delle partite "
+"giocate"
+msgstr ""
+"Retirado del torneo y fuera de la clasificación, con menos de la mitad de "
+"las partidas jugadas"
 
 #, python-brace-format
 msgid "Ritiri che si annullerebbero: {numero}"
@@ -7015,6 +7073,10 @@ msgstr "Retirada de Jugador del Torneo"
 
 msgid "Ritiro annullato."
 msgstr "Retirada cancelada."
+
+#, python-brace-format
+msgid "Ritiro annullato: {name} è di nuovo nel torneo."
+msgstr "Retirada anulada: {name} está de nuevo en el torneo."
 
 msgid "Ritiro con pochi giocatori"
 msgstr "Retirada con pocos jugadores"
@@ -7276,6 +7338,13 @@ msgstr ""
 "Si este torneo es una nueva edición del mismo torneo, el nombre se puede "
 "usar: las ediciones siguen siendo distintas, en el archivo de torneos y en "
 "el historial de los jugadores, porque tienen fechas de inicio diferentes."
+
+msgid ""
+"Se è un errore, il ritiro si annulla con CANC sul suo nome, fra gli "
+"iscritti."
+msgstr ""
+"Si es un error, la retirada se anula con SUPR sobre su nombre, entre los "
+"inscritos."
 
 msgid ""
 "Sei assolutamente sicuro di voler procedere? (scrivi 'si' per confermare): "
@@ -8546,6 +8615,14 @@ msgstr ""
 msgid "Vuoi riprendere la creazione di '{name}'?"
 msgstr "¿Quieres reanudar la creación de '{name}'?"
 
+#, python-brace-format
+msgid ""
+"Vuoi ritirare {name} dal torneo {tournament}? Partite giocate sulla "
+"scacchiera: {played} su {total}."
+msgstr ""
+"¿Quieres retirar a {name} del torneo {tournament}? Partidas jugadas en el "
+"tablero: {played} de {total}."
+
 msgid "Vuoi ritirarlo comunque? Il pulsante predefinito è No."
 msgstr "¿Quieres retirarlo de todos modos? El botón predeterminado es No."
 
@@ -9164,6 +9241,10 @@ msgid "{name} ritirato, risultato registrato: {res}."
 msgstr "{name} retirado, resultado registrado: {res}."
 
 #, python-brace-format
+msgid "{name} ritirato. Partite chiuse a forfait: {count}."
+msgstr "{name} retirado. Partidas cerradas por incomparecencia: {count}."
+
+#, python-brace-format
 msgid "{name} {rank} invece di {history_rank}"
 msgstr "{name} {rank} en lugar de {history_rank}"
 
@@ -9182,6 +9263,11 @@ msgstr ""
 "de datos de jugadores no tiene, y en la base de datos con el identificador "
 "{db_id}, con el mismo identificador FIDE: Elo, partidas jugadas, historial y"
 " medalla han ido a la ficha {db_id}, sin crear un duplicado."
+
+#, python-brace-format
+msgid "{name} è ritirato dal torneo {tournament}. Vuoi annullare il ritiro?"
+msgstr ""
+"{name} se ha retirado del torneo {tournament}. ¿Quieres anular la retirada?"
 
 #, python-brace-format
 msgid ""
@@ -9456,11 +9542,25 @@ msgid "{}: Pos. {}/{} ({})"
 msgstr "{}: Pos. {}/{} ({})"
 
 msgid ""
+"È almeno la metà: i suoi risultati restano validi in classifica, e i forfait"
+" danno il punto agli avversari."
+msgstr ""
+"Es al menos la mitad: sus resultados siguen siendo válidos en la "
+"clasificación, y las incomparecencias dan el punto a los adversarios."
+
+msgid ""
 "È il numero avuto al sorteggio, e viene prima chi ha il numero più basso "
 "(Articolo 7.8)."
 msgstr ""
 "Es el número obtenido en el sorteo, y va primero quien tiene el número más "
 "bajo (Artículo 7.8)."
+
+msgid ""
+"È meno della metà: esce dalla classifica, e le sue partite non danno punti a"
+" nessuno, nemmeno quelle già giocate, che restano valide per l'Elo."
+msgstr ""
+"Es menos de la mitad: sale de la clasificación, y sus partidas no dan puntos"
+" a nadie, ni siquiera las ya jugadas, que siguen valiendo para el Elo."
 
 msgid ""
 "È stato individuato un file di backup più vecchio di 18 mesi.\n"

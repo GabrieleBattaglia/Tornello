@@ -23,12 +23,16 @@ gruppi, e non con una chiave per giocatore come nello svizzero.
 
 La nota dell'articolo 8 vieta nei gironi il Buchholz e i suoi derivati, che
 qui non ci sono.
+
+Un ritirato con meno della meta' delle partite giocate esce dalla classifica
+con tutti i suoi risultati, C.05, articolo 6.6: qui si lavora su una copia del
+torneo senza di lui, torneo_della_classifica.
 """
 
 import itertools
 import math
 
-from gironi import ANDATA_E_RITORNO, tipologia
+from gironi import ANDATA_E_RITORNO, fuori_classifica, tipologia
 from stats import (
     BYE_ID,
     _giocata_sulla_scacchiera,
@@ -53,6 +57,21 @@ def _numero(valore):
         return float(valore)
     except (TypeError, ValueError):
         return 0.0
+
+
+def torneo_della_classifica(torneo):
+    """Il torneo com'e' per la classifica: senza i ritirati che ne sono fuori,
+    e senza le partite degli altri con loro. Se non ce ne sono e' il torneo
+    stesso; altrimenti e' una copia, che non si salva."""
+    fuori = fuori_classifica(torneo)
+    if not fuori:
+        return torneo
+    giocatori = [
+        {**g, "results_history": [v for v in g.get("results_history", []) if v.get("opponent_id") not in fuori]}
+        for g in torneo.get("players", [])
+        if g.get("id") not in fuori
+    ]
+    return {**torneo, "players": giocatori, "players_dict": {g.get("id"): g for g in giocatori}, "tolti_dalla_classifica": len(fuori)}
 
 
 def _partite(giocatore):
@@ -109,10 +128,13 @@ def _sonneborn_berger(giocatore, torneo, cut1):
 
 def punti_possibili(torneo):
     """I punti di chi vincesse tutte le partite del girone, riposi compresi:
-    il massimo di cui parla il Koya, articolo 9.2."""
+    il massimo di cui parla il Koya, articolo 9.2. Le partite con chi e' fuori
+    classifica non contano, ma i riposi restano quelli del calendario, nato
+    anche con lui."""
     iscritti = len(torneo.get("players", []))
     cicli = 2 if tipologia(torneo) == ANDATA_E_RITORNO else 1
-    riposo = _numero(torneo.get("bye_value")) if iscritti % 2 else 0.0
+    nel_calendario = iscritti + torneo.get("tolti_dalla_classifica", 0)
+    riposo = _numero(torneo.get("bye_value")) if nel_calendario % 2 else 0.0
     return cicli * (max(iscritti - 1, 0) + riposo)
 
 
@@ -256,8 +278,15 @@ def classifica_del_girone(torneo, criteri):
     ritirati vengono dopo gli altri, come nello svizzero.
 
     Lo scontro diretto mostra i punti contro i giocatori con cui si era ancora
-    pari quando lo si e' applicato, e zero per chi non era pari con nessuno."""
+    pari quando lo si e' applicato, e zero per chi non era pari con nessuno.
+
+    I ritirati fuori classifica sono l'ultimo gruppo, con zero in ogni
+    criterio."""
+    iscritti = torneo.get("players", [])
+    torneo = torneo_della_classifica(torneo)
     giocatori = torneo.get("players", [])
+    in_classifica = {giocatore.get("id") for giocatore in giocatori}
+    fuori = [giocatore for giocatore in iscritti if giocatore.get("id") not in in_classifica]
     valori = {giocatore.get("id"): [] for giocatore in giocatori}
     gruppi = _dividi(
         giocatori,
@@ -283,6 +312,9 @@ def classifica_del_girone(torneo, criteri):
             gruppi = [sottogruppo for gruppo in gruppi for sottogruppo in _dividi(gruppo, da_ordinare)]
         for chi, valore in del_criterio.items():
             valori[chi].append(valore)
+    if fuori:
+        gruppi.append(fuori)
+        valori.update({giocatore.get("id"): [0.0] * len(criteri) for giocatore in fuori})
     return gruppi, valori
 
 
@@ -290,6 +322,7 @@ def valore_dello_spareggio(player_id, torneo, chiave, modificatori=None):
     """Il valore di un criterio per un giocatore solo, fuori dalla
     classifica. Lo scontro diretto e' quello fra i giocatori con i suoi stessi
     punti, come se fosse il primo criterio."""
+    torneo = torneo_della_classifica(torneo)
     giocatore = get_player_by_id(torneo, player_id)
     if not giocatore:
         return 0.0
