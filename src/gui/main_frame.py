@@ -30,6 +30,7 @@ from omonimi import (
     edizione_con_l_identita,
     edizioni_nell_archivio,
     frase_del_nome_in_uso,
+    nome_di_soli_simboli,
     nuova_edizione_nell_archivio,
 )
 
@@ -404,6 +405,7 @@ class MainFrame(wx.Frame):
         file_menu = wx.Menu()
         file_menu.Append(wx.ID_NEW, _("&Nuovo Torneo...\tCtrl+N"))
         file_menu.Append(wx.ID_OPEN, _("&Apri Torneo...\tCtrl+O"))
+        self.item_salva = file_menu.Append(wx.ID_SAVE, _("&Salva Torneo\tCtrl+S"))
         self.item_export_ics = file_menu.Append(
             wx.ID_ANY, _("Es&porta partite pianificate...\tCtrl+Shift+E")
         )
@@ -510,6 +512,7 @@ class MainFrame(wx.Frame):
         self.Bind(wx.EVT_MENU, self.on_chiedi_aiuto_al_pub, self.item_chiedi_aiuto_al_pub)
         self.Bind(wx.EVT_MENU, self.on_new_tournament, id=wx.ID_NEW)
         self.Bind(wx.EVT_MENU, self.on_open_tournament, id=wx.ID_OPEN)
+        self.Bind(wx.EVT_MENU, self.on_save_tournament, self.item_salva)
         self.Bind(wx.EVT_MENU, self.on_export_ics, self.item_export_ics)
         self.Bind(wx.EVT_MENU, self.on_canc, self.item_canc)
         self.Bind(wx.EVT_MENU, self.on_backup_cleanup, self.item_backup_cleanup)
@@ -2364,8 +2367,10 @@ class MainFrame(wx.Frame):
                     # il dettaglio della partita nell'area centrale, appena
                     # la voce prende il fuoco (issue 52).
                     sala, arbitro = sala_e_arbitro_brevi(sched)
+                    # Le parole Pianificata e Non pianificata non ci sono piu'
+                    # dalla 10.21.0: lo dice gia' il ramo (issue 74).
                     match_label = _(
-                        "Scacchiera {board}: {white} vs {black} (Pianificata: {date} {time}, sala {room}, arbitro {arbiter})"
+                        "Scacchiera {board}: {white} vs {black} ({date} {time}, sala {room}, arbitro {arbiter})"
                     ).format(
                         board=board_num,
                         white=w_name,
@@ -2376,9 +2381,7 @@ class MainFrame(wx.Frame):
                         arbiter=arbitro,
                     )
                 else:
-                    match_label = _("Scacchiera {}: {} vs {} (Non pianificata)").format(
-                        board_num, w_name, b_name
-                    )
+                    match_label = _("Scacchiera {}: {} vs {}").format(board_num, w_name, b_name)
                 m_node = self.tree_ctrl.AppendItem(
                     programmate_parent if programmata else da_programmare_parent,
                     match_label,
@@ -3469,6 +3472,8 @@ class MainFrame(wx.Frame):
 
     def update_menu_states(self):
         """Abilita o disabilita le voci di menù del torneo in base allo stato corrente."""
+        # Un torneo concluso non si salva: riscriverebbe i report d'archivio.
+        self.item_salva.Enable(bool(self.current_tournament) and not self.current_tournament.get("concluded", False))
         if not self.current_tournament:
             self.item_enroll.Enable(False)
             self.item_players.Enable(False)
@@ -4003,6 +4008,13 @@ class MainFrame(wx.Frame):
 
         if controllo is None:
             controllo = self.creation_data
+        if not nome_suo and nome_di_soli_simboli(nome):
+            play_sound("errore")
+            self._dialogo_informativo(
+                _("Nome del torneo non valido"),
+                _("Il nome del torneo deve avere almeno una lettera o una cifra."),
+            )
+            return False
         coincidenza = None if nome_suo else coincidenza_del_nome(nome, escluso, da_dati=da_dati)
         if coincidenza is None:
             # I testi del rifiuto della stessa data di inizio e della domanda
@@ -7016,8 +7028,24 @@ class MainFrame(wx.Frame):
             mail["passi"],
             pub.pulsanti(),
             pub.senza_posta(),
+            aspetto=lambda controllo: apply_visual_settings(controllo, self.settings),
         )
         self.set_status(pronta if riuscita else annullata)
+
+    def on_save_tournament(self, event):
+        """Salva Torneo, Ctrl+S (10.21.0, issue 74). Tornello salva da se'
+        dopo ogni azione: serve a riprovare subito quando un altro programma
+        teneva bloccato il file, e l'esito si dice ogni volta. Fino alla
+        10.20.5 il benvenuto e il manuale promettevano il tasto, che non
+        faceva niente."""
+        from utils import play_sound
+
+        if not self.current_tournament:
+            return
+        self._tornei_non_salvati.discard(_chiave_del_percorso(self._file_del_torneo_aperto()))
+        if self._save_state():
+            play_sound("salvato")
+            self.set_status(_("Torneo salvato."))
 
     def on_new_tournament(self, event):
         self.start_new_tournament_wizard()

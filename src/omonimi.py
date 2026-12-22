@@ -353,6 +353,15 @@ def coincidenza_del_nome(nome, escluso=None, da_dati=False):
     return _coincidenza_per_il_file(in_cartella, cercato) or _coincidenza_per_il_nome_scritto(in_cartella, ripulito, saltati)
 
 
+def nome_di_soli_simboli(nome):
+    """Vero se nel nome non c'e' ne' una lettera ne' una cifra, di nessun
+    alfabeto: tutti i nomi cosi' avrebbero i file di Torneo_Senza_Nome, e dal
+    22 dicembre 2026 un torneo nuovo non li prende (issue 74, decisione di
+    Gabriele). Si guarda soltanto il nome nuovo: i tornei che si chiamano gia'
+    cosi' si aprono come sempre."""
+    return not any(carattere.isalnum() for carattere in nome)
+
+
 def frase_del_nome_in_uso(nome, coincidenza, da_dati=False):
     """Il testo che dice perche' un torneo nuovo non puo' chiamarsi nome,
     con la Coincidenza che coincidenza_del_nome ha trovato nella cartella

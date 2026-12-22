@@ -1,5 +1,15 @@
 CHANGELOG DI TORNELLO
 
+10.21.0 (2026.12.22)
+	Le scelte di Gabriele sulle osservazioni di novembre (issue 74, 88, 89 e 91).
+	+ Aggiunta: Nel menu File c'è Salva Torneo, con Ctrl+S. Tornello salva da sé dopo ogni azione: il comando serve a riprovare subito quando un altro programma teneva bloccato il file del torneo, e dice ogni volta com'è andata. Il benvenuto e il manuale promettevano già il tasto, che non faceva niente.
+	+ Modifica: Nell'albero le partite da giocare non dicono più le parole Pianificata e Non pianificata, perché lo dice il ramo in cui stanno: quelle programmate dicono, dopo i giocatori, giorno, ora, sala e arbitro, e le altre soltanto i giocatori.
+	+ Modifica: Un torneo nuovo non può avere un nome di soli simboli, come tre punti esclamativi: i suoi file si chiamavano Torneo_Senza_Nome. I tornei che si chiamano già così si aprono come prima.
+	+ Modifica: Gli acronimi della barra di stato, F7, sono quelli italiani in tutte le lingue, perché li spiega il manuale, che è solo in italiano.
+	+ Modifica: La finestra di Entra al PUB e di Chiedi aiuto al PUB prende il carattere e i colori scelti per i dialoghi.
+	+ Modifica: Le impostazioni, la lingua scelta e l'elenco leggibile dei giocatori non vanno più su GitHub: sono di ciascun computer.
+	+ Modifica: Tolto translator_tool.py, il traduttore automatico che rovinava le frasi e che non si usava più.
+
 10.20.5 (2026.12.22)
 	Il pacchetto e il repository (issue 89).
 	+ Fix: Nel pacchetto entrano del motore degli abbinamenti soltanto l'eseguibile e le tre licenze. Prima entravano anche i suoi file di lavoro, con i nomi dei giocatori dell'ultimo turno abbinato da chi compilava: dal pacchetto della 10.19.66 erano stati tolti a mano. Se provando l'eseguibile si abbina un turno, zip_maker.py li toglie prima di comprimere.

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: gabriele.battaglia@gmail.com\n"
-"POT-Creation-Date: 2026-12-22 10:10+0100\n"
+"POT-Creation-Date: 2026-12-22 10:31+0100\n"
 "PO-Revision-Date: 2026-04-13 22:12+0200\n"
 "Last-Translator: Gabriele Battaglia <gabriele.battaglia@gmail.com>\n"
 "Language-Team: fr <LL@li.org>\n"
@@ -1023,6 +1023,9 @@ msgstr "&Proposition automatique"
 msgid "&Ripristina"
 msgstr "&Restaurer"
 
+msgid "&Salva Torneo\tCtrl+S"
+msgstr "Enre&gistrer le tournoi\tCtrl+S"
+
 msgid "&Sincronizza DB Locale con FIDE\tCtrl+Y"
 msgstr "&Synchroniser la base locale avec la FIDE\tCtrl+Y"
 
@@ -1126,9 +1129,6 @@ msgstr ""
 
 msgid "A&vversario:"
 msgstr "Ad&versaire :"
-
-msgid "AR"
-msgstr "AR"
 
 msgid "ARO"
 msgstr "ARO"
@@ -1512,9 +1512,6 @@ msgstr ""
 
 msgid "B"
 msgstr "B"
-
-msgid "BK"
-msgstr "SV"
 
 msgid "BYE"
 msgstr "BYE"
@@ -2931,12 +2928,6 @@ msgid "FALLIMENTO GENERAZIONE ABBINAMENTI AUTOMATICI (Turno {round_num})"
 msgstr ""
 "ÉCHEC DE LA GÉNÉRATION AUTOMATIQUE DES APPARIEMENTS (Ronde {round_num})"
 
-msgid "FB"
-msgstr "FB"
-
-msgid "FD"
-msgstr "FD"
-
 msgid "FIDE Blitz K"
 msgstr "Facteur K FIDE Blitz"
 
@@ -2961,9 +2952,6 @@ msgstr "Facteur K FIDE Standard"
 #, python-brace-format
 msgid "FIDE Standard K: {}"
 msgstr "Facteur K FIDE Standard : {}"
-
-msgid "FN"
-msgstr "FN"
 
 msgid ""
 "Fai doppio clic o premi Invio su questa voce per modificare le regole di "
@@ -3170,9 +3158,6 @@ msgstr ""
 #, python-brace-format
 msgid "GIOCATORI ISCRITTI ({count})"
 msgstr "JOUEURS INSCRITS ({count})"
-
-msgid "GT"
-msgstr "JT"
 
 msgid ""
 "Genera Turno\n"
@@ -3877,6 +3862,9 @@ msgid ""
 msgstr ""
 "Le joueur {player_name} se retire-t-il définitivement du tournoi ? "
 "(ENTER|ESCAPE)"
+
+msgid "Il nome del torneo deve avere almeno una lettera o una cifra."
+msgstr "Le nom du tournoi doit contenir au moins une lettre ou un chiffre."
 
 msgid "Il nome del torneo non può essere vuoto."
 msgstr "Le nom du tournoi ne peut pas être vide."
@@ -5622,6 +5610,9 @@ msgstr "Nom de tournoi déjà utilisé"
 msgid "Nome del torneo mancante"
 msgstr "Nom du tournoi manquant"
 
+msgid "Nome del torneo non valido"
+msgstr "Nom de tournoi non valide"
+
 msgid "Nome e Cognome sono obbligatori."
 msgstr "Le prénom et le nom sont obligatoires."
 
@@ -5994,15 +5985,6 @@ msgstr "Origine : {origine}"
 msgid "Ottobre"
 msgstr "Octobre"
 
-msgid "PA"
-msgstr "NU"
-
-msgid "PB"
-msgstr "PB"
-
-msgid "PG"
-msgstr "PJ"
-
 #, python-brace-format
 msgid "PGN che cambierebbero: {numero}"
 msgstr "PGN qui changeraient : {numero}"
@@ -6010,12 +5992,6 @@ msgstr "PGN qui changeraient : {numero}"
 #, python-brace-format
 msgid "PGN che si perderebbero: {numero}"
 msgstr "PGN qui seraient perdus : {numero}"
-
-msgid "PN"
-msgstr "PN"
-
-msgid "PR"
-msgstr "PP"
 
 msgid "Partita aggiornata con PGN."
 msgstr "Partie mise à jour avec le PGN."
@@ -6521,9 +6497,6 @@ msgstr "RAPPORT DES RONDES DU TOURNOI"
 msgid "RITIRATO"
 msgstr "RETIRÉ"
 
-msgid "RT"
-msgstr "RR"
-
 msgid "Raccolta delle partite di un altro torneo"
 msgstr "Recueil des parties d'un autre tournoi"
 
@@ -6865,11 +6838,11 @@ msgstr "Numéro d'échiquier : {board}"
 
 #, python-brace-format
 msgid ""
-"Scacchiera {board}: {white} vs {black} (Pianificata: {date} {time}, sala "
-"{room}, arbitro {arbiter})"
+"Scacchiera {board}: {white} vs {black} ({date} {time}, sala {room}, arbitro "
+"{arbiter})"
 msgstr ""
-"Échiquier {board} : {white} vs {black} (Programmée : {date} {time}, salle "
-"{room}, arbitre {arbiter})"
+"Échiquier {board} : {white} vs {black} ({date} {time}, salle {room}, arbitre"
+" {arbiter})"
 
 #, python-brace-format
 msgid "Scacchiera {numero}, {coppia}: {avvertimenti}."
@@ -6898,10 +6871,6 @@ msgstr "Échiquier {} : {} - BYE [{}]"
 #, python-brace-format
 msgid "Scacchiera {}: {} vs {}"
 msgstr "Échiquier {} : {} vs {}"
-
-#, python-brace-format
-msgid "Scacchiera {}: {} vs {} (Non pianificata)"
-msgstr "Échiquier {} : {} vs {} (Non programmée)"
 
 #, python-brace-format
 msgid "Scacchiera {}: {} vs {} [{}]"
@@ -7432,12 +7401,6 @@ msgstr "Succès"
 msgid "Sì"
 msgstr "Oui"
 
-msgid "TC"
-msgstr "RC"
-
-msgid "TT"
-msgstr "TR"
-
 msgid ""
 "Taglio dei due valori meno significativi: esclude dal calcolo i due "
 "contributi peggiori anziché uno solo."
@@ -7742,6 +7705,9 @@ msgid ""
 "Torneo riportato alla fase di iscrizione. I turni sono stati cancellati."
 msgstr "Tournoi ramené à la phase d'inscription. Les rondes ont été effacées."
 
+msgid "Torneo salvato."
+msgstr "Tournoi enregistré."
+
 #, python-brace-format
 msgid "Torneo sospeso salvato in: '{filename}'"
 msgstr "Tournoi suspendu enregistré dans : '{filename}'"
@@ -7962,12 +7928,6 @@ msgid ""
 msgstr ""
 "Utilise l'ordre numérique attribué pour les appariements comme critère de "
 "classement final."
-
-msgid "VB"
-msgstr "VB"
-
-msgid "VN"
-msgstr "VN"
 
 msgid "Valore del BYE"
 msgstr "Valeur du BYE"

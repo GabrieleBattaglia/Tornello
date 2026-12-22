@@ -1336,6 +1336,17 @@ class TestIlNomeDelTorneoNuovoInConsole:
     senza domande. Le prove creano il torneo Libero fino all'iscrizione, e
     la sospendono con s."""
 
+    def test_un_nome_di_soli_simboli(self, monkeypatch):
+        """Issue 74: come nella finestra, il messaggio e di nuovo il nome."""
+        import controller
+
+        detti = []
+        console = types.SimpleNamespace(ui=types.SimpleNamespace(show_error=detti.append))
+        monkeypatch.setattr(controller, "coincidenza_del_nome", lambda nome: None)
+        libero = controller.TournamentController._nome_del_torneo_libero
+        assert [libero(console, nome) for nome in ("!!!", "- -", "Коппа", "2026")] == [False, False, True, True]
+        assert detti == ["Il nome del torneo deve avere almeno una lettera o una cifra."] * 2
+
     # Dopo il nome: la data di inizio e quella di fine, i turni, il luogo,
     # la federazione, l'arbitro, i vice, la cadenza, poi nessun giocatore e
     # s per sospendere l'iscrizione.

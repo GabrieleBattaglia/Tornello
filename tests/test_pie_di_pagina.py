@@ -22,7 +22,6 @@ from stats import (
     giorno_del_torneo,
     indicatori_pie_di_pagina,
     righe_pie_di_pagina,
-    sigle_del_pie_di_pagina,
     tempo_del_turno,
 )
 
@@ -146,21 +145,15 @@ class TestRigheABlocchi:
         # fatta di blocchi interi da quattro.
         sigle = [sigla for riga in RIGHE_DEL_PIE_DI_PAGINA for sigla in riga]
         assert sorted(sigle) == sorted(indicatori_pie_di_pagina({}, MEZZOGIORNO))
-        assert sorted(sigle) == sorted(sigle_del_pie_di_pagina())
         assert all(len(riga) % 4 == 0 for riga in RIGHE_DEL_PIE_DI_PAGINA)
 
-    def test_acronimi_tradotti_restano_di_due_caratteri(self, monkeypatch):
-        # Gli acronimi passano da _() uno per uno, a ogni chiamata: una
-        # traduzione piu' lunga si taglia, una piu' corta si completa con uno
-        # spazio, e le righe restano di 80 caratteri.
+    def test_gli_acronimi_sono_italiani_in_ogni_lingua(self, monkeypatch):
+        """Li spiega il manuale, che e' solo in italiano (issue 88)."""
         import builtins
 
-        traduzioni = {"GT": "GTX", "TT": "T", "PA": "DR"}
-        monkeypatch.setattr(builtins, "_", lambda testo: traduzioni.get(testo, testo))
-        prima, seconda = righe_pie_di_pagina(self._tutti("10.0%"))
-        assert len(prima) == len(seconda) == 80
-        assert prima[:30] == "GT  10.0% T   10.0% TC  10.0% "
-        assert seconda[10:20] == "DR  10.0% "
+        in_italiano = righe_pie_di_pagina(self._tutti("10.0%"))
+        monkeypatch.setattr(builtins, "_", lambda testo: "XX")
+        assert righe_pie_di_pagina(self._tutti("10.0%")) == in_italiano
 
     @pytest.mark.parametrize("valore",["--", "0.0%", "9.9%", "10.0%", "100.0%", "1234.5%"])
     def test_larghezza_fissa(self, valore):

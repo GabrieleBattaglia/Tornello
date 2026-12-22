@@ -204,7 +204,7 @@ class TestNellaFinestra:
         albero = principale.tree_ctrl
         for scacchiera, ident, bianco, nero in TURNO_3:
             voce = _voce_della_partita(principale, percorso, 3, scacchiera, ident)
-            assert albero.GetItemText(voce) == f"Scacchiera {scacchiera}: {bianco} vs {nero} (Non pianificata)"
+            assert albero.GetItemText(voce) == f"Scacchiera {scacchiera}: {bianco} vs {nero}"
             suoni.clear()
             with redirect_stdout(io.StringIO()):
                 principale.on_tree_item_activated(SimpleNamespace(GetItem=lambda voce=voce: voce))

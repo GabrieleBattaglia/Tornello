@@ -84,6 +84,7 @@ def finestre_della_mail(suoni, monkeypatch):
                 "passi": passi,
                 "pulsanti": pulsanti,
                 "senza_posta": senza_posta,
+                "opzioni": opzioni,
                 "suoni_prima": list(suoni),
             }
         )
@@ -135,6 +136,24 @@ class TestMenuAiuto:
         assert chiamata["pulsanti"] == pub.pulsanti()
         assert chiamata["senza_posta"] == pub.senza_posta()
         assert principale.last_status_msg == principale_testo("Entra al PUB: la mail d'iscrizione è pronta, spediscila tu.")
+
+    def test_la_finestra_prende_il_tema_dei_dialoghi(self, principale, finestre_della_mail):
+        """finestra_mail veste ogni controllo con la funzione che Tornello le
+        passa (issue 74): qui il campo di una finestra di dialogo vera."""
+        import wx
+
+        principale.settings["dialog_rgb_text"] = [100, 0, 0]
+        principale.settings["dialog_font_size"] = 23
+        _dal_menu(principale, principale.item_entra_al_pub)
+        (chiamata,) = finestre_della_mail["chiamate"]
+        dialogo = wx.Dialog(principale)
+        try:
+            campo = wx.TextCtrl(dialogo)
+            chiamata["opzioni"]["aspetto"](campo)
+            assert campo.GetFont().GetPointSize() == 23
+            assert campo.GetForegroundColour().Get()[:3] == (255, 0, 0)
+        finally:
+            dialogo.Destroy()
 
     def test_entra_al_pub_chiuso_prima(self, principale, finestre_della_mail):
         finestre_della_mail["esito"] = False

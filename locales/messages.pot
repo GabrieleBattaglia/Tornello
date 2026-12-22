@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-22 10:10+0100\n"
+"POT-Creation-Date: 2026-12-22 10:31+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -868,6 +868,9 @@ msgstr ""
 msgid "&Ripristina"
 msgstr ""
 
+msgid "&Salva Torneo\tCtrl+S"
+msgstr ""
+
 msgid "&Sincronizza DB Locale con FIDE\tCtrl+Y"
 msgstr ""
 
@@ -965,9 +968,6 @@ msgid "A quale turno vuoi tornare? (1-{max_round}, o vuoto per annullare): "
 msgstr ""
 
 msgid "A&vversario:"
-msgstr ""
-
-msgid "AR"
 msgstr ""
 
 msgid "ARO"
@@ -1305,9 +1305,6 @@ msgid ""
 msgstr ""
 
 msgid "B"
-msgstr ""
-
-msgid "BK"
 msgstr ""
 
 msgid "BYE"
@@ -2548,12 +2545,6 @@ msgstr ""
 msgid "FALLIMENTO GENERAZIONE ABBINAMENTI AUTOMATICI (Turno {round_num})"
 msgstr ""
 
-msgid "FB"
-msgstr ""
-
-msgid "FD"
-msgstr ""
-
 msgid "FIDE Blitz K"
 msgstr ""
 
@@ -2577,9 +2568,6 @@ msgstr ""
 
 #, python-brace-format
 msgid "FIDE Standard K: {}"
-msgstr ""
-
-msgid "FN"
 msgstr ""
 
 msgid ""
@@ -2761,9 +2749,6 @@ msgstr ""
 
 #, python-brace-format
 msgid "GIOCATORI ISCRITTI ({count})"
-msgstr ""
-
-msgid "GT"
 msgstr ""
 
 msgid ""
@@ -3324,6 +3309,9 @@ msgstr ""
 msgid ""
 "Il giocatore {player_name} si ritira definitivamente dal torneo? "
 "(INVIO|ESCAPE)"
+msgstr ""
+
+msgid "Il nome del torneo deve avere almeno una lettera o una cifra."
 msgstr ""
 
 msgid "Il nome del torneo non può essere vuoto."
@@ -4817,6 +4805,9 @@ msgstr ""
 msgid "Nome del torneo mancante"
 msgstr ""
 
+msgid "Nome del torneo non valido"
+msgstr ""
+
 msgid "Nome e Cognome sono obbligatori."
 msgstr ""
 
@@ -5142,27 +5133,12 @@ msgstr ""
 msgid "Ottobre"
 msgstr ""
 
-msgid "PA"
-msgstr ""
-
-msgid "PB"
-msgstr ""
-
-msgid "PG"
-msgstr ""
-
 #, python-brace-format
 msgid "PGN che cambierebbero: {numero}"
 msgstr ""
 
 #, python-brace-format
 msgid "PGN che si perderebbero: {numero}"
-msgstr ""
-
-msgid "PN"
-msgstr ""
-
-msgid "PR"
 msgstr ""
 
 msgid "Partita aggiornata con PGN."
@@ -5594,9 +5570,6 @@ msgstr ""
 msgid "RITIRATO"
 msgstr ""
 
-msgid "RT"
-msgstr ""
-
 msgid "Raccolta delle partite di un altro torneo"
 msgstr ""
 
@@ -5911,8 +5884,8 @@ msgstr ""
 
 #, python-brace-format
 msgid ""
-"Scacchiera {board}: {white} vs {black} (Pianificata: {date} {time}, sala "
-"{room}, arbitro {arbiter})"
+"Scacchiera {board}: {white} vs {black} ({date} {time}, sala {room}, "
+"arbitro {arbiter})"
 msgstr ""
 
 #, python-brace-format
@@ -5941,10 +5914,6 @@ msgstr ""
 
 #, python-brace-format
 msgid "Scacchiera {}: {} vs {}"
-msgstr ""
-
-#, python-brace-format
-msgid "Scacchiera {}: {} vs {} (Non pianificata)"
 msgstr ""
 
 #, python-brace-format
@@ -6395,12 +6364,6 @@ msgstr ""
 msgid "Sì"
 msgstr ""
 
-msgid "TC"
-msgstr ""
-
-msgid "TT"
-msgstr ""
-
 msgid ""
 "Taglio dei due valori meno significativi: esclude dal calcolo i due "
 "contributi peggiori anziché uno solo."
@@ -6672,6 +6635,9 @@ msgstr ""
 msgid "Torneo riportato alla fase di iscrizione. I turni sono stati cancellati."
 msgstr ""
 
+msgid "Torneo salvato."
+msgstr ""
+
 #, python-brace-format
 msgid "Torneo sospeso salvato in: '{filename}'"
 msgstr ""
@@ -6869,12 +6835,6 @@ msgstr ""
 msgid ""
 "Utilizza l'ordinamento numerico assegnato ai fini degli accoppiamenti "
 "come criterio di classificazione finale."
-msgstr ""
-
-msgid "VB"
-msgstr ""
-
-msgid "VN"
 msgstr ""
 
 msgid "Valore del BYE"

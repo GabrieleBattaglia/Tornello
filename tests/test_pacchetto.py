@@ -79,11 +79,6 @@ class TestArchivio:
         assert fatti == [os.path.join("dist", "tornello"), "Tornello"]
 
 
-# Versionati malgrado .gitignore, in attesa della scelta di Gabriele nella
-# issue 89: toglierli da git li cancella dalle altre macchine al primo pull.
-IN_SOSPESO = {"Tornello - Players_DB.txt", "Tornello - Settings.json", "selected_language.json"}
-
-
 def test_nessun_file_versionato_e_anche_escluso():
     """Una regola di .gitignore non vale per un file gia' versionato, e il
     file continua ad andare su GitHub senza che nessuno se ne accorga."""
@@ -93,7 +88,7 @@ def test_nessun_file_versionato_e_anche_escluso():
     esito = subprocess.run([git, "-C", RADICE, "ls-files", "-ci", "--exclude-standard"], capture_output=True, timeout=30)
     if esito.returncode:
         pytest.skip("la cartella non e' un repository")
-    assert set(esito.stdout.decode("utf-8").splitlines()) - IN_SOSPESO == set()
+    assert esito.stdout.decode("utf-8").splitlines() == []
 
 
 def test_unidecode_non_serve_piu():

@@ -24,6 +24,7 @@ from omonimi import (
     FileNonTorneo,
     coincidenza_del_nome,
     frase_del_nome_in_uso,
+    nome_di_soli_simboli,
     nuova_edizione_nell_archivio,
 )
 from reports import (
@@ -577,6 +578,9 @@ class TournamentController:
         Sovrascriverlo non esce piu': ogni file che la faceva uscire e' un
         file Tornello - *.json della cartella del programma, e
         coincidenza_del_nome lo trova prima."""
+        if nome_di_soli_simboli(nome):
+            self.ui.show_error(_("Il nome del torneo deve avere almeno una lettera o una cifra."))
+            return False
         coincidenza = coincidenza_del_nome(nome)
         if coincidenza is None:
             return True

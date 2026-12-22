@@ -2255,45 +2255,7 @@ RIGHE_DEL_PIE_DI_PAGINA = (
     ("gt", "tt", "tc", "pg", "rt", "pr", "ar", "pn"),
     ("vb", "pa", "vn", "fb", "fn", "pb", "bk", "fd"),
 )
-LETTERE_DELLA_SIGLA = 2
 CIFRE_DEL_VALORE = 6
-
-
-def sigle_del_pie_di_pagina():
-    """Gli acronimi del pie' di pagina nella lingua in uso, per chiave di
-    indicatori_pie_di_pagina. Passano da _() come ogni testo mostrato, e si
-    leggono a ogni chiamata; il manuale, solo in italiano, li spiega nella
-    sezione 2.3.1. Fino alla 10.4.2 stavano dentro le due righe, tradotte
-    intere: con la larghezza fissa della 10.5.0 si traducono uno per uno."""
-    # Per chi traduce: ogni acronimo deve restare di due lettere. Le righe
-    # sono impaginate a blocchi da 40 caratteri per la barra braille, e
-    # righe_pie_di_pagina taglia o completa con uno spazio quello che non ci
-    # sta.
-    return {
-        "gt": _("GT"),
-        "tt": _("TT"),
-        "tc": _("TC"),
-        "pg": _("PG"),
-        "rt": _("RT"),
-        "pr": _("PR"),
-        "ar": _("AR"),
-        "pn": _("PN"),
-        "vb": _("VB"),
-        "pa": _("PA"),
-        "vn": _("VN"),
-        "fb": _("FB"),
-        "fn": _("FN"),
-        "pb": _("PB"),
-        "bk": _("BK"),
-        "fd": _("FD"),
-    }
-
-
-def _sigla_in_due(sigla):
-    """L'acronimo in 2 caratteri esatti, cosi' l'indicatore resta di 10 con
-    qualunque traduzione: una piu' lunga si taglia, una piu' corta si completa
-    con uno spazio."""
-    return sigla[:LETTERE_DELLA_SIGLA].ljust(LETTERE_DELLA_SIGLA)
 
 
 def _valore_in_sei(valore):
@@ -2306,13 +2268,11 @@ def _valore_in_sei(valore):
 def righe_pie_di_pagina(valori):
     """Le due righe di indicatori del pie' di pagina, dai valori di
     indicatori_pie_di_pagina: 80 caratteri ciascuna, cioe' due blocchi da 40
-    di quattro indicatori, per esempio "GT  10.7% TT  65.6% TC   0.0% ..."."""
-    sigle = sigle_del_pie_di_pagina()
+    di quattro indicatori, per esempio "GT  10.7% TT  65.6% TC   0.0% ...".
+    Gli acronimi sono le chiavi, in tutte le lingue: li spiega la sezione
+    2.3.1 del manuale, che e' solo in italiano, e tradotti non ci si
+    ritrovavano (issue 88, decisione di Gabriele del 22 dicembre 2026)."""
     return [
-        "".join(
-            f"{_sigla_in_due(sigle[chiave])} "
-            f"{_valore_in_sei(valori[chiave]):>{CIFRE_DEL_VALORE}} "
-            for chiave in riga
-        )
+        "".join(f"{chiave.upper()} {_valore_in_sei(valori[chiave]):>{CIFRE_DEL_VALORE}} " for chiave in riga)
         for riga in RIGHE_DEL_PIE_DI_PAGINA
     ]

@@ -2652,6 +2652,7 @@ class TestDatabaseCheNonSiLeggeNelleFinestre:
         database_prima = _database_con_giocatori()
         finestre = self._dialoghi_finti(monkeypatch)
         principale.current_tournament = {"name": "Alfa", "players": [], "rounds": []}
+        principale.creation_data["name"] = "Beta"
         lettura_bloccata(monkeypatch, config.PLAYER_DB_FILE, volte=5)
         suoni.clear()
 
@@ -3057,7 +3058,7 @@ class TestLettereDeiMenu:
 
     def test_le_voci_del_menu_file(self, principale):
         etichette = [v.GetItemLabel() for v in principale.item_export_ics.GetMenu().GetMenuItems() if not v.IsSeparator()]
-        assert [_lettera(e) for e in etichette] == ["n", "a", "p", "l", "c", "e"]
+        assert [_lettera(e) for e in etichette] == ["n", "a", "s", "p", "l", "c", "e"]
         assert principale.item_export_ics.GetItemLabel() == "Es&porta partite pianificate...\tCtrl+Shift+E"
         # Dalla 10.19.0 la voce che fa quello che fa CANC, con la L di prima.
         assert principale.item_canc.GetItemLabel() == "E&limina o annulla la voce scelta...\tCanc"
@@ -3175,6 +3176,21 @@ class TestNomeDelTorneoNuovo:
         with open(prima, "w", encoding="utf-8") as f:
             f.write("{ non e' json")
         assert [(p, d is None) for p, d in mf.edizioni_nell_archivio("Primavera 2")] == [(prima, True), (seconda, False)]
+
+    def test_un_nome_di_soli_simboli(self, principale, suoni, monkeypatch):
+        """Issue 74: i suoi file si chiamerebbero Torneo_Senza_Nome. Un
+        torneo che si chiama gia' cosi' puo' ancora cambiare le sue date."""
+        finestre = self._domande(monkeypatch)
+        suoni.clear()
+        for nome in ("!!!", "- -", "_"):
+            assert principale._nome_del_torneo_libero(nome, {}) is False, nome
+        assert suoni == ["errore"] * 3
+        assert {(f.titolo, f.testo) for f in finestre} == {
+            ("Nome del torneo non valido", "Il nome del torneo deve avere almeno una lettera o una cifra.")
+        }
+        for nome in ("Коппа", "2026", "C!"):
+            assert principale._nome_del_torneo_libero(nome, {}) is True, nome
+        assert principale._nome_del_torneo_libero("!!!", {}, nome_suo=True) is True
 
     def test_un_nome_libero(self):
         from gui.main_frame import coincidenza_del_nome, edizioni_nell_archivio
@@ -6787,6 +6803,51 @@ class TestTorneoCheNonSiSalva:
         assert len(errori) == 3
         assert [(f.titolo, f.testo) for f in finestre] == [messaggio, self._messaggio(percorso, _descrizione_dell_errore(errori[0]))]
         assert suoni.count("errore") == 2
+
+    @pytest.mark.skipif(sys.platform != "win32", reason="il blocco di un altro programma e' quello di Windows")
+    def test_salva_dal_menu_dice_l_esito_ogni_volta(self, principale, suoni, monkeypatch, capsys):
+        """Salva Torneo, Ctrl+S (issue 74): col file bloccato il messaggio
+        esce a ogni comando e la barra non dice salvato; sbloccato, si salva,
+        col suo suono e la barra di stato."""
+        percorso, _raccolta, finestre = self._aperto(principale, monkeypatch)
+        principale.current_tournament["site"] = "Roma"
+        prima = principale.last_status_msg
+        suoni.clear()
+        sblocca = TestRaccoltaSenzaPartiteNelCestino._bloccata(percorso, TestRaccoltaSenzaPartiteNelCestino.FILE_SHARE_READ)
+        try:
+            for _volta in range(2):
+                self._salva_dal_menu(principale)
+        finally:
+            sblocca()
+        assert [f.titolo for f in finestre] == ["Torneo non salvato"] * 2
+        assert suoni == ["errore"] * 2
+        assert principale.last_status_msg == prima
+
+        suoni.clear()
+        self._salva_dal_menu(principale)
+
+        assert TestNomeEDataDiInizioDaDati._nel_file(percorso)["site"] == "Roma"
+        assert len(finestre) == 2
+        assert suoni == ["salvato"]
+        assert principale.last_status_msg == "Torneo salvato."
+
+    @staticmethod
+    def _salva_dal_menu(principale):
+        import wx
+
+        evento = wx.CommandEvent(wx.wxEVT_MENU, principale.item_salva.GetId())
+        evento.SetEventObject(principale)
+        assert principale.GetEventHandler().ProcessEvent(evento)
+
+    def test_salva_si_accende_col_torneo_aperto_e_non_concluso(self, principale, suoni, monkeypatch):
+        assert principale.item_salva.GetAccel().ToString() == "Ctrl+S"
+        principale._nessun_torneo_aperto()
+        assert principale.item_salva.IsEnabled() is False
+        self._aperto(principale, monkeypatch)
+        assert principale.item_salva.IsEnabled() is True
+        principale.current_tournament["concluded"] = True
+        principale.update_menu_states()
+        assert principale.item_salva.IsEnabled() is False
 
     @pytest.mark.skipif(sys.platform != "win32", reason="il blocco di un altro programma e' quello di Windows")
     def test_la_raccolta_non_scritta_non_si_dice_mentre_il_torneo_non_si_salva(self, principale, suoni, monkeypatch, capsys):

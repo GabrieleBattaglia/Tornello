@@ -162,7 +162,7 @@ def _etichetta_programmata(scacchiera, bianco, nero, data, ora, sala, arbitro):
     from utils import format_date_locale
 
     return _(
-        "Scacchiera {board}: {white} vs {black} (Pianificata: {date} {time}, sala {room}, arbitro {arbiter})"
+        "Scacchiera {board}: {white} vs {black} ({date} {time}, sala {room}, arbitro {arbiter})"
     ).format(
         board=scacchiera,
         white=bianco,
@@ -207,10 +207,11 @@ class TestEtichetteDaGiocare:
             in telaio.tree_ctrl.etichette()
         )
 
-    def test_la_partita_non_programmata_resta_come_prima(self):
+    def test_la_partita_non_programmata_dice_solo_i_giocatori(self):
+        """Che non sia programmata lo dice il ramo in cui sta (issue 74)."""
         telaio = _telaio(_torneo())
 
-        attesa = _("Scacchiera {}: {} vs {} (Non pianificata)").format(
+        attesa = _("Scacchiera {}: {} vs {}").format(
             3, "Ferrari Elena", "Esposito Carlo"
         )
         assert attesa in telaio.tree_ctrl.etichette()

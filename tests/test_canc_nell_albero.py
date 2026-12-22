@@ -1106,7 +1106,7 @@ class TestTogliProgrammazione:
         assert principale.last_status_msg == "Programmazione tolta: la scacchiera 2 del turno 2 resta da giocare, senza giorno e ora."
         scelta = principale.tree_ctrl.GetSelection()
         assert principale.tree_ctrl.GetItemData(scelta)["match"]["id"] == 5
-        assert principale.tree_ctrl.GetItemText(scelta).endswith("(Non pianificata)")
+        assert not principale.tree_ctrl.GetItemText(scelta).endswith(")")
         # Dalla 10.16.0 la partita passa nel ramo da programmare.
         ramo = principale.tree_ctrl.GetItemParent(scelta)
         assert principale.tree_ctrl.GetItemData(ramo)["action"] == "category_da_programmare"

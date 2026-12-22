@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tornello 8.3.0\n"
 "Report-Msgid-Bugs-To: gabriele.battaglia@gmail.com\n"
-"POT-Creation-Date: 2026-12-22 10:10+0100\n"
+"POT-Creation-Date: 2026-12-22 10:31+0100\n"
 "PO-Revision-Date: 2025-07-07 07:45+0200\n"
 "Last-Translator: Gabriele Battaglia <gabriele.battaglia@gmail.com>\n"
 "Language-Team: en <LL@li.org>\n"
@@ -1015,6 +1015,9 @@ msgstr "A&utomatic Suggestion"
 msgid "&Ripristina"
 msgstr "&Restore"
 
+msgid "&Salva Torneo\tCtrl+S"
+msgstr "&Save Tournament\tCtrl+S"
+
 msgid "&Sincronizza DB Locale con FIDE\tCtrl+Y"
 msgstr "&Synchronize Local DB with FIDE\tCtrl+Y"
 
@@ -1118,9 +1121,6 @@ msgstr ""
 
 msgid "A&vversario:"
 msgstr "&Opponent:"
-
-msgid "AR"
-msgstr "AR"
 
 msgid "ARO"
 msgstr "ARO"
@@ -1495,9 +1495,6 @@ msgstr ""
 
 msgid "B"
 msgstr "W"
-
-msgid "BK"
-msgstr "BK"
 
 msgid "BYE"
 msgstr "BYE"
@@ -2874,12 +2871,6 @@ msgstr "F - 1 ({} wins by forfeit, {} did not show up)"
 msgid "FALLIMENTO GENERAZIONE ABBINAMENTI AUTOMATICI (Turno {round_num})"
 msgstr "AUTOMATIC PAIRING GENERATION FAILED (Round {round_num})"
 
-msgid "FB"
-msgstr "WF"
-
-msgid "FD"
-msgstr "FD"
-
 msgid "FIDE Blitz K"
 msgstr "FIDE Blitz K"
 
@@ -2904,9 +2895,6 @@ msgstr "FIDE Standard K"
 #, python-brace-format
 msgid "FIDE Standard K: {}"
 msgstr "FIDE standard K-factor: {}"
-
-msgid "FN"
-msgstr "BF"
 
 msgid ""
 "Fai doppio clic o premi Invio su questa voce per modificare le regole di "
@@ -3107,9 +3095,6 @@ msgstr ""
 #, python-brace-format
 msgid "GIOCATORI ISCRITTI ({count})"
 msgstr "REGISTERED PLAYERS ({count})"
-
-msgid "GT"
-msgstr "TD"
 
 msgid ""
 "Genera Turno\n"
@@ -3806,6 +3791,9 @@ msgid ""
 msgstr ""
 "Is the player {player_name} permanently withdrawing from the tournament? "
 "(ENTER|ESCAPE)"
+
+msgid "Il nome del torneo deve avere almeno una lettera o una cifra."
+msgstr "The tournament name must contain at least one letter or digit."
 
 msgid "Il nome del torneo non può essere vuoto."
 msgstr "The tournament name cannot be empty."
@@ -5519,6 +5507,9 @@ msgstr "Tournament Name Already in Use"
 msgid "Nome del torneo mancante"
 msgstr "Missing Tournament Name"
 
+msgid "Nome del torneo non valido"
+msgstr "Invalid Tournament Name"
+
 msgid "Nome e Cognome sono obbligatori."
 msgstr "First name and last name are required."
 
@@ -5888,15 +5879,6 @@ msgstr "Source: {origine}"
 msgid "Ottobre"
 msgstr "October"
 
-msgid "PA"
-msgstr "DR"
-
-msgid "PB"
-msgstr "WS"
-
-msgid "PG"
-msgstr "GP"
-
 #, python-brace-format
 msgid "PGN che cambierebbero: {numero}"
 msgstr "PGN that would change: {numero}"
@@ -5904,12 +5886,6 @@ msgstr "PGN that would change: {numero}"
 #, python-brace-format
 msgid "PGN che si perderebbero: {numero}"
 msgstr "PGN that would be lost: {numero}"
-
-msgid "PN"
-msgstr "PN"
-
-msgid "PR"
-msgstr "SC"
 
 msgid "Partita aggiornata con PGN."
 msgstr "Game updated with PGN."
@@ -6404,9 +6380,6 @@ msgstr "TOURNAMENT ROUND REPORT"
 msgid "RITIRATO"
 msgstr "WITHDRAWN"
 
-msgid "RT"
-msgstr "RR"
-
 msgid "Raccolta delle partite di un altro torneo"
 msgstr "Game Collection of Another Tournament"
 
@@ -6742,11 +6715,11 @@ msgstr "Board Number: {board}"
 
 #, python-brace-format
 msgid ""
-"Scacchiera {board}: {white} vs {black} (Pianificata: {date} {time}, sala "
-"{room}, arbitro {arbiter})"
+"Scacchiera {board}: {white} vs {black} ({date} {time}, sala {room}, arbitro "
+"{arbiter})"
 msgstr ""
-"Board {board}: {white} vs {black} (Scheduled: {date} {time}, room {room}, "
-"arbiter {arbiter})"
+"Board {board}: {white} vs {black} ({date} {time}, room {room}, arbiter "
+"{arbiter})"
 
 #, python-brace-format
 msgid "Scacchiera {numero}, {coppia}: {avvertimenti}."
@@ -6775,10 +6748,6 @@ msgstr "Board {}: {} - BYE [{}]"
 #, python-brace-format
 msgid "Scacchiera {}: {} vs {}"
 msgstr "Board {}: {} vs {}"
-
-#, python-brace-format
-msgid "Scacchiera {}: {} vs {} (Non pianificata)"
-msgstr "Board {}: {} vs {} (Not scheduled)"
 
 #, python-brace-format
 msgid "Scacchiera {}: {} vs {} [{}]"
@@ -7294,12 +7263,6 @@ msgstr "Success"
 msgid "Sì"
 msgstr "Yes"
 
-msgid "TC"
-msgstr "RC"
-
-msgid "TT"
-msgstr "RT"
-
 msgid ""
 "Taglio dei due valori meno significativi: esclude dal calcolo i due "
 "contributi peggiori anziché uno solo."
@@ -7606,6 +7569,9 @@ msgstr ""
 "Tournament taken back to the registration stage. The rounds have been "
 "deleted."
 
+msgid "Torneo salvato."
+msgstr "Tournament saved."
+
 #, python-brace-format
 msgid "Torneo sospeso salvato in: '{filename}'"
 msgstr "Suspended tournament saved in: '{filename}'"
@@ -7823,12 +7789,6 @@ msgid ""
 msgstr ""
 "Uses the numerical order assigned for pairing purposes as the final ranking "
 "criterion."
-
-msgid "VB"
-msgstr "WW"
-
-msgid "VN"
-msgstr "BW"
 
 msgid "Valore del BYE"
 msgstr "BYE value"

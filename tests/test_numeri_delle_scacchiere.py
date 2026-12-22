@@ -243,7 +243,7 @@ class TestNellaFinestra:
         assert {i: n for (t, i), (n, _e) in voci.items() if t == 1} == NUMERI_1
         assert voci[(2, 8)][1] == "Scacchiera 3: Marini Marta - BYE [BYE]"
         assert voci[(2, 9)][1] == "Scacchiera 4: Esposito Elena vs Ferri Fabio [0-1]"
-        assert voci[(2, 10)][1].startswith("Scacchiera 5: Galli Giulia vs Lombardi Luca (Pianificata: ")
+        assert voci[(2, 10)][1].startswith("Scacchiera 5: Galli Giulia vs Lombardi Luca (")
 
     def test_il_dettaglio_della_partita(self, principale, suoni):
         """Il dettaglio della partita nell'area centrale, chiesto senza il
@@ -282,7 +282,7 @@ class TestNellaFinestra:
 
         albero = principale.tree_ctrl
         scelta = albero.GetSelection()
-        assert albero.GetItemText(scelta).startswith("Scacchiera 5: Galli Giulia vs Lombardi Luca (Pianificata: ")
+        assert albero.GetItemText(scelta).startswith("Scacchiera 5: Galli Giulia vs Lombardi Luca (")
         assert albero.GetItemData(scelta)["board_num"] == 5
         assert principale.main_text.GetValue().splitlines()[:2] == ["DETTAGLIO PARTITA - TURNO 2", "Scacchiera Numero: 2"]
 
