@@ -703,15 +703,15 @@ class TestIlFileDelTorneoInConsole:
         a ogni corsa delle prove."""
         import os
 
+        import GBUtils
         from conftest import CestinoFinto
 
         import config
         import controller
-        import utils
         from controller import TournamentController
 
         cestino = CestinoFinto(str(tmp_path / "cestino"))
-        monkeypatch.setattr(utils, "delete_file_to_trash", cestino)
+        monkeypatch.setattr(GBUtils, "nel_cestino", cestino)
         if strada == "abbinamento non riuscito":
             torneo = _torneo_al_primo_turno().to_dict()
             for partita, risultato in zip(torneo["rounds"][0]["matches"], ("1-0", "0-1"), strict=True):

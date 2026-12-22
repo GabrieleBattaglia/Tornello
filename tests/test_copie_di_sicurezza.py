@@ -1812,7 +1812,7 @@ def finestra(ambiente, app_grafica, monkeypatch):
         _metti(ambiente.tmp, f"Tornello - Players_db_chiusura_db_202609{giorno}_180000.json", database)
     dialoghi, risposte, suoni, ripristini = [], [], [], []
     monkeypatch.setattr(modulo, "AccessibleMsgDialog", DialogoFinto(dialoghi, risposte))
-    monkeypatch.setattr(modulo, "delete_file_to_trash", ambiente.cestino)
+    monkeypatch.setattr(modulo, "nel_cestino", ambiente.cestino)
     monkeypatch.setattr(modulo, "play_sound", lambda evento, *a, **k: suoni.append(evento))
     telaio = wx.Frame(None)
     dlg = modulo.BackupCleanupDialog(

@@ -813,11 +813,13 @@ def raccolta_altrui_in_salvo(torneo, file_del_torneo, solo_archiviate=False, ces
     Le edizioni di cui e' la raccolta le trova _edizioni_della_raccolta,
     come _da_mettere_in_salvo all'apertura del torneo e prima di sostituire
     una raccolta rimasta."""
+    from GBUtils import nel_cestino
+
     from reports import byte_della_raccolta_pgn, file_della_raccolta_pgn, nome_della_raccolta_pgn
     from ui import _copia_verificata
-    from utils import delete_file_to_trash, stessi_byte
+    from utils import stessi_byte
 
-    cestino = cestino or delete_file_to_trash
+    cestino = cestino or nel_cestino
     rimaste = set() if rimaste is None else rimaste
     percorso = file_della_raccolta_pgn(torneo, file_del_torneo)
     if not os.path.isfile(percorso):
@@ -1065,10 +1067,12 @@ def aggiorna_la_raccolta_pgn(torneo, file_del_torneo, cestino=None, rimaste=None
     decisione di Gabriele del 4 novembre 2026). Fino ad allora la memoria
     delle rimaste nasceva vuota a ogni avvio, e il primo PGN nuovo dopo una
     chiusura sostituiva la raccolta senza copia."""
-    from reports import byte_della_raccolta_pgn, file_della_raccolta_pgn
-    from utils import copia_di_sicurezza, delete_file_to_trash, stessi_byte
+    from GBUtils import nel_cestino
 
-    cestino = cestino or delete_file_to_trash
+    from reports import byte_della_raccolta_pgn, file_della_raccolta_pgn
+    from utils import copia_di_sicurezza, stessi_byte
+
+    cestino = cestino or nel_cestino
     rimaste = set() if rimaste is None else rimaste
     ritrovate = set() if ritrovate is None else ritrovate
     percorso = file_della_raccolta_pgn(torneo, file_del_torneo)

@@ -4,7 +4,6 @@ import math
 import os
 import re
 import shutil
-import sys
 import tempfile
 
 from babel.dates import format_date
@@ -249,114 +248,6 @@ def _copia_se_cambiato(percorso, contesto, cartella_backup):
     if ultima and stessi_byte(percorso, ultima):
         return
     create_backup(percorso, contesto, cartella_backup)
-
-
-def cestino_disponibile(percorso):
-    """Vero se il disco del percorso ha il cestino di Windows. Lo chiede alla
-    Shell con SHQueryRecycleBinW sulla radice del disco: su una cartella di
-    rete risponde con un errore. Fuori da Windows risponde vero, e decide
-    send2trash."""
-    if sys.platform != "win32":
-        return True
-    try:
-        import ctypes
-        from ctypes import wintypes
-
-        class SHQUERYRBINFO(ctypes.Structure):
-            _fields_ = [
-                ("cbSize", wintypes.DWORD),
-                ("i64Size", ctypes.c_longlong),
-                ("i64NumItems", ctypes.c_longlong),
-            ]
-
-        radice = os.path.splitdrive(os.path.abspath(percorso))[0] + "\\"
-        informazioni = SHQUERYRBINFO()
-        informazioni.cbSize = ctypes.sizeof(SHQUERYRBINFO)
-        esito = ctypes.windll.shell32.SHQueryRecycleBinW(
-            radice, ctypes.byref(informazioni)
-        )
-    except (OSError, AttributeError, ValueError, TypeError):
-        return False
-    return esito == 0
-
-
-def delete_file_to_trash(path, finestra=None):
-    """Manda nel Cestino di Windows un file o una cartella, e risponde vero
-    solo se dal suo posto e' sparito davvero.
-    Fino alla 10.9.0 l'ultimo ripiego era os.remove, che cancella per sempre:
-    dalla 10.10.0 le cancellazioni vanno sempre nel cestino (decisione di
-    Gabriele). Su un disco senza cestino, per esempio una cartella di rete,
-    il file resta dov'e' e la risposta e' falso, senza chiedere niente: la
-    Shell, a cui non arriva nemmeno, chiederebbe se cancellarlo per sempre.
-    Se il cestino c'e' ma non puo' prendere il file, per esempio perche' e'
-    piu' grande del cestino o perche' il cestino di quel disco e' impostato
-    per cancellare subito, la Shell riceve FOF_WANTNUKEWARNING e chiede prima
-    di cancellare per sempre, invece di farlo in silenzio. finestra e'
-    l'handle della finestra da cui parte la cancellazione: la domanda le
-    appartiene, e prende il fuoco invece di restare nascosta dietro una
-    finestra modale. Su Windows, dopo la Shell, non si ritenta con
-    send2trash, che la stessa domanda non la farebbe.
-    Nata in backup_cleanup_dialog.py, che la importa da qui, come
-    copie_di_sicurezza.py (issue 39).
-    """
-    path_abs = os.path.abspath(path)
-    if not os.path.exists(path_abs):
-        return False
-    if sys.platform == "win32":
-        if not cestino_disponibile(path_abs):
-            return False
-        try:
-            import ctypes
-            from ctypes import wintypes
-
-            class SHFILEOPSTRUCTW(ctypes.Structure):
-                _fields_ = [
-                    ("hwnd", wintypes.HWND),
-                    ("wFunc", wintypes.UINT),
-                    ("pFrom", wintypes.LPCWSTR),
-                    ("pTo", wintypes.LPCWSTR),
-                    ("fFlags", ctypes.c_ushort),
-                    ("fAnyOperationsAborted", wintypes.BOOL),
-                    ("hNameMappings", wintypes.LPVOID),
-                    ("lpszProgressTitle", wintypes.LPCWSTR),
-                ]
-
-            FO_DELETE = 3
-            FOF_ALLOWUNDO = 0x0040
-            FOF_NOCONFIRMATION = 0x0010
-            FOF_NOERRORUI = 0x0400
-            FOF_SILENT = 0x0004
-            FOF_WANTNUKEWARNING = 0x4000
-
-            fileop = SHFILEOPSTRUCTW()
-            fileop.hwnd = finestra
-            fileop.wFunc = FO_DELETE
-            # La Shell vuole l'elenco dei percorsi chiuso da due caratteri nulli.
-            fileop.pFrom = path_abs + "\0\0"
-            fileop.pTo = None
-            fileop.fFlags = (
-                FOF_ALLOWUNDO
-                | FOF_NOCONFIRMATION
-                | FOF_NOERRORUI
-                | FOF_SILENT
-                | FOF_WANTNUKEWARNING
-            )
-            fileop.fAnyOperationsAborted = False
-            fileop.hNameMappings = None
-            fileop.lpszProgressTitle = None
-
-            esito = ctypes.windll.shell32.SHFileOperationW(ctypes.byref(fileop))
-        except (OSError, AttributeError, ValueError, TypeError):
-            return False
-        return esito == 0 and not os.path.exists(path_abs)
-
-    try:
-        from send2trash import send2trash
-
-        send2trash(path_abs)
-    except (ImportError, OSError):
-        return False
-    return not os.path.exists(path_abs)
 
 
 def elenca_file_di_backup(cartella_backup, limite_data=None):

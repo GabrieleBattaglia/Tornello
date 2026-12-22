@@ -5541,9 +5541,9 @@ class MainFrame(wx.Frame):
         sicurezza: cosi' la domanda prende il fuoco, invece di restare
         nascosta. Su un disco senza cestino il file resta dov'e', e la
         risposta e' falso."""
-        from utils import delete_file_to_trash
+        from GBUtils import nel_cestino
 
-        return delete_file_to_trash(percorso, finestra=self.GetHandle())
+        return nel_cestino(percorso, finestra=self.GetHandle())
 
     def _file_correlati_del_torneo(self, filepath, data, t_name):
         """I file che vanno nel cestino insieme al file del torneo, e le

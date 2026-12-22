@@ -800,11 +800,12 @@ class TestEliminazioneDelTorneo:
     def test_con_il_cestino_non_disponibile_nessun_file_sparisce(self, principale, suoni, monkeypatch, tmp_path):
         """La funzione vera, su un disco senza cestino: il file del torneo non
         ci va, non si cancella per sempre, e nient'altro viene toccato."""
-        import utils
+        import GBUtils
+
         from config import user_data_path
 
         nodo, file_torneo, esterna, finestre = self._prepara(principale, monkeypatch, tmp_path)
-        monkeypatch.setattr(utils, "cestino_disponibile", lambda percorso: False)
+        monkeypatch.setattr(GBUtils, "cestino_disponibile", lambda percorso: False)
         suoni.clear()
 
         principale.delete_tournament_completely(nodo, file_torneo)
@@ -1738,6 +1739,8 @@ class TestAlberoETorneoAttivo:
     def test_ctrl_l_su_un_torneo_concluso_mostra_la_classifica_finale(self, principale, suoni, monkeypatch, sample_tournament_dict):
         """La stessa classifica della voce Classifica dell'albero. Fino alla
         10.13.13 Ctrl+L diceva Classifica Parziale - Dopo Turno 5."""
+        from conftest import senza_la_data_del_report
+
         from config import ARCHIVED_TOURNAMENTS_DIR
 
         assert sample_tournament_dict.get("concluded")
@@ -1753,7 +1756,7 @@ class TestAlberoETorneoAttivo:
         assert "Classifica Parziale" not in testo
         assert registro.fuoco[-1] == "main_text"
         principale.show_standings_verbose()
-        assert principale.main_text.GetValue() == testo
+        assert senza_la_data_del_report(principale.main_text.GetValue()) == senza_la_data_del_report(testo)
 
     def test_la_classifica_di_un_torneo_concluso_ha_i_valori_salvati(self, principale, suoni, monkeypatch, sample_tournament_dict):
         """Dalla 10.13.19 Ctrl+L e la voce Classifica mostrano i valori
@@ -9398,7 +9401,7 @@ class TestRipristinoNellaProceduraGuidata:
 
         monkeypatch.setattr(bcd, "AccessibleMsgDialog", Messaggio)
         monkeypatch.setattr(bcd, "play_sound", lambda nome, *a, **k: registro.suoni.append(nome))
-        monkeypatch.setattr(bcd, "delete_file_to_trash", registro.cestino)
+        monkeypatch.setattr(bcd, "nel_cestino", registro.cestino)
         monkeypatch.setattr(bcd.BackupCleanupDialog, "ShowModal", mostra)
         return registro
 

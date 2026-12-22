@@ -619,3 +619,25 @@ class TestSuonoDellaChiusura:
         from gui.dialogs.result_dialog import ResultDialog
 
         assert "EndModal" not in ResultDialog.__dict__
+
+
+def test_le_prove_tacciono(monkeypatch):
+    """Issue 72: nessuna strada dei suoni di Tornello arriva al mixer, e le
+    funzioni rispondono come se il suono fosse partito. Il mixer finto cade
+    se qualcuno lo chiama."""
+    import GBUtils
+
+    import utils
+
+    chiamate = []
+    monkeypatch.setattr(GBUtils, "_mixer_condiviso", lambda *a, **k: chiamate.append(True))
+
+    assert utils.play_sound("conferma") is True
+    assert not utils.play_sound("un_preset_che_non_esiste")
+    utils.bip_di_scelta(3, 24)
+    GBUtils.Acusticator(["c4", 0.01, 0, 0.1])
+    for timer in utils.suona_in_fila(["apertura", "conferma"]):
+        timer.join(5)
+        assert not timer.is_alive()
+
+    assert chiamate == []

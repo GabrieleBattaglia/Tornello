@@ -31,6 +31,8 @@ import re
 import shutil
 from dataclasses import dataclass, field
 
+from GBUtils import nel_cestino
+
 from db_players import (
     identita_del_torneo,
     scheda_dal_torneo,
@@ -41,7 +43,6 @@ from stats import campo_elo_della_cadenza
 from utils import (
     copia_di_sicurezza,
     data_della_copia,
-    delete_file_to_trash,
     file_del_torneo,
     sanitize_filename,
     scrivi_json_atomico,
@@ -1718,7 +1719,7 @@ def _prepara_finalizzato(piano, percorsi, trovato):
     piano.righe = righe
 
 
-def ripristina(percorso_copia, percorsi, destinazione=None, cestino=delete_file_to_trash):
+def ripristina(percorso_copia, percorsi, destinazione=None, cestino=nel_cestino):
     """Ripristina una copia: prepara di nuovo il piano, sui file come sono in
     questo momento, e lo esegue. cestino e' la funzione che manda nel cestino
     un file o una cartella e risponde se ci e' riuscita: le prove ne passano

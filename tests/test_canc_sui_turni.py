@@ -725,7 +725,7 @@ class TestIDettagliDopoIlRipristino:
 
         monkeypatch.setattr(bcd, "AccessibleMsgDialog", Messaggio)
         monkeypatch.setattr(bcd, "play_sound", lambda nome, *a, **k: registro.suoni.append(nome))
-        monkeypatch.setattr(bcd, "delete_file_to_trash", cestino)
+        monkeypatch.setattr(bcd, "nel_cestino", cestino)
         monkeypatch.setattr(bcd.BackupCleanupDialog, "ShowModal", mostra)
         return registro
 

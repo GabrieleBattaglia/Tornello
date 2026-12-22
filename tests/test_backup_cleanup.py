@@ -7,7 +7,7 @@ sys.path.insert(
     0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "src"))
 )
 
-from gui.dialogs.backup_cleanup_dialog import calculate_age, delete_file_to_trash
+from gui.dialogs.backup_cleanup_dialog import calculate_age, nel_cestino
 
 
 def test_calculate_age():
@@ -32,7 +32,7 @@ def test_calculate_age():
     assert days == 0
 
 
-def test_delete_file_to_trash(tmp_path, monkeypatch):
+def test_nel_cestino(tmp_path, monkeypatch):
     """La funzione vera, fino alla chiamata di Windows, che e' finta: fino
     all'8 novembre 2026 la prova mandava nel cestino di Windows un file
     temporaneo vero, a ogni corsa. La Shell finta guarda che cosa le arriva,
@@ -56,16 +56,16 @@ def test_delete_file_to_trash(tmp_path, monkeypatch):
     assert os.path.exists(primo)
 
     # Delete it using our helper
-    success = delete_file_to_trash(str(primo))
+    success = nel_cestino(str(primo))
     assert success
     assert not os.path.exists(primo)
-    assert delete_file_to_trash(str(secondo), finestra=4242) is True
+    assert nel_cestino(str(secondo), finestra=4242) is True
     assert not os.path.exists(secondo)
     assert cestino.ricevuti == [str(primo), str(secondo)]
     for richiesta, percorso in zip(cestino.richieste, (primo, secondo), strict=True):
-        # FO_DELETE, e l'elenco chiuso da due caratteri nulli.
+        # FO_DELETE.
         assert richiesta.operazione == 3
-        assert richiesta.elenco == f"{percorso}\0\0"
+        assert richiesta.elenco == [str(percorso)]
         assert richiesta.destinazione is None
         # FOF_ALLOWUNDO, FOF_NOCONFIRMATION, FOF_NOERRORUI, FOF_SILENT e
         # FOF_WANTNUKEWARNING.
@@ -77,30 +77,50 @@ def test_senza_cestino_il_file_resta(tmp_path, monkeypatch):
     """Su un disco senza cestino, per esempio una cartella di rete, il file
     resta dov'e' e la risposta e' falso: la Shell non viene nemmeno
     chiamata, e non puo' chiedere di cancellarlo per sempre."""
+    import GBUtils
     import pytest
-
-    import utils
 
     if sys.platform != "win32":
         pytest.skip("il cestino di Windows c'e' solo su Windows")
     percorso = tmp_path / "copia.json"
     percorso.write_text("{}", encoding="utf-8")
-    monkeypatch.setattr(utils, "cestino_disponibile", lambda p: False)
+    monkeypatch.setattr(GBUtils, "cestino_disponibile", lambda p: False)
 
-    assert utils.delete_file_to_trash(str(percorso)) is False
+    assert GBUtils.nel_cestino(str(percorso)) is False
     assert percorso.read_text(encoding="utf-8") == "{}"
+
+
+def test_un_percorso_vuoto_non_e_la_cartella_di_lavoro(tmp_path, monkeypatch, nessun_cestino_vero):
+    """Dalla 10.20.2 (issue 94), con nel_cestino di GBUtils: fino ad allora un
+    percorso vuoto diventava la cartella di lavoro, tutta intera."""
+    monkeypatch.chdir(tmp_path)
+
+    assert nel_cestino("") is False
+    assert nessun_cestino_vero.chiamate == []
+
+
+def test_il_cestino_sta_soltanto_in_gbutils():
+    """La regola del parco software: Tornello importa gli strumenti di
+    GBUtils, e non ne tiene una copia."""
+    from conftest import CARTELLA_SRC
+
+    for cartella, _cartelle, nomi in os.walk(CARTELLA_SRC):
+        for nome in nomi:
+            if nome.endswith(".py"):
+                with open(os.path.join(cartella, nome), encoding="utf-8") as file:
+                    testo = file.read()
+                assert "SHFileOperationW" not in testo and "SHQueryRecycleBinW" not in testo, nome
 
 
 def test_il_disco_delle_prove_ha_il_cestino(tmp_path):
     """La domanda alla Shell, in sola lettura, sul disco della cartella
     temporanea, che il cestino ce l'ha."""
+    import GBUtils
     import pytest
-
-    import utils
 
     if sys.platform != "win32":
         pytest.skip("il cestino di Windows c'e' solo su Windows")
-    assert utils.cestino_disponibile(str(tmp_path)) is True
+    assert GBUtils.cestino_disponibile(str(tmp_path)) is True
 
 
 class TestElencoDeiBackup:
@@ -220,7 +240,7 @@ class TestCicloCompletoDeiBackup:
     def test_dalla_copia_alla_pulizia(self, tmp_path, monkeypatch, cestino_finto):
         import config
         import utils
-        from gui.dialogs.backup_cleanup_dialog import delete_file_to_trash
+        from gui.dialogs.backup_cleanup_dialog import nel_cestino
         from utils import (
             cartella_per_data,
             create_backup,
@@ -242,7 +262,7 @@ class TestCicloCompletoDeiBackup:
         assert len(tutti) == 1
         assert "pre_prova" in tutti[0]["name"]
 
-        assert delete_file_to_trash(tutti[0]["path"]) is True
+        assert nel_cestino(tutti[0]["path"]) is True
         assert cestino_finto.ricevuti == [os.path.abspath(tutti[0]["path"])]
         assert rimuovi_cartelle_vuote(cartella_backup) == 2
         assert not os.path.isdir(attesa)

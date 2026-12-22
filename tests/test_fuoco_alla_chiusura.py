@@ -638,7 +638,7 @@ class TestNessunFuocoConLeCopieAperte:
 
         monkeypatch.setattr(bcd, "AccessibleMsgDialog", Messaggio)
         monkeypatch.setattr(bcd, "play_sound", lambda nome, *a, **k: registro.suoni.append(nome))
-        monkeypatch.setattr(bcd, "delete_file_to_trash", cestino)
+        monkeypatch.setattr(bcd, "nel_cestino", cestino)
         monkeypatch.setattr(wx, "MessageBox", lambda *a, **k: registro.scatole.append(a))
         return registro
 

@@ -8,9 +8,9 @@ stato attuale; dalla 10.11.0 propone la regola di conservazione. Il lavoro
 lo fa copie_di_sicurezza.py, che non usa wx: qui ci sono i controlli, le
 conferme e i suoni.
 Il modulo e la classe hanno tenuto il nome di prima: li usano il menu, la
-domanda dell'avvio e le prove. delete_file_to_trash e calculate_age si
-importano ancora da qui, anche se ora stanno in utils e in
-copie_di_sicurezza.
+domanda dell'avvio e le prove. calculate_age si importa ancora da qui, anche
+se ora sta in copie_di_sicurezza. Il cestino e' nel_cestino di GBUtils, dalla
+10.20.2 (issue 94): era nato qui, e poi in utils, come delete_file_to_trash.
 """
 
 import builtins
@@ -18,6 +18,7 @@ import os
 from datetime import datetime, timedelta
 
 import wx
+from GBUtils import nel_cestino
 from GBwx import STILE_ADATTABILE, adatta_finestra, area_utile, pannello_scorrevole
 
 from copie_di_sicurezza import calcola_eta as calculate_age
@@ -39,7 +40,6 @@ from copie_di_sicurezza import (
 from gui.dialogs.accessible_msg_dialog import AccessibleMsgDialog
 from gui.settings import apply_visual_settings
 from utils import (
-    delete_file_to_trash,
     dentro_la_cartella,
     play_sound,
     rimuovi_cartelle_vuote,
@@ -403,7 +403,7 @@ class BackupCleanupDialog(wx.Dialog):
         domanda che Windows fa prima di cancellare per sempre un file che il
         cestino non puo' prendere: cosi' la domanda prende il fuoco, invece
         di restare nascosta dietro la finestra delle copie."""
-        return delete_file_to_trash(percorso, finestra=self.GetHandle())
+        return nel_cestino(percorso, finestra=self.GetHandle())
 
     def on_confronta(self, event):
         copia = self._copia_sola()

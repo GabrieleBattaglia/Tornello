@@ -303,10 +303,11 @@ def dettagli_dei_turni_nel_cestino(torneo, turni, cestino=None, cartella=None):
     il torneo ripristinato non ha piu'. Restituisce i file che restano, per
     esempio su un disco senza cestino, e li dice; il messaggio della
     finestra lo da' messaggio_dei_dettagli_rimasti."""
-    from reports import file_dei_dettagli_del_turno
-    from utils import delete_file_to_trash
+    from GBUtils import nel_cestino
 
-    cestino = cestino or delete_file_to_trash
+    from reports import file_dei_dettagli_del_turno
+
+    cestino = cestino or nel_cestino
     rimasti = []
     for numero in turni:
         percorso = file_dei_dettagli_del_turno(torneo, numero, cartella)

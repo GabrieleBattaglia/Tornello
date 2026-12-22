@@ -38,6 +38,7 @@ from contextlib import redirect_stdout
 from types import SimpleNamespace
 
 import pytest
+from conftest import senza_la_data_del_report
 from test_canc_nell_albero import _domande, _torneo, principale, suoni  # noqa: F401
 
 # Le righe del turno corrente con gli Elo del torneo della prova.
@@ -295,7 +296,7 @@ class TestIConti:
 
         con_il_null, con_1399 = testi
         assert "[   ?]" in con_il_null and "[1399]" not in con_il_null
-        assert con_il_null.replace("[   ?]", "[1399]") == con_1399
+        assert senza_la_data_del_report(con_il_null.replace("[   ?]", "[1399]")) == senza_la_data_del_report(con_1399)
 
     def test_l_elenco_iniziale_prima_del_turno_1(self):
         """Il torneo in preparazione: i numeri della classifica che il

@@ -1,5 +1,9 @@
 CHANGELOG DI TORNELLO
 
+10.20.2 (2026.12.22)
+	+ Modifica: Tornello manda i file nel cestino di Windows con la funzione comune di GBUtils, nata proprio qui, al posto della copia che si teneva. Il comportamento resta lo stesso; in più, se Windows dice che l'operazione è stata interrotta, il file conta come rimasto al suo posto (issue 94).
+	+ Modifica: Le prove automatiche del programma non suonano più nelle casse di chi lavora (issue 72), e quella della classifica finale non cade più quando l'orologio cambia secondo fra un calcolo e l'altro (issue 82).
+
 10.20.1 (2026.12.22)
 	+ Fix: Un iscritto a cui nel file del torneo manca del tutto l'Elo iniziale, come può succedere in un file scritto a mano, vale come uno con l'Elo null: si scrive ?, con il trattino nelle intestazioni del PGN, e nei conti vale 1399. Fino alla 10.20.0 si scriveva 1399 o 0, l'RTNG e il TPN gli davano 0, e i suoi avversari lasciavano fuori la partita con lui dalla variazione Elo, dalle partite giocate, dalla performance, dall'ARO, dal TPR e dal PTP. La versione a riga di comando gli dava invece l'Elo standard, e la sua finalizzazione poteva dare al Database Locale un risultato diverso da quello della finestra (issue 97).
 	+ Fix: Nella Gestione Database Giocatori Locale, Ctrl+D, INVIO su un Elo propone il numero senza il punto zero, e OK senza cambiarlo si accetta e lascia il database com'è. Fino alla 10.20.0 il campo proponeva 0.0 o 1650.0 e poi rifiutava proprio quel testo, con Inserisci un valore numerico valido.; lo stesso succedeva con un Elo null, con un fattore K vuoto, e con le Partite Locali Rapid e Blitz delle schede che non hanno ancora quel dato (issue 81).
