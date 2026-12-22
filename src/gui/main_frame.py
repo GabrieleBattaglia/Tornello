@@ -2790,11 +2790,10 @@ class MainFrame(SquadreFrame, IncontriFrame, wx.Frame):
             self.tree_ctrl.SetItemData(tabellone_node, {"action": "show_crosstable", "filepath": filepath})
 
         # Sotto-nodo: regole di spareggio
-        if not e_a_squadre(data):
-            tiebreaks_node = self.tree_ctrl.AppendItem(t_node, _("regole di spareggio"))
-            self.tree_ctrl.SetItemData(
-                tiebreaks_node, {"action": "show_tiebreaks", "filepath": filepath}
-            )
+        tiebreaks_node = self.tree_ctrl.AppendItem(t_node, _("regole di spareggio"))
+        self.tree_ctrl.SetItemData(
+            tiebreaks_node, {"action": "show_tiebreaks", "filepath": filepath}
+        )
 
         # Sotto-nodo: partite
         total_pgn_matches = sum(
@@ -3263,8 +3262,8 @@ class MainFrame(SquadreFrame, IncontriFrame, wx.Frame):
         self.main_text.Clear()
 
         from reports import criteri_di_spareggio
-        from tiebreak_criteria import get_criterion_display_name
 
+        get_criterion_display_name = self._nome_di_un_criterio()
         tiebreak_entries = criteri_di_spareggio(self.current_tournament)
 
         lines = []
@@ -3304,6 +3303,14 @@ class MainFrame(SquadreFrame, IncontriFrame, wx.Frame):
         self.append_log("\n".join(lines))
         self.main_text.SetInsertionPoint(0)
         self.main_text.ShowPosition(0)
+
+    def _nome_di_un_criterio(self):
+        """La funzione che da' il nome di un criterio di spareggio, dal
+        catalogo dei tornei individuali o da quello delle squadre."""
+        import criteri_a_squadre
+        import tiebreak_criteria
+
+        return (criteri_a_squadre if e_a_squadre(self.current_tournament) else tiebreak_criteria).get_criterion_display_name
 
     def on_configure_tiebreaks(self):
         from gui.dialogs import TiebreakConfigDialog
@@ -3903,7 +3910,6 @@ class MainFrame(SquadreFrame, IncontriFrame, wx.Frame):
         scelti dall'arbitro che nella tipologia nuova non valgono dice i nomi;
         tornando alla tipologia di prima, finche' il programma resta aperto,
         si ritrovano, come i turni e il Valore del BYE."""
-        from tiebreak_criteria import get_criterion_display_name
         from tournament import cambia_la_tipologia
         from utils import play_sound
 
@@ -3919,7 +3925,7 @@ class MainFrame(SquadreFrame, IncontriFrame, wx.Frame):
                 _("Spareggi cambiati"),
                 _("Questi criteri di spareggio non valgono nella tipologia {tipologia}, e sono usciti dall'elenco del torneo:\n{criteri}").format(
                     tipologia=nome_della_tipologia(tipologia(self.current_tournament)),
-                    criteri="\n".join(get_criterion_display_name(chiave) for chiave in usciti),
+                    criteri="\n".join(map(self._nome_di_un_criterio(), usciti)),
                 ),
             )
 

@@ -266,7 +266,7 @@ class TestAlbero:
         assert _testi(principale, turno) == ["Incontro 1: Beta - Gamma, 1 a 0, scacchiere 1 di 2", "Riposa Alfa"]
         assert _testi(principale, _figlie(principale, turno)[0]) == ["Scacchiera 1: Beta1 Nome1 vs Gamma1 Nome1 [1-0]", "Scacchiera 2: Gamma2 Nome2 vs Beta2 Nome2"]
         torneo = principale.tree_ctrl.GetItemParent(_cerca(principale, action="show_standings"))
-        assert [t.split(" (")[0] for t in _testi(principale, torneo)] == ["Dati", "squadre", "turni", "Classifica", "Classifica per scacchiera", "Tabellone", "Partite PGN"]
+        assert [t.split(" (")[0] for t in _testi(principale, torneo)] == ["Dati", "squadre", "turni", "Classifica", "Classifica per scacchiera", "Tabellone", "regole di spareggio", "Partite PGN"]
 
     def test_le_schede(self, principale):  # noqa: F811
         _apri(principale, avviato(3, 2, 3))
@@ -834,7 +834,7 @@ class TestReport:
         testo = get_standings_text(torneo, con_tabellone=True)
         righe = testo.splitlines()
         inizio = next(n for n, r in enumerate(righe) if r.startswith("Pos Num"))
-        assert righe[inizio][40:].split() == (["PSq", "PPar"] if primario == "match" else ["PPar", "PSq"])
+        assert righe[inizio][40:].split() == [*(["PSq", "PPar"] if primario == "match" else ["PPar", "PSq"]), "EDE", "EMGSB"]
         ordine = [r[8:32].strip() for r in righe[inizio + 1 : inizio + 6]]
         attesi = punti_attesi(torneo)
         attesi["S3"] = (attesi["S3"][0] - 1, attesi["S3"][1])

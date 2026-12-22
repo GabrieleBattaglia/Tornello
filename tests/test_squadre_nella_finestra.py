@@ -580,5 +580,5 @@ def test_il_file_della_classifica_e_l_elenco_delle_squadre(principale, tmp_path,
     principale._save_state()
     testo = (tmp_path / "Tornello - Squadre - Classifica.txt").read_text(encoding="utf-8-sig")
     assert "Elenco Iniziale delle Squadre" in testo and "Punteggio primario: punti squadra" in testo
-    assert ("Berger" in testo) is (tipo == ANDATA) and "bbpPairings" not in testo
+    assert ("tabelle di Berger" in testo) is (tipo == ANDATA) and "bbpPairings" not in testo
     assert not any(p.get("display_rank") for p in _nel_file(principale.active_filename)["players"])

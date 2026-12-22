@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tornello 8.3.0\n"
 "Report-Msgid-Bugs-To: gabriele.battaglia@gmail.com\n"
-"POT-Creation-Date: 2026-12-22 22:32+0100\n"
+"POT-Creation-Date: 2026-12-22 22:36+0100\n"
 "PO-Revision-Date: 2025-06-24 16:23+0200\n"
 "Last-Translator: Gabriele Battaglia <gabriele.battaglia@gmail.com>\n"
 "Language-Team: pt <LL@li.org>\n"
@@ -993,6 +993,10 @@ msgstr "&Adicionar penalidade"
 msgid "&Aiuto"
 msgstr "Aj&uda"
 
+#, python-brace-format
+msgid "&Alza il divisore di uno, ora {numero}"
+msgstr "&Aumentar o divisor em um, agora {numero}"
+
 msgid "&Alza il limite di mezzo punto"
 msgstr "&Aumentar o limite em meio ponto"
 
@@ -1121,6 +1125,10 @@ msgstr "&Proposta automática"
 
 msgid "&Punti da togliere:"
 msgstr "&Pontos a descontar:"
+
+#, python-brace-format
+msgid "&Riporta il divisore a quello calcolato, {numero}"
+msgstr "&Repor o divisor calculado, {numero}"
 
 msgid "&Riporta il limite al 50%"
 msgstr "&Repor o limite em 50%"
@@ -1279,6 +1287,10 @@ msgstr "Por decisão do árbitro: vence {squadra}"
 
 msgid "A torneo iniziato si aggiunge solo in fondo."
 msgstr "Torneio iniciado: só se adiciona no fim."
+
+#, python-brace-format
+msgid "A&bbassa il divisore di uno, ora {numero}"
+msgstr "&Baixar o divisor em um, agora {numero}"
 
 msgid "A&bbassa il limite di mezzo punto"
 msgstr "&Baixar o limite em meio ponto"
@@ -1442,6 +1454,9 @@ msgstr "Adicionando novo torneio ao histórico"
 
 msgid "Agosto"
 msgstr "Agosto"
+
+msgid "Al contrario"
+msgstr "Ordem inversa"
 
 msgid "Al&bero di Destra\tF6"
 msgstr "Ár&vore da direita\tF6"
@@ -1757,6 +1772,9 @@ msgstr "Blitz"
 
 msgid "Blu (%):"
 msgstr "Azul (%):"
+
+msgid "Board Count"
+msgstr "Board Count"
 
 msgid "Bronzi (Bronzo)"
 msgstr "Medalhas de bronze"
@@ -2200,6 +2218,34 @@ msgstr "Cores de fundo"
 msgid "Comando non riconosciuto."
 msgstr "Comando não reconhecido."
 
+msgid ""
+"Come lo scontro diretto esteso; poi il Board Count dell'incontro diretto, e "
+"poi l'esclusione delle ultime scacchiere."
+msgstr ""
+"Como o confronto direto estendido; depois o Board Count do match entre as "
+"duas equipes, e depois a exclusão dos últimos tabuleiros."
+
+msgid ""
+"Come lo scontro diretto esteso; poi il Board Count dell'incontro diretto, e "
+"poi le prime scacchiere."
+msgstr ""
+"Como o confronto direto estendido; depois o Board Count do match entre as "
+"duas equipes, e depois os primeiros tabuleiros."
+
+msgid ""
+"Come lo scontro diretto esteso; poi l'esclusione delle ultime scacchiere "
+"dell'incontro diretto."
+msgstr ""
+"Como o confronto direto estendido; depois a exclusão dos últimos tabuleiros "
+"do match entre as duas equipes."
+
+msgid ""
+"Come lo scontro diretto esteso; poi le prime scacchiere dell'incontro "
+"diretto."
+msgstr ""
+"Como o confronto direto estendido; depois os primeiros tabuleiros do match "
+"entre as duas equipes."
+
 msgid "Completati"
 msgstr "Concluídas"
 
@@ -2362,6 +2408,20 @@ msgid "Configura Regole di Spareggio"
 msgstr "Configurar regras de desempate"
 
 msgid ""
+"Confronta i punti della prima scacchiera; se sono uguali quelli della "
+"seconda, e così via (Articolo 12.2)."
+msgstr ""
+"Compara os pontos do primeiro tabuleiro; se forem iguais, os do segundo, e "
+"assim por diante (Artigo 12.2)."
+
+msgid ""
+"Confronta i punti di tutte le scacchiere meno l'ultima; se sono uguali, di "
+"tutte meno le ultime due, e così via (Articolo 12.3)."
+msgstr ""
+"Compara os pontos de todos os tabuleiros menos o último; se forem iguais, os"
+" de todos menos os dois últimos, e assim por diante (Artigo 12.3)."
+
+msgid ""
 "Confronta sistematicamente il rendimento del partecipante rispetto a quello "
 "dell'avversario designato in ogni turno."
 msgstr ""
@@ -2390,6 +2450,53 @@ msgstr ""
 
 msgid "Consulta Database FIDE"
 msgstr "Consultar banco de dados FIDE"
+
+msgid ""
+"Conta gli incontri giocati col Nero in prima scacchiera, cioè quelli in cui "
+"la squadra è nominata per seconda (Articolo 7.3)."
+msgstr ""
+"Conta os matches jogados com as Pretas no primeiro tabuleiro, isto é, "
+"aqueles em que a equipe é citada em segundo lugar (Artigo 7.3)."
+
+msgid ""
+"Conta gli incontri giocati e vinti col Nero in prima scacchiera (Articolo "
+"7.4)."
+msgstr ""
+"Conta os matches jogados e vencidos com as Pretas no primeiro tabuleiro "
+"(Artigo 7.4)."
+
+msgid "Conta gli incontri vinti fra quelli giocati davvero (Articolo 7.2)."
+msgstr "Conta os matches vencidos entre os realmente jogados (Artigo 7.2)."
+
+msgid ""
+"Conta i punti fatti contro le squadre migliori, quelle arrivate almeno alla "
+"metà dei punti possibili (Articolo 9.2)."
+msgstr ""
+"Conta os pontos feitos contra as melhores equipes, as que chegaram pelo "
+"menos à metade dos pontos possíveis (Artigo 9.2)."
+
+msgid ""
+"Conta i turni in cui la squadra ha avuto i punti squadra di una vittoria, "
+"anche senza giocare (Articolo 7.1)."
+msgstr ""
+"Conta as rodadas em que a equipe recebeu os pontos de match de uma vitória, "
+"mesmo sem jogar (Artigo 7.1)."
+
+msgid ""
+"Conta i turni in cui la squadra ha fatto meglio dell'avversaria, qualunque "
+"sia il valore di una vittoria (Articolo 7.7)."
+msgstr ""
+"Conta as rodadas em que a equipe fez mais do que a adversária, qualquer que "
+"seja o valor de uma vitória (Artigo 7.7)."
+
+msgid ""
+"Conta le scacchiere, chiunque ci abbia giocato. I forfait valgono come le "
+"partite, e con il BYE dell'abbinamento ogni scacchiera vale una vittoria "
+"(Articolo 12)."
+msgstr ""
+"Conta os tabuleiros, não importa quem jogou neles. As ausências valem como "
+"as partidas, e com o BYE do emparceiramento cada tabuleiro vale uma vitória "
+"(Artigo 12)."
 
 #, python-brace-format
 msgid "Contatore ID Partita ripristinato a: {}"
@@ -2764,6 +2871,9 @@ msgstr "Tamanho: {kb} KB"
 msgid "Disponibile la versione"
 msgstr "Está disponível a versão"
 
+msgid "Divisore"
+msgstr "Divisor"
+
 msgid "Dona con PayPal"
 msgstr "Doar com PayPal"
 
@@ -2798,6 +2908,15 @@ msgstr ""
 #, python-brace-format
 msgid "Download del file ZIP FIDE da: {url}"
 msgstr "Baixando o arquivo ZIP FIDE de: {url}"
+
+msgid ""
+"Dà più valore ai punti delle prime scacchiere, e il numero più basso è il "
+"migliore. Vale soltanto se le squadre pari hanno gli stessi punti partita "
+"(Articolo 12.1)."
+msgstr ""
+"Dá mais valor aos pontos dos primeiros tabuleiros, e o número mais baixo é o"
+" melhor. Vale somente se as equipes empatadas têm os mesmos pontos de "
+"partida (Artigo 12.1)."
 
 msgid "E&lenco delle copie, dalla più vecchia alla più recente:"
 msgstr "&Lista das cópias, da mais antiga à mais recente:"
@@ -3212,6 +3331,9 @@ msgstr "Erro: a data de término não pode ser anterior à data de início."
 
 msgid "Es&porta partite pianificate...\tCtrl+Shift+E"
 msgstr "Ex&portar partidas agendadas...\tCtrl+Shift+E"
+
+msgid "Esclusione delle ultime scacchiere"
+msgstr "Exclusão dos últimos tabuleiros"
 
 msgid "Esecuzione bbpPairings completata."
 msgstr "Execução do bbpPairings concluída."
@@ -3769,6 +3891,26 @@ msgstr ""
 "máximo {massimo}: com mais, passaria das {turni} rodadas. Remova alguns "
 "jogadores, ou mude o tipo."
 
+msgid ""
+"Guarda gli incontri fra le squadre ancora pari, prima col punteggio primario"
+" e, se non separa nessuna, col secondario. A ogni gruppo più piccolo che "
+"resta pari ricomincia dal primario (Articolo 13.3)."
+msgstr ""
+"Considera os matches entre as equipes ainda empatadas, primeiro com a "
+"pontuação primária e, se ela não separa nenhuma, com a secundária. Com cada "
+"grupo menor que continua empatado recomeça pela primária (Artigo 13.3)."
+
+msgid ""
+"Guarda soltanto gli incontri fra le squadre ancora pari, con un punteggio "
+"solo. Nello svizzero, se non si sono incontrate tutte, è prima quella che lo"
+" sarebbe qualunque fosse l'esito degli incontri che mancano, e così via per "
+"le altre (Articolo 6)."
+msgstr ""
+"Considera somente os matches entre as equipes ainda empatadas, com uma só "
+"pontuação. No suíço, se nem todas se enfrentaram, é primeira a que o seria "
+"com qualquer resultado dos matches que faltam, e assim por diante para as "
+"outras (Artigo 6)."
+
 msgid "Hai gia' l'ultima versione,"
 msgstr "Você já tem a versão mais recente,"
 
@@ -3792,6 +3934,20 @@ msgid ""
 msgstr ""
 "Os arquivos do torneio não serão arquivados, mas o restante da finalização "
 "está completo."
+
+msgid ""
+"I forfait contano come incontri, il riposo non conta, e un'avversaria "
+"incontrata due volte si conta due volte (Articoli 4.4 e 15.2)."
+msgstr ""
+"As ausências contam como matches, o descanso não conta, e uma adversária "
+"enfrentada duas vezes conta duas vezes (Artigos 4.4 e 15.2)."
+
+msgid ""
+"I forfait contano come incontri. Finché fra le squadre pari manca un "
+"incontro, non ne separa nessuna (Articoli 6.2 e 15.2)."
+msgstr ""
+"As ausências contam como matches. Enquanto faltar um match entre as equipes "
+"empatadas, não separa nenhuma (Artigos 6.2 e 15.2)."
 
 msgid ""
 "I forfait contano come partite, il riposo non conta, e un avversario "
@@ -4484,6 +4640,15 @@ msgstr ""
 msgid "Il numero dei turni non può superare {max_rounds}."
 msgstr "O número de rodadas não pode exceder {max_rounds}."
 
+msgid ""
+"Il numero per cui si divide il Buchholz. Tornello lo calcola dai turni e "
+"dalle scacchiere; il regolamento del torneo ne può stabilire un altro "
+"(Articolo 13.4.2)."
+msgstr ""
+"O número pelo qual se divide o Buchholz. O Tornello o calcula a partir das "
+"rodadas e dos tabuleiros; o regulamento do torneio pode estabelecer outro "
+"(Artigo 13.4.2)."
+
 #, python-brace-format
 msgid ""
 "Il numero {numero} è già della squadra {nome}. Prima toglilo a lei, oppure "
@@ -4502,6 +4667,13 @@ msgstr ""
 
 msgid "Il percorso non può essere vuoto."
 msgstr "O caminho não pode estar vazio."
+
+msgid ""
+"Il più basso rating per cui la somma delle probabilità della tabella FIDE "
+"arriva al punteggio fatto."
+msgstr ""
+"O rating mais baixo para o qual a soma das probabilidades da tabela FIDE "
+"alcança a pontuação feita."
 
 msgid ""
 "Il programma cercherà prima nel tuo DB personale, poi nel DB FIDE scaricato."
@@ -4532,6 +4704,15 @@ msgstr ""
 
 msgid "Il pulsante predefinito è No."
 msgstr "O botão padrão é Não."
+
+msgid ""
+"Il punteggio con cui si calcola il criterio: quello primario del torneo, che"
+" vale se non si sceglie niente, oppure sempre i punti squadra o sempre i "
+"punti partita (Articolo 13)."
+msgstr ""
+"A pontuação com que se calcula o critério: a primária do torneio, que vale "
+"se não se escolhe nada, ou então sempre os pontos de match ou sempre os "
+"pontos de partida (Artigo 13)."
 
 #, python-brace-format
 msgid ""
@@ -5014,6 +5195,9 @@ msgstr ""
 "Seu banco de dados pessoal já está perfeitamente sincronizado com o banco de"
 " dados FIDE local!"
 
+msgid "Il turno di riposo non dà punti alle scacchiere."
+msgstr "A rodada de descanso não dá pontos aos tabuleiros."
+
 #, python-brace-format
 msgid ""
 "Il turno {round} non ha risultati da togliere. Il calendario di un girone "
@@ -5224,6 +5408,9 @@ msgstr "Matches por concluir"
 msgid "Incontri del turno {round}:"
 msgstr "Matches da rodada {round}:"
 
+msgid "Incontri giocati col Nero"
+msgstr "Matches jogados com as Pretas"
+
 #, python-brace-format
 msgid ""
 "Incontri già cominciati, dove diventano forfait soltanto le scacchiere che "
@@ -5239,6 +5426,15 @@ msgstr "Matches no calendário: {count}"
 #, python-brace-format
 msgid "Incontri pareggiati: {count}"
 msgstr "Matches empatados: {count}"
+
+msgid "Incontri vinti"
+msgstr "Matches vencidos"
+
+msgid "Incontri vinti col Nero"
+msgstr "Matches vencidos com as Pretas"
+
+msgid "Incontri vinti giocando"
+msgstr "Matches jogados e vencidos"
 
 msgid "Incontri:"
 msgstr "Matches:"
@@ -5434,6 +5630,9 @@ msgstr "Insira um valor numérico válido."
 
 msgid "Inserisci:"
 msgstr "Insira:"
+
+msgid "Inverte l'ordine del criterio (Articoli 7.8 e 10.6)."
+msgstr "Inverte a ordem do critério (Artigos 7.8 e 10.6)."
 
 msgid ""
 "Invia questo messaggio così com'è per iscriverti al PUB. Google ti scriverà "
@@ -5989,6 +6188,9 @@ msgstr "Quadro de medalhas por equipes"
 msgid "Media Buchholz Avversari"
 msgstr "Buchholz Médio dos Adversários"
 
+msgid "Media Buchholz delle avversarie"
+msgstr "Buchholz médio das adversárias"
+
 #, python-brace-format
 msgid "Media Elo dei {quanti} più forti: {media}"
 msgstr "Elo médio dos {quanti} mais fortes: {media}"
@@ -6039,6 +6241,29 @@ msgstr ""
 "(Artigo 10.1, 14.1.1)."
 
 msgid ""
+"Media dei rating delle squadre con cui si è giocato, arrotondata all'intero."
+msgstr ""
+"Média dos ratings das equipes contra as quais se jogou, arredondada para o "
+"número inteiro mais próximo."
+
+msgid "Media del Buchholz delle squadre con cui si è giocato."
+msgstr "Média do Buchholz das equipes contra as quais se jogou."
+
+msgid ""
+"Media delle performance delle squadre con cui si è giocato, arrotondata "
+"all'intero."
+msgstr ""
+"Média das performances das equipes contra as quais se jogou, arredondada "
+"para o número inteiro mais próximo."
+
+msgid ""
+"Media delle performance perfette delle squadre con cui si è giocato, "
+"arrotondata all'intero."
+msgstr ""
+"Média das performances perfeitas das equipes contra as quais se jogou, "
+"arredondada para o número inteiro mais próximo."
+
+msgid ""
 "Mediana 1: esclude contemporaneamente gli estremi, ovvero taglia sia il "
 "valore meno significativo (il peggiore) sia quello più significativo (il "
 "migliore)."
@@ -6059,11 +6284,54 @@ msgstr "Memória"
 msgid "Memoria libera"
 msgstr "Memória livre"
 
+msgid ""
+"Mette insieme il punteggio secondario della squadra e la forza delle "
+"avversarie incontrate (Articolo 13.4)."
+msgstr ""
+"Soma a pontuação secundária da equipe e a força das adversárias enfrentadas "
+"(Artigo 13.4)."
+
 msgid "Migrazione completata con successo."
 msgstr "Migração concluída com sucesso."
 
 msgid "Minuto:"
 msgstr "Minuto:"
+
+msgid "Misura la forza delle avversarie dal loro Buchholz (Articolo 8.2)."
+msgstr "Mede a força das adversárias pelo Buchholz delas (Artigo 8.2)."
+
+msgid ""
+"Misura la forza delle avversarie dal loro rating. Il rating di una squadra è"
+" la media Elo dei suoi giocatori più forti, tanti quante le scacchiere "
+"(Articolo 10.1)."
+msgstr ""
+"Mede a força das adversárias pelo rating delas. O rating de uma equipe é o "
+"Elo médio dos seus jogadores mais fortes, tantos quantos os tabuleiros "
+"(Artigo 10.1)."
+
+msgid ""
+"Misura la forza delle avversarie dalla loro performance nel torneo (Articolo"
+" 10.4)."
+msgstr ""
+"Mede a força das adversárias pela performance delas no torneio (Artigo "
+"10.4)."
+
+msgid ""
+"Misura la forza delle avversarie dalla loro performance perfetta (Articolo "
+"10.5)."
+msgstr ""
+"Mede a força das adversárias pela performance perfeita delas (Artigo 10.5)."
+
+msgid ""
+"Misura la forza delle avversarie incontrate, dai punti che hanno fatto nel "
+"torneo (Articolo 8.1). Un turno non giocato conta come un incontro con "
+"un'avversaria che ha gli stessi punti della squadra, entro certi limiti "
+"(Articolo 16)."
+msgstr ""
+"Mede a força das adversárias enfrentadas, pelos pontos que fizeram no "
+"torneio (Artigo 8.1). Uma rodada não jogada conta como um match com uma "
+"adversária que tem os mesmos pontos da equipe, dentro de certos limites "
+"(Artigo 16)."
 
 msgid ""
 "Misura la tempestività del successo durante il torneo sommando il punteggio "
@@ -6739,8 +7007,23 @@ msgstr ""
 "Número total de rodadas em que os pontos obtidos são equivalentes aos "
 "esperados para uma vitória (Artigo 7.1)."
 
+msgid "Numero degli incontri giocati col Nero."
+msgstr "Número de matches jogados com as Pretas."
+
+msgid "Numero degli incontri giocati e vinti."
+msgstr "Número de matches jogados e vencidos."
+
+msgid "Numero degli incontri vinti col Nero."
+msgstr "Número de matches vencidos com as Pretas."
+
+msgid "Numero dei turni con i punti squadra di una vittoria."
+msgstr "Número de rodadas com os pontos de match de uma vitória."
+
 msgid "Numero del sorteggio"
 msgstr "Número do sorteio"
+
+msgid "Numero della squadra"
+msgstr "Número da equipe"
 
 msgid "Numero di Sorteggio"
 msgstr "Número de Emparceiramento"
@@ -6915,6 +7198,19 @@ msgstr "Hora da partida (formatos: HH, HH:MM)"
 
 msgid "Ora:"
 msgstr "Hora:"
+
+msgid ""
+"Ordina secondo il numero con cui le squadre sono state abbinate (Articolo "
+"7.8)."
+msgstr ""
+"Ordena pelo número com que as equipes foram emparceiradas (Artigo 7.8)."
+
+msgid ""
+"Ordina secondo il rating della squadra, cioè la media Elo dei suoi giocatori"
+" più forti, tanti quante le scacchiere (Articolo 10.6)."
+msgstr ""
+"Ordena pelo rating da equipe, isto é, o Elo médio dos seus jogadores mais "
+"fortes, tantos quantos os tabuleiros (Artigo 10.6)."
 
 msgid ""
 "Ordinamento basato sul numero di accoppiamento finale, applicato in ordine "
@@ -7386,6 +7682,18 @@ msgstr "Perf"
 msgid "Performance Perfetta"
 msgstr "Performance Perfeita"
 
+msgid "Performance della squadra"
+msgstr "Performance da equipe"
+
+msgid "Performance media delle avversarie"
+msgstr "Performance média das adversárias"
+
+msgid "Performance perfetta della squadra"
+msgstr "Performance perfeita da equipe"
+
+msgid "Performance perfetta media delle avversarie"
+msgstr "Performance perfeita média das adversárias"
+
 #, python-brace-format
 msgid "Periodo Turno {round_num}: {start} - {end}"
 msgstr "Período da Rodada {round_num}: {start} - {end}"
@@ -7393,6 +7701,34 @@ msgstr "Período da Rodada {round_num}: {start} - {end}"
 #, python-brace-format
 msgid "Periodo: {start} - {end}"
 msgstr "Período: {start} - {end}"
+
+msgid ""
+"Pesa ogni risultato con la forza dell'avversaria, tutto in punti partita "
+"(Articolo 13.2.4)."
+msgstr ""
+"Pondera cada resultado com a força da adversária, tudo em pontos de partida "
+"(Artigo 13.2.4)."
+
+msgid ""
+"Pesa ogni risultato con la forza dell'avversaria, tutto in punti squadra "
+"(Articolo 13.2.1)."
+msgstr ""
+"Pondera cada resultado com a força da adversária, tudo em pontos de match "
+"(Artigo 13.2.1)."
+
+msgid ""
+"Pesa ogni risultato con la forza dell'avversaria: i suoi punti partita per i"
+" punti squadra fatti contro di lei (Articolo 13.2.3)."
+msgstr ""
+"Pondera cada resultado com a força da adversária: os pontos de partida dela "
+"multiplicados pelos pontos de match feitos contra ela (Artigo 13.2.3)."
+
+msgid ""
+"Pesa ogni risultato con la forza dell'avversaria: i suoi punti squadra per i"
+" punti partita fatti contro di lei (Articolo 13.2.2)."
+msgstr ""
+"Pondera cada resultado com a força da adversária: os pontos de match dela "
+"multiplicados pelos pontos de partida feitos contra ela (Artigo 13.2.2)."
 
 msgid "Pianifica Partita..."
 msgstr "Agendar partida..."
@@ -7460,6 +7796,13 @@ msgstr ""
 
 msgid "Premi Invio per uscire dal tool di sincronizzazione..."
 msgstr "Pressione Enter para sair da ferramenta de sincronização..."
+
+msgid ""
+"Premia chi fa punti presto: somma il punteggio che la squadra aveva alla "
+"fine di ogni turno (Articolo 7.5)."
+msgstr ""
+"Premia quem faz pontos cedo: soma a pontuação que a equipe tinha no fim de "
+"cada rodada (Artigo 7.5)."
 
 msgid ""
 "Premia chi ha fatto punti contro la parte alta della classifica: contano "
@@ -7607,6 +7950,12 @@ msgstr "Po&ntuação:"
 msgid "Punteggi Progressivi"
 msgstr "Pontuações Progressivas"
 
+msgid "Punteggi progressivi"
+msgstr "Pontuações progressivas"
+
+msgid "Punteggio"
+msgstr "Pontuação"
+
 msgid ""
 "Punteggio Buchholz calcolato ipotizzando patte per tutti gli incontri "
 "accoppiati nell'ultimo turno. È applicabile la variante \"Cut-1\" (Articolo "
@@ -7618,6 +7967,12 @@ msgstr ""
 
 msgid "Punteggio Progressivo"
 msgstr "Pontuação Progressiva"
+
+msgid "Punteggio e forza del calendario"
+msgstr "Pontuação e força do calendário"
+
+msgid "Punteggio primario"
+msgstr "Pontuação primária"
 
 msgid ""
 "Punteggio primario\n"
@@ -7631,6 +7986,18 @@ msgstr ""
 #, python-brace-format
 msgid "Punteggio primario: {}"
 msgstr "Pontuação primária: {}"
+
+msgid "Punteggio secondario"
+msgstr "Pontuação secundária"
+
+msgid ""
+"Punteggio secondario più il Buchholz sul punteggio primario diviso un "
+"numero: il primario più alto possibile nel torneo diviso il secondario più "
+"alto di un incontro, senza decimali. Se viene zero, Tornello usa uno."
+msgstr ""
+"Pontuação secundária mais o Buchholz da pontuação primária dividido por um "
+"número: a primária mais alta possível no torneio dividida pela secundária "
+"mais alta de um match, sem decimais. Se der zero, o Tornello usa um."
 
 msgid "Punti"
 msgstr "Pontos"
@@ -7649,9 +8016,37 @@ msgstr "Pontos no fim da rodada {round}"
 msgid "Punti correnti: {pts}"
 msgstr "Pontos atuais: {pts}"
 
+msgid ""
+"Punti fatti contro le altre squadre pari, nel punteggio primario; poi, se "
+"serve, nel secondario."
+msgstr ""
+"Pontos feitos contra as outras equipes empatadas, na pontuação primária; "
+"depois, se necessário, na secundária."
+
+msgid ""
+"Punti fatti in prima scacchiera. Due squadre con lo stesso numero possono "
+"stare in posizioni diverse, per le scacchiere seguenti."
+msgstr ""
+"Pontos feitos no primeiro tabuleiro. Duas equipes com o mesmo número podem "
+"estar em posições diferentes, por causa dos tabuleiros seguintes."
+
+msgid ""
+"Punti fatti su tutte le scacchiere meno l'ultima. Due squadre con lo stesso "
+"numero possono stare in posizioni diverse, per le esclusioni seguenti."
+msgstr ""
+"Pontos feitos em todos os tabuleiros menos o último. Duas equipes com o "
+"mesmo número podem estar em posições diferentes, por causa das exclusões "
+"seguintes."
+
+msgid "Punti partita"
+msgstr "Pontos de partida"
+
 #, python-brace-format
 msgid "Punti partita: {punti}, tolti {tolti}"
 msgstr "Pontos de partida: {punti}, descontados {tolti}"
+
+msgid "Punti squadra"
+msgstr "Pontos de match"
 
 msgid ""
 "Punti squadra\n"
@@ -7677,6 +8072,9 @@ msgstr "Pontos de match: {punti}, descontados {tolti}"
 #, python-brace-format
 msgid "Punti squadra: {}"
 msgstr "Pontos de match: {}"
+
+msgid "Punti standard"
+msgstr "Pontos standard"
 
 #, python-brace-format
 msgid "Puoi tornare a un qualsiasi turno da 1 a {max_round}."
@@ -7786,8 +8184,21 @@ msgstr ""
 msgid "Rating"
 msgstr "Rating"
 
+msgid "Rating della squadra"
+msgstr "Rating da equipe"
+
 msgid "Rating di Performance"
 msgstr "Rating de Performance"
+
+msgid "Rating medio delle avversarie"
+msgstr "Rating médio das adversárias"
+
+msgid ""
+"Rating medio delle avversarie più la differenza che la tabella FIDE dà alla "
+"percentuale dei punti."
+msgstr ""
+"Rating médio das adversárias mais a diferença que a tabela FIDE dá ao "
+"percentual de pontos."
 
 #, python-brace-format
 msgid "Registrare il turno {turno} composto a mano, con una partita?"
@@ -7949,6 +8360,9 @@ msgstr "Resultados da rodada {round}"
 
 msgid "Risultati dell'incontro"
 msgstr "Resultados do match"
+
+msgid "Risultati delle prime scacchiere"
+msgstr "Resultados dos primeiros tabuleiros"
 
 #, python-brace-format
 msgid "Risultati tolti dal turno {round}."
@@ -8359,6 +8773,26 @@ msgstr "Tela"
 msgid "Scontro Diretto"
 msgstr "Confronto Direto"
 
+msgid "Scontro diretto"
+msgstr "Confronto direto"
+
+msgid "Scontro diretto esteso"
+msgstr "Confronto direto estendido"
+
+msgid "Scontro diretto esteso, poi Board Count e prime scacchiere"
+msgstr "Confronto direto estendido, depois Board Count e primeiros tabuleiros"
+
+msgid "Scontro diretto esteso, poi Board Count e ultime scacchiere escluse"
+msgstr ""
+"Confronto direto estendido, depois Board Count e últimos tabuleiros "
+"excluídos"
+
+msgid "Scontro diretto esteso, poi prime scacchiere"
+msgstr "Confronto direto estendido, depois primeiros tabuleiros"
+
+msgid "Scontro diretto esteso, poi ultime scacchiere escluse"
+msgstr "Confronto direto estendido, depois últimos tabuleiros excluídos"
+
 msgid "ScrDir"
 msgstr "CfrDir"
 
@@ -8402,6 +8836,15 @@ msgstr "Escreva um número inteiro de 1 a {quanti}."
 #, python-brace-format
 msgid "Scrivi un numero intero da {minimo} a {massimo}."
 msgstr "Escreva um número inteiro de {minimo} a {massimo}."
+
+msgid ""
+"Se alla fine restano pari esattamente due squadre, uguali nei punti squadra "
+"e nei punti partita, decidono le scacchiere del loro incontro diretto "
+"(Articolo 13.3.2)."
+msgstr ""
+"Se no fim continuam empatadas exatamente duas equipes, iguais em pontos de "
+"match e em pontos de partida, decidem os tabuleiros do match entre elas "
+"(Artigo 13.3.2)."
 
 msgid ""
 "Se il torneo nuovo è una nuova edizione dello stesso torneo, il nome si può "
@@ -8611,6 +9054,10 @@ msgstr "A decisão pode ser removida, com DELETE no match."
 msgid "Sicuro di cancellare {first} {last} (ID: {id})? (s/N)"
 msgstr "Tem certeza de que deseja excluir {first} {last} (ID: {id})? (s/N)"
 
+#, python-brace-format
+msgid "Sigla nella classifica: {sigla}"
+msgstr "Sigla na classificação: {sigla}"
+
 msgid "Sincronizzatore Database Tornello"
 msgstr "Sincronizador do Banco de Dados do Tornello"
 
@@ -8682,6 +9129,13 @@ msgid "Sito: {site}, Data Inizio Torneo: {start_date}\n"
 msgstr "Local: {site}, Data de Início do Torneio: {start_date}\n"
 
 msgid ""
+"Somma dei punteggi dopo ogni turno. Il Cut-1 toglie quello dopo il primo "
+"turno, il Cut-2 quelli dopo i primi due."
+msgstr ""
+"Soma das pontuações depois de cada rodada. O Cut-1 exclui a de depois da "
+"primeira rodada, o Cut-2 as de depois das duas primeiras."
+
+msgid ""
 "Somma dei punteggi finali di tutti gli avversari affrontati. È prevista la "
 "variante principale \"Cut-1\" (BH-C1), che esclude il punteggio "
 "dell'avversario con il risultato più basso (Articolo 8.1, 14.1.1)."
@@ -8708,6 +9162,28 @@ msgstr ""
 "Está prevista a variante \"Cut-1\" (PS-C1), que exclui a pontuação obtida "
 "após a primeira rodada (Artigo 7.5, 14.1.1)."
 
+msgid "Somma dei punti delle avversarie, con l'ultimo turno tutto pari."
+msgstr "Soma dos pontos das adversárias, com a última rodada toda empatada."
+
+msgid ""
+"Somma dei punti fatti contro le altre squadre pari; se due squadre si sono "
+"incontrate più volte, la media di quegli incontri. Si riapplica a chi resta "
+"pari."
+msgstr ""
+"Soma dos pontos feitos contra as outras equipes empatadas; se duas equipes "
+"se enfrentaram várias vezes, a média desses matches. Aplica-se de novo às "
+"que continuam empatadas."
+
+msgid ""
+"Somma dei punti fatti contro le squadre con almeno la metà dei punti "
+"possibili. Il limite si può spostare."
+msgstr ""
+"Soma dos pontos feitos contra as equipes com pelo menos metade dos pontos "
+"possíveis. O limite pode ser alterado."
+
+msgid "Somma dei punti finali delle avversarie."
+msgstr "Soma dos pontos finais das adversárias."
+
 msgid ""
 "Somma dei punti ottenuti contro gli avversari che hanno almeno la metà dei "
 "punti possibili. La soglia si può alzare o abbassare di mezzo punto per "
@@ -8716,6 +9192,34 @@ msgstr ""
 "Soma dos pontos obtidos contra os adversários que têm pelo menos a metade "
 "dos pontos possíveis. O limiar pode ser aumentado ou baixado em meio ponto "
 "de cada vez (Artigo 9.2, 14.5)."
+
+msgid ""
+"Somma dei punti partita finali di ogni avversaria per i punti partita fatti "
+"contro di lei."
+msgstr ""
+"Soma dos pontos de partida finais de cada adversária multiplicados pelos "
+"pontos de partida feitos contra ela."
+
+msgid ""
+"Somma dei punti partita finali di ogni avversaria per i punti squadra fatti "
+"contro di lei."
+msgstr ""
+"Soma dos pontos de partida finais de cada adversária multiplicados pelos "
+"pontos de match feitos contra ela."
+
+msgid ""
+"Somma dei punti squadra finali di ogni avversaria per i punti partita fatti "
+"contro di lei."
+msgstr ""
+"Soma dos pontos de match finais de cada adversária multiplicados pelos "
+"pontos de partida feitos contra ela."
+
+msgid ""
+"Somma dei punti squadra finali di ogni avversaria per i punti squadra fatti "
+"contro di lei."
+msgstr ""
+"Soma dos pontos de match finais de cada adversária multiplicados pelos "
+"pontos de match feitos contra ela."
 
 msgid ""
 "Somma dei round in cui si ottengono più punti dell'avversario (o più punti "
@@ -8749,6 +9253,13 @@ msgstr ""
 "isto é, aos pontos das partidas jogadas no tabuleiro divididos pelo número "
 "delas: as partidas ganhas ou perdidas por ausência não contam (Artigo 10.2)."
 
+msgid ""
+"Somma, scacchiera per scacchiera, del numero della scacchiera per i punti "
+"fatti lì."
+msgstr ""
+"Soma, tabuleiro por tabuleiro, do número do tabuleiro multiplicado pelos "
+"pontos feitos nele."
+
 msgid "Sommario Aggiornamenti Disponibili"
 msgstr "Resumo das atualizações disponíveis"
 
@@ -8757,6 +9268,18 @@ msgstr "Sonn-B"
 
 msgid "Sonneborn-Berger"
 msgstr "Sonneborn-Berger"
+
+msgid "Sonneborn-Berger, punti partita per punti partita"
+msgstr "Sonneborn-Berger, pontos de partida por pontos de partida"
+
+msgid "Sonneborn-Berger, punti partita per punti squadra"
+msgstr "Sonneborn-Berger, pontos de partida por pontos de match"
+
+msgid "Sonneborn-Berger, punti squadra per punti partita"
+msgstr "Sonneborn-Berger, pontos de match por pontos de partida"
+
+msgid "Sonneborn-Berger, punti squadra per punti squadra"
+msgstr "Sonneborn-Berger, pontos de match por pontos de match"
 
 msgid "Sono necessari almeno 2 giocatori per avviare un torneo."
 msgstr "São necessários pelo menos 2 jogadores para iniciar um torneio."
@@ -9154,6 +9677,45 @@ msgstr "Remover a equipe"
 msgid "Togli programmazione"
 msgstr "Remover agendamento"
 
+msgid ""
+"Toglie dai turni del torneo quelli che la squadra ha saltato e gli incontri "
+"persi a forfait. Il BYE dell'abbinamento non si toglie (Articolo 7.6)."
+msgstr ""
+"Desconta das rodadas do torneio as que a equipe pulou e os matches perdidos "
+"por ausência. O BYE do emparceiramento não se desconta (Artigo 7.6)."
+
+msgid ""
+"Toglie i due contributi meno significativi e i due più significativi "
+"(Articolo 14.4)."
+msgstr ""
+"Exclui as duas contribuições menos significativas e as duas mais "
+"significativas (Artigo 14.4)."
+
+msgid ""
+"Toglie i due contributi meno significativi, con le stesse regole del Cut-1 "
+"(Articolo 14.2)."
+msgstr ""
+"Exclui as duas contribuições menos significativas, com as mesmas regras do "
+"Cut-1 (Artigo 14.2)."
+
+msgid ""
+"Toglie il contributo meno significativo e il più significativo (Articolo "
+"14.3)."
+msgstr ""
+"Exclui a contribuição menos significativa e a mais significativa (Artigo "
+"14.3)."
+
+msgid ""
+"Toglie il contributo meno significativo, quello dell'avversaria con meno "
+"punti. Se la squadra ha saltato un turno per scelta sua, si toglie prima il "
+"contributo più basso di quei turni, purché non sia inferiore al meno "
+"significativo (Articoli 14.1 e 16.5)."
+msgstr ""
+"Exclui a contribuição menos significativa, a da adversária com menos pontos."
+" Se a equipe pulou uma rodada por decisão própria, exclui-se primeiro a "
+"contribuição mais baixa dessas rodadas, desde que não seja inferior à menos "
+"significativa (Artigos 14.1 e 16.5)."
+
 #, python-brace-format
 msgid "Torna al turno {round}"
 msgstr "Voltar à rodada {round}"
@@ -9407,6 +9969,13 @@ msgstr ""
 "Tabuleiro: {scacchiera}\n"
 "Árbitro: {arbitro}"
 
+msgid ""
+"Totale dei punti partita, o dei punti squadra. Nella classifica ha già la "
+"sua colonna."
+msgstr ""
+"Total dos pontos de partida, ou dos pontos de match. Na classificação já tem"
+" a sua coluna."
+
 msgid "Troppi giocatori"
 msgstr "Jogadores demais"
 
@@ -9457,6 +10026,14 @@ msgstr "Rodadas completas: {completi}"
 
 msgid "Turni consigliati"
 msgstr "Rodadas recomendadas"
+
+msgid "Turni del torneo meno i turni saltati e gli incontri persi a forfait."
+msgstr ""
+"Rodadas do torneio menos as rodadas puladas e os matches perdidos por "
+"ausência."
+
+msgid "Turni in cui la squadra era presente"
+msgstr "Rodadas em que a equipe estava presente"
 
 #, python-brace-format
 msgid "Turni previsti: {}\n"
@@ -9602,6 +10179,13 @@ msgstr ""
 " o criou com os dados que ele tinha no torneio, e lhe deu Elo, partidas "
 "jogadas, histórico e medalha como aos outros."
 
+msgid ""
+"Un punto per ogni turno vinto e mezzo per ogni turno pari, compresi quelli "
+"non giocati, secondo i punti ricevuti."
+msgstr ""
+"Um ponto por cada rodada vencida e meio por cada rodada empatada, incluindo "
+"as não jogadas, conforme os pontos recebidos."
+
 msgid "Un report di testo del torneo."
 msgstr "Um relatório de texto do torneio."
 
@@ -9642,6 +10226,13 @@ msgstr ""
 "no match."
 
 msgid ""
+"Una vittoria a forfait conta come un incontro giocato, una sconfitta a "
+"forfait no (Articolo 15.2)."
+msgstr ""
+"Uma vitória por ausência conta como um match jogado, uma derrota por "
+"ausência não (Artigo 15.2)."
+
+msgid ""
 "Una vittoria a forfait conta come una partita, una sconfitta a forfait no "
 "(Articolo 15.2)."
 msgstr ""
@@ -9654,6 +10245,13 @@ msgid ""
 msgstr ""
 "Uma vitória por ausência vale um, uma derrota por ausência zero; a folga "
 "vale um, meio ou zero, conforme os seus pontos (Artigo 7.7)."
+
+msgid ""
+"Usa il Fore Buchholz al posto del Buchholz: gli incontri dell'ultimo turno "
+"valgono come pari, e il valore si conosce prima di giocarli (Articolo 8.3)."
+msgstr ""
+"Usa o Fore Buchholz no lugar do Buchholz: os matches da última rodada valem "
+"como empates, e o valor é conhecido antes de jogá-los (Artigo 8.3)."
 
 msgid "Uscita dal gestore database giocatori."
 msgstr "Saindo do gerenciador do banco de dados de jogadores."
@@ -9837,6 +10435,12 @@ msgstr "Árbitros Adjuntos (separados por vírgula) [Padrão: nenhum]"
 #, python-brace-format
 msgid "Vice Arbitri: {arbiters}\n"
 msgstr "Árbitros Adjuntos: {arbiters}\n"
+
+msgid "Viene prima la squadra col numero più basso."
+msgstr "Vem primeiro a equipe com o número mais baixo."
+
+msgid "Viene prima la squadra col rating più alto."
+msgstr "Vem primeiro a equipe com o rating mais alto."
 
 #, python-brace-format
 msgid "Vince {squadra}"
@@ -10223,6 +10827,9 @@ msgstr "agosto"
 msgid "al calendario del girone creato"
 msgstr "na criação do calendário do torneio todos contra todos"
 
+msgid "al contrario"
+msgstr "ordem inversa"
+
 #, python-brace-format
 msgid "al turno {numero} abbinato"
 msgstr "com a rodada {numero} emparceirada"
@@ -10380,6 +10987,10 @@ msgstr "dezembro"
 msgid "disattivo"
 msgstr "desativado"
 
+#, python-brace-format
+msgid "divisore {numero}"
+msgstr "divisor {numero}"
+
 msgid "e restano i file con un nome che Tornello non riconosce."
 msgstr "e ficam os arquivos com um nome que o Tornello não reconhece."
 
@@ -10493,6 +11104,10 @@ msgstr "livre"
 
 msgid "lieve"
 msgstr "leve"
+
+#, python-brace-format
+msgid "limite 50% {limite:+.1f}"
+msgstr "limite 50% {limite:+.1f}"
 
 msgid "luglio"
 msgstr "julho"
@@ -10614,6 +11229,12 @@ msgstr "pontos de match"
 #, python-brace-format
 msgid "punti squadra {squadra}, punti partita {partita}"
 msgstr "pontos de match {squadra}, pontos de partida {partita}"
+
+msgid "quello calcolato"
+msgstr "o calculado"
+
+msgid "quello primario"
+msgstr "a primária"
 
 msgid "regole di spareggio"
 msgstr "regras de desempate"
@@ -11214,11 +11835,45 @@ msgstr ""
 "classificação, e as ausências dão o ponto aos adversários."
 
 msgid ""
+"È il Buchholz calcolato come se tutti gli incontri dell'ultimo turno "
+"finissero pari: si conosce prima di giocarlo (Articolo 8.3)."
+msgstr ""
+"É o Buchholz calculado como se todos os matches da última rodada terminassem"
+" empatados: é conhecido antes de jogá-la (Artigo 8.3)."
+
+msgid ""
 "È il numero avuto al sorteggio, e viene prima chi ha il numero più basso "
 "(Articolo 7.8)."
 msgstr ""
 "É o número obtido no sorteio, e vem primeiro quem tem o número mais baixo "
 "(Artigo 7.8)."
+
+msgid "È il numero avuto al sorteggio."
+msgstr "É o número obtido no sorteio."
+
+msgid ""
+"È il rating che corrisponde ai risultati della squadra contro le avversarie "
+"incontrate (Articolo 10.2)."
+msgstr ""
+"É o rating que corresponde aos resultados da equipe contra as adversárias "
+"enfrentadas (Artigo 10.2)."
+
+msgid ""
+"È il rating più basso con cui ci si aspetterebbe il punteggio fatto dalla "
+"squadra (Articolo 10.3)."
+msgstr ""
+"É o rating mais baixo com que se esperaria a pontuação feita pela equipe "
+"(Artigo 10.3)."
+
+msgid ""
+"È l'altro punteggio: i punti partita, se la classifica è per punti squadra, "
+"e i punti squadra, se è per punti partita (Articolo 13.1)."
+msgstr ""
+"É a outra pontuação: os pontos de partida, se a classificação é por pontos "
+"de match, e os pontos de match, se é por pontos de partida (Artigo 13.1)."
+
+msgid "È lo scontro diretto esteso."
+msgstr "É o confronto direto estendido."
 
 msgid ""
 "È meno della metà: esce dalla classifica, e i suoi incontri non danno punti "

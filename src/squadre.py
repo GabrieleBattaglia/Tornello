@@ -300,6 +300,23 @@ def media_della_squadra(torneo, la_squadra):
     return media_elo(giocatori_della_squadra(torneo, la_squadra), scacchiere(torneo))
 
 
+def rating_della_squadra(torneo, la_squadra):
+    """Il rating di una squadra: la sua media Elo, all'intero. A torneo
+    iniziato e' quella di quando sono nati i numeri, perche' un giocatore
+    aggiunto dopo non la cambi: l'articolo 10 del C.07 vuole il primo
+    rating."""
+    di_partenza = la_squadra.get("rating")
+    return di_partenza if type(di_partenza) is int else int(media_della_squadra(torneo, la_squadra) + 0.5)
+
+
+def fissa_i_numeri(torneo, numeri):
+    """Scrive in ogni squadra il suo numero, da un dizionario per
+    identificativo, e il rating di adesso."""
+    for la_squadra in squadre(torneo):
+        la_squadra["rating"] = int(media_della_squadra(torneo, la_squadra) + 0.5)
+        la_squadra["draw_number"] = numeri[la_squadra["id"]]
+
+
 def numeri_dalla_media(torneo):
     """I numeri delle squadre dello svizzero, da 1, dalla media Elo piu' alta;
     a pari media in ordine alfabetico."""
@@ -859,38 +876,66 @@ def testo_della_penalita(penalita):
 
 def classifica_delle_squadre(torneo):
     """La classifica: una riga per squadra, dalla prima, con la posizione, i
-    punti squadra, i punti partita e i valori degli spareggi. Prima il
-    punteggio primario; a pari punti le ritirate vengono dopo le altre, con
-    RIT al posto della posizione, e le squadre fuori classifica sono in
-    fondo. Chi e' pari in tutto ha la stessa posizione.
+    punti squadra, i punti partita e i valori degli spareggi, per sigla.
+    Prima il punteggio primario, poi la catena degli spareggi; a pari
+    punteggio primario le ritirate vengono dopo le altre, con RIT al posto
+    della posizione, e le squadre fuori classifica sono in fondo. Chi e' pari
+    in tutto ha la stessa posizione.
 
     Di un torneo concluso sono i valori salvati dalla finalizzazione, perche'
     una classifica pubblicata non cambia (decisione di Gabriele,
     10.13.19)."""
-    from reports import posizioni_con_i_pari_merito
+    if torneo.get("concluded") and all("final_rank" in s for s in squadre(torneo)):
+        return _classifica_pubblicata(torneo)
+    from criteri_a_squadre import intestazioni_delle_colonne
+    from reports import criteri_di_spareggio, posizioni_con_i_pari_merito
+    from spareggi_squadre import classifica_a_squadre
 
-    fuori = squadre_fuori_classifica(torneo)
-    concluso = bool(torneo.get("concluded")) and all("final_rank" in s for s in squadre(torneo))
-    conto = {} if concluso else conti(torneo)
+    criteri = criteri_di_spareggio(torneo)
+    sigle = intestazioni_delle_colonne(criteri)
+    gruppi, valori = classifica_a_squadre(torneo, criteri)
+    fuori = [s["id"] for s in squadre(torneo) if s["id"] not in valori]
+    conto = conti(torneo)
+    per_numero = {s["id"]: s.get("draw_number") or 0 for s in squadre(torneo)}
     righe = []
-    for s in squadre(torneo):
-        punti = (s.get("final_match_points") or 0, s.get("final_game_points") or 0) if concluso else (conto[s["id"]].punti_squadra, conto[s["id"]].punti_partita)
-        primario, secondario = reversed(punti) if primario_a_punti_partita(torneo) else punti
-        righe.append(SimpleNamespace(squadra=s, posizione=s.get("final_rank"), punti_squadra=punti[0], punti_partita=punti[1], primario=primario, secondario=secondario, valori=dict(s.get("final_tiebreaks") or {})))
-
-    def ritirata(riga):
-        return bool(riga.squadra.get("withdrawn"))
-
-    def chiave(riga):
-        return riga.squadra["id"] in fuori, -riga.primario, ritirata(riga), -riga.secondario
-
-    if concluso:
-        righe.sort(key=lambda r: (r.squadra["id"] in fuori, -r.primario, ritirata(r), r.posizione if isinstance(r.posizione, int) else 0, (r.squadra.get("name") or "").lower()))
-        return righe
-    righe.sort(key=lambda r: (*chiave(r), r.squadra.get("draw_number") or 0))
-    for riga, posizione in zip(righe, posizioni_con_i_pari_merito(righe, chiave, ritirata), strict=True):
+    for posto, gruppo in enumerate([*gruppi, *([fuori] if fuori else [])]):
+        for chi in sorted(gruppo, key=per_numero.get):
+            suoi = conto[chi]
+            righe.append(
+                SimpleNamespace(
+                    squadra=suoi.squadra,
+                    gruppo=posto,
+                    punti_squadra=suoi.punti_squadra,
+                    punti_partita=suoi.punti_partita,
+                    primario=suoi.primario,
+                    secondario=suoi.secondario,
+                    valori=dict(zip(sigle, valori.get(chi, [0.0] * len(sigle)), strict=True)),
+                )
+            )
+    posizioni = posizioni_con_i_pari_merito(righe, lambda riga: riga.gruppo, lambda riga: bool(riga.squadra.get("withdrawn")))
+    for riga, posizione in zip(righe, posizioni, strict=True):
         riga.posizione = "RIT" if posizione is None else posizione
     return righe
+
+
+def _classifica_pubblicata(torneo):
+    """La classifica di un torneo concluso, dai valori della finalizzazione. Le
+    ritirate e le squadre fuori classifica, che non hanno una posizione, stanno
+    dove le metterebbe la classifica in corso."""
+    fuori = squadre_fuori_classifica(torneo)
+    righe = []
+    for s in squadre(torneo):
+        punti = s.get("final_match_points") or 0, s.get("final_game_points") or 0
+        primario, secondario = reversed(punti) if primario_a_punti_partita(torneo) else punti
+        righe.append(
+            SimpleNamespace(squadra=s, posizione=s["final_rank"], punti_squadra=punti[0], punti_partita=punti[1], primario=primario, secondario=secondario, valori=dict(s.get("final_tiebreaks") or {}))
+        )
+
+    def ordine(riga):
+        posizione = riga.posizione if isinstance(riga.posizione, int) else 0
+        return riga.squadra["id"] in fuori, -riga.primario, bool(riga.squadra.get("withdrawn")), posizione, riga.squadra.get("draw_number") or 0
+
+    return sorted(righe, key=ordine)
 
 
 # ---------------------------------------------------------------------------

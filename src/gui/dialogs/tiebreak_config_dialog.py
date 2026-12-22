@@ -3,20 +3,15 @@ import builtins
 import wx
 from GBwx import STILE_ADATTABILE, adatta_finestra, pannello_scorrevole
 
+import criteri_a_squadre
+import tiebreak_criteria
 from gironi import tipologia
 from gui.accessibility import CustomAccessible, NomeAccessibileTesto
 from gui.settings import apply_visual_settings
 from reports import criteri_di_spareggio
-from tiebreak_criteria import (
-    CRITERIA,
-    LIMITE_MASSIMO,
-    MODIFIERS,
-    get_all_criteria_keys,
-    get_criterion_display_name,
-    get_criterion_explanation,
-    get_supported_modifiers,
-    limite_del_koya,
-)
+from spareggi_squadre import divisore_calcolato
+from squadre import PUNTI_PARTITA, PUNTI_SQUADRA, e_a_squadre
+from tiebreak_criteria import LIMITE_MASSIMO, limite_del_koya
 from utils import play_sound
 
 _ = getattr(builtins, "_", lambda s: s)
@@ -32,7 +27,9 @@ class TiebreakConfigDialog(wx.Dialog):
     La lista disponibile mostra i criteri FIDE che valgono per la tipologia
     del torneo, i 19 dello svizzero o i 17 dei gironi all'italiana (issue
     92), e permette l'aggiunta multipla dello stesso criterio con
-    modificatori diversi.
+    modificatori diversi. Un torneo a squadre ha un catalogo suo, 32 criteri
+    nello svizzero e 29 nei gironi, e fra i modificatori anche il punteggio
+    con cui si calcolano.
     """
 
     def __init__(self, parent, torneo):
@@ -54,7 +51,10 @@ class TiebreakConfigDialog(wx.Dialog):
 
         # Le chiavi disponibili: quelle che valgono per la tipologia
         self.tipologia = tipologia(torneo)
-        self.available_keys = get_all_criteria_keys(self.tipologia)
+        # I due cataloghi hanno le stesse funzioni.
+        self.a_squadre = e_a_squadre(torneo)
+        self.criteri = criteri_a_squadre if self.a_squadre else tiebreak_criteria
+        self.available_keys = self.criteri.get_all_criteria_keys(self.tipologia)
 
         # I criteri attivi, copiati: con Annulla il torneo resta com'era
         self.applied_entries = [
@@ -269,7 +269,7 @@ class TiebreakConfigDialog(wx.Dialog):
         """Popola la lista disponibili con i criteri FIDE della tipologia."""
         self.list_available.Clear()
         for key in self.available_keys:
-            info = CRITERIA.get(key)
+            info = self.criteri.CRITERIA.get(key)
             name = info["name"] if info else key
             self.list_available.Append(name)
 
@@ -278,7 +278,7 @@ class TiebreakConfigDialog(wx.Dialog):
         prev_sel = self.list_applied.GetSelection()
         self.list_applied.Clear()
         for idx, entry in enumerate(self.applied_entries, 1):
-            display = get_criterion_display_name(entry["key"], entry.get("modifiers"))
+            display = self.criteri.get_criterion_display_name(entry["key"], entry.get("modifiers"))
             self.list_applied.Append(f"{idx}. {display}")
         # Ripristina la selezione precedente se possibile
         if prev_sel != wx.NOT_FOUND and prev_sel < self.list_applied.GetCount():
@@ -290,7 +290,7 @@ class TiebreakConfigDialog(wx.Dialog):
 
     def update_explanation(self, key, modifiers=None):
         """Aggiorna l'area di spiegazione e applica gli stili per garantire l'accessibilità visiva."""
-        text = get_criterion_explanation(key, modifiers, self.tipologia)
+        text = self.criteri.get_criterion_explanation(key, modifiers, self.tipologia)
         self.text_expl.SetValue(text)
         apply_visual_settings(self.text_expl, self.settings)
 
@@ -391,7 +391,7 @@ class TiebreakConfigDialog(wx.Dialog):
             return
 
         entry = self.applied_entries[idx]
-        supported = get_supported_modifiers(entry["key"])
+        supported = self.criteri.get_supported_modifiers(entry["key"])
         if not supported:
             play_sound("errore", self.torneo)
             return
@@ -399,12 +399,16 @@ class TiebreakConfigDialog(wx.Dialog):
         menu = wx.Menu()
         modifiers_state = entry.get("modifiers", {})
 
+        if "score" in supported:
+            self._voci_del_punteggio(menu, modifiers_state.get("score"))
         if "limit" in supported:
             self._voci_del_limite(menu, limite_del_koya(modifiers_state))
+        if "divisor" in supported:
+            self._voci_del_divisore(menu, modifiers_state.get("divisor") or divisore_calcolato(self.torneo))
         for mod_key in supported:
-            if mod_key == "limit":
+            if mod_key in ("score", "limit", "divisor"):
                 continue
-            mod_info = MODIFIERS.get(mod_key)
+            mod_info = self.criteri.MODIFIERS.get(mod_key)
             if not mod_info:
                 continue
 
@@ -438,17 +442,45 @@ class TiebreakConfigDialog(wx.Dialog):
             menu.Enable(voce.GetId(), nuovo != limite and abs(nuovo) <= LIMITE_MASSIMO)
             self.Bind(wx.EVT_MENU, lambda evt, valore=nuovo: self.on_sposta_il_limite(valore), voce)
 
+    def _voci_del_punteggio(self, menu, scelto):
+        """Le voci del menu dei modificatori per il punteggio con cui una
+        squadra calcola un criterio (C.07, articolo 13): una sola e'
+        attiva."""
+        for nome, valore in ((_("Punteggio primario"), None), (_("Punti squadra"), PUNTI_SQUADRA), (_("Punti partita"), PUNTI_PARTITA)):
+            attivo = valore == scelto
+            voce = menu.Append(wx.ID_ANY, f"{nome} - {_('attivo') if attivo else _('disattivo')}", kind=wx.ITEM_CHECK)
+            menu.Check(voce.GetId(), attivo)
+            self.Bind(wx.EVT_MENU, lambda evt, valore=valore: self._scrivi_il_modificatore("score", valore), voce)
+
+    def _voci_del_divisore(self, menu, divisore):
+        """Le voci del menu dei modificatori per il divisore dell'SSSC, che si
+        sposta di uno per volta."""
+        calcolato = divisore_calcolato(self.torneo)
+        for nome, nuovo in (
+            (_("&Alza il divisore di uno, ora {numero}").format(numero=divisore), divisore + 1),
+            (_("A&bbassa il divisore di uno, ora {numero}").format(numero=divisore), divisore - 1),
+            (_("&Riporta il divisore a quello calcolato, {numero}").format(numero=calcolato), calcolato),
+        ):
+            voce = menu.Append(wx.ID_ANY, nome)
+            menu.Enable(voce.GetId(), nuovo != divisore and nuovo > 0)
+            self.Bind(wx.EVT_MENU, lambda evt, valore=nuovo: self._scrivi_il_modificatore("divisor", None if valore == calcolato else valore), voce)
+
     def on_sposta_il_limite(self, limite):
         """Il limite nuovo del Koya sul criterio applicato selezionato; al 50%
         la chiave non si scrive."""
+        self._scrivi_il_modificatore("limit", limite or None)
+
+    def _scrivi_il_modificatore(self, chiave, valore):
+        """Il valore nuovo di un modificatore che non e' acceso o spento, sul
+        criterio applicato selezionato; con None la chiave se ne va."""
         idx = self.list_applied.GetSelection()
         if idx == wx.NOT_FOUND or idx >= len(self.applied_entries):
             return
         entry = self.applied_entries[idx]
         modificatori = entry.setdefault("modifiers", {})
-        modificatori.pop("limit", None)
-        if limite:
-            modificatori["limit"] = limite
+        modificatori.pop(chiave, None)
+        if valore is not None:
+            modificatori[chiave] = valore
         self.populate_applied()
         play_sound("conferma", self.torneo)
         self.list_applied.SetSelection(idx)
@@ -467,6 +499,10 @@ class TiebreakConfigDialog(wx.Dialog):
         if modifiers.get(modifier_key, False):
             modifiers.pop(modifier_key, None)
         else:
+            # Fra i tagli ne vale uno solo.
+            if self.a_squadre and modifier_key in criteri_a_squadre.TAGLI:
+                for taglio in criteri_a_squadre.TAGLI:
+                    modifiers.pop(taglio, None)
             modifiers[modifier_key] = True
 
         # Aggiorna la visualizzazione

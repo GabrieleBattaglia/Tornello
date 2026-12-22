@@ -7,6 +7,8 @@ import os
 import traceback
 from datetime import datetime, timedelta
 
+import criteri_a_squadre
+import tiebreak_criteria
 from config import DATE_FORMAT_ISO, DEFAULT_ELO, MAX_ROUNDS, user_data_path
 from engine import (
     genera_stringa_trf_per_bbpairings,
@@ -32,6 +34,7 @@ from gironi import (
 )
 from squadre import (
     e_a_squadre,
+    fissa_i_numeri,
     incontro_della_partita,
     partite_fuori_classifica,
     posto_vuoto,
@@ -42,7 +45,6 @@ from squadre import (
     togli_la_squadra,
     turno_a_squadre,
 )
-from tiebreak_criteria import get_default_tiebreaks, migrate_old_tiebreaks, vale_per
 from utils import (
     _ensure_players_dict,
     create_backup,
@@ -1137,15 +1139,16 @@ def cambia_la_tipologia(torneo, nuova, da_parte):
     vecchia = tipologia(torneo)
     usciti = []
     if (vecchia in GIRONI) != (nuova in GIRONI):
+        spareggi = criteri_a_squadre if e_a_squadre(torneo) else tiebreak_criteria
         da_parte[vecchia in GIRONI] = {k: copy.deepcopy(torneo.get(k)) for k in IMPOSTAZIONI_DELLA_TIPOLOGIA}
         valori = da_parte.get(nuova in GIRONI)
         if valori is None:
             criteri = torneo.get("tiebreaks")
             if criteri and isinstance(criteri[0], str):
-                criteri = migrate_old_tiebreaks(criteri, vecchia)
-            if criteri == get_default_tiebreaks(vecchia):
+                criteri = tiebreak_criteria.migrate_old_tiebreaks(criteri, vecchia)
+            if criteri == spareggi.get_default_tiebreaks(vecchia):
                 criteri = None
-            rimasti = [c for c in criteri or [] if vale_per(c.get("key", ""), nuova)]
+            rimasti = [c for c in criteri or [] if spareggi.vale_per(c.get("key", ""), nuova)]
             usciti = [c.get("key", "") for c in criteri or [] if c not in rimasti]
             valori = {
                 "total_rounds": TURNI_DELLO_SVIZZERO,
@@ -1264,8 +1267,7 @@ def _registra_il_girone_a_squadre(torneo, numeri):
         togli_la_squadra(torneo, chi)
     prepara_il_calendario(torneo)
     _ensure_players_dict(torneo)
-    for la_squadra in squadre(torneo):
-        la_squadra["draw_number"] = numeri[la_squadra["id"]]
+    fissa_i_numeri(torneo, numeri)
     chi_ha = {numero: identificativo for identificativo, numero in numeri.items()}
     torneo["rounds"] = [
         turno_a_squadre(torneo, numero, [(chi_ha[prima], None if seconda is None else chi_ha[seconda]) for prima, seconda in coppie])
@@ -1470,7 +1472,7 @@ def _riporta_le_squadre_alla_preparazione(torneo, tieni_i_ritirati):
             togli_la_squadra(torneo, la_squadra["id"])
             continue
         la_squadra["withdrawn"] = False
-        for chiave in ("draw_number", "penalties", "final_rank", "final_match_points", "final_game_points", "final_tiebreaks"):
+        for chiave in ("draw_number", "rating", "penalties", "final_rank", "final_match_points", "final_game_points", "final_tiebreaks"):
             la_squadra.pop(chiave, None)
 
 

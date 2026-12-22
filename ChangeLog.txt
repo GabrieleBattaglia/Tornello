@@ -1,5 +1,14 @@
 CHANGELOG DI TORNELLO
 
+11.3.0 (2026.12.22)
+	I tornei a squadre, terza parte: gli spareggi del regolamento FIDE C.07 in vigore dal 1 marzo 2026 (issue 92, tappa 12).
+	+ Novità: I criteri di spareggio di un torneo a squadre: lo scontro diretto e quello esteso, i punti squadra o i punti partita, il conto delle scacchiere, le prime scacchiere e l'esclusione delle ultime, il Sonneborn-Berger nelle sue quattro forme, il punteggio con la forza del calendario, e i criteri già noti, Buchholz e tagli nello svizzero, Koya nei gironi, vittorie, progressivi e quelli da Elo, che per una squadra partono dalla media Elo. Si scelgono nella finestra di sempre, e a ogni tipologia si offrono solo i suoi.
+	+ Novità: I modificatori delle squadre: il punteggio con cui si calcola un criterio, i tagli, e il divisore del punteggio con la forza del calendario.
+	+ Novità: La classifica delle squadre ha le colonne degli spareggi, a schermo e nei file, e chi resta pari dopo tutti i criteri condivide la posizione.
+	+ Di partenza valgono, nell'ordine: il punteggio secondario, lo scontro diretto esteso, il Sonneborn-Berger dei punti squadra per i punti partita.
+	+ I conti sono provati sugli esercizi svolti della Commissione tecnica della FIDE.
+	+ Nei tornei individuali non cambia niente.
+
 11.2.0 (2026.12.22)
 	I tornei a squadre, seconda parte: il girone all'italiana, dall'avvio all'archivio (issue 92, tappa 11). Lo svizzero a squadre si prepara, ma non si avvia ancora.
 	+ Novità: Un girone a squadre si avvia come quello individuale: il sorteggio dei numeri, a caso, dalla media Elo o a mano, e poi tutti gli incontri, con le tabelle di Berger, anche in andata e ritorno.

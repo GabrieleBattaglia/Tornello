@@ -4,6 +4,7 @@ import traceback
 from datetime import datetime
 
 from config import DATE_FORMAT_ISO
+from criteri_a_squadre import catena_valida
 from gironi import (
     andata_o_ritorno,
     e_un_girone,
@@ -1035,8 +1036,11 @@ def criteri_di_spareggio(torneo):
     predefiniti se il torneo non ne ha. In un girone all'italiana restano
     fuori quelli che il regolamento non ammette nei gironi e le voci senza
     un criterio, che un file scritto a mano puo' avere; se non ne resta
-    nessuno valgono i predefiniti dei gironi."""
+    nessuno valgono i predefiniti dei gironi. Un torneo a squadre ha i suoi,
+    che sono in criteri_a_squadre.py."""
     raw_tiebreaks = torneo.get("tiebreaks", None)
+    if e_a_squadre(torneo):
+        return catena_valida(raw_tiebreaks, tipologia(torneo))
     if raw_tiebreaks is None:
         return get_default_tiebreaks(tipologia(torneo))
     if raw_tiebreaks and isinstance(raw_tiebreaks[0], str):

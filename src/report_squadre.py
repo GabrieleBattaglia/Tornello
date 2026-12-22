@@ -29,7 +29,6 @@ from squadre import (
     incontri,
     incontro_della_partita,
     incontro_finito,
-    media_della_squadra,
     nessun_risultato,
     nome_del_giocatore,
     nome_della_squadra,
@@ -41,6 +40,7 @@ from squadre import (
     primario_a_punti_partita,
     punti_partita,
     punti_squadra,
+    rating_della_squadra,
     squadre,
     squadre_ai_colori,
     squadre_fuori_classifica,
@@ -158,7 +158,8 @@ def testo_della_classifica(torneo, final=False, players_db=None, con_tabellone=F
 def _testata(torneo):
     """Le righe in cima alla classifica: quelle di ogni torneo, e poi le
     regole delle squadre."""
-    from reports import data_del_report, testata_della_classifica
+    from criteri_a_squadre import get_criterion_display_name
+    from reports import criteri_di_spareggio, data_del_report, testata_della_classifica
 
     girone = e_un_girone(torneo)
     valori = impostazioni(torneo)
@@ -169,6 +170,7 @@ def _testata(torneo):
         else _("Sistema di Abbinamento: svizzero a squadre, con il motore di Tornello"),
         *(etichetta(chiave, valori) for chiave in chiavi_delle_impostazioni(girone)),
         _("Valore del BYE: {}").format(testo_del_bye(torneo)),
+        _("Criteri di Spareggio: {tiebreaks}\n").format(tiebreaks=", ".join(get_criterion_display_name(c["key"], c["modifiers"]) for c in criteri_di_spareggio(torneo))).rstrip("\n"),
         data_del_report().rstrip("\n"),
     ]
 
@@ -198,7 +200,7 @@ def _elenco_iniziale(torneo):
 
 
 def _nome_ed_elo(torneo, la_squadra):
-    media = round(media_della_squadra(torneo, la_squadra)) or "?"
+    media = rating_della_squadra(torneo, la_squadra) or "?"
     return f"{la_squadra['name'][:CELLE_DEL_NOME]:<{CELLE_DEL_NOME}} [{media:>4}]"
 
 
@@ -212,13 +214,18 @@ def _nome_intero(la_squadra):
 def _tabella_delle_squadre(torneo):
     """L'intestazione e una riga per squadra: posizione, numero, nome e media
     Elo nelle prime 40 celle, poi i due punteggi, prima il primario, e gli
-    spareggi."""
+    spareggi, ognuno largo quanto serve. Il punteggio secondario, MPvGP, ha
+    gia' la sua colonna."""
     classifica = classifica_delle_squadre(torneo)
     # La prima cella di ogni colonna e' sempre uno spazio: due numeri non si
     # toccano mai, nemmeno quando uno e' piu' lungo della colonna.
     colonne = [(_("PSq"), 5, lambda r: numero(r.punti_squadra)), (_("PPar"), 6, lambda r: numero(r.punti_partita))]
     if primario_a_punti_partita(torneo):
         colonne.reverse()
+    for sigla in classifica[0].valori if torneo.get("rounds") else ():
+        if not sigla.startswith("MPvGP"):
+            scritti = [_valore_scritto(riga.valori.get(sigla)) for riga in classifica]
+            colonne.append((sigla, max(map(len, [sigla, *scritti])) + 1, lambda r, sigla=sigla: _valore_scritto(r.valori.get(sigla))))
     righe = [_("Pos Num Squadra                  [ Elo]") + " " + "".join(f" {titolo:>{celle - 1}}" for titolo, celle, _valore in colonne)]
     for riga in classifica:
         s = riga.squadra
@@ -233,6 +240,14 @@ def _tabella_delle_squadre(torneo):
 def _penalita(torneo, turni=None):
     """Le penalita' delle squadre, una per riga; turni dice di quali."""
     return [f"{s['name']}: {testo_della_penalita(p)}" for s in squadre(torneo) for p in s.get("penalties") or [] if turni is None or (p.get("round") or 0) in turni]
+
+
+def _valore_scritto(valore):
+    """Il valore di uno spareggio con al massimo due decimali, e senza quelli
+    che sono zero; n.d. se manca."""
+    if valore is None:
+        return _("n.d.")
+    return f"{valore:.2f}".rstrip("0").rstrip(".")
 
 
 def _note_della_classifica(torneo):
