@@ -808,31 +808,63 @@ def allinea_i_dettagli_dei_turni(torneo, cestino=None):
     prompt dei comandi uscivano quattro righe d'avviso per turno. Fino alla
     10.19.50 la cartella si cercava soltanto per un torneo con turni
     completati. Restituisce i file che il cestino non ha preso, e che restano
-    dove sono."""
+    dove sono.
+    In un girone all'italiana, che ha tutti i turni da subito, i file li
+    scrive aggiorna_i_dettagli_del_girone, e nel cestino vanno anche quelli
+    dei turni non completi (issue 92)."""
     import copy
 
     from tournament import dettagli_dei_turni_nel_cestino, torna_al_turno
 
     cartella = cartella_dei_report(torneo)
     numeri = _numeri_dei_turni_completati(torneo)
+    if e_un_girone(torneo):
+        aggiorna_i_dettagli_del_girone(torneo, cartella=cartella)
+        tolti = [n for n in reversed(turni_con_i_dettagli_nella_cartella(torneo, cartella)) if n not in numeri]
+        return dettagli_dei_turni_nel_cestino(torneo, tolti, cestino, cartella)
     al_turno = copy.deepcopy(torneo)
     al_turno.pop("players_dict", None)
     # Dall'ultimo turno al primo: ogni torna_al_turno toglie soltanto i turni
     # dopo quello da scrivere, come se il turno si fosse appena concluso.
     for numero in reversed(numeri):
         torna_al_turno(al_turno, numero)
-        percorso = file_dei_dettagli_del_turno(al_turno, numero, cartella)
-        turno = _turno_del_torneo(al_turno, numero)
-        try:
-            testo = "".join(_righe_dei_dettagli_del_turno(al_turno, turno, numero, _partite_dei_dettagli(al_turno, turno)))
-        except Exception:  # noqa: BLE001 - l'errore lo dice la scrittura, come alla conclusione del turno
-            testo = None
-        if testo is not None and _dettagli_scritti_nel_file(percorso) == testo:
-            continue
-        append_completed_round_to_history_file(al_turno, numero, cartella)
+        _scrivi_i_dettagli_se_cambiano(al_turno, numero, cartella)
     del_torneo = {r.get("round") for r in torneo.get("rounds", [])}
     tolti = [n for n in reversed(turni_con_i_dettagli_nella_cartella(torneo, cartella)) if n not in del_torneo]
     return dettagli_dei_turni_nel_cestino(torneo, tolti, cestino, cartella)
+
+
+def _scrivi_i_dettagli_se_cambiano(torneo, numero, cartella):
+    """Il file dei dettagli di un turno completato, se non dice gia' quello
+    che dice il torneo: un file che cambierebbe soltanto nella riga della
+    versione resta com'e'."""
+    percorso = file_dei_dettagli_del_turno(torneo, numero, cartella)
+    turno = _turno_del_torneo(torneo, numero)
+    try:
+        testo = "".join(_righe_dei_dettagli_del_turno(torneo, turno, numero, _partite_dei_dettagli(torneo, turno)))
+    except Exception:  # noqa: BLE001 - l'errore lo dice la scrittura, come alla conclusione del turno
+        testo = None
+    if testo is None or _dettagli_scritti_nel_file(percorso) != testo:
+        append_completed_round_to_history_file(torneo, numero, cartella)
+
+
+def aggiorna_i_dettagli_del_girone(torneo, dal_turno=1, cartella=None):
+    """I file dei dettagli dei turni completati di un girone all'italiana,
+    dal turno dal_turno in su. I risultati arrivano in qualunque ordine, e i
+    punti scritti accanto ai giocatori sono quelli alla fine del turno del
+    file: una partita rinviata del turno 2, giocata dopo il turno 3, cambia
+    anche il file del turno 3. Si riscrivono soltanto i file che cambiano
+    (issue 92)."""
+    cartella = cartella or cartella_dei_report(torneo)
+    for numero in _numeri_dei_turni_completati(torneo):
+        if numero < dal_turno:
+            continue
+        giocatori = {
+            g.get("id"): {**g, "points": sum(float(v.get("score") or 0) for v in g.get("results_history", []) if (v.get("round") or 0) <= numero)}
+            for g in torneo.get("players", [])
+        }
+        alla_fine_del_turno = {**torneo, "players": list(giocatori.values()), "players_dict": giocatori}
+        _scrivi_i_dettagli_se_cambiano(alla_fine_del_turno, numero, cartella)
 
 
 def get_criterion_value(player_item, criterion, torneo):

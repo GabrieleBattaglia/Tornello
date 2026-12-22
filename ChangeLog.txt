@@ -1,5 +1,15 @@
 CHANGELOG DI TORNELLO
 
+10.25.0 (2026.12.22)
+	I gironi all'italiana, quarta tappa: i risultati in qualunque turno e in qualunque ordine (issue 92).
+	+ Novità: In un girone il risultato di una partita si registra in qualunque turno. Il turno corrente è il primo con partite da fare: una partita rinviata lo tiene fermo, e gli altri turni si giocano lo stesso.
+	+ Novità: Il riposo dà i suoi punti quando il suo turno è completo, e i file dei dettagli nascono per ogni turno che si completa, qualunque sia. Una partita rinviata, giocata dopo, corregge anche i punti nei file dei turni seguenti.
+	+ Novità: Dopo un risultato l'albero va alla partita seguente dello stesso turno; a turno completo va al turno corrente, e dopo l'ultima partita a Finalizza il torneo.
+	+ Novità: La finestra che programma una partita propone i giorni del suo turno, anche lontano, e non quelli del turno corrente.
+	+ Novità: Le copie di sicurezza di un girone nascono con il calendario e a ogni turno completo; nella lista delle copie la lettera T dice il turno corrente.
+	+ Nel piè di pagina, F7, i riposi di un girone non contano come partite.
+	+ Negli svizzeri non cambia niente.
+
 10.24.0 (2026.12.22)
 	I gironi all'italiana, terza tappa: la creazione, il sorteggio e il calendario (issue 92).
 	+ Novità: La voce Tipologia, nella procedura guidata e nel ramo Dati del torneo in preparazione. INVIO passa alla tipologia seguente: svizzero, italiana di andata, italiana di andata e ritorno. Turni, valore del BYE e spareggi diventano quelli della tipologia nuova; tornando indietro si ritrovano quelli di prima, e un messaggio dice quali criteri di spareggio sono usciti.

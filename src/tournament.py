@@ -23,8 +23,10 @@ from gironi import (
     massimo_iscritti,
     nome_della_tipologia,
     numeri_completi,
+    primo_turno_da_giocare,
     tipologia,
     turni_del_girone,
+    turno_completo,
 )
 from tiebreak_criteria import get_default_tiebreaks, migrate_old_tiebreaks, vale_per
 from utils import (
@@ -571,31 +573,47 @@ def load_tournament(filename_to_load, motivi=None):
     return None
 
 
+def _turni_del_torneo(torneo):
+    """Quanti turni ha il torneo, e in un girone quali sono completi, None in
+    uno svizzero: quello che serve a _copia_se_torneo_avanza."""
+    turni = torneo.get("rounds", [])
+    completi = {t.get("round") for t in turni if turno_completo(t)} if e_un_girone(torneo) else None
+    return len(turni), completi
+
+
 def _turni_nel_file(percorso):
-    """Quanti turni ha il torneo gia' salvato su disco; None se il file non
-    c'e' ancora, zero se c'e' ma non si legge.
+    """_turni_del_torneo del torneo gia' salvato su disco; None se il file
+    non c'e' ancora, nessun turno se c'e' ma non si legge.
     """
     if not os.path.exists(percorso):
         return None
     try:
         with open(percorso, encoding="utf-8") as f_in:
-            return len(json.load(f_in).get("rounds", []))
+            return _turni_del_torneo(json.load(f_in))
     except (OSError, ValueError, AttributeError):
-        return 0
+        return 0, None
 
 
-def _copia_se_torneo_avanza(percorso, turni_prima, turni_ora):
+def _copia_se_torneo_avanza(percorso, prima, ora):
     """Copia di sicurezza quando il torneo nasce e a ogni turno nuovo.
     Fino alla 10.0.1 le copie nascevano solo prima di finalizzazione, Time
     Machine, annullamento e ritorno alla preparazione: nell'uso di tutti i
     giorni non se ne faceva nessuna (issue 45). La copia si fa dopo la
     scrittura, quindi contiene i risultati fin qui e gli abbinamenti del
     turno appena nato.
+    In un girone i turni nascono tutti insieme: una copia si fa allora, e
+    poi una ogni volta che un turno si completa (issue 92). prima e ora sono
+    quello che da' _turni_del_torneo.
     """
-    if turni_prima is None:
+    if prima is None:
         create_backup(percorso, "creazione")
-    elif turni_ora > turni_prima:
-        create_backup(percorso, f"turno_{turni_ora}")
+        return
+    (turni_prima, completi_prima), (turni_ora, completi_ora) = prima, ora
+    appena_completi = (completi_ora or set()) - (completi_prima or set())
+    if turni_ora > turni_prima:
+        create_backup(percorso, f"turno_{turni_ora}" if completi_ora is None else "calendario")
+    elif appena_completi:
+        create_backup(percorso, f"turno_completo_{max(appena_completi)}")
 
 
 # I numeri della classifica che il ricalcolo prima del salvataggio scrive
@@ -733,11 +751,7 @@ def save_tournament(torneo, filepath=None, motivi=None):
         # salvataggio completato. Rilievo C1.
         turni_sul_disco = _turni_nel_file(dynamic_tournament_filename)
         scrivi_json_atomico(dynamic_tournament_filename, torneo_to_save)
-        _copia_se_torneo_avanza(
-            dynamic_tournament_filename,
-            turni_sul_disco,
-            len(torneo_to_save.get("rounds", [])),
-        )
+        _copia_se_torneo_avanza(dynamic_tournament_filename, turni_sul_disco, _turni_del_torneo(torneo_to_save))
     except OSError as e:
         print(
             _("Errore durante il salvataggio del torneo ({filename}): {error}").format(
@@ -1446,6 +1460,41 @@ def registra_turno(torneo, matches, round_number, manuale=False):
     torneo.setdefault("rounds", []).append(round_obj.to_dict())
     pulisci_esito_abbinamento(torneo)
     return torneo["rounds"][-1]
+
+
+def aggiorna_il_girone(torneo):
+    """Quello che in un girone dipende dai risultati, da rifare dopo ogni
+    risultato registrato o tolto: il riposo di ogni turno, che da' i suoi
+    punti quando il turno e' completo e li perde se non lo e' piu', il turno
+    corrente, che e' il primo con partite da fare, e lo storico dei giocatori
+    in ordine di turno, in qualunque ordine siano arrivati i risultati. Di uno
+    svizzero non cambia niente."""
+    if not e_un_girone(torneo):
+        return
+    _ensure_players_dict(torneo)
+    for turno in torneo.get("rounds", []):
+        numero, partite = turno.get("round"), turno.get("matches", [])
+        if turno_completo(turno):
+            registra_bye_del_turno(torneo, partite, numero)
+        else:
+            _togli_il_riposo(torneo, partite, numero)
+    for giocatore in torneo.get("players", []):
+        giocatore.get("results_history", []).sort(key=lambda voce: voce.get("round") or 0)
+        giocatore.get("received_bye_in_round", []).sort()
+    torneo["current_round"] = primo_turno_da_giocare(torneo)
+    ricalcola_punti_tutti_giocatori(torneo)
+
+
+def _togli_il_riposo(torneo, partite, numero_turno):
+    """Il contrario di registra_bye_del_turno, per il turno di un girone che
+    ha ancora partite da fare."""
+    for partita in partite:
+        giocatore = torneo["players_dict"].get(partita.get("white_player_id"))
+        if partita.get("result") != "BYE" or not giocatore or numero_turno not in giocatore.get("received_bye_in_round", []):
+            continue
+        giocatore["results_history"] = [v for v in giocatore.get("results_history", []) if v.get("round") != numero_turno]
+        giocatore["received_bye_in_round"].remove(numero_turno)
+        giocatore["received_bye_count"] = len(giocatore["received_bye_in_round"])
 
 
 def ricalcola_punti_tutti_giocatori(torneo):

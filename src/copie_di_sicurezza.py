@@ -39,6 +39,7 @@ from db_players import (
     togli_torneo_dallo_storico,
     voce_di_questo_torneo,
 )
+from gironi import e_un_girone
 from stats import campo_elo_della_cadenza
 from utils import (
     copia_di_sicurezza,
@@ -54,6 +55,10 @@ from utils import (
 CONTESTI_NOTI = (
     "creazione",
     r"turno_\d+",
+    # Dalla 10.25.0, in un girone all'italiana, quando nasce il calendario e
+    # quando un turno si completa (issue 92).
+    "calendario",
+    r"turno_completo_\d+",
     "chiusura_torneo",
     "chiusura_db",
     "pre_finalize_torneo",
@@ -155,8 +160,12 @@ def momento_in_parole(contesto):
     turno = re.fullmatch(r"turno_(\d+)", contesto)
     if turno:
         return _("al turno {numero} abbinato").format(numero=int(turno.group(1)))
+    turno = re.fullmatch(r"turno_completo_(\d+)", contesto)
+    if turno:
+        return _("al turno {numero} completo").format(numero=int(turno.group(1)))
     parole = {
         "creazione": _("alla nascita del torneo"),
+        "calendario": _("al calendario del girone creato"),
         "chiusura_torneo": _("alla chiusura del programma"),
         "chiusura_db": _("alla chiusura del programma"),
         "pre_finalize_torneo": _("prima della finalizzazione"),
@@ -275,6 +284,7 @@ def riassunto_torneo(dati):
         "turni_abbinati": len(turni),
         "turni_completi": completi,
         "turno_corrente": dati.get("current_round"),
+        "girone": e_un_girone(dati),
         "risultati": sum(1 for p in partite if p.get("result") is not None),
         "partite": len(partite),
         "giocatori": len(giocatori),
@@ -409,14 +419,15 @@ def raggruppa_per_origine(copie):
 
 def contenuto_breve(copia, con_origine=False):
     """Il contenuto di una copia in poche parole, per la lista: per un
-    torneo "T1/6, 12/13 ris., 26 gioc.", per un database "54 gioc."."""
+    torneo "T1/6, 12/13 ris., 26 gioc.", per un database "54 gioc.". In un
+    girone, che ha tutti i turni da subito, T e' il turno corrente."""
     r = copia.riassunto
     if copia.tipo == "torneo":
         if not r["turni_abbinati"]:
             testo = _("in preparazione, {giocatori} gioc.").format(giocatori=r["giocatori"])
         else:
             testo = _("T{abbinati}/{previsti}, {risultati}/{partite} ris., {giocatori} gioc.").format(
-                abbinati=r["turni_abbinati"],
+                abbinati=r["turno_corrente"] if r["girone"] else r["turni_abbinati"],
                 previsti=r["turni_previsti"] if r["turni_previsti"] is not None else "?",
                 risultati=r["risultati"],
                 partite=r["partite"],

@@ -4,6 +4,7 @@ import datetime
 import wx
 from GBwx import STILE_ADATTABILE, adatta_finestra, pannello_scorrevole
 
+from gironi import e_un_girone
 from gui.settings import applica_tema_a_tutti
 from utils import format_date_locale
 
@@ -76,6 +77,29 @@ def domanda_togli_programmazione(scacchiera, bianco, nero, programmazione):
     )
 
 
+def giorni_del_turno_di_un_girone(torneo, turno, oggi):
+    """I giorni proposti per programmare una partita di un girone
+    all'italiana, e quello gia' scelto. Le partite si programmano in tutti i
+    turni, anche in quelli lontani (issue 92): i giorni vanno da oggi a tre
+    giorni dopo la fine del turno, e se sono piu' di trentuno i primi si
+    tolgono, ma mai quelli del turno. Il giorno scelto e' il primo del turno,
+    o oggi se il turno e' gia' cominciato. None se il turno non ha date."""
+    periodo = next((rd for rd in torneo.get("round_dates", []) if rd.get("round") == turno), None)
+    try:
+        inizio = datetime.date.fromisoformat(periodo["start_date"])
+        fine = datetime.date.fromisoformat(periodo["end_date"])
+    except (KeyError, TypeError, ValueError):
+        return None
+    un_mese = datetime.timedelta(days=30)
+    # Con le differenze e non con le somme: una fine al 9999-12-31, piu' tre
+    # giorni, fermerebbe datetime (issue 76).
+    ultimo = max(fine, oggi) + min(datetime.timedelta(days=3), datetime.date.max - max(fine, oggi))
+    primo = oggi if ultimo - oggi <= un_mese else max(oggi, min(inizio, ultimo - un_mese))
+    quanti = min((ultimo - primo).days, 30) + 1
+    giorni = [primo + datetime.timedelta(days=n) for n in range(quanti)]
+    return giorni, min(max(oggi, inizio), giorni[-1])
+
+
 class ScheduleDialog(wx.Dialog):
     """
     Finestra di dialogo modale per la pianificazione dettagliata di una partita.
@@ -84,10 +108,12 @@ class ScheduleDialog(wx.Dialog):
     Dalla 10.15.0, per una partita gia' programmata, il pulsante Togli
     programmazione la toglie, dopo una domanda con No predefinito, e chiude
     la finestra con wx.ID_DELETE (issue 58): la toglie poi chi ha aperto la
-    finestra. scacchiera, bianco e nero servono alla domanda.
+    finestra. scacchiera, bianco e nero servono alla domanda. turno e' il
+    turno della partita, che in un girone all'italiana puo' non essere quello
+    corrente.
     """
 
-    def __init__(self, parent, schedule_info, settings, tournament_data, programmata=False, scacchiera=None, bianco="", nero=""):
+    def __init__(self, parent, schedule_info, settings, tournament_data, programmata=False, scacchiera=None, bianco="", nero="", turno=None):
         super().__init__(
             parent,
             title=_("Pianificazione Partita"),
@@ -100,6 +126,7 @@ class ScheduleDialog(wx.Dialog):
         self.scacchiera = scacchiera
         self.bianco = bianco
         self.nero = nero
+        self.turno = turno
         self._init_ui()
         self.apply_theme()
         adatta_finestra(self, self.pannello, MISURA_PROGRAMMAZIONE)
@@ -155,6 +182,12 @@ class ScheduleDialog(wx.Dialog):
             dates_list.append(curr)
             curr += datetime.timedelta(days=1)
 
+        gia_scelto = today
+        if e_un_girone(self.tournament_data):
+            del_girone = giorni_del_turno_di_un_girone(self.tournament_data, self.turno or current_round_num, today)
+            if del_girone:
+                dates_list, gia_scelto = del_girone
+
         # Box di selezione giorno. Dalla 10.6.4 i controlli dei tre riquadri
         # sono figli del riquadro e non del pannello, come vuole wxPython: e'
         # da li' che lo screen reader ricava il nome del gruppo, e all'apertura
@@ -185,7 +218,7 @@ class ScheduleDialog(wx.Dialog):
             if curr_date:
                 rb.SetValue(d == curr_date)
             else:
-                rb.SetValue(first)
+                rb.SetValue(d == gia_scelto)
 
             sbs_date.Add(rb, 0, wx.ALL | wx.EXPAND, 4)
             self.radio_buttons.append((d, rb))
@@ -429,10 +462,12 @@ class ResultDialog(wx.Dialog):
         pgn_text="",
         disable_result_change=False,
         programmata=False,
+        turno=None,
     ):
         """programmata dice se la partita ha gia' una programmazione: dalla
         10.15.0 la finestra di programmazione accende allora il pulsante
-        Togli programmazione (issue 58)."""
+        Togli programmazione (issue 58). turno e' il turno della partita, da
+        cui la finestra di programmazione prende i giorni da proporre."""
         title = _("Risultato Scacchiera {num}").format(num=board_num)
         super().__init__(
             parent,
@@ -451,6 +486,7 @@ class ResultDialog(wx.Dialog):
         self.pgn_text = pgn_text or ""
         self.disable_result_change = disable_result_change
         self.programmata = programmata
+        self.turno = turno
 
         # None (risultato), "schedule", "unschedule" dalla 10.15.0, "withdraw"
         self.selected_action = None
@@ -804,6 +840,7 @@ class ResultDialog(wx.Dialog):
             scacchiera=self.board_num,
             bianco=self.white_name,
             nero=self.black_name,
+            turno=self.turno,
         )
         esito = dlg.ShowModal()
         if esito == wx.ID_OK:

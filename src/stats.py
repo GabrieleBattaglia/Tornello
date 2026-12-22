@@ -2206,12 +2206,18 @@ def indicatori_pie_di_pagina(
     il totale e' zero. Gli acronimi sono spiegati nel manuale. Esiti, PGN e
     punteggio del bianco non contano i bye; PGN e punteggio del bianco non
     contano nemmeno i forfeit, che sulla scacchiera non si sono giocati.
+    In un girone all'italiana i riposi di tutti i turni ci sono da subito, e
+    non contano da nessuna parte: PG e RT partirebbero altrimenti da un
+    risultato su tre, con cinque giocatori, prima della prima partita.
     backup_piu_vecchio e aggiornamento_fide sono le date di modifica della
     copia di sicurezza piu' vecchia e del database FIDE, None se mancano.
     Dalla 10.4.2 tutto il conto del tempo sta qui, sullo stesso adesso: fino
     alla 10.4.1 BK e FD arrivavano gia' come eta' in giorni interi.
     """
     turni = torneo.get("rounds", [])
+    if e_un_girone(torneo):
+        turni = [{**r, "matches": [m for m in r.get("matches", []) if m.get("result") != "BYE"]} for r in turni]
+        torneo = {**torneo, "rounds": turni}
     partite = [m for r in turni for m in r.get("matches", [])]
     vere = [m for m in partite if m.get("black_player_id") != "BYE_PLAYER_ID"]
     decise = [m for m in vere if m.get("result")]

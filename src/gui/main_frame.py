@@ -8141,6 +8141,7 @@ class MainFrame(wx.Frame):
             programmata=bool(
                 actual_match.get("is_scheduled") and actual_match.get("schedule_info")
             ),
+            turno=round_num,
         )
 
         if dlg.ShowModal() == wx.ID_OK:
@@ -8340,6 +8341,8 @@ class MainFrame(wx.Frame):
                                         "round": round_num,
                                         "board_num": board_num_next,
                                     }
+                                elif e_un_girone(self.current_tournament):
+                                    self._tree_restore_target = self._voce_dopo_un_turno_del_girone()
                                 else:
                                     # Turno completato
                                     tot_rounds = self.current_tournament.get(
@@ -8373,6 +8376,14 @@ class MainFrame(wx.Frame):
             self.show_match_detail_verbose(actual_match, round_num, board_num)
 
         dlg.Destroy()
+
+    def _voce_dopo_un_turno_del_girone(self):
+        """Dove va il cursore dell'albero quando in un girone si completa un
+        turno, qualunque sia: sul turno corrente, il primo con partite da
+        fare, o su Finalizza il torneo se non ne resta nessuno."""
+        if all(turno_completo(r) for r in self.current_tournament.get("rounds", [])):
+            return {"action": "finalize_tournament_action", "filepath": self.active_filename}
+        return {"action": "show_round_report", "filepath": self.active_filename, "round": self.current_tournament.get("current_round", 1)}
 
     def apply_match_result(self, match, result_str, is_pgn_only=False):
         if is_pgn_only:
@@ -8411,6 +8422,7 @@ class MainFrame(wx.Frame):
 
         from tournament import (
             _apply_match_result_to_players,
+            aggiorna_il_girone,
             ricalcola_punti_tutti_giocatori,
         )
 
@@ -8418,12 +8430,19 @@ class MainFrame(wx.Frame):
             self.current_tournament, match, result_str, w_score, b_score
         )
         ricalcola_punti_tutti_giocatori(self.current_tournament)
+        aggiorna_il_girone(self.current_tournament)
 
         # Salva lo stato dopo aver applicato il risultato
         self._save_state()
 
-        # Gestione suoni e completamento del turno
-        curr_round_num = self.current_tournament.get("current_round", 1)
+        # Gestione suoni e completamento del turno: quello della partita, che
+        # in uno svizzero e' il turno corrente e in un girone uno qualunque.
+        girone = e_un_girone(self.current_tournament)
+        curr_round_num = curr_round if girone else self.current_tournament.get("current_round", 1)
+        if girone:
+            from reports import aggiorna_i_dettagli_del_girone
+
+            aggiorna_i_dettagli_del_girone(self.current_tournament, curr_round)
         round_data = next(
             (
                 r
@@ -8436,11 +8455,12 @@ class MainFrame(wx.Frame):
             m.get("result") is not None for m in round_data.get("matches", [])
         ):
             # Turno concluso: salva il report dettagliato del turno e riproduci il suono conclusivo del turno
-            from reports import append_completed_round_to_history_file
+            if not girone:
+                from reports import append_completed_round_to_history_file
 
-            append_completed_round_to_history_file(
-                self.current_tournament, curr_round_num
-            )
+                append_completed_round_to_history_file(
+                    self.current_tournament, curr_round_num
+                )
             from utils import play_sound
 
             play_sound("conclusione_turno", self.current_tournament)

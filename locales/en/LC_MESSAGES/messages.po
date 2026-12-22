@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tornello 8.3.0\n"
 "Report-Msgid-Bugs-To: gabriele.battaglia@gmail.com\n"
-"POT-Creation-Date: 2026-12-22 18:16+0100\n"
+"POT-Creation-Date: 2026-12-22 18:24+0100\n"
 "PO-Revision-Date: 2025-07-07 07:45+0200\n"
 "Last-Translator: Gabriele Battaglia <gabriele.battaglia@gmail.com>\n"
 "Language-Team: en <LL@li.org>\n"
@@ -8468,9 +8468,16 @@ msgstr "add player"
 msgid "agosto"
 msgstr "August"
 
+msgid "al calendario del girone creato"
+msgstr "when the round-robin schedule was created"
+
 #, python-brace-format
 msgid "al turno {numero} abbinato"
 msgstr "when round {numero} was paired"
+
+#, python-brace-format
+msgid "al turno {numero} completo"
+msgstr "when round {numero} was completed"
 
 msgid "alla chiusura del programma"
 msgstr "when the program was closed"

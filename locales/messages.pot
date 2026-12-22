@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-22 18:16+0100\n"
+"POT-Creation-Date: 2026-12-22 18:24+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -7415,8 +7415,15 @@ msgstr ""
 msgid "agosto"
 msgstr ""
 
+msgid "al calendario del girone creato"
+msgstr ""
+
 #, python-brace-format
 msgid "al turno {numero} abbinato"
+msgstr ""
+
+#, python-brace-format
+msgid "al turno {numero} completo"
 msgstr ""
 
 msgid "alla chiusura del programma"

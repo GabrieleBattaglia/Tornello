@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: gabriele.battaglia@gmail.com\n"
-"POT-Creation-Date: 2026-12-22 18:16+0100\n"
+"POT-Creation-Date: 2026-12-22 18:24+0100\n"
 "PO-Revision-Date: 2026-04-13 22:12+0200\n"
 "Last-Translator: Gabriele Battaglia <gabriele.battaglia@gmail.com>\n"
 "Language-Team: fr <LL@li.org>\n"
@@ -8631,9 +8631,16 @@ msgstr "ajouter un joueur"
 msgid "agosto"
 msgstr "août"
 
+msgid "al calendario del girone creato"
+msgstr "à la création du calendrier du tournoi toutes rondes"
+
 #, python-brace-format
 msgid "al turno {numero} abbinato"
 msgstr "à l'appariement de la ronde {numero}"
+
+#, python-brace-format
+msgid "al turno {numero} completo"
+msgstr "à la fin de la ronde {numero}"
 
 msgid "alla chiusura del programma"
 msgstr "à la fermeture du programme"
