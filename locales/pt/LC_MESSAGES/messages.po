@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tornello 8.3.0\n"
 "Report-Msgid-Bugs-To: gabriele.battaglia@gmail.com\n"
-"POT-Creation-Date: 2026-12-22 19:09+0100\n"
+"POT-Creation-Date: 2026-12-22 19:23+0100\n"
 "PO-Revision-Date: 2025-06-24 16:23+0200\n"
 "Last-Translator: Gabriele Battaglia <gabriele.battaglia@gmail.com>\n"
 "Language-Team: pt <LL@li.org>\n"
@@ -3469,13 +3469,6 @@ msgstr ""
 
 #, python-brace-format
 msgid ""
-"I numeri che hai scritto a mano sono {count}, e si perdono. Vuoi continuare?"
-msgstr ""
-"Os números que você escreveu à mão são {count}, e se perdem. Deseja "
-"continuar?"
-
-#, python-brace-format
-msgid ""
 "I risultati del turno {round} sono soltanto di partite con un giocatore "
 "ritirato, e CANC non li toglie."
 msgstr ""
@@ -5981,6 +5974,10 @@ msgstr "Números dados: {dati} de {quanti}"
 
 msgid "Numeri scritti a mano"
 msgstr "Números escritos à mão"
+
+#, python-brace-format
+msgid "Numeri scritti a mano che si perdono: {count}. Vuoi continuare?"
+msgstr "Números escritos à mão que se perdem: {count}. Deseja continuar?"
 
 #, python-brace-format
 msgid ""

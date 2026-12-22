@@ -1,4 +1,4 @@
-MANUALE GUIDA DI TORNELLO v10.29.1
+MANUALE GUIDA DI TORNELLO v10.29.2
 
 Benvenuto in Tornello, il software gestionale per tornei di scacchi con sistema svizzero e per gironi all'italiana. Questo documento unisce il manuale operativo e la documentazione tecnica del progetto in una guida unica, coerente e dettagliata, ricca di spiegazioni teoriche ed esempi pratici.
 
@@ -571,7 +571,7 @@ La finestra Sorteggio del girone dà a ogni giocatore il suo numero, e dai numer
 Il ramo "turni" ha da subito tutti i turni, e un risultato si registra in qualunque turno e in qualunque ordine, come spiega la sezione 6.2. Nell'andata e ritorno il nome di ogni turno dice di quale girone è, per esempio "Turno 7, ritorno".
 - Il turno corrente è il primo con partite da fare. Una partita rinviata lo tiene fermo finché non si gioca, e intanto gli altri turni si lavorano lo stesso.
 - Il riposo dà i suoi punti quando il suo turno è completo. Ogni turno che si completa ha il suo file dei dettagli, qualunque sia l'ordine.
-- La finestra che programma una partita (sezione 6.2.1) propone i giorni del suo turno e i primi da oggi, trentuno al massimo, per rinviare una partita o anticiparla.
+- La finestra che programma una partita (sezione 6.2.1) propone i giorni del suo turno, trentuno al massimo, e i primi da oggi, per rinviare una partita o anticiparla.
 - CANC su una partita con un risultato la riporta fra quelle da giocare, in qualunque turno.
 - CANC sulla voce di un turno toglie tutti i risultati di quel turno, dopo una domanda con No predefinito e una copia di sicurezza. Il turno e gli altri risultati restano.
 - Ctrl+Z riporta il torneo alla preparazione: spariscono il calendario, i numeri del sorteggio e tutti i risultati, con le programmazioni e i PGN; restano gli iscritti. La domanda ha No predefinito, e prima nasce una copia di sicurezza. Serve per aggiungere o togliere un iscritto, o per sorteggiare di nuovo.

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-22 19:09+0100\n"
+"POT-Creation-Date: 2026-12-22 19:23+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -3073,12 +3073,6 @@ msgstr ""
 
 #, python-brace-format
 msgid ""
-"I numeri che hai scritto a mano sono {count}, e si perdono. Vuoi "
-"continuare?"
-msgstr ""
-
-#, python-brace-format
-msgid ""
 "I risultati del turno {round} sono soltanto di partite con un giocatore "
 "ritirato, e CANC non li toglie."
 msgstr ""
@@ -5199,6 +5193,10 @@ msgid "Numeri dati: {dati} su {quanti}"
 msgstr ""
 
 msgid "Numeri scritti a mano"
+msgstr ""
+
+#, python-brace-format
+msgid "Numeri scritti a mano che si perdono: {count}. Vuoi continuare?"
 msgstr ""
 
 #, python-brace-format

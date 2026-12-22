@@ -702,7 +702,7 @@ class TestFinestraDelSorteggio:
         suoni.clear()
         getattr(finestra, azione)(None)
         assert domande == [
-            ("Numeri scritti a mano", "I numeri che hai scritto a mano sono 2, e si perdono. Vuoi continuare?\n\nIl pulsante predefinito è No.", True, True)
+            ("Numeri scritti a mano", "Numeri scritti a mano che si perdono: 2. Vuoi continuare?\n\nIl pulsante predefinito è No.", True, True)
         ]
         assert (finestra.numeri, finestra.chiusa, suoni) == (prima, [], [])
         monkeypatch.setattr(DomandaFinta, "risposta", wx.ID_YES)
@@ -712,6 +712,16 @@ class TestFinestraDelSorteggio:
         if azione != "on_annulla":
             finestra.on_sorteggia(None)
         assert len(domande) == 2
+
+    def test_un_numero_confermato_non_e_scritto_a_mano(self, finestra, monkeypatch):
+        """Trovato dal controllo della 10.29.1: INVIO per leggere il numero,
+        e INVIO per chiudere, e la domanda diceva di un numero scritto."""
+        self._scrivi(finestra, monkeypatch, 0, "1")
+        assert finestra.a_mano == set()
+        finestra.on_togli(None)
+        self._scrivi(finestra, monkeypatch, 0, "4")
+        self._scrivi(finestra, monkeypatch, 0, "4")
+        assert finestra.a_mano == {"G000"}
 
     def test_due_giocatori_con_lo_stesso_nome(self, principale):  # noqa: F811
         """E un ritirato, che resta fuori, detto nella situazione."""

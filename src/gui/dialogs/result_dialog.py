@@ -81,12 +81,14 @@ def giorni_del_turno_di_un_girone(torneo, turno, oggi):
     """I giorni proposti per programmare una partita di un girone
     all'italiana, e quello gia' scelto. Le partite si programmano in tutti i
     turni (issue 92), e una partita si puo' rinviare o anticipare: i giorni
-    sono trentuno al massimo, quelli del turno, con i tre dopo la sua fine, e
-    poi i primi da oggi, fino a tre giorni dopo la fine del torneo. Per un
-    turno lontano restano quindi due gruppi, i prossimi giorni e quelli del
-    turno; se il turno e' lungo, dieci posti sono dei giorni prima del suo
-    inizio. Il giorno scelto e' il primo del turno, o oggi se il turno e' gia'
-    cominciato. None se il turno non ha date."""
+    sono quelli del turno, trentuno al massimo, con i tre dopo la sua fine, e
+    i primi da oggi, fino a tre giorni dopo la fine del torneo, che riempiono
+    i posti fino a trentuno. Se il turno i posti li prende quasi tutti, i
+    giorni prima del suo inizio sono lo stesso dieci: quelli del turno non si
+    tolgono mai. Per un turno lontano restano quindi due gruppi, i prossimi
+    giorni e quelli del turno; se fra i due ne mancano cinque o meno, ci sono
+    anche quelli. Il giorno scelto e' il primo del turno, o oggi se il turno
+    e' gia' cominciato. None se il turno non ha date."""
     periodo = next((rd for rd in torneo.get("round_dates", []) if rd.get("round") == turno), None)
     try:
         inizio = datetime.date.fromisoformat(periodo["start_date"])
@@ -107,11 +109,12 @@ def giorni_del_turno_di_un_girone(torneo, turno, oggi):
         return [primo + datetime.timedelta(days=n) for n in range(min((ultimo - primo).days, 30) + 1)]
 
     del_turno = da(max(inizio, oggi), fine) if fine >= oggi else []
-    prima_del_turno = min(max((inizio - oggi).days, 0), 10)
-    del_turno = del_turno[: 31 - prima_del_turno]
+    prima_del_turno = max((inizio - oggi).days, 0)
+    posti = max(31 - len(del_turno), min(prima_del_turno, 10))
+    if 0 < prima_del_turno - posti <= 5:
+        posti = prima_del_turno
     prossimi = [giorno for giorno in da(oggi, max(fine, fine_del_torneo)) if giorno not in del_turno]
-    giorni = sorted(del_turno + prossimi[: 31 - len(del_turno)])
-    return giorni, del_turno[0] if del_turno else oggi
+    return sorted(del_turno + prossimi[:posti]), del_turno[0] if del_turno else oggi
 
 
 class ScheduleDialog(wx.Dialog):

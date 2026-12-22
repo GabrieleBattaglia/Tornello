@@ -1,5 +1,12 @@
 CHANGELOG DI TORNELLO
 
+10.29.2 (2026.12.22)
+	I gironi all'italiana: le correzioni di un controllo della 10.29.1 (issue 92).
+	+ Correzione: In un girone con turni di un mese la finestra che programma una partita propone di nuovo tutti i giorni del turno: nella 10.29.1 i primi giorni da oggi toglievano gli ultimi del turno.
+	+ Correzione: Se fra i primi giorni da oggi e l'inizio del turno ne mancano cinque o meno, la finestra propone anche quelli.
+	+ Correzione: Nella finestra del sorteggio un numero di Tornello confermato senza cambiarlo non conta come scritto a mano.
+	+ Negli svizzeri non cambia niente.
+
 10.29.1 (2026.12.22)
 	I gironi all'italiana: le correzioni di una rilettura delle tappe 2, 3, 6 e 7 (issue 92).
 	+ Correzione: In un girone lo scontro diretto conta anche le partite con un ritirato rimasto in classifica con gli stessi punti, come vuole il regolamento FIDE. Il ritirato resta dopo gli altri con i suoi punti.

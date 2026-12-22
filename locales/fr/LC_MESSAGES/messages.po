@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: gabriele.battaglia@gmail.com\n"
-"POT-Creation-Date: 2026-12-22 19:09+0100\n"
+"POT-Creation-Date: 2026-12-22 19:23+0100\n"
 "PO-Revision-Date: 2026-04-13 22:12+0200\n"
 "Last-Translator: Gabriele Battaglia <gabriele.battaglia@gmail.com>\n"
 "Language-Team: fr <LL@li.org>\n"
@@ -3523,13 +3523,6 @@ msgstr ""
 
 #, python-brace-format
 msgid ""
-"I numeri che hai scritto a mano sono {count}, e si perdono. Vuoi continuare?"
-msgstr ""
-"Les numéros que vous avez saisis à la main sont {count}, et ils seront "
-"perdus. Voulez-vous continuer ?"
-
-#, python-brace-format
-msgid ""
 "I risultati del turno {round} sono soltanto di partite con un giocatore "
 "ritirato, e CANC non li toglie."
 msgstr ""
@@ -6076,6 +6069,12 @@ msgstr "Numéros attribués : {dati} sur {quanti}"
 
 msgid "Numeri scritti a mano"
 msgstr "Numéros saisis à la main"
+
+#, python-brace-format
+msgid "Numeri scritti a mano che si perdono: {count}. Vuoi continuare?"
+msgstr ""
+"Numéros saisis à la main qui seront perdus : {count}. Voulez-vous continuer "
+"?"
 
 #, python-brace-format
 msgid ""

@@ -164,7 +164,7 @@ class SorteggioDialog(wx.Dialog):
         dlg = AccessibleMsgDialog(
             self,
             _("Numeri scritti a mano"),
-            _("I numeri che hai scritto a mano sono {count}, e si perdono. Vuoi continuare?").format(count=len(self.a_mano))
+            _("Numeri scritti a mano che si perdono: {count}. Vuoi continuare?").format(count=len(self.a_mano))
             + "\n\n"
             + _("Il pulsante predefinito è No."),
             style=wx.YES_NO,
@@ -220,7 +220,9 @@ class SorteggioDialog(wx.Dialog):
             self.lista.SetFocus()
             return
         self.numeri[chi] = numero
-        self.a_mano.add(chi)
+        # Confermare il numero che Tornello ha sorteggiato non e' scriverlo.
+        if numero != attuale:
+            self.a_mano.add(chi)
         play_sound("numero_del_sorteggio")
         mancanti = [i for i, altro in enumerate(self.righe) if self.numeri.get(altro) is None]
         self._aggiorna(next((i for i in mancanti if i > indice), mancanti[0]) if mancanti else indice)
