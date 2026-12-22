@@ -1,5 +1,17 @@
 CHANGELOG DI TORNELLO
 
+10.20.4 (2026.12.22)
+	Le traduzioni in inglese, spagnolo, francese e portoghese, rilette tutte (issue 88 e 91).
+	+ Fix: Più di duemila frasi corrette nelle quattro lingue. Venivano quasi tutte da un traduttore automatico, che chiamava Tornello un tornello della metropolitana, il giocatore un lettore di dischi, il BYE un arrivederci, e il mese di maggio, in francese, Può; altre avevano perso gli accenti, gli spazi fra una parola e un numero, o mescolavano il tu e il lei. Il portoghese adesso è tutto brasiliano.
+	+ Fix: Nei menu tradotti ogni lettera sottolineata apre una voce sola. In inglese la P del menu Torneo ne aveva tre, e in francese la A della barra due menu.
+	+ Fix: Dal prompt dei comandi, nelle altre lingue le domande dicono i tasti che il programma accetta davvero, per esempio s = yes. Fino alla 10.20.3 dicevano y, o, yes, oui, borrar o apagar, e chi obbediva annullava l'operazione.
+	+ Fix: Nelle altre lingue l'intestazione della classifica ha le stesse colonne dell'italiano, un valore che manca non sposta quelle alla sua destra, e il ritirato si legge nella lingua scelta.
+	+ Fix: Dal prompt dei comandi, la conferma della Time Machine accetta sì anche con l'accento; il benvenuto dice la versione vera, e non più V9; la domanda se aggiungere un giocatore, in Players_DB.py, dice con (s/N) che INVIO vale no.
+	+ Fix: Corretti alcuni errori nelle frasi italiane, come un po di tasti rapidi, e un patto non giocato nella spiegazione di uno spareggio.
+	+ Modifica: In francese e in portoghese le cartelle dell'archivio di maggio e di marzo prendono il nome giusto, per esempio 05 Mai; i tornei archiviati prima restano dove sono, e Tornello continua a trovarli.
+	+ Modifica: Novanta prove automatiche controllano le traduzioni a ogni modifica: segnaposto, a capo, lettere dei menu, tasti e colonne.
+	+ Modifica: Il manuale racconta anche tre cose della 10.20.3: il messaggio di un torneo che non si apre, la cartella dell'esportazione del calendario, il volume a zero.
+
 10.20.3 (2026.12.22)
 	Osservazioni raccolte a novembre (issue 74).
 	+ Fix: Dal prompt dei comandi, [cancella] su una partita giocata fa le stesse cose di CANC nella finestra: una partita che aveva giorno e ora torna fra le programmate, e la console lo dice, e il suo PGN ha il risultato in sospeso. Fino alla 10.20.2 la raccolta delle partite diceva ancora il risultato cancellato, e la partita finiva fra quelle da programmare.

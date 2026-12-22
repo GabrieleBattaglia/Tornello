@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: gabriele.battaglia@gmail.com\n"
-"POT-Creation-Date: 2026-12-22 09:39+0100\n"
+"POT-Creation-Date: 2026-12-22 10:10+0100\n"
 "PO-Revision-Date: 2025-06-27 22:45+0200\n"
 "Last-Translator: Gabriele Battaglia <gabriele.battaglia@gmail.com>\n"
 "Language-Team: es <LL@li.org>\n"
@@ -41,7 +41,7 @@ msgid ""
 "\tPartite Valutate Totali: {games}, K-Factor Stimato: {k_factor}, Data "
 "Iscrizione DB: {reg_date}\n"
 msgstr ""
-"\tPartidas Evaluadas Totales: {games}, Factor-K Estimado: {k_factor}, Fecha "
+"\tPartidas Evaluadas Totales: {games}, Factor K Estimado: {k_factor}, Fecha "
 "Inscripción BD: {reg_date}\n"
 
 msgid "\tPeriodo del Turno: Date non trovate\n"
@@ -56,23 +56,23 @@ msgid ""
 "\tSesso: {sesso}, Federazione: {federazione}, ID FIDE: {fide_id}, Flag: "
 "{flag}{extra}\n"
 msgstr ""
-"\tGénero:{sesso}, Federación:{federazione}, ID FIDE:{fide_id}, "
-"Bandera:{flag}{extra}\n"
+"\tSexo: {sesso}, Federación: {federazione}, ID FIDE: {fide_id}, Flag: "
+"{flag}{extra}\n"
 
 msgid "\t[SC] il numero della scacchiera;"
-msgstr "\t[TB]  el número del tablero;"
+msgstr "\t[SC] el número del tablero;"
 
 msgid "\t[cancella] per eliminare un risultato inserito;"
-msgstr "\t[borrar]  para eliminar un resultado introducido;"
+msgstr "\t[cancella] para borrar un resultado introducido;"
 
 msgid "\t[nom*|cog*] parte del nome o cognome di uno dei giocatori."
-msgstr "\t[nom*|ape*]  parte del nombre o apellido de uno de los jugadores."
+msgstr "\t[nom*|ape*] parte del nombre o apellido de uno de los jugadores."
 
 msgid "\t[r] per ritirare un giocatore dal torneo;"
-msgstr "\t[r]  para retirar a un jugador del torneo;"
+msgstr "\t[r] para retirar a un jugador del torneo;"
 
 msgid "\t[t] Time Machine, per tornare all'inizio di un turno;"
-msgstr "\t[t]  Máquina del Tiempo, para volver al inicio de una ronda;"
+msgstr "\t[t] Time Machine, para volver al inicio de una ronda;"
 
 msgid ""
 "\n"
@@ -92,6 +92,15 @@ msgstr ""
 "\n"
 "\n"
 "Motivo: {reason}"
+
+msgid ""
+"\n"
+"\n"
+"Nel turno corrente, con Canc su una partita la si riporta fra quelle da giocare."
+msgstr ""
+"\n"
+"\n"
+"En la ronda actual, con SUPR sobre una partida se la devuelve a las partidas por jugar."
 
 #, python-brace-format
 msgid ""
@@ -134,7 +143,7 @@ msgid ""
 "  Ancora non pianificate:"
 msgstr ""
 "\n"
-"  Aún no planeado:"
+"  Aún no programadas:"
 
 #, python-brace-format
 msgid ""
@@ -142,14 +151,14 @@ msgid ""
 "  Partite già giocate o con risultato convalidato ({count}):\n"
 msgstr ""
 "\n"
-"  Partidos ya jugados o con resultado validado ({count}):\n"
+"  Partidas ya jugadas o con resultado validado ({count}):\n"
 
 msgid ""
 "\n"
 "  Partite già pianificate, da giocare:"
 msgstr ""
 "\n"
-"  Partidos ya programados, por disputar:"
+"  Partidas ya programadas, por jugar:"
 
 #, python-brace-format
 msgid ""
@@ -157,7 +166,7 @@ msgid ""
 "-> Nuova ricerca nel DB FIDE per '{term}'..."
 msgstr ""
 "\n"
-"-> Nueva búsqueda en la base de datos de la FIDE para '{term}'..."
+"-> Nueva búsqueda en la base de datos FIDE para '{term}'..."
 
 msgid ""
 "\n"
@@ -201,21 +210,22 @@ msgid ""
 "Azione: (M)odifica, (C)ancella, (S)eleziona altro/Fine"
 msgstr ""
 "\n"
-"Acción: (Modificar), (C)eliminar, (S)elegir más/Finalizar"
+"Acción: (M)odificar, (C) eliminar, (S)eleccionar otro/Fin"
 
+#, python-brace-format
 msgid ""
 "\n"
-"BENVENUTI! Sono Tornello V9"
+"BENVENUTI! Sono Tornello {versione}"
 msgstr ""
 "\n"
-"¡BIENVENIDO! Soy Tornello v9"
+"¡BIENVENIDOS! Soy Tornello {versione}"
 
 msgid ""
 "\n"
 "Cosa vuoi fare? (T)orna indietro con la Time Machine per correggere, (U)sci dal programma: "
 msgstr ""
 "\n"
-"¿Qué es lo que quieres hacer? (V)vuelva con Time Machine para corregir, (U)salga del programa: "
+"¿Qué quieres hacer? (T) volver atrás con la Time Machine para corregir, (U) salir del programa: "
 
 msgid ""
 "\n"
@@ -252,7 +262,7 @@ msgid ""
 "Gestione completata."
 msgstr ""
 "\n"
-"Gestión finalizada."
+"Gestión completada."
 
 #, python-brace-format
 msgid ""
@@ -283,7 +293,7 @@ msgid ""
 "Il torneo '{name}' si è concluso."
 msgstr ""
 "\n"
-"El torneo '{name}' ha finalizado."
+"El torneo '{name}' ha concluido."
 
 msgid ""
 "\n"
@@ -310,7 +320,7 @@ msgid ""
 "Info: I dati (Elo/Titoli) di {count} giocatore/i sono stati automaticamente allineati all'ultimo aggiornamento del Database."
 msgstr ""
 "\n"
-"Información: Los datos (Elo/Títulos) de los jugadores {count} se han alineado automáticamente con la última actualización de la base de datos."
+"Info: Los datos (Elo/Títulos) de {count} jugador(es) se han alineado automáticamente con la última actualización de la base de datos."
 
 msgid ""
 "\n"
@@ -325,7 +335,7 @@ msgid ""
 "Nessuna partita da registrare per il turno {round_num} (ma potresti voler cancellare un risultato)."
 msgstr ""
 "\n"
-"Ninguna partida por registrar para la ronda {round_num} (pero podrías querer cancelar un resultado)."
+"Ninguna partida por registrar para la ronda {round_num} (pero quizá quieras borrar un resultado)."
 
 msgid ""
 "\n"
@@ -378,21 +388,21 @@ msgid ""
 "Pianificata per: {date} alle {time}"
 msgstr ""
 "\n"
-"Programado para:{date}a{time}"
+"Programada para: {date} a las {time}"
 
 msgid ""
 "\n"
 "Premi Invio per uscire..."
 msgstr ""
 "\n"
-"Presione Entrar para salir..."
+"Pulsa Enter para salir..."
 
 msgid ""
 "\n"
 "Reindirizzamento all'inserimento giocatori..."
 msgstr ""
 "\n"
-"Redirigir a inserción de reproductor..."
+"Redirigiendo a la introducción de jugadores..."
 
 msgid ""
 "\n"
@@ -407,14 +417,14 @@ msgid ""
 "Ripresa inserimento giocatori per '{name}'..."
 msgstr ""
 "\n"
-"Reanudando la inserción del jugador para '{name}'..."
+"Reanudando la introducción de jugadores para '{name}'..."
 
 msgid ""
 "\n"
 "Risultato registrato con successo."
 msgstr ""
 "\n"
-"Resultado registrado exitosamente."
+"Resultado registrado con éxito."
 
 #, python-brace-format
 msgid ""
@@ -436,7 +446,7 @@ msgid ""
 "Sessione di inserimento/modifica risultati terminata."
 msgstr ""
 "\n"
-"Finalizó la sesión de ingreso/modificación de resultados."
+"Sesión de introducción/modificación de resultados terminada."
 
 msgid ""
 "\n"
@@ -450,14 +460,14 @@ msgid ""
 "Sospensione inserimento. Salvataggio stato del torneo..."
 msgstr ""
 "\n"
-"Suspensión de armado. Guardando el estado del torneo..."
+"Suspendiendo la introducción. Guardando el estado del torneo..."
 
 msgid ""
 "\n"
 "Storico Tornei Attuale:"
 msgstr ""
 "\n"
-"Historial actual del torneo:"
+"Historial de torneos actual:"
 
 #, python-brace-format
 msgid ""
@@ -473,7 +483,7 @@ msgid ""
 "Trovate {num} corrispondenze. Specifica meglio:"
 msgstr ""
 "\n"
-"Encuentra coincidencias {num}. Especifica mejor:"
+"Se encontraron {num} coincidencias. Especifica mejor:"
 
 msgid ""
 "\n"
@@ -488,7 +498,7 @@ msgid ""
 "Trovati {count} giocatori nel tuo DB personale corrispondenti a '{term}':"
 msgstr ""
 "\n"
-"Encontraste{count}jugadores en tu base de datos personal que coinciden con '{term}':"
+"Se encontraron {count} jugadores en tu BD personal que coinciden con '{term}':"
 
 #, python-brace-format
 msgid ""
@@ -534,7 +544,7 @@ msgid ""
 "Vuoi procedere e generare gli abbinamenti per il Turno {round_num}?"
 msgstr ""
 "\n"
-"¿Quieres continuar y generar los emparejamientos para la ronda{round_num}?"
+"¿Quieres continuar y generar los emparejamientos para la Ronda {round_num}?"
 
 msgid ""
 "\n"
@@ -552,14 +562,14 @@ msgstr ""
 
 #, python-brace-format
 msgid "      Pianificata per: {date} alle {time}"
-msgstr "      Programado para: {date} a {time}"
+msgstr "      Programada para: {date} a las {time}"
 
 #, python-brace-format
 msgid ""
 "    Sc. {board:<2} (IDG:{match_id}) - {white:<20} [{w_elo:>4}] vs "
 "{black:<20} [{b_elo:>4}]"
 msgstr ""
-"    Tab. {board:<2} (IDG:{match_id}) - {white:<20} [{w_elo:>4}] frente a "
+"    Tab. {board:<2} (IDG:{match_id}) - {white:<20} [{w_elo:>4}] vs "
 "{black:<20} [{b_elo:>4}]"
 
 #, python-brace-format
@@ -588,7 +598,7 @@ msgid "   Non pianificate (con ritirati):\n"
 msgstr "   No programadas (con retirados):\n"
 
 msgid "   Saltato."
-msgstr "   Saltado."
+msgstr "   Omitido."
 
 #, python-brace-format
 msgid "   Scelta (0-{}): "
@@ -603,16 +613,16 @@ msgstr ""
 "{arbiter}\n"
 
 msgid "   È questo il giocatore corretto? (INVIO|ESCAPE)"
-msgstr "   ¿Es este el jugador correcto? (ENTRAR | ESCAPAR)"
+msgstr "   ¿Es este el jugador correcto? (ENTER|ESCAPE)"
 
 msgid "  (A)ggiungi, (C)ancella, (F)ine gestione storico: "
-msgstr "  (A)agregar, (C)eliminar, (F)finalizar la gestión del historial: "
+msgstr "  (A)ñadir, (C) eliminar, (F)in de la gestión del historial: "
 
 msgid "  -- Partite giocate con giocatori ritirati --\n"
 msgstr "  -- Partidas jugadas con jugadores retirados --\n"
 
 msgid "  0. Nessuno di questi, cerca nel DB FIDE"
-msgstr "  0. Ninguno de estos, busque en la base de datos FIDE"
+msgstr "  0. Ninguno de estos, buscar en la base de datos FIDE"
 
 msgid "  Ancora nessun risultato assegnato\n"
 msgstr "  Aún no se ha asignado ningún resultado\n"
@@ -632,7 +642,7 @@ msgid "  Elo (default {elo}): "
 msgstr "  Elo (predeterminado {elo}): "
 
 msgid "  Errore cancellazione."
-msgstr "  Error de eliminación."
+msgstr "  Error al eliminar."
 
 msgid "  Federazione (3 lettere, es. ITA)"
 msgstr "  Federación (3 letras, ej. ESP)"
@@ -647,7 +657,7 @@ msgid "  ID Torneo (default: generato in automatico): "
 msgstr "  ID del torneo (predeterminado: generado automáticamente): "
 
 msgid "  Nessun torneo registrato nello storico."
-msgstr "  No hay torneos registrados en la historia."
+msgstr "  No hay torneos registrados en el historial."
 
 msgid "  Nome del nuovo giocatore"
 msgstr "  Nombre del nuevo jugador"
@@ -656,21 +666,21 @@ msgid "  Nome torneo: "
 msgstr "  Nombre del torneo: "
 
 msgid "  Numero torneo da cancellare: "
-msgstr "  Número de torneo a cancelar: "
+msgstr "  Número del torneo que quieres borrar: "
 
 msgid "  Numero totale partecipanti: "
 msgstr "  Número total de participantes: "
 
 msgid "  Posizione (es. 1, 2, o RIT): "
-msgstr "  Posición (por ejemplo, 1, 2 o RIT): "
+msgstr "  Posición (ej. 1, 2 o RIT): "
 
 #, python-brace-format
 msgid ""
 "  Sc. {board:<2} (IDG:{match_id}) - {white:<20} [{w_elo:>4}] vs {black:<20} "
 "[{b_elo:>4}]"
 msgstr ""
-"  Tab. {board:<2} (IDG:{match_id}) - {white:<20} [{w_elo:>4}] frente a "
-"{black:<20} [{b_elo:>4}]"
+"  Tab. {board:<2} (IDG:{match_id}) - {white:<20} [{w_elo:>4}] vs {black:<20}"
+" [{b_elo:>4}]"
 
 #, python-brace-format
 msgid ""
@@ -680,13 +690,13 @@ msgstr ""
 "{result}"
 
 msgid "  Sesso (m/w)"
-msgstr "  Sexo (m/w)"
+msgstr "  Sexo (m/w, m = hombre, w = mujer)"
 
 msgid "  Titolo FIDE (es. FM, o vuoto)"
 msgstr "  Título FIDE (ej. FM, o vacío)"
 
 msgid "  Torneo aggiunto allo storico."
-msgstr "  Torneo agregado a la historia."
+msgstr "  Torneo añadido al historial."
 
 msgid "  Torneo rimosso."
 msgstr "  Torneo eliminado."
@@ -740,7 +750,7 @@ msgstr "  {name} - BYE de {punti}\n"
 
 #, python-brace-format
 msgid "  {white} vs {black}{result}\n"
-msgstr "  {white} frente a {black}{result}\n"
+msgstr "  {white} vs {black}{result}\n"
 
 msgid " (ESCAPE per No | INVIO per Sì): "
 msgstr " (ESCAPE para No | ENTER para Sí): "
@@ -749,18 +759,18 @@ msgid " (GIÀ NEL TORNEO)"
 msgstr " (YA EN EL TORNEO)"
 
 msgid " (INVIO per Sì | ESCAPE per No): "
-msgstr " (ENTRAR para Sí | ESCAPAR para No): "
+msgstr " (ENTER para Sí | ESCAPE para No): "
 
 msgid " (Nessuna partita ancora definita o caricata per questo turno)\n"
 msgstr " (Ninguna partida definida o cargada para esta ronda todavía)\n"
 
 #, python-brace-format
 msgid " - '{name}' (File: {filename})"
-msgstr " - '{name}' (Archivo:{filename})"
+msgstr " - '{name}' (Archivo: {filename})"
 
 #, python-brace-format
 msgid " - Associazione ID FIDE: {id_val}"
-msgstr " - Asociación FIDE ID:{id_val}"
+msgstr " - Asociación ID FIDE: {id_val}"
 
 msgid ""
 " - Canc: nell'albero, elimina o annulla la voce scelta (torneo, giocatore, "
@@ -771,25 +781,25 @@ msgstr ""
 
 #, python-brace-format
 msgid " - {num} aggiornamenti Elo"
-msgstr " - Actualizaciones {num} Elo"
+msgstr " - {num} actualizaciones de Elo"
 
 #, python-brace-format
 msgid " - {num} aggiornamenti K-Factor"
-msgstr " - Actualizaciones del factor K {num}"
+msgstr " - {num} actualizaciones del factor K"
 
 #, python-brace-format
 msgid " - {num} aggiornamenti anno di nascita"
-msgstr " - Actualizaciones del año de nacimiento {num}"
+msgstr " - {num} actualizaciones del año de nacimiento"
 
 #, python-brace-format
 msgid " - {num} aggiornamenti titoli FIDE"
-msgstr " - {num} actualiza los títulos FIDE"
+msgstr " - {num} actualizaciones de títulos FIDE"
 
 #, python-brace-format
 msgid ""
 " - {num} giocatori con omonimi multipli (richiedono risoluzione manuale)"
 msgstr ""
-" - Reproductores {num} con múltiples homónimos (requiere resolución manual)"
+" - {num} jugadores con homónimos múltiples (requieren resolución manual)"
 
 #, python-brace-format
 msgid " - {num} nuovi ID FIDE da associare"
@@ -809,7 +819,7 @@ msgstr " -> Días restantes para la ronda: {days}"
 
 #, python-brace-format
 msgid " -> Termine turno superato da {days} giorni."
-msgstr " -> Fin de la ronda superado por {days} días."
+msgstr " -> Plazo de la ronda vencido hace {days} días."
 
 msgid " -> Ultimo giorno per completare il turno."
 msgstr " -> Último día para completar la ronda."
@@ -835,24 +845,25 @@ msgid ""
 msgstr " Error al leer los metadatos de {filename}: {error} (archivo omitido)"
 
 msgid " Esperienza pregressa significativa? (INVIO|ESCAPE)"
-msgstr " ¿Experiencia previa significativa? (ENTRAR | ESCAPAR)"
+msgstr " ¿Experiencia previa significativa? (ENTER|ESCAPE)"
 
 #, python-brace-format
 msgid ""
 " IDG:{match_id} {white_player} - {black_player} (Pianificazione Errata)"
 msgstr ""
-" IDG:{match_id} {white_player} - {black_player} (Planificación Errónea)"
+" IDG:{match_id} {white_player} - {black_player} (Programación Errónea)"
 
 #, python-brace-format
 msgid ""
 " Mancano {days} giorni e {hours} ore al termine del periodo utile per questo"
 " turno."
 msgstr ""
-" Faltan {days} días y {hours} horas para el final del período de esta ronda."
+" Faltan {days} días y {hours} horas para el final del periodo útil de esta "
+"ronda."
 
 #, python-brace-format
 msgid " Partite già pianificate, da giocare ({count}):\n"
-msgstr " Partidos ya programados, por jugar ({count}):\n"
+msgstr " Partidas ya programadas, por jugar ({count}):\n"
 
 #, python-brace-format
 msgid " Periodo Turno: {start} - {end}\n"
@@ -860,7 +871,7 @@ msgstr " Periodo de la Ronda: {start} - {end}\n"
 
 #, python-brace-format
 msgid " Periodo Turno: {} - {}\n"
-msgstr " Período de ronda: {} - {}\n"
+msgstr " Periodo de la Ronda: {} - {}\n"
 
 #, python-brace-format
 msgid ""
@@ -868,15 +879,15 @@ msgid ""
 " per l'archiviazione."
 msgstr ""
 " Advertencia: No se encontró el archivo JSON principal del torneo "
-"('{current_filename}') para archivar."
+"('{current_filename}') para archivarlo."
 
 #, python-brace-format
 msgid ""
 " Warning: Formato data di fine ('{date_str}') non valido. Uso data corrente "
 "per la cartella archivio."
 msgstr ""
-" Aviso: formato de fecha de fin ('{date_str}') no valido. Uso la fecha "
-"actual para la carpeta de archivo."
+" Advertencia: Formato de la fecha de finalización ('{date_str}') no válido. "
+"Uso la fecha actual para la carpeta de archivo."
 
 #, python-brace-format
 msgid " [Attuale: {current}]"
@@ -884,7 +895,7 @@ msgstr " [Actual: {current}]"
 
 #, python-brace-format
 msgid " {first_name} {last_name} ({elo}) ha il BYE"
-msgstr " {first_name}{last_name}({elo}) tiene BYE"
+msgstr " {first_name} {last_name} ({elo}) tiene el BYE"
 
 #, python-brace-format
 msgid " {num}. {name} (dal {start_date} al {end_date}) - File: {filename}"
@@ -892,7 +903,7 @@ msgstr " {num}. {name} (del {start_date} al {end_date}) - Archivo: {filename}"
 
 #, python-brace-format
 msgid " {rank:>2}. {name:<30} Punti: {pts:.1f}\n"
-msgstr " {rank:>2}. Puntos {name:<30}: {pts:.1f}\n"
+msgstr " {rank:>2}. {name:<30} Puntos: {pts:.1f}\n"
 
 #, python-brace-format
 msgid " {}. FIDE ID: {}, FED: {}, Elo: {}, Anno Nascita: {}"
@@ -913,7 +924,7 @@ msgid "&Aggiungi coppia"
 msgstr "&Añadir pareja"
 
 msgid "&Aiuto"
-msgstr "&Ayuda"
+msgstr "Ay&uda"
 
 msgid "&Annulla"
 msgstr "&Cancelar"
@@ -928,7 +939,7 @@ msgid "&Apri nel programma di posta"
 msgstr "&Abrir en el programa de correo"
 
 msgid "&Area Centrale\tF5"
-msgstr "&Área central\tF5"
+msgstr "Área &central\tF5"
 
 msgid "&Bianco a:"
 msgstr "&Blancas para:"
@@ -982,7 +993,7 @@ msgid "&Guida Accessibile\tF1"
 msgstr "&Guía accesible\tF1"
 
 msgid "&Impostazioni (Audio/Video/Lingua)...\tCtrl+P"
-msgstr "&Configuración (Audio/Video/Idioma)...\tCtrl+P"
+msgstr "C&onfiguración (Audio/Video/Idioma)...\tCtrl+P"
 
 msgid "&Inverti colori"
 msgstr "&Invertir colores"
@@ -1015,7 +1026,7 @@ msgid "&Ripristina"
 msgstr "&Restaurar"
 
 msgid "&Sincronizza DB Locale con FIDE\tCtrl+Y"
-msgstr "&Sincronizar DB local con FIDE\tCtrl+Y"
+msgstr "&Sincronizar BD local con FIDE\tCtrl+Y"
 
 msgid "&Situazione:"
 msgstr "&Situación:"
@@ -1024,7 +1035,7 @@ msgid "&Strumenti"
 msgstr "&Herramientas"
 
 msgid "&Time Machine (Annulla Turno)\tCtrl+Z"
-msgstr "&Máquina del tiempo (Cancelar ronda)\tCtrl+Z"
+msgstr "&Time Machine (Anular ronda)\tCtrl+Z"
 
 msgid "&Togli coppia"
 msgstr "&Quitar pareja"
@@ -1069,7 +1080,7 @@ msgid ""
 "-> Giocatore '{first_name} {last_name}' (ID: {player_id}) iscritto al "
 "torneo."
 msgstr ""
-"-> Jugador '{first_name}{last_name}' (ID:{player_id}) registrado en el "
+"-> Jugador '{first_name} {last_name}' (ID: {player_id}) inscrito en el "
 "torneo."
 
 #, python-brace-format
@@ -1077,11 +1088,11 @@ msgid ""
 "-> Nuovo giocatore '{first_name} {last_name}' (ID: {player_id}) salvato nel "
 "DB e iscritto al torneo."
 msgstr ""
-"-> Nuevo jugador '{first_name}{last_name}' (ID:{player_id}) guardado en la "
-"BD y registrado para el torneo."
+"-> Nuevo jugador '{first_name} {last_name}' (ID: {player_id}) guardado en la"
+" BD e inscrito en el torneo."
 
 msgid "0 - 0F (non si è presentato nessuno dei due)"
-msgstr "0 - 0F (no se presento ninguno de los dos)"
+msgstr "0 - 0F (no se presentó ninguno de los dos)"
 
 #, python-brace-format
 msgid "0 - 1 (Vince {})"
@@ -1093,7 +1104,7 @@ msgstr "1 - 0 (Gana {})"
 
 #, python-brace-format
 msgid "1 - F (vince {} a tavolino, non si è presentato {})"
-msgstr "1 - F (gana {} por incomparecencia, {} no se presento)"
+msgstr "1 - F (gana {} por incomparecencia, {} no se presentó)"
 
 msgid "1 giocatore"
 msgstr "1 jugador"
@@ -1130,18 +1141,18 @@ msgid ""
 "ATTENZIONE: Fallita la creazione di uno o più file di backup. Procedo "
 "ugualmente..."
 msgstr ""
-"ADVERTENCIA: Error al crear uno o más archivos de respaldo. Procedo de todos"
-" modos..."
+"ATENCIÓN: Ha fallado la creación de una o más copias de seguridad. Continúo "
+"de todos modos..."
 
 msgid ""
 "ATTENZIONE: Impossibile creare il backup di sicurezza. Procedo ugualmente..."
 msgstr ""
-"ADVERTENCIA: No se puede crear una copia de seguridad de seguridad. Procedo "
-"de todos modos..."
+"ATENCIÓN: No se puede crear la copia de seguridad. Continúo de todos "
+"modos..."
 
 #, python-brace-format
 msgid "ATTENZIONE: Impossibile creare la sottocartella '{}': {}"
-msgstr "ADVERTENCIA: No se puede crear la subcarpeta '{}': {}"
+msgstr "ATENCIÓN: No se puede crear la subcarpeta '{}': {}"
 
 msgid "ATTENZIONE: bbpPairings non ha trovato abbinamenti validi."
 msgstr "ATENCIÓN: bbpPairings no encontró emparejamientos válidos."
@@ -1159,11 +1170,11 @@ msgstr ""
 
 #, python-brace-format
 msgid "Abbinamenti Turno {} generati."
-msgstr "Emparejamientos Ronda {} generados."
+msgstr "Emparejamientos de la Ronda {} generados."
 
 #, python-brace-format
 msgid "Abbinamenti Turno {}:\n"
-msgstr "Emparejamientos Ronda {}:\n"
+msgstr "Emparejamientos de la Ronda {}:\n"
 
 msgid "Abbinamenti composti a mano dall'arbitro.\n"
 msgstr "Emparejamientos compuestos a mano por el árbitro.\n"
@@ -1172,11 +1183,11 @@ msgid "Abbinamenti non generati"
 msgstr "Emparejamientos no generados"
 
 msgid "Accesso al DB e calcolo K-Factor e partite giocate..."
-msgstr "Accediendo a la BD y calculando Factor-K y partidas jugadas..."
+msgstr "Accediendo a la BD y calculando factor K y partidas jugadas..."
 
 #, python-brace-format
 msgid "Accetti il valore suggerito? (No = usa {alt_val})"
-msgstr "¿Aceptas el valor sugerido? (No = usar{alt_val})"
+msgstr "¿Aceptas el valor sugerido? (No = usar {alt_val})"
 
 msgid "Aggiorna Tutto (In Massa)"
 msgstr "Actualizar todo (en masa)"
@@ -1185,7 +1196,7 @@ msgid "Aggiorna adesso"
 msgstr "Actualizar ahora"
 
 msgid "Aggiornamento Database FIDE"
-msgstr "Actualización de la base de datos de la FIDE"
+msgstr "Actualización de la base de datos FIDE"
 
 msgid "Aggiornamento Database Giocatori (Elo, partite, storico tornei)..."
 msgstr ""
@@ -1203,20 +1214,20 @@ msgid ""
 "\n"
 "Il database che avevi prima è rimasto intatto e resta utilizzabile."
 msgstr ""
-"La actualizacion de la base de datos FIDE ha fallado.\n"
+"La actualización de la base de datos FIDE ha fallado.\n"
 "\n"
 "Motivo: {reason}\n"
 "\n"
-"La base de datos que tenias antes sigue intacta y utilizable."
+"La base de datos que tenías antes sigue intacta y utilizable."
 
 msgid ""
 "Aggiornamento del Database FIDE non riuscito. Controlla la connessione ad internet.\n"
 "\n"
 "Il database che avevi prima è rimasto intatto e resta utilizzabile."
 msgstr ""
-"La actualizacion de la base de datos FIDE ha fallado. Comprueba la conexion a internet.\n"
+"La actualización de la base de datos FIDE ha fallado. Comprueba la conexión a internet.\n"
 "\n"
-"La base de datos que tenias antes sigue intacta y utilizable."
+"La base de datos que tenías antes sigue intacta y utilizable."
 
 msgid "Aggiornamento di Tornello"
 msgstr "Actualización de Tornello"
@@ -1235,14 +1246,14 @@ msgstr "Actualización aplazada."
 
 #, python-brace-format
 msgid "Aggiornamento {name}..."
-msgstr "Actualización{name}..."
+msgstr "Actualizando {name}..."
 
 #, python-brace-format
 msgid ""
 "Aggiornati {num} giocatori. Ci sono {amb} omonimi con ID ambiguo da "
 "risolvere."
 msgstr ""
-"Reproductores {num} actualizados. Hay homónimos {amb} con ID ambiguo que "
+"{num} jugadores actualizados. Hay {amb} homónimos con ID ambiguo por "
 "resolver."
 
 msgid ""
@@ -1252,22 +1263,22 @@ msgid ""
 msgstr ""
 "Añadir Jugador\n"
 "\n"
-"Haga doble clic o presione Enter en este elemento para abrir la ventana de registro e inserción de nuevos jugadores al torneo."
+"Haz doble clic o pulsa Enter sobre este elemento para abrir la ventana de inscripción e introducción de nuevos jugadores en el torneo."
 
 msgid "Aggiungi Nuovo Giocatore"
-msgstr "Agregar nuevo jugador"
+msgstr "Añadir nuevo jugador"
 
 msgid "Aggiungi regola selezionata"
-msgstr "Agregar regla seleccionada"
+msgstr "Añadir regla seleccionada"
 
 msgid "Aggiunta Nuovo Giocatore"
-msgstr "Nuevo jugador agregado"
+msgstr "Añadir nuevo jugador"
 
 msgid "Aggiunta nuovo torneo allo storico"
-msgstr "Se agregó un nuevo torneo a la historia"
+msgstr "Añadir nuevo torneo al historial"
 
 msgid "Agosto"
-msgstr "agosto"
+msgstr "Agosto"
 
 msgid "Al&bero di Destra\tF6"
 msgstr "Ár&bol derecho\tF6"
@@ -1287,14 +1298,14 @@ msgid "Analisi dei giocatori nel tuo database personale..."
 msgstr "Analizando jugadores en tu base de datos personal..."
 
 msgid "Analisi del DB FIDE e creazione DB SQLite..."
-msgstr "Análisis del DB FIDE y creación del DB SQLite..."
+msgstr "Análisis de la BD FIDE y creación de la BD SQLite..."
 
 msgid ""
 "Analizza il livello degli avversari basandosi sulla media dei loro valori di"
 " Performance Perfetta del Torneo (PTP)."
 msgstr ""
-"Analiza el nivel de tus oponentes basándose en el promedio de sus valores de"
-" Perfect Tournament Performance (PTP)."
+"Analiza el nivel de los oponentes basándose en el promedio de sus valores de"
+" rendimiento perfecto en el torneo (PTP)."
 
 #, python-brace-format
 msgid ""
@@ -1314,7 +1325,7 @@ msgid "Andrebbero nel cestino {numero} copie:"
 msgstr "Irían a la papelera {numero} copias:"
 
 msgid "Anno Nascita"
-msgstr "año de nacimiento"
+msgstr "Año de nacimiento"
 
 #, python-brace-format
 msgid "Anno Nascita: {}"
@@ -1322,13 +1333,13 @@ msgstr "Año de nacimiento: {}"
 
 #, python-brace-format
 msgid "Anno di nascita: {year}"
-msgstr "Año de nacimiento:{year}"
+msgstr "Año de nacimiento: {year}"
 
 msgid "Annulla"
 msgstr "Cancelar"
 
 msgid "Annulla Turno"
-msgstr "Cancelar ronda"
+msgstr "Anular ronda"
 
 msgid "Anteprima Visuale"
 msgstr "Vista previa visual"
@@ -1337,13 +1348,13 @@ msgid "Apertura non riuscita"
 msgstr "Apertura fallida"
 
 msgid "Applicare queste modifiche? (INVIO per Sì | ESCAPE per No): "
-msgstr "¿Aplicar estos cambios? (ENTRAR para Sí | ESCAPAR para No): "
+msgstr "¿Aplicar estos cambios? (ENTER para Sí | ESCAPE para No): "
 
 msgid "Apri Torneo"
-msgstr "Torneo abierto"
+msgstr "Abrir torneo"
 
 msgid "Aprile"
-msgstr "abril"
+msgstr "Abril"
 
 msgid "Arbitro"
 msgstr "Árbitro"
@@ -1358,14 +1369,14 @@ msgid ""
 msgstr ""
 "Árbitro Principal\n"
 "\n"
-"Seleccione este elemento para indicar el nombre del Árbitro Principal."
+"Selecciona este elemento para indicar el nombre del Árbitro Principal."
 
 msgid "Arbitro Capo [Default: N/D]"
-msgstr "Juez principal [Predeterminado: N/A]"
+msgstr "Árbitro principal [Predeterminado: N/D]"
 
 #, python-brace-format
 msgid "Arbitro Capo: {arbiter}"
-msgstr "Árbitro principal:{arbiter}"
+msgstr "Árbitro principal: {arbiter}"
 
 #, python-brace-format
 msgid "Arbitro Capo: {arbiter}\n"
@@ -1508,36 +1519,36 @@ msgid "BYE"
 msgstr "BYE"
 
 msgid "Backup di sicurezza creati con successo."
-msgstr "Copias de seguridad de seguridad creadas exitosamente."
+msgstr "Copias de seguridad creadas con éxito."
 
 #, python-brace-format
 msgid "Backup di sicurezza creato: {filename}"
-msgstr "Copia de seguridad de seguridad creada: {filename}"
+msgstr "Copia de seguridad creada: {filename}"
 
 msgid "Barra di &Stato\tF7"
 msgstr "Barra de &estado\tF7"
 
 msgid "Barra di stato"
-msgstr "barra de estado"
+msgstr "Barra de estado"
 
 msgid "Bianco"
-msgstr "Blanco"
+msgstr "Blancas"
 
 #, python-brace-format
 msgid "Bianco (White): {name} (Elo: {elo}, Naz: {fed})"
-msgstr "Blanco: {name} (Elo: {elo}, Fed: {fed})"
+msgstr "Blancas: {name} (Elo: {elo}, Fed: {fed})"
 
 msgid "Bianco (scelto dall'arbitro)"
-msgstr "Blanco (elegido por el árbitro)"
+msgstr "Blancas (elección del árbitro)"
 
 msgid "Bianco alla prima scacchiera del Turno 1?"
-msgstr "¿Blanco en el primer tablero de la curva 1?"
+msgstr "¿Blancas en el primer tablero de la Ronda 1?"
 
 msgid "Bianco?"
 msgstr "¿Blancas?"
 
 msgid "Blitz"
-msgstr "Bombardeo aéreo"
+msgstr "Blitz"
 
 msgid "Blu (%):"
 msgstr "Azul (%):"
@@ -1550,19 +1561,19 @@ msgid "Bronzi (Bronzo): {}"
 msgstr "Bronce: {}"
 
 msgid "Bucch"
-msgstr "buche"
+msgstr "Buchh"
 
 msgid "Bucch-1"
-msgstr "libro-1"
+msgstr "Buchh-1"
 
 msgid "Buchholz"
 msgstr "Buchholz"
 
 msgid "Buchholz Cut-1"
-msgstr "Corte Buchholz-1"
+msgstr "Buchholz Cut-1"
 
 msgid "Buchholz Totale"
-msgstr "Total"
+msgstr "Buchholz total"
 
 msgid "Build di Windows"
 msgstr "Compilación de Windows"
@@ -1571,7 +1582,7 @@ msgid "C&onferma turno"
 msgstr "&Confirmar ronda"
 
 msgid "C&rediti\tF3"
-msgstr "C&réditos\tF3"
+msgstr "&Créditos\tF3"
 
 msgid ""
 "CANC lavora sulle voci di tornei, giocatori, turni, partite giocate e "
@@ -1589,12 +1600,12 @@ msgid ""
 "\n"
 "Tornello è sviluppato da {}."
 msgstr ""
-"CRÉDITOS DE TORNIQUETE\n"
+"CRÉDITOS DE TORNELLO\n"
 "\n"
-"Tornello es desarrollado por {}."
+"Tornello está desarrollado por {}."
 
 msgid "Calcolo Valore del BYE secondo la regola FIDE"
-msgstr "Cálculo del valor BYE según la regla FIDE"
+msgstr "Cálculo del valor del BYE según la regla FIDE"
 
 #, python-brace-format
 msgid "Calendario esportato con successo in '{path}'."
@@ -1620,7 +1631,7 @@ msgid "Canale/Link partita"
 msgstr "Canal/Enlace de la partida"
 
 msgid "Cancellazione annullata."
-msgstr "Cancelación cancelada."
+msgstr "Borrado cancelado."
 
 msgid "Cancellazione del risultato"
 msgstr "Borrado del resultado"
@@ -1645,7 +1656,7 @@ msgid ""
 msgstr ""
 "Carpeta de guardado\n"
 "\n"
-"Seleccione este elemento para cambiar el directorio donde se guardará el archivo del torneo."
+"Selecciona este elemento para cambiar la carpeta en la que se guardará el archivo del torneo."
 
 #, python-brace-format
 msgid "Cartella di salvataggio: {}"
@@ -1660,7 +1671,7 @@ msgstr "Aleatorio (elegido por {app})"
 
 #, python-brace-format
 msgid "Categoria Elo Torneo: {cat}"
-msgstr "Torneo Elo Categoría:{cat}"
+msgstr "Categoría Elo del torneo: {cat}"
 
 msgid "Causa: bbpPairings.exe non è riuscito a generare gli abbinamenti."
 msgstr "Causa: bbpPairings.exe no pudo generar los emparejamientos."
@@ -1675,18 +1686,18 @@ msgstr ""
 "repetiría un encuentro ya jugado."
 
 msgid "Centro comandi"
-msgstr "Centro de comando"
+msgstr "Centro de mando"
 
 #, python-brace-format
 msgid "Cerca (ID prec: {id}), (L)ista, (A)ggiungi, (S)alva e esci: "
-msgstr "Buscar (ID anterior: {id}), (L)ist, (A)dd, (S)ave y salir: "
+msgstr "Buscar (ID anterior: {id}), (L)ista, (A)ñadir, (S) guardar y salir: "
 
 msgid ""
 "Cerca giocatore (ID, nome/cognome), (L)ista tutti, (A)ggiungi nuovo, (S)alva"
 " e esci: "
 msgstr ""
-"Buscar jugador (ID, nombre/apellido), (L)ist todos, (A)dd new, (S)guard y "
-"salir: "
+"Buscar jugador (ID, nombre/apellido), (L)ista de todos, (A)ñadir nuevo, (S) "
+"guardar y salir: "
 
 msgid "Cerca per Cognome/Nome o ID FIDE:"
 msgstr "Buscar por Apellido/Nombre o ID FIDE:"
@@ -1722,7 +1733,7 @@ msgstr "Cerrar"
 msgid ""
 "Ci sono più tornei in stato sospeso. Selezionali dal menu per riprenderli."
 msgstr ""
-"Hay más torneos en estado suspendido. Selecciónelos del menú para "
+"Hay varios torneos en estado suspendido. Selecciónalos en el menú para "
 "reanudarlos."
 
 msgid "Ci va il file del torneo, e dal cestino si può recuperare:"
@@ -1748,7 +1759,7 @@ msgid ""
 "Premi tab, shift+tab o f5, f6 e f7 per esplorare le mie 3 sezioni principali\n"
 "  ma soprattutto presta attenzione a f6, il centro magico dei comandi, si fa quasi tutto da lì, è la tua plancia, capitano!\n"
 "\n"
-"Ed ora un po di tasti rapidi:\n"
+"Ed ora un po' di tasti rapidi:\n"
 " - F1: Guida / Manuale completo\n"
 " - F2: Visualizza il ChangeLog completo\n"
 " - F3: Visualizza i Crediti e Ringraziamenti\n"
@@ -1769,36 +1780,36 @@ msgid ""
 " - Ctrl+K: Cerca / consulta direttamente il Database FIDE Ratings\n"
 " - Ctrl+Y: Sincronizzazione del Database locale con il tracciato FIDE\n"
 msgstr ""
-"¡HOLA! Bienvenido, soy Tornello v{} - Desarrollado por {}\n"
-"  Nací el 10/06/2025 a las 00:34 y hoy tengo {} y estaré muy feliz de ayudarte\n"
-"  para gestionar tus torneos con el sistema suizo/holandés.\n"
+"¡Hola! Te doy la bienvenida, soy Tornello v{} - Desarrollado por {}\n"
+"  nací el 10/06/2025 a las 00:34, hoy tengo {} y estaré encantado de ayudarte\n"
+"  a gestionar tus torneos con el sistema suizo/holandés.\n"
 "\n"
-"Mi última fecha de lanzamiento es {}\n"
+"La fecha de mi último lanzamiento es {}\n"
 "\n"
-"Estoy orgullosamente diseñado para ser 100% utilizable con lectores de pantalla (NVDA/JAWS).\n"
-"Presione tab, shift+tab o f5, f6 y f7 para explorar mis 3 secciones principales\n"
-"  pero sobre todo presta atención a f6, el centro mágico de los controles, desde allí haces casi todo, ¡es tu tablero, capitán!\n"
+"Estoy diseñado con orgullo para ser completamente utilizable con lector de pantalla (NVDA/JAWS).\n"
+"Pulsa tab, shift+tab o f5, f6 y f7 para explorar mis 3 secciones principales\n"
+"  pero sobre todo presta atención a f6, el centro de mando mágico: casi todo se hace desde ahí, ¡es tu puente de mando, capitán!\n"
 "\n"
-"Y ahora algunas teclas de acceso rápido:\n"
-" - F1: Guía / Manual Completo\n"
+"Y ahora algunas teclas rápidas:\n"
+" - F1: Guía / Manual completo\n"
 " - F2: Ver el registro de cambios completo\n"
-" - F3: Ver créditos y agradecimientos\n"
-" - F5: Mueve el foco al área central grande de los informes.\n"
-" - F6: mueve el foco al árbol de navegación del torneo.\n"
-" - F7: mueve el foco a la barra de estado inferior\n"
-" - Ctrl+N: Nuevo Torneo (Asistente)\n"
-" - Ctrl+O: abrir torneo existente\n"
-" - Ctrl+Shift+E: Exportar juegos programados en formato de calendario (.ics)\n"
-" - Ctrl+S: guarda el estado actual del torneo.\n"
-" - Ctrl+I: Ventana de registro y registro de jugadores\n"
-" - Ctrl+G: Muestra la lista de jugadores registrados\n"
-" - Ctrl+U: Mostrar emparejamientos/ronda actual\n"
-" - Ctrl+L: muestra la clasificación del torneo actual\n"
-" - Ctrl+Z: Máquina del Tiempo (deshace el último turno generado)\n"
-" - Ctrl+F: Finalizar el torneo (calcular playoffs, actualizar base de datos y archivar)\n"
-" - Ctrl+D: Gestión de la base de datos del jugador local.\n"
-" - Ctrl+K: buscar/consultar directamente la base de datos de ratings de la FIDE\n"
-" - Ctrl+Y: Sincronización de la base de datos local con la ruta FIDE\n"
+" - F3: Ver los créditos y agradecimientos\n"
+" - F5: Mover el foco a la gran área central de los informes\n"
+" - F6: Mover el foco al árbol de navegación de los torneos\n"
+" - F7: Mover el foco a la barra de estado inferior\n"
+" - Ctrl+N: Nuevo torneo (asistente)\n"
+" - Ctrl+O: Abrir un torneo existente\n"
+" - Ctrl+Shift+E: Exportar las partidas programadas en formato de calendario (.ics)\n"
+" - Ctrl+S: Guardar el estado del torneo actual\n"
+" - Ctrl+I: Ventana de inscripción y registro de jugadores\n"
+" - Ctrl+G: Mostrar la lista de jugadores inscritos\n"
+" - Ctrl+U: Mostrar los emparejamientos / ronda actual\n"
+" - Ctrl+L: Mostrar la clasificación del torneo actual\n"
+" - Ctrl+Z: Time Machine (anula la última ronda generada)\n"
+" - Ctrl+F: Finalizar el torneo (calcula los desempates, actualiza la base de datos y archiva)\n"
+" - Ctrl+D: Gestión de la base de datos local de jugadores\n"
+" - Ctrl+K: Buscar / consultar directamente la base de datos FIDE Ratings\n"
+" - Ctrl+Y: Sincronización de la base de datos local con los datos FIDE\n"
 
 msgid "Classifica"
 msgstr "Clasificación"
@@ -1831,11 +1842,11 @@ msgid ""
 msgstr ""
 "Código de Federación\n"
 "\n"
-"Seleccione este elemento para establecer el código de federación (ej. ITA)."
+"Selecciona este elemento para establecer el código de federación (ej. ITA)."
 
 #, python-brace-format
 msgid "Codice Federazione: {fed}"
-msgstr "Código de Federación:{fed}"
+msgstr "Código de Federación: {fed}"
 
 #, python-brace-format
 msgid "Codice Federazione: {}"
@@ -1852,7 +1863,7 @@ msgstr "Apellido: "
 
 #, python-brace-format
 msgid "Cognome: {last_name}"
-msgstr "Apellido:{last_name}"
+msgstr "Apellido: {last_name}"
 
 #, python-brace-format
 msgid "Cognome: {}"
@@ -1862,31 +1873,31 @@ msgid "Cognome?"
 msgstr "¿Apellido?"
 
 msgid "Collaboratori / Vice Arbitri"
-msgstr "Colaboradores / Árbitros suplentes"
+msgstr "Colaboradores / Árbitros adjuntos"
 
 msgid ""
 "Collaboratori / Vice Arbitri\n"
 "\n"
 "Seleziona questa voce per elencare eventuali collaboratori o vice arbitri."
 msgstr ""
-"Colaboradores / Árbitros Adjuntos\n"
+"Colaboradores / Árbitros adjuntos\n"
 "\n"
-"Seleccione este elemento para enumerar posibles colaboradores o árbitros adjuntos."
+"Selecciona este elemento para indicar posibles colaboradores o árbitros adjuntos."
 
 #, python-brace-format
 msgid "Collaboratori / Vice Arbitri: {arbiters}"
-msgstr "Colaboradores / Árbitros suplentes:{arbiters}"
+msgstr "Colaboradores / Árbitros adjuntos: {arbiters}"
 
 #, python-brace-format
 msgid "Collaboratori / Vice Arbitri: {}"
-msgstr "Colaboradores / Árbitros suplentes: {}"
+msgstr "Colaboradores / Árbitros adjuntos: {}"
 
 #, python-brace-format
 msgid "Collaboratori: {}"
 msgstr "Colaboradores: {}"
 
 msgid "Colore al giocatore più forte"
-msgstr "Colorea al jugador más fuerte."
+msgstr "Color para el jugador más fuerte"
 
 msgid ""
 "Colore al giocatore più forte\n"
@@ -1895,15 +1906,15 @@ msgid ""
 msgstr ""
 "Color para el jugador más fuerte\n"
 "\n"
-"Seleccione este elemento para definir si el primer jugador en el tablero tendrá el Blanco, el Negro, o si se elegirá al azar en la ronda 1."
+"Selecciona este elemento para definir si el primer jugador del orden inicial llevará las blancas, las negras, o si se elegirá al azar en la ronda 1."
 
 #, python-brace-format
 msgid "Colore al giocatore più forte: {}"
-msgstr "Color del jugador más fuerte: {}"
+msgstr "Color para el jugador más fuerte: {}"
 
 #, python-brace-format
 msgid "Colore assegnato al giocatore più forte in scacchiera 1: {color}"
-msgstr "Color asignado al jugador más fuerte del tablero 1:{color}"
+msgstr "Color asignado al jugador más fuerte en el tablero 1: {color}"
 
 msgid "Colore sfondo finestra principale"
 msgstr "Color de fondo de la ventana principal"
@@ -1927,7 +1938,7 @@ msgid "Comando non riconosciuto."
 msgstr "Comando no reconocido."
 
 msgid "Completati"
-msgstr "Terminado"
+msgstr "Completadas"
 
 #, python-brace-format
 msgid ""
@@ -1969,7 +1980,7 @@ msgid ""
 "lasciare troppi giocatori a pari punti. Puoi procedere lo stesso."
 msgstr ""
 "Con {iscritti} jugadores las rondas recomendadas son al menos {consigliati},"
-" mientras que el torneo preve {turni}: la clasificacion final corre el "
+" mientras que el torneo prevé {turni}: la clasificación final corre el "
 "riesgo de dejar demasiados jugadores empatados. Puedes continuar igualmente."
 
 msgid "Conferma"
@@ -1997,7 +2008,7 @@ msgid "Conferma Risultato"
 msgstr "Confirmar resultado"
 
 msgid "Conferma con invio o annulla con escape"
-msgstr "Confirmar con enter o cancelar con escape"
+msgstr "Confirma con enter o cancela con escape"
 
 msgid "Conferma del turno composto a mano"
 msgstr "Confirmación de la ronda compuesta a mano"
@@ -2010,39 +2021,39 @@ msgstr "Confirmar restauración"
 
 #, python-brace-format
 msgid "Confermi che {player1} e {player2} pattano? (INVIO|ESCAPE): "
-msgstr ""
-"¿Confirmas que{player1}y{player2}están sorteados? (ENTRAR | ESCAPAR): "
+msgstr "¿Confirmas que {player1} y {player2} hacen tablas? (ENTER|ESCAPE): "
 
 #, python-brace-format
 msgid "Confermi che {winner} vince contro {loser}? (INVIO|ESCAPE): "
-msgstr "¿Confirmas que{winner}gana contra{loser}? (ENTRAR | ESCAPAR): "
+msgstr "¿Confirmas que {winner} gana contra {loser}? (ENTER|ESCAPE): "
 
 #, python-brace-format
 msgid ""
 "Confermi che {winner} vince per forfait contro {loser}? (INVIO|ESCAPE): "
 msgstr ""
-"¿Confirmas que{winner}gana por pérdida contra{loser}? (ENTRAR | ESCAPAR): "
+"¿Confirmas que {winner} gana por incomparecencia contra {loser}? "
+"(ENTER|ESCAPE): "
 
 #, python-brace-format
 msgid "Confermi doppio forfait tra {player1} e {player2}? (INVIO|ESCAPE): "
 msgstr ""
-"¿Confirmas doble tarifa plana entre{player1}y{player2}? (ENTRAR | ESCAPAR): "
+"¿Confirmas la doble incomparecencia de {player1} y {player2}? "
+"(ENTER|ESCAPE): "
 
 msgid "Confermi il ripristino? Il pulsante predefinito è No."
 msgstr "¿Confirmas la restauración? El botón predeterminado es No."
 
 #, python-brace-format
 msgid "Confermi il ritiro definitivo di {player_name}? (INVIO|ESCAPE)"
-msgstr "¿Confirmas la retirada definitiva de{player_name}? (ENTRAR | ESCAPAR)"
+msgstr "¿Confirmas la retirada definitiva de {player_name}? (ENTER|ESCAPE)"
 
 #, python-brace-format
 msgid ""
 "Confermi la CANCELLAZIONE del risultato per {w} vs {b}? (INVIO|ESCAPE): "
-msgstr ""
-"¿Confirmas la ELIMINACIÓN del resultado de{w}vs{b}? (ENTRAR | ESCAPAR): "
+msgstr "¿Confirmas el BORRADO del resultado de {w} vs {b}? (ENTER|ESCAPE): "
 
 msgid "Confermi rimozione pianificazione? (INVIO|ESCAPE)"
-msgstr "¿Confirma la eliminación del horario? (ENTRAR | ESCAPAR)"
+msgstr "¿Confirmas que quieres quitar la programación? (ENTER|ESCAPE)"
 
 msgid "Confermi risultato?"
 msgstr "¿Confirmas el resultado?"
@@ -2054,7 +2065,7 @@ msgid ""
 "Confronta sistematicamente il rendimento del partecipante rispetto a quello "
 "dell'avversario designato in ogni turno."
 msgstr ""
-"Compare sistemáticamente el desempeño del participante con el de su oponente"
+"Compara sistemáticamente el rendimiento del participante con el del oponente"
 " designado en cada ronda."
 
 msgid "Confronto con lo stato attuale"
@@ -2065,7 +2076,7 @@ msgid ""
 "Avvio dello scaricamento del database FIDE Ratings."
 msgstr ""
 "Conectándose al servidor FIDE...\n"
-"Iniciando la descarga de la base de datos de Ratings FIDE."
+"Iniciando la descarga de la base de datos FIDE Ratings."
 
 msgid "Conservazione"
 msgstr "Conservación"
@@ -2074,8 +2085,8 @@ msgid ""
 "Considera esclusivamente il numero di vittorie ottenute effettivamente "
 "tramite lo svolgimento della partita sulla scacchiera."
 msgstr ""
-"Sólo considera el número de victorias realmente logradas al jugar el juego "
-"en el tablero."
+"Considera exclusivamente el número de victorias obtenidas realmente jugando "
+"la partida en el tablero."
 
 msgid "Consulta Database FIDE"
 msgstr "Consultar base de datos FIDE"
@@ -2090,17 +2101,17 @@ msgid ""
 "sulla scacchiera sia quelli assegnati senza giocare (forfait, bye)."
 msgstr ""
 "Cuenta el número total de rondas en las que el participante obtuvo la "
-"puntuación máxima esperada para la victoria, incluyendo tanto los puntos "
-"obtenidos en el tablero como los otorgados sin jugar (perder, adiós)."
+"puntuación máxima prevista para la victoria, incluyendo tanto los puntos "
+"obtenidos en el tablero como los asignados sin jugar (incomparecencia, bye)."
 
 msgid "Conteggio totale delle partite vinte \"over the board\" (Articolo 7.2)."
-msgstr "Recuento total de partidas ganadas \"sobre el tablero\" (artículo 7.2)."
+msgstr "Recuento total de partidas ganadas \"sobre el tablero\" (Artículo 7.2)."
 
 msgid "Contenuto"
 msgstr "Contenido"
 
 msgid "Controlla presenza database FIDE all'avvio"
-msgstr "Comprobar la presencia del base de datos FIDE al inicio"
+msgstr "Comprobar la presencia de la base de datos FIDE al inicio"
 
 #, python-brace-format
 msgid "Controllo Tempo: {time_control}\n"
@@ -2108,14 +2119,13 @@ msgstr "Control de Tiempo: {time_control}\n"
 
 #, python-brace-format
 msgid "Controllo aggiornamenti fallito: {}"
-msgstr "Error en la comprobación de actualización: {}"
+msgstr "Ha fallado la comprobación de actualizaciones: {}"
 
 msgid "Controllo aggiornamenti."
 msgstr "Buscando actualizaciones."
 
 msgid "Controllo del Tempo (es. 15+10, 90+30, 3+2) [Default: 90+30]"
-msgstr ""
-"Control de tempo (por ejemplo, 15+10, 90+30, 3+2) [Predeterminado: 90+30]"
+msgstr "Control de tiempo (ej. 15+10, 90+30, 3+2) [Predeterminado: 90+30]"
 
 msgid "Controllo non riuscito, si prosegue."
 msgstr "La comprobación ha fallado, se continúa."
@@ -2148,7 +2158,7 @@ msgid "Coppie &composte:"
 msgstr "Parejas &formadas:"
 
 msgid "Copyright 2026, dedicato all'ASCId e al gruppo Scacchierando."
-msgstr "Copyright 2026, dedicado a ASCId y al grupo Scacchierando."
+msgstr "Copyright 2026, dedicado a la ASCId y al grupo Scacchierando."
 
 msgid "Crea Nuovo Giocatore"
 msgstr "Crear nuevo jugador"
@@ -2164,7 +2174,7 @@ msgid "Creazione Nuovo Torneo"
 msgstr "Creación de Nuevo Torneo"
 
 msgid "Creazione backup di sicurezza prima dell'archiviazione..."
-msgstr "Crear copias de seguridad de seguridad antes de archivar..."
+msgstr "Creando copias de seguridad antes del archivado..."
 
 #, python-brace-format
 msgid "Creazione nuovo giocatore nel DB principale: {} {} con il nuovo ID: {}"
@@ -2176,20 +2186,20 @@ msgstr ""
 
 #, python-brace-format
 msgid "Criteri di Spareggio: {tiebreaks}\n"
-msgstr "Criterios de remate:{tiebreaks}\n"
+msgstr "Criterios de Desempate: {tiebreaks}\n"
 
 msgid "Criterio non riconosciuto."
 msgstr "Criterio no reconocido."
 
 msgid "Cumul"
-msgstr "cúmulo"
+msgstr "Acum."
 
 msgid "Cumulativo"
 msgstr "Acumulativo"
 
 #, python-brace-format
 msgid "DETTAGLIO PARTITA - TURNO {num}"
-msgstr "DETALLE DEL PARTIDO - RONDA{num}"
+msgstr "DETALLE DE LA PARTIDA - RONDA {num}"
 
 msgid "Data"
 msgstr "Fecha"
@@ -2199,14 +2209,14 @@ msgstr "Fecha de finalización"
 
 #, python-brace-format
 msgid "Data Fine: {end_date}"
-msgstr "Fecha de finalización:{end_date}"
+msgstr "Fecha de finalización: {end_date}"
 
 msgid "Data Inizio"
 msgstr "Fecha de inicio"
 
 #, python-brace-format
 msgid "Data Inizio: {start_date}"
-msgstr "Fecha de inicio:{start_date}"
+msgstr "Fecha de inicio: {start_date}"
 
 #, python-brace-format
 msgid "Data Inizio: {start} | Fine: {end}\n"
@@ -2219,7 +2229,7 @@ msgid "Data Registrazione"
 msgstr "Fecha de registro"
 
 msgid "Data Registrazione DB"
-msgstr "Fecha de registro de la base de datos"
+msgstr "Fecha de registro en la BD"
 
 #, python-brace-format
 msgid "Data Registrazione: {}"
@@ -2237,19 +2247,19 @@ msgstr "Fecha de nacimiento"
 
 #, python-brace-format
 msgid "Data di nascita ({date_format} o vuoto per cancellare)"
-msgstr "Fecha de nacimiento ({date_format} o en blanco para borrar)"
+msgstr "Fecha de nacimiento ({date_format} o vacío para borrar)"
 
 #, python-brace-format
 msgid "Data di nascita ({date_format} o vuoto):"
-msgstr "Fecha de nacimiento ({date_format} o en blanco):"
+msgstr "Fecha de nacimiento ({date_format} o vacío):"
 
 msgid "Data e ora"
 msgstr "Fecha y hora"
 
 msgid ""
-"Data e ora sono obbligatori per la pianificazione. Operazione annullata."
+"Data e ora sono obbligatorie per la pianificazione. Operazione annullata."
 msgstr ""
-"La fecha y la hora son obligatorias para la planificación. Operación "
+"La fecha y la hora son obligatorias para la programación. Operación "
 "cancelada."
 
 msgid ""
@@ -2259,13 +2269,13 @@ msgid ""
 msgstr ""
 "Fecha de finalización\n"
 "\n"
-"Seleccione este elemento para establecer la fecha de finalización del torneo."
+"Selecciona este elemento para establecer la fecha de finalización del torneo."
 
 #, python-brace-format
 msgid "Data fine torneo ('{date}') non valida per calcolo giorni rimanenti."
 msgstr ""
-"Fecha de fin de torneo ('{date}') no válida para el cálculo de días "
-"restantes."
+"Fecha de finalización del torneo ('{date}') no válida para el cálculo de los"
+" días restantes."
 
 #, python-brace-format
 msgid "Data fine: {}"
@@ -2278,7 +2288,7 @@ msgid ""
 msgstr ""
 "Fecha de inicio\n"
 "\n"
-"Seleccione este elemento para establecer la fecha de inicio del torneo."
+"Selecciona este elemento para establecer la fecha de inicio del torneo."
 
 #, python-brace-format
 msgid "Data inizio: {}"
@@ -2295,7 +2305,7 @@ msgid "Database FIDE"
 msgstr "Base de datos FIDE"
 
 msgid "Database FIDE Mancante"
-msgstr "Falta la base de datos de la FIDE"
+msgstr "Falta la base de datos FIDE"
 
 msgid ""
 "Database FIDE aggiornato. Vuoi sincronizzare ora il tuo database personale "
@@ -2306,10 +2316,10 @@ msgstr ""
 
 msgid "Database FIDE locale 'fide_ratings.db' salvato con successo."
 msgstr ""
-"La base de datos local de la FIDE 'fide_ratings.db' se guardó correctamente."
+"La base de datos FIDE local 'fide_ratings.db' se ha guardado con éxito."
 
 msgid "Database FIDE locale aggiornato con successo!"
-msgstr "¡La base de datos local de la FIDE se actualizó exitosamente!"
+msgstr "¡La base de datos FIDE local se ha actualizado con éxito!"
 
 #, python-brace-format
 msgid ""
@@ -2319,18 +2329,18 @@ msgid ""
 "Tempo per l'elaborazione del DB SQLite: {p_time}\n"
 "Totale giocatori salvati: {saved_count}"
 msgstr ""
-"¡La base de datos local de la FIDE se ha actualizado con éxito!\n"
+"¡La base de datos FIDE local se ha actualizado con éxito!\n"
 "\n"
 "Tiempo de descarga: {d_time}\n"
 "Tiempo de procesamiento de la base de datos SQLite: {p_time}\n"
-"Total de jugadores registrados: {saved_count}"
+"Total de jugadores guardados: {saved_count}"
 
 msgid "Database FIDE locale aggiornato con successo."
 msgstr "Base de datos FIDE local actualizada con éxito."
 
 #, python-brace-format
 msgid "Database FIDE locale disponibile con {} giocatori."
-msgstr "Base de datos local FIDE disponible con jugadores {}."
+msgstr "Base de datos FIDE local disponible con {} jugadores."
 
 #, python-brace-format
 msgid "Database Giocatori aggiornato per {count} giocatori e salvato."
@@ -2383,11 +2393,10 @@ msgid ""
 "non siano pubblicate disposizioni specifiche prima dell'inizio (Articolo "
 "10)."
 msgstr ""
-"Determina la dificultad técnica del torneo en función de la fuerza "
-"(calificación) promedio de los oponentes. En presencia de jugadores no "
-"clasificados, estos criterios deben ser excluidos de la lista de play-off, a"
-" menos que se publiquen disposiciones específicas antes del inicio (Artículo"
-" 10)."
+"Determina la dificultad técnica del torneo en función de la fuerza media "
+"(rating) de los oponentes. En presencia de jugadores sin rating, estos "
+"criterios deben excluirse de la lista de desempates, a menos que se "
+"publiquen disposiciones específicas antes del inicio (Artículo 10)."
 
 msgid ""
 "Determina la partecipazione attiva del giocatore, escludendo le assenze o i "
@@ -2400,7 +2409,7 @@ msgid "Dettagli Giocatore FIDE:"
 msgstr "Detalles del jugador FIDE:"
 
 msgid "Dettagli Pianificazione Partita"
-msgstr "Detalles de Planificación de Partida"
+msgstr "Detalles de Programación de la Partida"
 
 msgid "Dettagli Sede e Arbitro"
 msgstr "Detalles de la Sede y Árbitro"
@@ -2417,7 +2426,7 @@ msgid "Dettaglio del turno {round_num} concluso\n"
 msgstr "Detalle de la ronda {round_num} concluida\n"
 
 msgid "Dicembre"
-msgstr "diciembre"
+msgstr "Diciembre"
 
 msgid "Digita almeno 3 caratteri per cercare."
 msgstr "Escribe al menos 3 caracteres para buscar."
@@ -2461,7 +2470,7 @@ msgid "E&limina o annulla la voce scelta...\tCanc"
 msgstr "E&liminar o anular el elemento elegido...\tSupr"
 
 msgid "ELO Blitz"
-msgstr "Bombardeo ELO"
+msgstr "ELO Blitz"
 
 #, python-brace-format
 msgid "ELO Blitz: {}"
@@ -2472,14 +2481,14 @@ msgid "ELO Iniziale: {init} | ELO Attuale: {curr}\n"
 msgstr "ELO Inicial: {init} | ELO Actual: {curr}\n"
 
 msgid "ELO Rapid"
-msgstr "ELO rápido"
+msgstr "ELO Rápido"
 
 #, python-brace-format
 msgid "ELO Rapid: {}"
 msgstr "ELO Rápido: {}"
 
 msgid "ELO Standard"
-msgstr "Estándar ELO"
+msgstr "ELO Estándar"
 
 #, python-brace-format
 msgid "ELO Standard: {}"
@@ -2508,8 +2517,8 @@ msgid ""
 "ERRORE CRITICO: Impossibile generare ID univoco per {first_name} "
 "{last_name}."
 msgstr ""
-"ERROR CRÍTICO: No se puede generar una identificación única "
-"para{first_name}{last_name}."
+"ERROR CRÍTICO: No se puede generar un ID único para {first_name} "
+"{last_name}."
 
 msgid ""
 "ERRORE CRITICO: Nome del torneo non presente nell'oggetto torneo. "
@@ -2523,8 +2532,8 @@ msgid ""
 "ERRORE CRITICO: Sono necessari almeno {min_players} giocatori per un torneo "
 "di {rounds} turni."
 msgstr ""
-"ERROR CRÍTICO: Se necesitan al menos{min_players}jugadores para un torneo de"
-" ronda{rounds}."
+"ERROR CRÍTICO: Se necesitan al menos {min_players} jugadores para un torneo "
+"de {rounds} rondas."
 
 msgid "ERRORE durante la Finalizzazione del Torneo"
 msgstr "ERROR durante la Finalización del Torneo"
@@ -2563,13 +2572,13 @@ msgstr ""
 "Procesamiento completado. Se encontraron y guardaron {count} jugadores FIDE."
 
 msgid "Elaborazione dati..."
-msgstr "Proceso de datos..."
+msgstr "Procesando datos..."
 
 msgid ""
 "Elenco Giocatori Iscritti:\n"
 "\n"
 msgstr ""
-"Lista de jugadores registrados:\n"
+"Lista de Jugadores Inscritos:\n"
 "\n"
 
 msgid "Elenco Iniziale Partecipanti (Prima del Turno 1)"
@@ -2585,22 +2594,22 @@ msgid "Eliminare il torneo"
 msgstr "Eliminar el torneo"
 
 msgid "Eliminazione dall'albero"
-msgstr "Eliminacion desde el arbol"
+msgstr "Eliminación desde el árbol"
 
 msgid "Eliminazione non riuscita"
 msgstr "Eliminación fallida"
 
 msgid "Elo Blitz (FIDE)"
-msgstr "Elo-Blitz (FIDE)"
+msgstr "Elo Blitz (FIDE)"
 
 msgid "Elo Club"
-msgstr "Club Elo"
+msgstr "Elo del club"
 
 msgid "Elo Club (range 0-3500)"
-msgstr "Club Elo (rango 0-3500)"
+msgstr "Elo del club (rango 0-3500)"
 
 msgid "Elo Corrente"
-msgstr "Corriente Elo"
+msgstr "Elo actual"
 
 msgid "Elo Corrente (range 0-3500)"
 msgstr "Elo actual (rango 0-3500)"
@@ -2609,7 +2618,7 @@ msgid "Elo Iniziale"
 msgstr "Elo inicial"
 
 msgid "Elo Iniziale (Seed)"
-msgstr "Elo inicial (semilla)"
+msgstr "Elo inicial (Seed)"
 
 #, python-brace-format
 msgid "Elo Iniziale: {elo}"
@@ -2619,7 +2628,7 @@ msgid "Elo Rapid (FIDE)"
 msgstr "Elo Rápido (FIDE)"
 
 msgid "Elo Standard (FIDE)"
-msgstr "Estándar Elo (FIDE)"
+msgstr "Elo Estándar (FIDE)"
 
 msgid "Elo Var."
 msgstr "Elo Var."
@@ -2710,7 +2719,7 @@ msgstr "Error al eliminar el torneo: {}"
 
 #, python-brace-format
 msgid "Errore durante l'esportazione: {e}"
-msgstr "Error durante la exportación:{e}"
+msgstr "Error durante la exportación: {e}"
 
 #, python-brace-format
 msgid "Errore durante l'ordinamento dei giocatori per la classifica: {error}"
@@ -2767,7 +2776,7 @@ msgid "Errore nel calcolo delle date: {error}"
 msgstr "Error en el cálculo de las fechas: {error}"
 
 msgid "Errore nel caricamento del torneo. Riprova."
-msgstr "Error al cargar el torneo. Intentar otra vez."
+msgstr "Error al cargar el torneo. Inténtalo de nuevo."
 
 #, python-brace-format
 msgid "Errore nel controllare la data del file DB FIDE locale: {}"
@@ -2775,7 +2784,7 @@ msgstr "Error al comprobar la fecha del archivo de la BD FIDE local: {}"
 
 #, python-brace-format
 msgid "Errore nel salvataggio del riepilogo sospeso: {e}"
-msgstr "Error al guardar el resumen suspendido:{e}"
+msgstr "Error al guardar el resumen del torneo suspendido: {e}"
 
 #, python-brace-format
 msgid ""
@@ -2791,7 +2800,7 @@ msgstr "Error al escribir el archivo TRF de entrada '{filepath}': {error}"
 
 #, python-brace-format
 msgid "Errore validazione PGN: {err}"
-msgstr "Error de validación PGN:{err}"
+msgstr "Error de validación PGN: {err}"
 
 msgid "Errore: Dati torneo o giocatori mancanti per la conferma."
 msgstr ""
@@ -2810,7 +2819,7 @@ msgid ""
 "Errore: Giocatore ID {player_id} ({first_name} {last_name}) è già nel "
 "torneo."
 msgstr ""
-"Error: El ID de jugador{player_id}({first_name}{last_name}) ya está en el "
+"Error: El jugador ID {player_id} ({first_name} {last_name}) ya está en el "
 "torneo."
 
 #, python-brace-format
@@ -2823,7 +2832,7 @@ msgstr ""
 
 #, python-brace-format
 msgid "Errore: Giocatore con ID {id} non trovato."
-msgstr "Error: No se encontró el reproductor con ID {id}."
+msgstr "Error: No se encontró el jugador con ID {id}."
 
 msgid "Errore: Il giocatore selezionato è già nel torneo."
 msgstr "Error: El jugador seleccionado ya está en el torneo."
@@ -2849,7 +2858,8 @@ msgid "Errore: impossibile sospendere il torneo in questo momento."
 msgstr "Error: No se puede suspender el torneo en este momento."
 
 msgid "Errore: la data di fine non può precedere la data di inizio."
-msgstr "Error: la fecha de fin no puede ser anterior a la fecha de inicio."
+msgstr ""
+"Error: la fecha de finalización no puede ser anterior a la fecha de inicio."
 
 msgid "Es&porta partite pianificate...\tCtrl+Shift+E"
 msgstr "Ex&portar partidas programadas...\tCtrl+Shift+E"
@@ -2861,7 +2871,7 @@ msgid "Esegui prima la funzione di aggiornamento del DB FIDE."
 msgstr "Ejecuta primero la función de actualización de la BD FIDE."
 
 msgid "Esperienza Pregressa Signif."
-msgstr "Experiencia previa significativa"
+msgstr "Experiencia previa signif."
 
 msgid "Esporta Calendario"
 msgstr "Exportar Calendario"
@@ -2888,7 +2898,7 @@ msgstr "Edad: {eta}"
 
 #, python-brace-format
 msgid "F - 1 (vince {} a tavolino, non si è presentato {})"
-msgstr "F - 1 (gana {} por incomparecencia, {} no se presento)"
+msgstr "F - 1 (gana {} por incomparecencia, {} no se presentó)"
 
 #, python-brace-format
 msgid "FALLIMENTO GENERAZIONE ABBINAMENTI AUTOMATICI (Turno {round_num})"
@@ -2902,7 +2912,7 @@ msgid "FD"
 msgstr "BF"
 
 msgid "FIDE Blitz K"
-msgstr "FIDE Blitz K"
+msgstr "Factor K blitz FIDE"
 
 #, python-brace-format
 msgid "FIDE Blitz K: {}"
@@ -2913,18 +2923,18 @@ msgid "FIDE ID: {fide_id} | FED: {fed} | ELO: {elo} | Anno: {anno}"
 msgstr "ID FIDE: {fide_id} | FED: {fed} | ELO: {elo} | Año: {anno}"
 
 msgid "FIDE Rapid K"
-msgstr "FIDE Rapid K"
+msgstr "Factor K rápido FIDE"
 
 #, python-brace-format
 msgid "FIDE Rapid K: {}"
-msgstr "Factor K rapido FIDE: {}"
+msgstr "Factor K rápido FIDE: {}"
 
 msgid "FIDE Standard K"
-msgstr "FIDE Standard K"
+msgstr "Factor K estándar FIDE"
 
 #, python-brace-format
 msgid "FIDE Standard K: {}"
-msgstr "Factor K estandar FIDE: {}"
+msgstr "Factor K estándar FIDE: {}"
 
 msgid "FN"
 msgstr "IN"
@@ -2933,8 +2943,8 @@ msgid ""
 "Fai doppio clic o premi Invio su questa voce per modificare le regole di "
 "spareggio."
 msgstr ""
-"Haga doble clic o presione Entrar en esta entrada para editar las reglas de "
-"desempate."
+"Haz doble clic o pulsa Enter sobre este elemento para modificar las reglas "
+"de desempate."
 
 #, python-brace-format
 msgid ""
@@ -2965,11 +2975,11 @@ msgstr "Federación organizadora (código de 3 letras) [Predeterminado: ITA]"
 
 #, python-brace-format
 msgid "Federazione: {fed}"
-msgstr "Federación:{fed}"
+msgstr "Federación: {fed}"
 
 #, python-brace-format
 msgid "Fide ID: {fide}"
-msgstr "FIDE ID: {fide}"
+msgstr "ID FIDE: {fide}"
 
 #, python-brace-format
 msgid "File classifica '{filename}' salvato/sovrascritto."
@@ -3016,7 +3026,7 @@ msgid ""
 msgstr ""
 "Finalizar Torneo\n"
 "\n"
-"Haga doble clic o presione Enter en este elemento para concluir el torneo y guardarlo entre los torneos finalizados."
+"Haz doble clic o pulsa Enter sobre este elemento para concluir el torneo y guardarlo entre los torneos completados."
 
 msgid "Finalizza il torneo"
 msgstr "Finalizar el torneo"
@@ -3059,7 +3069,7 @@ msgstr "Flag (Característica)"
 
 #, python-brace-format
 msgid "Flag (Caratteristica): {}"
-msgstr "Bandera (Característica): {}"
+msgstr "Flag (Característica): {}"
 
 msgid "Fore Buchholz"
 msgstr "Fore Buchholz"
@@ -3068,14 +3078,14 @@ msgid "Forfait dopo il Ritiro"
 msgstr "Incomparecencia tras la Retirada"
 
 msgid "Formato PGN non valido: nessun dato letto."
-msgstr "Formato PGN no válido: no se leen datos."
+msgstr "Formato PGN no válido: no se ha leído ningún dato."
 
 msgid "Formato PGN non valido: testo non riconosciuto come PGN."
-msgstr "Formato PGN no válido: Texto no reconocido como PGN."
+msgstr "Formato PGN no válido: texto no reconocido como PGN."
 
 #, python-brace-format
 msgid "Formato PGN non valido: {err}"
-msgstr "Formato PGN no válido:{err}"
+msgstr "Formato PGN no válido: {err}"
 
 msgid "Formato PGN valido."
 msgstr "Formato PGN válido."
@@ -3099,14 +3109,14 @@ msgstr ""
 "{date_format}."
 
 msgid "Formato data non valido. Riprova."
-msgstr "Formato de fecha no válido. Intentar otra vez."
+msgstr "Formato de fecha no válido. Inténtalo de nuevo."
 
 msgid "Formato data non valido. Usa AAAA-MM-GG o AAAAMMGG."
 msgstr "Formato de fecha no válido. Usa AAAA-MM-DD o AAAAMMDD."
 
 #, python-brace-format
 msgid "Formato data non valido. Usa {date_format}."
-msgstr "Formato de fecha no válido. Utilice{date_format}."
+msgstr "Formato de fecha no válido. Usa {date_format}."
 
 msgid "Formato non valido. Usa minuti+incremento o solo minuti."
 msgstr "Formato no válido. Usa minutos+incremento o solo minutos."
@@ -3124,12 +3134,13 @@ msgid ""
 "Fornisce una valutazione basata sulla media dei punteggi Buchholz degli "
 "avversari con cui il giocatore ha disputato partite effettive."
 msgstr ""
-"Proporciona una clasificación basada en las puntuaciones promedio de "
-"Buchholz de los oponentes con los que el jugador ha jugado partidos reales."
+"Proporciona una valoración basada en el promedio de las puntuaciones "
+"Buchholz de los oponentes con los que el jugador ha disputado partidas "
+"reales."
 
 #, python-brace-format
 msgid "GIOCATORI ISCRITTI ({count})"
-msgstr "JUGADORES REGISTRADOS ({count})"
+msgstr "JUGADORES INSCRITOS ({count})"
 
 msgid "GT"
 msgstr "DT"
@@ -3141,7 +3152,7 @@ msgid ""
 msgstr ""
 "Generar Ronda\n"
 "\n"
-"Haga doble clic o presione Enter en este elemento para iniciar el torneo generando los emparejamientos de la Ronda 1."
+"Haz doble clic o pulsa Enter sobre este elemento para iniciar el torneo generando los emparejamientos de la Ronda 1."
 
 msgid ""
 "Genera Turno\n"
@@ -3150,15 +3161,15 @@ msgid ""
 msgstr ""
 "Generar Ronda\n"
 "\n"
-"Haga doble clic o presione Enter en este elemento para generar los emparejamientos de la siguiente ronda."
+"Haz doble clic o pulsa Enter sobre este elemento para generar los emparejamientos de la ronda siguiente."
 
 #, python-brace-format
 msgid "Generati abbinamenti per il Turno {num}."
-msgstr "Emparejamientos generados para la Ronda{num}."
+msgstr "Emparejamientos generados para la Ronda {num}."
 
 #, python-brace-format
 msgid "Generazione Abbinamenti Turno {round_num} con bbpPairings"
-msgstr "Generando Emparejamientos Ronda {round_num} con bbpPairings"
+msgstr "Generando los emparejamientos de la Ronda {round_num} con bbpPairings"
 
 #, python-brace-format
 msgid "Generazione abbinamenti per il Turno {round_num}..."
@@ -3168,21 +3179,21 @@ msgid "Generazione prossimo turno annullata. Salvataggio stato attuale."
 msgstr "Generación de la siguiente ronda cancelada. Guardando estado actual."
 
 msgid "Gennaio"
-msgstr "enero"
+msgstr "Enero"
 
 msgid "Gestione Database Giocatori Locale"
-msgstr "Gestión de base de datos de jugadores locales"
+msgstr "Gestión de la base de datos local de jugadores"
 
 #, python-brace-format
 msgid "Gestione Turno {round_num}"
-msgstr "Gestión Ronda {round_num}"
+msgstr "Gestión de la Ronda {round_num}"
 
 #, python-brace-format
 msgid ""
 "Gestore Database Giocatori Tornello\n"
 "\tVersione: {vers}\n"
 msgstr ""
-"Administrador de base de datos del reproductor Turnstile \n"
+"Gestor de la Base de Datos de Jugadores de Tornello\n"
 "\tVersión: {vers}\n"
 
 #, python-brace-format
@@ -3193,28 +3204,28 @@ msgstr "Jugador '{first_name} {last_name}' eliminado."
 msgid ""
 "Giocatore '{name}' importato con successo nel database locale con ID '{id}'."
 msgstr ""
-"El jugador '{name}' se importó exitosamente a la base de datos local con ID "
-"'{id}'."
+"El jugador '{name}' se ha importado con éxito a la base de datos local con "
+"ID '{id}'."
 
 #, python-brace-format
 msgid "Giocatore '{name}' rimosso con successo."
-msgstr "El jugador '{name}' se eliminó correctamente."
+msgstr "El jugador '{name}' se ha eliminado con éxito."
 
 #, python-brace-format
 msgid "Giocatore '{name}' ritirato con successo."
 msgstr "El jugador '{name}' se retiró con éxito."
 
 msgid "Giocatore Mancante"
-msgstr "Jugador Faltante"
+msgstr "Falta el jugador"
 
 msgid "Giocatore cancellato."
 msgstr "Jugador eliminado."
 
 msgid "Giocatore con esperienza pregressa significativa? (s/n)"
-msgstr "¿Jugador con experiencia previa importante? (t/n)"
+msgstr "¿Jugador con experiencia previa significativa? (s/n)"
 
 msgid "Giocatore con esperienza pregressa significativa? (s/n):"
-msgstr "¿Jugador con experiencia previa importante? (t/n):"
+msgstr "¿Jugador con experiencia previa significativa? (s/n):"
 
 msgid "Giocatore già ritirato"
 msgstr "Jugador ya retirado"
@@ -3243,11 +3254,11 @@ msgid "Giocatore {player_name} marcato come ritirato."
 msgstr "Jugador {player_name} marcado como retirado."
 
 msgid "Giocatori Iscritti al Torneo"
-msgstr "Jugadores registrados en el torneo"
+msgstr "Jugadores inscritos en el torneo"
 
 #, python-brace-format
 msgid "Giocatori Iscritti al Torneo ({total})"
-msgstr "Jugadores registrados en el torneo ({total})"
+msgstr "Jugadores inscritos en el torneo ({total})"
 
 msgid "Giocatori Trovati:"
 msgstr "Jugadores encontrados:"
@@ -3278,7 +3289,7 @@ msgstr "Jugadores introducidos: {}\n"
 
 #, python-brace-format
 msgid "Giocatori iscritti: {count}"
-msgstr "Jugadores registrados:{count}"
+msgstr "Jugadores inscritos: {count}"
 
 #, python-brace-format
 msgid "Giocatori nel database: {num}"
@@ -3366,7 +3377,7 @@ msgstr ""
 "recalcula con las reglas de hoy."
 
 msgid "ID"
-msgstr "IDENTIFICACIÓN"
+msgstr "ID"
 
 msgid "ID FIDE"
 msgstr "ID FIDE"
@@ -3375,10 +3386,10 @@ msgid "ID FIDE Numerico"
 msgstr "ID FIDE Numérico"
 
 msgid "ID FIDE Numerico (cifre, '0' se N/D)"
-msgstr "ID FIDE Numérico (dígitos, '0' si N/A)"
+msgstr "ID FIDE Numérico (cifras, '0' si N/D)"
 
 msgid "ID FIDE Numerico (cifre, '0' se N/D):"
-msgstr "ID FIDE Numérico (dígitos, '0' si N/A):"
+msgstr "ID FIDE Numérico (cifras, '0' si N/D):"
 
 #, python-brace-format
 msgid "ID FIDE: {}"
@@ -3389,7 +3400,7 @@ msgid "ID Interno: {id}"
 msgstr "ID Interno: {id}"
 
 msgid "ID Mancante"
-msgstr "ID Faltante"
+msgstr "sin ID"
 
 #, python-brace-format
 msgid "ID giocatore aggiornato da '{old}' a '{new}'."
@@ -3397,7 +3408,7 @@ msgstr "ID de jugador actualizado de '{old}' a '{new}'."
 
 #, python-brace-format
 msgid "ID: {id} | Sesso: {sex} | Nazione: {fed}\n"
-msgstr "ID: {id} | Género: {sex} | País: {fed}\n"
+msgstr "ID: {id} | Sexo: {sex} | País: {fed}\n"
 
 msgid "INFORMAZIONI DETTAGLIATE DEL TORNEO"
 msgstr "INFORMACIÓN DETALLADA DEL TORNEO"
@@ -3407,9 +3418,9 @@ msgid ""
 "giocatore sia pari o superiore a quello effettivamente realizzato, "
 "utilizzando l'intera scala di rating senza limiti di differenza."
 msgstr ""
-"Identifica la calificación más baja necesaria para que la puntuación "
-"esperada del jugador sea igual o superior a la puntuación real obtenida, "
-"utilizando toda la escala de calificación sin límites de diferencia."
+"Identifica el rating más bajo necesario para que la puntuación esperada del "
+"jugador sea igual o superior a la obtenida realmente, utilizando toda la "
+"escala de rating sin límites de diferencia."
 
 #, python-brace-format
 msgid "Identificativo: {id}"
@@ -3448,14 +3459,14 @@ msgstr ""
 
 #, python-brace-format
 msgid "Il database FIDE locale ({}) non è presente."
-msgstr "La base de datos local de la FIDE ({}) no está presente."
+msgstr "La base de datos FIDE local ({}) no está presente."
 
 #, python-brace-format
 msgid ""
 "Il database FIDE locale corrente è stato aggiornato {days} giorni fa.\n"
 "\n"
 msgstr ""
-"La base de datos local actual de la FIDE se actualizó hace{days}días.\n"
+"La base de datos FIDE local actual se actualizó hace {days} días.\n"
 "\n"
 
 msgid ""
@@ -3464,10 +3475,10 @@ msgid ""
 "\n"
 "Vuoi scaricarlo ora?"
 msgstr ""
-"La base de datos local de la FIDE no está presente.\n"
-"Debes descargarlo para poder buscar jugadores en la base de datos internacional de la FIDE.\n"
+"La base de datos FIDE local no está presente.\n"
+"Es necesario descargarla para poder buscar jugadores en la base de datos internacional de la FIDE.\n"
 "\n"
-"¿Quieres descargarlo ahora?"
+"¿Quieres descargarla ahora?"
 
 #, python-brace-format
 msgid ""
@@ -3475,9 +3486,9 @@ msgid ""
 "Si consiglia di verificare e scaricare l'aggiornamento più recente.\n"
 "Vuoi procedere con il controllo e lo scaricamento ora?"
 msgstr ""
-"La base de datos local de la FIDE fue actualizada {days} hace días.\n"
-"Le recomendamos que consulte y descargue la última actualización.\n"
-"¿Quieres continuar con la verificación y la descarga ahora?"
+"La base de datos FIDE local se actualizó hace {days} días.\n"
+"Se recomienda comprobar y descargar la actualización más reciente.\n"
+"¿Quieres continuar con la comprobación y la descarga ahora?"
 
 #, python-brace-format
 msgid "Il database attuale non si legge: {errore}"
@@ -3819,15 +3830,15 @@ msgstr "El jugador {id} no está inscrito en el torneo."
 
 #, python-brace-format
 msgid "Il giocatore {name} si ritira definitivamente dal torneo?"
-msgstr "¿El jugador{name}se retira permanentemente del torneo?"
+msgstr "¿El jugador {name} se retira definitivamente del torneo?"
 
 #, python-brace-format
 msgid ""
 "Il giocatore {player_name} si ritira definitivamente dal torneo? "
 "(INVIO|ESCAPE)"
 msgstr ""
-"¿El jugador{player_name}se retira permanentemente del torneo? (ENTRAR | "
-"ESCAPAR)"
+"¿El jugador {player_name} se retira definitivamente del torneo? "
+"(ENTER|ESCAPE)"
 
 msgid "Il nome del torneo non può essere vuoto."
 msgstr "El nombre del torneo no puede estar vacío."
@@ -3946,7 +3957,7 @@ msgid "Il numero dei turni non può superare {max_rounds}."
 msgstr "El número de rondas no puede superar {max_rounds}."
 
 msgid "Il percorso non può essere vuoto."
-msgstr "El camino no puede estar vacío."
+msgstr "La ruta no puede estar vacía."
 
 msgid ""
 "Il programma cercherà prima nel tuo DB personale, poi nel DB FIDE scaricato."
@@ -4027,8 +4038,8 @@ msgstr ""
 "después de esa ronda ya se emparejó la ronda {next}, y los resultados de la "
 "ronda {round} decidieron sus emparejamientos. Para reabrir la ronda {round} "
 "está la Time Machine: SUPR sobre el elemento Ronda {round}, en la rama "
-"Terminado, quita de una sola vez todas las rondas que vienen después, y la "
-"ronda {round} vuelve a ser la ronda actual con sus resultados; Ctrl+Z en "
+"Completadas, quita de una sola vez todas las rondas que vienen después, y la"
+" ronda {round} vuelve a ser la ronda actual con sus resultados; Ctrl+Z en "
 "cambio quita la última ronda emparejada, de una en una. Luego SUPR sobre "
 "esta partida la devuelve a las partidas por jugar."
 
@@ -4063,7 +4074,7 @@ msgstr ""
 
 msgid ""
 "Il sito FIDE non ha risposto entro il tempo previsto. Riprova più tardi."
-msgstr "El sitio FIDE no ha respondido a tiempo. Intentalo mas tarde."
+msgstr "El sitio FIDE no ha respondido a tiempo. Inténtalo más tarde."
 
 msgid ""
 "Il suo file non c'è ancora: se lo elimini, il torneo e i suoi iscritti si "
@@ -4075,7 +4086,7 @@ msgstr ""
 msgid ""
 "Il termine di ricerca non può essere vuoto. Inserisci un nuovo termine."
 msgstr ""
-"El término de búsqueda no puede estar vacío. Introduzca un nuevo término."
+"El término de búsqueda no puede estar vacío. Introduce un nuevo término."
 
 #, python-brace-format
 msgid ""
@@ -4093,6 +4104,16 @@ msgstr ""
 "El torneo concluido está directamente en la carpeta del archivo de torneos, "
 "{cartella}: la restauración no la envía a la papelera."
 
+#, python-brace-format
+msgid ""
+"Il torneo del file {file} non ha un nome, e senza nome non si può salvare. "
+"Le ultime modifiche sono soltanto in memoria. Dagli un nome dalla voce Nome "
+"torneo del ramo Dati."
+msgstr ""
+"El torneo del archivo {file} no tiene nombre, y sin nombre no se puede "
+"guardar. Los últimos cambios están solo en la memoria. Ponle un nombre desde"
+" el elemento Nombre del torneo de la rama Datos."
+
 msgid "Il torneo della copia rispetto a quello archiviato:"
 msgstr "El torneo de la copia comparado con el archivado:"
 
@@ -4103,7 +4124,7 @@ msgid "Il torneo non ha turni previsti."
 msgstr "El torneo no tiene rondas previstas."
 
 msgid "Il torneo non potrebbe proseguire"
-msgstr "El torneo no podria continuar"
+msgstr "El torneo no podría continuar"
 
 msgid "Il torneo non si è aperto: nessun torneo aperto."
 msgstr "El torneo no se ha abierto: no hay ningún torneo abierto."
@@ -4294,9 +4315,9 @@ msgid ""
 "togliere: al suo posto si può ritirare il giocatore. Apri prima il torneo, "
 "poi ripeti l'operazione."
 msgstr ""
-"El torneo ya ha comenzado, por lo que la inscripcion de {name} ya no se "
+"El torneo ya ha comenzado, por lo que la inscripción de {name} ya no se "
 "puede quitar: en su lugar se puede retirar al jugador. Abre antes el torneo "
-"y repite la operacion."
+"y repite la operación."
 
 #, python-brace-format
 msgid ""
@@ -4304,9 +4325,9 @@ msgid ""
 "\n"
 "Vuoi ritirarlo dal torneo? La partita che ha già giocato nel turno {round} resta valida e il ritiro vale dal turno successivo."
 msgstr ""
-"El torneo ha comenzado, por lo que la inscripcion de {name} ya no se puede quitar: los resultados ya registrados se quedarian sin jugador.\n"
+"El torneo ha comenzado, por lo que la inscripción de {name} ya no se puede quitar: los resultados ya registrados se quedarían sin jugador.\n"
 "\n"
-"¿Quieres retirarlo del torneo? La partida ya jugada en la ronda {round} sigue siendo valida y la retirada surte efecto desde la ronda siguiente."
+"¿Quieres retirarlo del torneo? La partida ya jugada en la ronda {round} sigue siendo válida y la retirada surte efecto desde la ronda siguiente."
 
 #, python-brace-format
 msgid ""
@@ -4314,9 +4335,9 @@ msgid ""
 "\n"
 "Vuoi ritirarlo dal torneo? Non verrà più abbinato nei turni successivi."
 msgstr ""
-"El torneo ha comenzado, por lo que la inscripcion de {name} ya no se puede quitar: los resultados ya registrados se quedarian sin jugador.\n"
+"El torneo ha comenzado, por lo que la inscripción de {name} ya no se puede quitar: los resultados ya registrados se quedarían sin jugador.\n"
 "\n"
-"¿Quieres retirarlo del torneo? Ya no sera emparejado en las rondas siguientes."
+"¿Quieres retirarlo del torneo? Ya no será emparejado en las rondas siguientes."
 
 #, python-brace-format
 msgid ""
@@ -4346,8 +4367,8 @@ msgid ""
 "Il tuo database personale è già perfettamente sincronizzato con il DB FIDE "
 "locale!"
 msgstr ""
-"¡Su base de datos personal ya está perfectamente sincronizada con la base de"
-" datos local de la FIDE!"
+"¡Tu base de datos personal ya está perfectamente sincronizada con la base de"
+" datos FIDE local!"
 
 #, python-brace-format
 msgid ""
@@ -4376,7 +4397,7 @@ msgstr "El valor no puede estar vacío."
 
 #, python-brace-format
 msgid "Il valore non può superare {max_val}."
-msgstr "El valor no puede exceder{max_val}."
+msgstr "El valor no puede superar {max_val}."
 
 #, python-brace-format
 msgid "Il valore suggerito è: {val}"
@@ -4393,36 +4414,36 @@ msgid "Importazione di '{first_name} {last_name}' nel tuo DB personale..."
 msgstr "Importando a '{first_name} {last_name}' a tu BD personal..."
 
 msgid "Impossibile annullare il turno: nessun turno giocato."
-msgstr "No se puede cancelar el ronda: no se jugaron rondas."
+msgstr "No se puede anular la ronda: no se ha jugado ninguna ronda."
 
 #, python-brace-format
 msgid ""
 "Impossibile creare la cartella '{path}': {error}. Uso la cartella di "
 "default: '{fallback}'."
 msgstr ""
-"No se pudo crear la carpeta '{path}': {error}. Yo uso la carpeta "
+"No se pudo crear la carpeta '{path}': {error}. Uso la carpeta "
 "predeterminada: '{fallback}'."
 
 msgid ""
 "Impossibile finalizzare il torneo prima di aver completato tutti i turni "
 "previsti."
 msgstr ""
-"Imposible finalizar el torneo antes de completar todas las rondas "
-"programadas."
+"No se puede finalizar el torneo antes de completar todas las rondas "
+"previstas."
 
 msgid ""
 "Impossibile finalizzare il torneo: ci sono ancora partite senza risultato "
 "nell'ultimo turno."
 msgstr ""
-"Imposible cerrar el torneo: aún quedan partidos sin resultado en la última "
-"ronda."
+"No se puede finalizar el torneo: todavía hay partidas sin resultado en la "
+"última ronda."
 
 msgid ""
 "Impossibile generare il turno successivo: ci sono ancora partite senza "
 "risultato nel turno corrente."
 msgstr ""
-"No se puede generar la siguiente ronda: aún quedan partidos sin resultado en"
-" la ronda actual."
+"No se puede generar la ronda siguiente: todavía hay partidas sin resultado "
+"en la ronda actual."
 
 #, python-brace-format
 msgid "Impossibile leggere il report: {}"
@@ -4430,7 +4451,9 @@ msgstr "No se puede leer el informe: {}"
 
 msgid ""
 "Impossibile modificare l'iscrizione dei giocatori: il torneo è già iniziato."
-msgstr "No se puede cambiar el registro del jugador: el torneo ya comenzó."
+msgstr ""
+"No se puede modificar la inscripción de los jugadores: el torneo ya ha "
+"comenzado."
 
 msgid "Impostazioni (Audio/Video/Lingua)"
 msgstr "Configuración (Audio/Vídeo/Idioma)"
@@ -4457,10 +4480,10 @@ msgstr ""
 " de seguridad, en la carpeta backup."
 
 msgid "Incolla qui il pgn della partita (opzionale):"
-msgstr "Pegue el PGN de la partida aquí (opcional):"
+msgstr "Pega aquí el PGN de la partida (opcional):"
 
 msgid "Incontri col Nero"
-msgstr "Citas con negro"
+msgstr "Partidas con negras"
 
 msgid "Incontro Diretto"
 msgstr "Encuentro directo"
@@ -4486,7 +4509,7 @@ msgstr "Info: Subcarpeta '{subdir}' creada para los archivos de bbpPairings."
 
 #, python-brace-format
 msgid "Info: Creata sottocartella '{}' per i file di bbpPairings."
-msgstr "Información: Subcarpeta creada '{}' para archivos bbpPairings."
+msgstr "Info: Subcarpeta '{}' creada para los archivos de bbpPairings."
 
 #, python-brace-format
 msgid "Info: Il tuo database FIDE locale ha {} giorni."
@@ -4498,7 +4521,7 @@ msgid ""
 "pendente e nessuna da poter cancellare)."
 msgstr ""
 "Info: Ninguna acción posible para la ronda {round_num} (ninguna partida "
-"pendiente y ninguna que se pueda cancelar)."
+"pendiente y ninguna que se pueda borrar)."
 
 #, python-brace-format
 msgid ""
@@ -4532,7 +4555,7 @@ msgid "Input non valido. Inserisci un numero."
 msgstr "Entrada no válida. Introduce un número."
 
 msgid "Input non valido. Usa 'm' o 'w'."
-msgstr "Entrada no válida. Utilice 'm' o 'w'."
+msgstr "Entrada no válida. Usa 'm' para hombre o 'w' para mujer."
 
 msgid "Input numerico per Scacchiera non valido."
 msgstr "Entrada numérica para Tablero no válida."
@@ -4544,19 +4567,19 @@ msgid "Inserimento Giocatori per il Torneo"
 msgstr "Introducción de Jugadores para el Torneo"
 
 msgid "Inserire ID locale, ID FIDE, o parte del Nome/Cognome."
-msgstr "Introducir ID local, ID FIDE, o parte del Nombre/Apellido."
+msgstr "Introduce el ID local, el ID FIDE o parte del Nombre/Apellido."
 
 msgid "Inserisci Cognome del nuovo giocatore:"
-msgstr "Ingrese el apellido del nuevo jugador:"
+msgstr "Introduce el apellido del nuevo jugador:"
 
 msgid "Inserisci Cognome:"
-msgstr "Ingrese el apellido:"
+msgstr "Introduce el apellido:"
 
 msgid "Inserisci Nome del nuovo giocatore:"
-msgstr "Ingrese el nombre del nuevo jugador:"
+msgstr "Introduce el nombre del nuevo jugador:"
 
 msgid "Inserisci Nome:"
-msgstr "Introduzca el nombre:"
+msgstr "Introduce el nombre:"
 
 #, python-brace-format
 msgid "Inserisci data fine (AAAA-MM-GG) [Default: {default_date}]"
@@ -4570,27 +4593,27 @@ msgstr ""
 "Introduce la fecha de inicio (AAAA-MM-DD) [Predeterminado: {default_date}]"
 
 msgid "Inserisci i collaboratori / vice arbitri (separati da virgola):"
-msgstr "Ingrese los colaboradores/árbitros suplentes (separados por comas):"
+msgstr ""
+"Introduce los colaboradores / árbitros adjuntos (separados por comas):"
 
 msgid "Inserisci il N.Scacchiera (del turno) desiderato dalla lista sopra: "
 msgstr ""
 "Introduce el N.º de Tablero (de la ronda) deseado de la lista de arriba: "
 
 msgid "Inserisci il codice della federazione ospitante (es. ITA, FRA):"
-msgstr ""
-"Ingrese el código de la federación anfitriona (por ejemplo, ITA, FRA):"
+msgstr "Introduce el código de la federación anfitriona (ej. ITA, FRA):"
 
 msgid "Inserisci il luogo (Site):"
-msgstr "Ingrese la ubicación (Sitio):"
+msgstr "Introduce el lugar (Site):"
 
 msgid "Inserisci il nome del nuovo torneo"
-msgstr "Introduce el nombre del nuevo torneo."
+msgstr "Introduce el nombre del nuevo torneo"
 
 msgid "Inserisci il nome del torneo:"
 msgstr "Introduce el nombre del torneo:"
 
 msgid "Inserisci il nome dell'Arbitro Capo:"
-msgstr "Ingrese el nombre del Juez Principal:"
+msgstr "Introduce el nombre del Árbitro Principal:"
 
 msgid ""
 "Inserisci il numero della scacchiera della partita da cancellare (o vuoto "
@@ -4600,32 +4623,32 @@ msgstr ""
 "para cancelar): "
 
 msgid "Inserisci il numero di turni:"
-msgstr "Ingrese el número de turnos:"
+msgstr "Introduce el número de rondas:"
 
 msgid ""
 "Inserisci il numero o l'ID del giocatore da ritirare (o vuoto per "
 "annullare): "
 msgstr ""
-"Introduce el número o el ID del jugador a retirar (o vacío para cancelar): "
+"Introduce el número o el ID del jugador que quieres retirar (o vacío para "
+"cancelar): "
 
 msgid "Inserisci il numero totale dei turni"
-msgstr "Ingrese el número total de turnos"
+msgstr "Introduce el número total de rondas"
 
 msgid "Inserisci il percorso di salvataggio desiderato"
-msgstr "Ingrese la ruta de guardado deseada"
+msgstr "Introduce la ruta de guardado deseada"
 
 msgid "Inserisci il tempo di riflessione (es. 15+10 o 90+30 o 60+0):"
-msgstr ""
-"Introduzca el tiempo de reflexión (por ejemplo, 15+10 o 90+30 o 60+0):"
+msgstr "Introduce el tiempo de reflexión (ej. 15+10 o 90+30 o 60+0):"
 
 msgid "Inserisci la data di fine (AAAA-MM-GG):"
-msgstr "Introduzca la fecha de finalización (AAAA-MM-DD):"
+msgstr "Introduce la fecha de finalización (AAAA-MM-DD):"
 
 msgid "Inserisci la data di inizio (AAAA-MM-GG):"
-msgstr "Introduzca la fecha de inicio (AAAA-MM-DD):"
+msgstr "Introduce la fecha de inicio (AAAA-MM-DD):"
 
 msgid "Inserisci nuovi valori o premi Invio per mantenere i correnti"
-msgstr "Ingrese nuevos valores o presione Enter para mantener los actuales"
+msgstr "Introduce nuevos valores o pulsa Enter para mantener los actuales"
 
 msgid "Inserisci un numero intero valido."
 msgstr "Introduce un número entero válido."
@@ -4659,7 +4682,7 @@ msgid "Iscrivi il giocatore selezionato"
 msgstr "Inscribir al jugador seleccionado"
 
 msgid "Iscrizione Giocatori"
-msgstr "Registro de jugador"
+msgstr "Inscripción de jugadores"
 
 msgid "Iscrizione al PUB"
 msgstr "Inscripción en el PUB"
@@ -4675,7 +4698,7 @@ msgid ""
 "L'unità '{drive}' non è disponibile. Uso la cartella di default: "
 "'{fallback}'."
 msgstr ""
-"La unidad '{drive}' no está disponible. Yo uso la carpeta predeterminada: "
+"La unidad '{drive}' no está disponible. Uso la carpeta predeterminada: "
 "'{fallback}'."
 
 #, python-brace-format
@@ -4818,11 +4841,11 @@ msgid ""
 "La lingua è stata cambiata. Riavvia l'applicazione affinché le modifiche "
 "abbiano effetto."
 msgstr ""
-"El idioma ha sido cambiado. Reinicie la aplicación para que los cambios "
-"surtan efecto."
+"El idioma ha cambiado. Reinicia la aplicación para que los cambios surtan "
+"efecto."
 
 msgid "La partita con BYE non richiede inserimento risultati."
-msgstr "El partido con BYE no requiere ingresar resultados."
+msgstr "La partida con BYE no requiere introducir resultados."
 
 #, python-brace-format
 msgid ""
@@ -4929,7 +4952,7 @@ msgstr ""
 "{numero} jugadores."
 
 msgid "Lasciare il campo vuoto per mantenere il valore attuale."
-msgstr "Dejar el campo vacío para mantener el valor actual."
+msgstr "Deja el campo vacío para mantener el valor actual."
 
 msgid ""
 "Le coppie composte fin qui lasciano il posto a quelle proposte da Tornello. "
@@ -4967,14 +4990,14 @@ msgstr ""
 "jugadores, en la base de datos de jugadores."
 
 msgid "Legni (Medaglia di legno)"
-msgstr "Woods (Medalla de madera)"
+msgstr "Maderas (Medalla de madera)"
 
 #, python-brace-format
 msgid "Legni (Medaglia di legno): {}"
-msgstr "Medallas de madera: {}"
+msgstr "Madera (Medalla de madera): {}"
 
 msgid "Lingua (Language)"
-msgstr "Idioma (Idioma)"
+msgstr "Idioma (Language)"
 
 #, python-brace-format
 msgid "Lingua di Tornello: {lingua}"
@@ -5001,7 +5024,7 @@ msgid "Lo stato di prima è nella copia {copia}."
 msgstr "El estado anterior está en la copia {copia}."
 
 msgid "Luglio"
-msgstr "julio"
+msgstr "Julio"
 
 msgid ""
 "Luogo (Site)\n"
@@ -5010,24 +5033,24 @@ msgid ""
 msgstr ""
 "Lugar (Site)\n"
 "\n"
-"Seleccione este elemento para establecer el lugar del torneo (ej. ciudad o 'Online')."
+"Selecciona este elemento para establecer el lugar del torneo (ej. ciudad o 'Online')."
 
 #, python-brace-format
 msgid "Luogo (Site): {}"
-msgstr "Ubicación: {}"
+msgstr "Lugar (Site): {}"
 
 msgid "Luogo Sconosciuto"
 msgstr "Lugar Desconocido"
 
 msgid "Luogo Torneo"
-msgstr "Ubicación del torneo"
+msgstr "Lugar del torneo"
 
 msgid "Luogo del torneo [Default: Luogo Sconosciuto]"
-msgstr "Ubicación del torneo [Predeterminado: Ubicación desconocida]"
+msgstr "Lugar del torneo [Predeterminado: Lugar Desconocido]"
 
 #, python-brace-format
 msgid "Luogo: {site}"
-msgstr "Ubicación:{site}"
+msgstr "Lugar: {site}"
 
 #, python-brace-format
 msgid "Luogo: {site}\n"
@@ -5035,10 +5058,10 @@ msgstr "Lugar: {site}\n"
 
 #, python-brace-format
 msgid "Luogo: {}\n"
-msgstr "Ubicación: {}\n"
+msgstr "Lugar: {}\n"
 
 msgid "Maggio"
-msgstr "mayo"
+msgstr "Mayo"
 
 msgid "Maggior Numero di Vittorie"
 msgstr "Mayor número de victorias"
@@ -5051,10 +5074,10 @@ msgstr ""
 "No se encontró el archivo MANUALE.txt. Consulta la ayuda en línea o restaura el archivo."
 
 msgid "Marzo"
-msgstr "marzo"
+msgstr "Marzo"
 
 msgid "Medaglie di"
-msgstr "medallas de"
+msgstr "Medallas de"
 
 #, python-brace-format
 msgid "Medaglie diverse: {giocatori}"
@@ -5064,16 +5087,16 @@ msgid "Medagliere"
 msgstr "Medallero"
 
 msgid "Media Buchholz Avversari"
-msgstr "Medios Opositores de Buchholz"
+msgstr "Buchholz promedio de los oponentes"
 
 msgid "Media Performance Avversari"
-msgstr "Rendimiento promedio del oponente"
+msgstr "Rendimiento promedio de los oponentes"
 
 msgid "Media Performance Perfetta Avversari"
-msgstr "Oponentes promedio de desempeño perfecto"
+msgstr "Rendimiento perfecto promedio de los oponentes"
 
 msgid "Media Rating Avversari"
-msgstr "Calificación promedio del oponente"
+msgstr "Rating promedio de los oponentes"
 
 msgid ""
 "Media aritmetica dei valori PTP degli avversari affrontati sulla scacchiera,"
@@ -5096,9 +5119,9 @@ msgid ""
 "scacchiera, arrotondata all'intero più vicino con 0,5 arrotondato per "
 "eccesso (Articolo 10.4)."
 msgstr ""
-"Media aritmética de las actuaciones (TPR) de los adversarios enfrentados en "
-"el tablero, redondeada al número entero más próximo con 0,5 redondeado hacia"
-" arriba (artículo 10.4)."
+"Media aritmética de los rendimientos (TPR) de los oponentes enfrentados en "
+"el tablero, redondeada al número entero más cercano con 0,5 redondeado hacia"
+" arriba (Artículo 10.4)."
 
 msgid ""
 "Media dei rating degli avversari incontrati sulla scacchiera, arrotondata "
@@ -5106,10 +5129,10 @@ msgid ""
 "variante \"Cut-1\" (ARO-C1), che esclude il rating dell'avversario più "
 "debole (Articolo 10.1, 14.1.1)."
 msgstr ""
-"Calificación promedio de los oponentes encontrados en el tablero, redondeada"
-" al número entero más cercano (con 0,5 redondeado hacia arriba). Está "
-"prevista la variante \"Cut-1\" (ARO-C1), que excluye la calificación del "
-"oponente más débil (Artículo 10.1, 14.1.1)."
+"Media de los ratings de los oponentes enfrentados en el tablero, redondeada "
+"al número entero más cercano (con 0,5 redondeado hacia arriba). Está "
+"prevista la variante \"Cut-1\" (ARO-C1), que excluye el rating del oponente "
+"más débil (Artículo 10.1, 14.1.1)."
 
 msgid ""
 "Mediana 1: esclude contemporaneamente gli estremi, ovvero taglia sia il "
@@ -5142,18 +5165,18 @@ msgid ""
 "Misura la tempestività del successo durante il torneo sommando il punteggio "
 "cumulativo del giocatore al termine di ogni turno."
 msgstr ""
-"Mida la oportunidad del éxito durante el torneo sumando la puntuación "
-"acumulada del jugador al final de cada ronda."
+"Mide la rapidez del éxito durante el torneo sumando la puntuación acumulada "
+"del jugador al final de cada ronda."
 
 msgid "Modifica Campo"
 msgstr "Editar campo"
 
 #, python-brace-format
 msgid "Modifica Giocatore ID: {id} ({first} {last})"
-msgstr "Editar ID del jugador: {id} ({first} {last})"
+msgstr "Editar jugador ID: {id} ({first} {last})"
 
 msgid "Modifica Medagliere"
-msgstr "Editar lista de medallas"
+msgstr "Editar medallero"
 
 msgid "Modifica Storico Tornei"
 msgstr "Editar historial de torneos"
@@ -5169,17 +5192,17 @@ msgid "Modificatori applicabili:"
 msgstr "Modificadores aplicables:"
 
 msgid "Modificatori della regola selezionata"
-msgstr "Modificadores de la regla seleccionada."
+msgstr "Modificadores de la regla seleccionada"
 
 msgid "Modifiche applicate."
-msgstr "Se aplicaron cambios."
+msgstr "Cambios aplicados."
 
 #, python-brace-format
 msgid "Modifiche per: {} {} (ID: {})"
 msgstr "Cambios para: {} {} (ID: {})"
 
 msgid "Modifiche saltate."
-msgstr "Se omitieron cambios."
+msgstr "Cambios omitidos."
 
 msgid "Momento"
 msgstr "Momento"
@@ -5189,7 +5212,7 @@ msgid "Momento: {momento}"
 msgstr "Cuándo: {momento}"
 
 msgid "Mosse della partita (PGN):"
-msgstr "Movimientos del juego (PGN):"
+msgstr "Jugadas de la partida (PGN):"
 
 #, python-brace-format
 msgid "Mostra altri risultati (1 rimanente su {total})"
@@ -5221,7 +5244,7 @@ msgid "Nate più di 18 mesi fa: {numero}"
 msgstr "Creadas hace más de 18 meses: {numero}"
 
 msgid "Nazione (FED)"
-msgstr "Nación (FED)"
+msgstr "País (FED)"
 
 #, python-brace-format
 msgid "Nazione (FED): {}"
@@ -5330,20 +5353,20 @@ msgstr ""
 "{copia}."
 
 msgid "Neri"
-msgstr "negros"
+msgstr "Neg."
 
 msgid "Nero"
-msgstr "Negro"
+msgstr "Negras"
 
 #, python-brace-format
 msgid "Nero (Black): {name} (Elo: {elo}, Naz: {fed})"
-msgstr "Negro: {name} (Elo: {elo}, Fed: {fed})"
+msgstr "Negras: {name} (Elo: {elo}, Fed: {fed})"
 
 msgid "Nero (scelto dall'arbitro)"
-msgstr "Negro (elegido por el árbitro)"
+msgstr "Negras (elección del árbitro)"
 
 msgid "Nero: BYE"
-msgstr "Negro: ADIOS"
+msgstr "Negras: BYE"
 
 msgid "Nero?"
 msgstr "¿Negras?"
@@ -5352,7 +5375,7 @@ msgid "Nessun PGN disponibile per questa partita."
 msgstr "No hay ningún PGN disponible para esta partida."
 
 msgid "Nessun abbinamento generato per questo turno.\n"
-msgstr "No se generaron coincidencias para esta ronda.\n"
+msgstr "No se han generado emparejamientos para esta ronda.\n"
 
 msgid "Nessun abbinamento valido"
 msgstr "Ningún emparejamiento válido"
@@ -5374,12 +5397,12 @@ msgid ""
 "Nessun database FIDE locale trovato.\n"
 "\n"
 msgstr ""
-"No se encontró ninguna base de datos local de la FIDE.\n"
+"No se encontró ninguna base de datos FIDE local.\n"
 "\n"
 
 msgid ""
 "Nessun dettaglio della pianificazione è stato effettivamente modificato."
-msgstr "No se ha modificado realmente ningún detalle de la planificación."
+msgstr "No se ha modificado realmente ningún detalle de la programación."
 
 msgid "Nessun file del torneo è stato spostato nella cartella di archivio."
 msgstr "Ningún archivo del torneo ha sido movido a la carpeta de archivo."
@@ -5388,7 +5411,7 @@ msgid ""
 "Nessun file selezionato. Seleziona un file dall'elenco per poterlo "
 "eliminare."
 msgstr ""
-"No hay archivos seleccionados. Seleccione un archivo de la lista para poder "
+"Ningún archivo seleccionado. Selecciona un archivo de la lista para poder "
 "eliminarlo."
 
 msgid "Nessun file è stato cambiato."
@@ -5408,7 +5431,7 @@ msgid "Nessun giocatore da abbinare"
 msgstr "Ningún jugador por emparejar"
 
 msgid "Nessun giocatore inserito finora.\n"
-msgstr "Ningún jugador ingresó hasta el momento.\n"
+msgstr "Ningún jugador introducido hasta ahora.\n"
 
 msgid "Nessun giocatore nel torneo, impossibile finalizzare."
 msgstr "Ningún jugador en el torneo, imposible finalizar."
@@ -5421,7 +5444,7 @@ msgid "Nessun torneo attivo."
 msgstr "No hay torneos activos."
 
 msgid "Nessun torneo da controllare."
-msgstr "Ningun torneo que comprobar."
+msgstr "Ningún torneo que comprobar."
 
 msgid "Nessun torneo esistente trovato."
 msgstr "No se encontraron torneos existentes."
@@ -5434,7 +5457,7 @@ msgstr ""
 "procederá a la creación."
 
 msgid "Nessun turno disputato o generato."
-msgstr "No se juegan ni generan rondas."
+msgstr "Ninguna ronda jugada o generada."
 
 msgid "Nessuna"
 msgstr "Ninguna"
@@ -5455,8 +5478,8 @@ msgid ""
 "Nessuna corrispondenza trovata con questi termini. Procedo con l'inserimento"
 " manuale."
 msgstr ""
-"No se encontraron coincidencias con estos términos. Procedo con la inserción"
-" manual."
+"No se encontraron coincidencias con estos términos. Procedo con la "
+"introducción manual."
 
 msgid "Nessuna corrispondenza trovata. Procedi con l'inserimento manuale."
 msgstr "No se encontraron coincidencias. Procede con la introducción manual."
@@ -5465,16 +5488,16 @@ msgid "Nessuna modifica alla pianificazione."
 msgstr "Ningún cambio en la programación."
 
 msgid "Nessuna modifica apportata alla partita."
-msgstr "No se realizaron cambios en el partido."
+msgstr "No se ha hecho ningún cambio en la partida."
 
 msgid "Nessuna nota per questa versione."
 msgstr "No hay notas para esta versión."
 
 msgid "Nessuna partita completata in questo turno da poter cancellare."
-msgstr "Ninguna partida completada en esta ronda para poder cancelar."
+msgstr "Ninguna partida completada en esta ronda que se pueda borrar."
 
 msgid "Nessuna partita ha ancora un PGN inserito in questo turno."
-msgstr "Ningún NPC ha entrado todavía en esta ronda en ningún juego."
+msgstr "Ninguna partida tiene un PGN introducido todavía en esta ronda."
 
 msgid "Nessuna partita ha ancora un PGN inserito."
 msgstr "Ninguna partida tiene un PGN introducido todavía."
@@ -5491,7 +5514,7 @@ msgid "Nessuna risposta."
 msgstr "Sin respuesta."
 
 msgid "Nessuno"
-msgstr "Nadie"
+msgstr "Ninguno"
 
 msgid "No"
 msgstr "No"
@@ -5503,7 +5526,7 @@ msgid "Nome Completo"
 msgstr "Nombre completo"
 
 msgid "Nome Mancante"
-msgstr "Nombre Faltante"
+msgstr "Falta el nombre"
 
 msgid "Nome Sconosciuto"
 msgstr "Nombre Desconocido"
@@ -5518,14 +5541,14 @@ msgid ""
 msgstr ""
 "Nombre del Torneo\n"
 "\n"
-"Seleccione este elemento (presione Enter o doble clic) para establecer el nombre del torneo. Este campo es obligatorio."
+"Selecciona este elemento (pulsa Enter o haz doble clic) para establecer el nombre del torneo. Este campo es obligatorio."
 
 msgid "Nome Torneo Mancante"
-msgstr "Nombre de Torneo Faltante"
+msgstr "Falta el nombre del torneo"
 
 #, python-brace-format
 msgid "Nome Torneo: {name}"
-msgstr "Nombre del torneo:{name}"
+msgstr "Nombre del torneo: {name}"
 
 #, python-brace-format
 msgid "Nome Torneo: {name}\n"
@@ -5556,8 +5579,8 @@ msgid ""
 "Nome e/o cognome non possono essere vuoti. Modifiche a nome/cognome "
 "annullate."
 msgstr ""
-"El nombre y/o apellido no pueden estar vacíos. Cambios de nombre/apellidos "
-"cancelados."
+"El nombre y/o el apellido no pueden estar vacíos. Cambios de nombre/apellido"
+" cancelados."
 
 msgid "Nome o cognome modificati."
 msgstr "Nombre o apellido cambiado."
@@ -5582,7 +5605,7 @@ msgstr "Nombre: "
 
 #, python-brace-format
 msgid "Nome: {first_name}"
-msgstr "Nombre:{first_name}"
+msgstr "Nombre: {first_name}"
 
 #, python-brace-format
 msgid "Nome: {name}"
@@ -5599,22 +5622,21 @@ msgid "Non adesso"
 msgstr "Ahora no"
 
 msgid "Non ancora disputata"
-msgstr "Aún no disputada"
+msgstr "Aún no jugada"
 
 msgid ""
 "Non ci sono altri risultati da mostrare. Procedo con l'inserimento manuale."
 msgstr ""
-"No hay más resultados para mostrar. Procediendo con la introducción manual."
+"No hay más resultados que mostrar. Procedo con la introducción manual."
 
 msgid ""
 "Non ci sono altri risultati. Scegli un numero, 0 per manuale, oppure affina "
 "la ricerca."
 msgstr ""
-"No hay otros resultados. Elija un número, 0 para manual, o refine su "
-"búsqueda."
+"No hay más resultados. Elige un número, 0 para manual, o refina la búsqueda."
 
 msgid "Non ci sono partite pianificate in questo torneo."
-msgstr "No hay partidos programados en este torneo."
+msgstr "No hay partidas programadas en este torneo."
 
 msgid "Non disputata"
 msgstr "No jugada"
@@ -5642,10 +5664,10 @@ msgstr ""
 "No tengo permiso para escribir en la carpeta del programa:\n"
 "{folder}\n"
 "\n"
-"Tornello guarda sus archivos junto a si mismo, por lo que necesita estar en una carpeta donde puedas escribir. Muevelo por ejemplo al Escritorio, a Documentos o a otra unidad, y vuelve a intentarlo."
+"Tornello guarda sus archivos junto a sí mismo, por lo que necesita estar en una carpeta donde puedas escribir. Muévelo por ejemplo al Escritorio, a Documentos o a otra unidad, y vuelve a intentarlo."
 
 msgid "Non impostate"
-msgstr "No configurados"
+msgstr "No establecidos"
 
 msgid "Non impostato"
 msgstr "No establecido"
@@ -5657,8 +5679,8 @@ msgid ""
 "Non puoi procedere finché non inserisci un numero sufficiente di giocatori, "
 "oppure modifichi i parametri del torneo."
 msgstr ""
-"No puedes continuar hasta que ingreses una cantidad suficiente de jugadores "
-"o cambies los parámetros del torneo."
+"No puedes continuar hasta que introduzcas un número suficiente de jugadores,"
+" o modifiques los parámetros del torneo."
 
 #, python-brace-format
 msgid ""
@@ -5722,7 +5744,7 @@ msgid "Non è stato possibile preparare i dati per bbpPairings."
 msgstr "No ha sido posible preparar los datos para bbpPairings."
 
 msgid "Non è stato possibile riportare il torneo alla fase di iscrizione."
-msgstr "No ha sido posible devolver el torneo a la fase de inscripcion."
+msgstr "No ha sido posible devolver el torneo a la fase de inscripción."
 
 msgid "Non è un torneo"
 msgstr "No es un torneo"
@@ -5751,7 +5773,7 @@ msgstr ""
 "pendiente."
 
 msgid "Numero Turni"
-msgstr "Número de turnos"
+msgstr "Número de rondas"
 
 #, python-brace-format
 msgid "Numero attuale di giocatori: {count}"
@@ -5765,7 +5787,7 @@ msgstr ""
 "esperados por una victoria (Artículo 7.1)."
 
 msgid "Numero di Sorteggio"
-msgstr "Número de sorteo"
+msgstr "Número de emparejamiento"
 
 msgid "Numero di Vittorie"
 msgstr "Número de victorias"
@@ -5788,26 +5810,26 @@ msgid ""
 "Numero insufficiente di giocatori ({num_players}) per {num_rounds} turni. "
 "Torneo annullato."
 msgstr ""
-"Número insuficiente de jugadores ({num_players}) para{num_rounds}rondas. "
+"Número insuficiente de jugadores ({num_players}) para {num_rounds} rondas. "
 "Torneo cancelado."
 
 msgid ""
 "Numero totale di partite disputate fisicamente conducendo i pezzi neri "
 "(Articolo 7.3)."
 msgstr ""
-"Número total de partidas jugadas liderando físicamente las piezas negras "
+"Número total de partidas disputadas físicamente con las piezas negras "
 "(Artículo 7.3)."
 
 msgid ""
 "Numero totale di round del torneo meno il numero di half-point-byes, zero-"
 "point-byes o sconfitte a forfait (Articolo 7.6)."
 msgstr ""
-"Número total de rondas del torneo menos el número de eliminaciones de medio "
-"punto, de cero puntos o de pérdidas (Artículo 7.6)."
+"Número total de rondas del torneo menos el número de bye de medio punto, bye"
+" de cero puntos o derrotas por incomparecencia (Artículo 7.6)."
 
 #, python-brace-format
 msgid "Numero totale di turni: {rounds}"
-msgstr "Número total de turnos:{rounds}"
+msgstr "Número total de rondas: {rounds}"
 
 msgid ""
 "Numero turni\n"
@@ -5816,7 +5838,7 @@ msgid ""
 msgstr ""
 "Número de rondas\n"
 "\n"
-"Seleccione este elemento para definir el número total de rondas previstas."
+"Selecciona este elemento para definir el número total de rondas previstas."
 
 #, python-brace-format
 msgid "Numero turni: {}"
@@ -5852,7 +5874,7 @@ msgid "Nuovo torneo"
 msgstr "Nuevo torneo"
 
 msgid "OK"
-msgstr "DE ACUERDO"
+msgstr "Aceptar"
 
 msgid "Offrimi un caffè"
 msgstr "Invítame a un café"
@@ -5867,14 +5889,14 @@ msgid "Operazione annullata."
 msgstr "Operación cancelada."
 
 msgid "Operazione non riuscita"
-msgstr "Operacion fallida"
+msgstr "Operación fallida"
 
 msgid ""
 "Oppure, un risultato potrebbe essere stato inserito in modo errato nel turno"
 " precedente."
 msgstr ""
-"O bien, es posible que se haya ingresado un resultado incorrecto en la ronda"
-" anterior."
+"O bien, es posible que se haya introducido un resultado incorrecto en la "
+"ronda anterior."
 
 msgid "Ora"
 msgstr "Hora"
@@ -5889,8 +5911,8 @@ msgid ""
 "Ordinamento basato sul numero di accoppiamento finale, applicato in ordine "
 "ascendente o discendente secondo il regolamento specifico (Articolo 7.8)."
 msgstr ""
-"Clasificación en función del número de emparejamiento final, aplicado en "
-"orden ascendente o descendente según la normativa específica (artículo 7.8)."
+"Ordenación según el número de emparejamiento final, aplicada en orden "
+"ascendente o descendente según el reglamento específico (Artículo 7.8)."
 
 msgid "Ordinamento classifica finale..."
 msgstr "Ordenando la clasificación final..."
@@ -5899,7 +5921,7 @@ msgid ""
 "Ordinamento dei giocatori in base al proprio rating, solitamente dal più "
 "alto al più basso (Articolo 10.6)."
 msgstr ""
-"Clasificación de jugadores por su valoración, normalmente de mayor a menor "
+"Ordenación de los jugadores según su rating, normalmente de mayor a menor "
 "(Artículo 10.6)."
 
 msgid "Ordine di priorità dei criteri di spareggio attivi:\n"
@@ -5917,7 +5939,7 @@ msgid "Origine: {origine}"
 msgstr "Origen: {origine}"
 
 msgid "Ottobre"
-msgstr "octubre"
+msgstr "Octubre"
 
 msgid "PA"
 msgstr "TA"
@@ -5943,20 +5965,20 @@ msgid "PR"
 msgstr "PP"
 
 msgid "Partita aggiornata con PGN."
-msgstr "Juego actualizado con PGN."
+msgstr "Partida actualizada con PGN."
 
 msgid "Partita ancora aperta"
-msgstr "Partida aun abierta"
+msgstr "Partida aún abierta"
 
 msgid "Partita non cambiata"
 msgstr "Partida sin cambios"
 
 msgid "Partita pianificata con successo."
-msgstr "Partida planificada con éxito."
+msgstr "Partida programada con éxito."
 
 #, python-brace-format
 msgid "Partita pianificata per il {date} alle {time}."
-msgstr "Partido programado para{date}a las{time}."
+msgstr "Partida programada para el {date} a las {time}."
 
 #, python-brace-format
 msgid ""
@@ -5977,7 +5999,7 @@ msgstr ""
 "\n"
 "Esta sección enumera las partidas que aún no se han jugado en la ronda {num}.\n"
 "\n"
-"Al seleccionar una partida y presionar Enter (o hacer doble clic) podrá registrar su resultado o programar su fecha y hora."
+"Al seleccionar una partida y pulsar Enter (o hacer doble clic) podrás registrar su resultado o programar su fecha y hora."
 
 #, python-brace-format
 msgid ""
@@ -5994,28 +6016,28 @@ msgstr ""
 "Con Enter sobre una partida se abre su ventana de resultado, desde la que se registra el resultado o se programa la partida."
 
 msgid "Partite FIDE Blitz"
-msgstr "Partidas FIDE Blitz"
+msgstr "Partidas blitz FIDE"
 
 #, python-brace-format
 msgid "Partite FIDE Blitz: {}"
 msgstr "Partidas blitz FIDE: {}"
 
 msgid "Partite FIDE Rapid"
-msgstr "Partidas FIDE Rapid"
+msgstr "Partidas rápidas FIDE"
 
 #, python-brace-format
 msgid "Partite FIDE Rapid: {}"
-msgstr "Partidas rapidas FIDE: {}"
+msgstr "Partidas rápidas FIDE: {}"
 
 msgid "Partite FIDE Standard"
-msgstr "Partidas FIDE Standard"
+msgstr "Partidas estándar FIDE"
 
 #, python-brace-format
 msgid "Partite FIDE Standard: {}"
-msgstr "Partidas estandar FIDE: {}"
+msgstr "Partidas estándar FIDE: {}"
 
 msgid "Partite Giocate (valutate)"
-msgstr "Partidos jugados (calificados)"
+msgstr "Partidas jugadas (evaluadas)"
 
 #, python-brace-format
 msgid ""
@@ -6069,7 +6091,7 @@ msgstr ""
 "Con Enter sobre una partida se abre su ventana de resultado; con Supr se le quita la programación."
 
 msgid "Partite Vinte alla Scacchiera"
-msgstr "Partidas ganadas en el tablero de ajedrez"
+msgstr "Partidas ganadas en el tablero"
 
 msgid "Partite Vinte col Nero"
 msgstr "Partidas ganadas con negras"
@@ -6143,7 +6165,7 @@ msgid ""
 "Per eliminare il torneo posizionati sul suo nome nell'albero e premi il "
 "tasto Canc."
 msgstr ""
-"Para eliminar el torneo, situate sobre su nombre en el arbol y pulsa la "
+"Para eliminar el torneo, sitúate sobre su nombre en el árbol y pulsa la "
 "tecla Supr."
 
 msgid ""
@@ -6180,9 +6202,9 @@ msgid ""
 msgstr ""
 "Un torneo de {turni} rondas necesita al menos {minimo} jugadores, y ahora "
 "hay {iscritti}. Entre {iscritti} jugadores solo hay {avversari} rivales "
-"posibles por cabeza, asi que desde la ronda {primo_turno_impossibile} en "
-"adelante el emparejador no encontraria partidas nuevas. Inscribe mas "
-"jugadores o reduce el numero de rondas."
+"posibles por cabeza, así que desde la ronda {primo_turno_impossibile} en "
+"adelante el emparejador no encontraría partidas nuevas. Inscribe más "
+"jugadores o reduce el número de rondas."
 
 #, python-brace-format
 msgid ""
@@ -6196,17 +6218,17 @@ msgstr ""
 
 #, python-brace-format
 msgid "Percorso non valido o non scrivibile: {}"
-msgstr "Ruta no válida o no se puede escribir: {}"
+msgstr "Ruta no válida o sin permiso de escritura: {}"
 
 msgid "Perf"
-msgstr "rendimiento"
+msgstr "Rend"
 
 msgid "Performance Perfetta"
 msgstr "Rendimiento perfecto"
 
 #, python-brace-format
 msgid "Periodo Turno {round_num}: {start} - {end}"
-msgstr "Periodo Ronda {round_num}: {start} - {end}"
+msgstr "Periodo de la Ronda {round_num}: {start} - {end}"
 
 #, python-brace-format
 msgid "Periodo: {start} - {end}"
@@ -6216,44 +6238,39 @@ msgid "Pianifica Partita..."
 msgstr "Programar partida..."
 
 msgid "Pianificazione Partita"
-msgstr "Planificación del partido"
+msgstr "Programación de la partida"
 
 msgid "Pianificazione Partita:"
-msgstr "Planificación del partido:"
+msgstr "Programación de la partida:"
 
 msgid "Pianificazione modificata."
-msgstr "Planificación modificada."
+msgstr "Programación modificada."
 
 msgid "Pianificazione rimossa."
-msgstr "Planificación eliminada."
+msgstr "Programación quitada."
 
 #, python-brace-format
 msgid "Poi spediscila tu: Tornello non spedisce niente da solo. {iscriviti}"
 msgstr "Luego envíalo tú: Tornello no envía nada por sí solo. {iscriviti}"
 
-msgid "Pos. (Tab)"
-msgstr "Pos. (Pestaña)"
-
 msgid "Pos. (Tab)   Titolo Nome Cognome               [EloIni] Punti"
-msgstr "Pos. (Tab) Título Nombre Apellido [EloIni] Puntos"
+msgstr "Pos. (Ini)   Título Nombre Apellido            [EloIni] Ptos."
 
 msgid "Premi 'c' per concludere, 's' per sospendere, Esc per annullare: "
-msgstr "Presione 'c' para finalizar, 's' para suspender, Esc para cancelar: "
+msgstr "Pulsa 'c' para concluir, 's' para suspender, Esc para cancelar: "
 
 msgid "Premi ESCAPE per aggiornare in massa tutti i giocatori in automatico."
 msgstr ""
-"Presione ESCAPE para actualizar masivamente a todos los jugadores "
-"automáticamente."
+"Pulsa ESCAPE para actualizar en masa a todos los jugadores automáticamente."
 
 msgid ""
 "Premi INVIO per confermare manualmente l'aggiornamento per ogni singolo "
 "giocatore."
 msgstr ""
-"Presione ENTER para confirmar manualmente la actualización para cada jugador"
-" individual."
+"Pulsa ENTER para confirmar manualmente la actualización de cada jugador."
 
 msgid "Premi Invio per uscire dal tool di sincronizzazione..."
-msgstr "Presione Enter para salir de la herramienta de sincronización..."
+msgstr "Pulsa Enter para salir de la herramienta de sincronización..."
 
 msgid ""
 "Premia i risultati positivi ottenuti contro avversari che hanno concluso il "
@@ -6267,7 +6284,7 @@ msgid ""
 "partecipante conduceva i pezzi neri."
 msgstr ""
 "Premia el número de éxitos conseguidos en el tablero cuando el participante "
-"lideraba las piezas negras."
+"jugaba con negras."
 
 msgid ""
 "Prima di registrare il turno Tornello fa una copia di sicurezza del torneo. "
@@ -6314,12 +6331,12 @@ msgid ""
 "\n"
 "Seleziona questa voce per concludere la configurazione dei parametri e passare all'iscrizione dei giocatori."
 msgstr ""
-"Proceder\n"
+"Continuar\n"
 "\n"
-"Seleccione este elemento para completar la configuración de parámetros y pasar al registro de jugadores."
+"Selecciona este elemento para terminar la configuración de los parámetros y pasar a la inscripción de los jugadores."
 
 msgid "Procedo con l'inserimento manuale."
-msgstr "Procedo con la inserción manual."
+msgstr "Procedo con la introducción manual."
 
 msgid "Processore"
 msgstr "Procesador"
@@ -6369,7 +6386,7 @@ msgid "Proposta solo fino a {numero} attivi"
 msgstr "Propuesta solo hasta {numero} activos"
 
 msgid "Pulizia Backup Consigliata"
-msgstr "Limpieza de copia de seguridad recomendada"
+msgstr "Limpieza de copias de seguridad recomendada"
 
 msgid "Punteggi Progressivi"
 msgstr "Puntuaciones progresivas"
@@ -6379,15 +6396,15 @@ msgid ""
 "accoppiati nell'ultimo turno. È applicabile la variante \"Cut-1\" (Articolo "
 "8.3, 5)."
 msgstr ""
-"La puntuación de Buchholz se calcula asumiendo empates en todos los partidos"
-" emparejados en la última ronda. Se aplica la variante \"Cut-1\" (artículo "
-"8.3, 5)."
+"Puntuación Buchholz calculada suponiendo tablas en todos los encuentros "
+"emparejados en la última ronda. Es aplicable la variante \"Cut-1\" (Artículo"
+" 8.3, 5)."
 
 msgid "Punteggio Progressivo"
 msgstr "Puntuación progresiva"
 
 msgid "Punti"
-msgstr "Agujas"
+msgstr "Ptos."
 
 msgid "Punti Standard"
 msgstr "Puntos estándar"
@@ -6413,17 +6430,17 @@ msgid ""
 "Questa partita è già pianificata. Vuoi (M)odificare o (R)imuovere la "
 "pianificazione? (Invio per annullare): "
 msgstr ""
-"Este partido ya está planeado. ¿Quieres (M)modificar o (R)eliminar el "
-"horario? (Entrar para cancelar): "
+"Esta partida ya está programada. ¿Quieres (M)odificar o (R) quitar la "
+"programación? (Enter para cancelar): "
 
 msgid "Questo criterio non supporta modificatori."
-msgstr "Esta política no admite modificadores."
+msgstr "Este criterio no admite modificadores."
 
 msgid "Questo giocatore è già presente nel tuo database personale."
-msgstr "Este jugador ya está presente en su base de datos personal."
+msgstr "Este jugador ya está presente en tu base de datos personal."
 
 msgid "Questo tool confronta il tuo database giocatori personale"
-msgstr "Esta herramienta compara tu base de datos personal de jugadores."
+msgstr "Esta herramienta compara tu base de datos personal de jugadores"
 
 msgid "RACCOLTA PARTITE PGN"
 msgstr "RECOPILACIÓN DE PARTIDAS PGN"
@@ -6433,16 +6450,16 @@ msgid "RACCOLTA PARTITE PGN - TURNO {num}"
 msgstr "RECOPILACIÓN DE PARTIDAS PGN - RONDA {num}"
 
 msgid "REGOLE DI SPAREGGIO CONFIGURATE"
-msgstr "REGLAS DE REPRODUCCIÓN CONFIGURADAS"
+msgstr "REGLAS DE DESEMPATE CONFIGURADAS"
 
 msgid "REP"
-msgstr "REPS"
+msgstr "REP"
 
 msgid "REP (Turni Giocati)"
-msgstr "REP (Turnos jugados)"
+msgstr "REP (Rondas jugadas)"
 
 msgid "REPORT TURNI DEL TORNEO"
-msgstr "INFORME DE LA RONDA DEL TORNEO"
+msgstr "INFORME DE RONDAS DEL TORNEO"
 
 msgid "RITIRATO"
 msgstr "RETIRADO"
@@ -6467,13 +6484,13 @@ msgid ""
 "basato sul punteggio percentuale e sul rating medio degli avversari."
 msgstr ""
 "Representa el nivel de fuerza expresado por el jugador durante el torneo, en"
-" función del puntaje porcentual y la calificación promedio de los oponentes."
+" función de la puntuación porcentual y del rating medio de los oponentes."
 
 msgid "Rating"
-msgstr "Clasificación"
+msgstr "Rating"
 
 msgid "Rating di Performance"
-msgstr "Calificación de desempeño"
+msgstr "Rating de rendimiento"
 
 #, python-brace-format
 msgid "Registrare il turno {turno} composto a mano, con una partita?"
@@ -6493,7 +6510,7 @@ msgstr "Registrando resultados automáticos para la Ronda 1 (BYE)..."
 
 #, python-brace-format
 msgid "Registrazione risultati automatici per il Turno {round_num} (BYE)..."
-msgstr "Grabación de resultados automáticos para Ronda{round_num}(BYE)..."
+msgstr "Registrando resultados automáticos para la Ronda {round_num} (BYE)..."
 
 msgid "Regole applicate"
 msgstr "Reglas aplicadas"
@@ -6503,7 +6520,7 @@ msgstr "Reglas disponibles"
 
 #, python-brace-format
 msgid "Report Database Giocatori Tornello - {date} {time}\n"
-msgstr "Informe Base de Datos de Jugadores Tornello - {date} {time}\n"
+msgstr "Informe de la Base de Datos de Jugadores de Tornello - {date} {time}\n"
 
 msgid "Reset Default"
 msgstr "Restablecer valores predeterminados"
@@ -6512,13 +6529,13 @@ msgid "Restano tutte le copie fatte:"
 msgstr "Se conservan todas las copias hechas:"
 
 msgid "Riavvio Richiesto"
-msgstr "Reiniciar requerido"
+msgstr "Reinicio necesario"
 
 msgid "Ricalcolo finale Buchholz, ARO, Performance Rating, Variazione Elo..."
 msgstr "Recálculo final de Buchholz, ARO, Rendimiento, Variación de Elo..."
 
 msgid "Ricerca nel Database FIDE (min. 3 caratteri)"
-msgstr "Buscar en la base de datos de la FIDE (mínimo 3 caracteres)"
+msgstr "Buscar en la base de datos FIDE (mínimo 3 caracteres)"
 
 msgid "Ricerca nel Database Personale Locale"
 msgstr "Buscar en la Base de Datos Personal Local"
@@ -6531,11 +6548,11 @@ msgstr "Resumen de Jugadores Inscritos en el Torneo"
 
 #, python-brace-format
 msgid "Riepilogo del torneo in preparazione: {}\n"
-msgstr "Resumen del torneo en preparacion: {}\n"
+msgstr "Resumen del torneo en preparación: {}\n"
 
 #, python-brace-format
 msgid "Riepilogo promemoria salvato in: '{report}'"
-msgstr "Resumen del recordatorio guardado en: '{report}'"
+msgstr "Resumen guardado como recordatorio en: '{report}'"
 
 #, python-brace-format
 msgid "Rigenerazione abbinamenti per il Turno {target_round}..."
@@ -6553,7 +6570,7 @@ msgstr "Eliminación no concluida"
 
 #, python-brace-format
 msgid "Rimuovere '{first_name} {last_name}'? (INVIO|ESCAPE): "
-msgstr "¿Eliminar '{first_name}{last_name}'? (ENTRAR | ESCAPAR): "
+msgstr "¿Eliminar a '{first_name} {last_name}'? (ENTER|ESCAPE): "
 
 msgid "Rimuovi regola selezionata"
 msgstr "Eliminar regla seleccionada"
@@ -6574,7 +6591,8 @@ msgstr "¿Restaurar la copia {momento}, del {data}?"
 
 #, python-brace-format
 msgid "Ripristinato {score} punto/i per il BYE al Turno {round} per {name}."
-msgstr "Se restauraron{score}puntos para BYE en el ronda{round}para{name}."
+msgstr ""
+"Restaurados {score} punto(s) por el BYE en la Ronda {round} para {name}."
 
 msgid "Ripristino non possibile"
 msgstr "Restauración no posible"
@@ -6596,7 +6614,7 @@ msgid "Risoluzione Omonimia"
 msgstr "Resolución de homonimia"
 
 msgid "Risposta non valida. Inserisci 's' o 'n'."
-msgstr "Respuesta no válida. Ingrese 'y' o 'n'."
+msgstr "Respuesta no válida. Introduce 's' o 'n'."
 
 msgid "Risultati Ricerca FIDE"
 msgstr "Resultados de la búsqueda FIDE"
@@ -6617,7 +6635,7 @@ msgid "Risultati che tornerebbero: {numero}"
 msgstr "Resultados que volverían: {numero}"
 
 msgid "Risultati: [1-0, 0-1, 1/2, 0-0F, 1-F, F-1, p per pianificare]: "
-msgstr "Resultados: [1-0, 0-1, 1/2, 0-0F, 1-F, F-1, p al plan]: "
+msgstr "Resultados: [1-0, 0-1, 1/2, 0-0F, 1-F, F-1, p para programar]: "
 
 #, python-brace-format
 msgid "Risultati: {risultati} su {partite}"
@@ -6628,14 +6646,14 @@ msgstr "Resultado"
 
 #, python-brace-format
 msgid "Risultato Registrato: {res}"
-msgstr "Resultado registrado:{res}"
+msgstr "Resultado Registrado: {res}"
 
 #, python-brace-format
 msgid "Risultato Scacchiera {num}"
 msgstr "Resultado del tablero {num}"
 
 msgid "Risultato cancellato e punteggi ricalcolati."
-msgstr "Resultado eliminado y puntuaciones recalculadas."
+msgstr "Resultado borrado y puntuaciones recalculadas."
 
 #, python-brace-format
 msgid ""
@@ -6647,7 +6665,7 @@ msgstr ""
 
 #, python-brace-format
 msgid "Risultato registrato: {res}."
-msgstr "Resultado registrado:{res}."
+msgstr "Resultado registrado: {res}."
 
 msgid "Ritira Giocatore..."
 msgstr "Retirar jugador..."
@@ -6709,7 +6727,7 @@ msgid "Ritirato"
 msgstr "Retirado"
 
 msgid "Ritirato dal torneo"
-msgstr "Se retiró del torneo"
+msgstr "Retirado del torneo"
 
 #, python-brace-format
 msgid "Ritiri che si annullerebbero: {numero}"
@@ -6720,7 +6738,7 @@ msgid "Ritiri che tornerebbero: {numero}"
 msgstr "Retiradas que volverían: {numero}"
 
 msgid "Ritiro Giocatore"
-msgstr "Retiro del jugador"
+msgstr "Retirada de jugador"
 
 msgid "Ritiro Giocatore dal Torneo"
 msgstr "Retirada de Jugador del Torneo"
@@ -6735,16 +6753,16 @@ msgid "Ritiro dal torneo"
 msgstr "Retirada del torneo"
 
 msgid "Ritiro dopo Forfait"
-msgstr "Retiro después de la tarifa plana"
+msgstr "Retirada tras incomparecencia"
 
 msgid "Rosso (%):"
 msgstr "Rojo (%):"
 
 msgid "Round Scelti per il Gioco"
-msgstr "Rondas jugadas"
+msgstr "Rondas elegidas para jugar"
 
 msgid "SCHEDA DETTAGLIATA GIOCATORE"
-msgstr "HOJA DE JUGADOR DETALLADA"
+msgstr "FICHA DETALLADA DEL JUGADOR"
 
 msgid "Sala / URL:"
 msgstr "Sala / URL:"
@@ -6753,7 +6771,7 @@ msgid "Sala/URL"
 msgstr "Sala/URL"
 
 msgid "Saltato."
-msgstr "Saltado."
+msgstr "Omitido."
 
 msgid "Salva PGN"
 msgstr "Guardar PGN"
@@ -6777,8 +6795,8 @@ msgid ""
 "Sc | ID  | Bianco                       [Elo] (Pt) - Nero"
 "                         [Elo] (Pt) | Risultato"
 msgstr ""
-"Tab| ID  | Blanco                       [Elo] (Pt) - Negro"
-"                        [Elo] (Pt) | Resultado"
+"Tab| ID  | Blancas                      [Elo] (Pt) - Negras"
+"                       [Elo] (Pt) | Resultado"
 
 #, python-brace-format
 msgid "Scacchiera Numero: {board}"
@@ -6814,7 +6832,7 @@ msgstr "Tablero {}: {} - BYE"
 
 #, python-brace-format
 msgid "Scacchiera {}: {} - BYE [{}]"
-msgstr "Tablero de ajedrez {}: {} - BYE [{}]"
+msgstr "Tablero {}: {} - BYE [{}]"
 
 #, python-brace-format
 msgid "Scacchiera {}: {} vs {}"
@@ -6822,11 +6840,11 @@ msgstr "Tablero {}: {} vs {}"
 
 #, python-brace-format
 msgid "Scacchiera {}: {} vs {} (Non pianificata)"
-msgstr "{} Tablero: {} vs {} (no planificado)"
+msgstr "Tablero {}: {} vs {} (No programada)"
 
 #, python-brace-format
 msgid "Scacchiera {}: {} vs {} [{}]"
-msgstr "Tablero de ajedrez {}: {} vs {} [{}]"
+msgstr "Tablero {}: {} vs {} [{}]"
 
 msgid "Scala dello schermo"
 msgstr "Escala de la pantalla"
@@ -6852,17 +6870,18 @@ msgstr "Descargando la actualización."
 msgid ""
 "Scegli la modalità (INVIO = Conferma singola | ESCAPE = Aggiorna in massa): "
 msgstr ""
-"Elija el modo (ENTER = Confirmación única | ESCAPE = Actualización masiva): "
+"Elige el modo (ENTER = Confirmación individual | ESCAPE = Actualización en "
+"masa): "
 
 msgid ""
 "Scegli se aggiornare tutto in massa (gli omonimi multipli andranno risolti singolarmente)\n"
 "oppure valutare ogni singolo giocatore passo-passo."
 msgstr ""
-"Elija si desea actualizar todo en masa (se deberán resolver varios homónimos individualmente)\n"
-"o evaluar a cada jugador individual paso a paso."
+"Elige si quieres actualizar todo en masa (los homónimos múltiples se resolverán uno por uno)\n"
+"o evaluar a cada jugador paso a paso."
 
 msgid "Scegli un numero (o Invio per annullare e cercare un altro nome): "
-msgstr "Elija un número (o Ingrese para cancelar y buscar otro nombre): "
+msgstr "Elige un número (o Enter para cancelar y buscar otro nombre): "
 
 msgid "Scegli un torneo da caricare o creane uno nuovo"
 msgstr "Elige un torneo para cargar o crea uno nuevo"
@@ -6874,27 +6893,27 @@ msgid ""
 "Scelta (Numero, 0 per manuale, Invio per successivi, +testo/-testo/testo per"
 " affinare): "
 msgstr ""
-"Elección (Número, 0 para manual, Intro para siguiente, +texto/-texto/texto "
-"para refinar): "
+"Elección (Número, 0 para manual, Enter para los siguientes, "
+"+texto/-texto/texto para refinar): "
 
 msgid "Scelta non valida."
 msgstr "Elección no válida."
 
 msgid "Scelta non valida. Inserisci 't' o 'u'."
-msgstr "Elección no válida. Ingrese 't' o 'u'."
+msgstr "Elección no válida. Introduce 't' o 'u'."
 
 msgid "Scelta non valida. Riprova."
 msgstr "Elección no válida. Inténtalo de nuevo."
 
 msgid "Scheda Giocatore Dettagliata"
-msgstr "Hoja de jugador detallada"
+msgstr "Ficha Detallada del Jugador"
 
 #, python-brace-format
 msgid "Scheda Giocatore: {name}\n"
-msgstr "Tarjeta de jugador: {name}\n"
+msgstr "Ficha del Jugador: {name}\n"
 
 msgid "Scheda ed Albero Dati (Invio = Modifica | Canc = Elimina):"
-msgstr "Tarjeta y árbol de datos (Entrar = Modificar | Del = Eliminar):"
+msgstr "Ficha y árbol de datos (Enter = Editar | Supr = Eliminar):"
 
 #, python-brace-format
 msgid "Schema: {schema}"
@@ -6904,10 +6923,10 @@ msgid "Schermo"
 msgstr "Pantalla"
 
 msgid "Scontro Diretto"
-msgstr "Choque directo"
+msgstr "Encuentro directo"
 
 msgid "ScrDir"
-msgstr "ScrDir"
+msgstr "EncDir"
 
 msgid "Screen reader"
 msgstr "Lector de pantalla"
@@ -7014,15 +7033,15 @@ msgid ""
 "Sei sicuro di voler eliminare definitivamente il giocatore '{name}' dal "
 "database?"
 msgstr ""
-"¿Estás seguro de que deseas eliminar permanentemente al jugador '{name}' de "
-"la base de datos?"
+"¿Seguro que quieres eliminar definitivamente al jugador '{name}' de la base "
+"de datos?"
 
 #, python-brace-format
 msgid "Sei sicuro di voler rimuovere il giocatore {name} dal torneo?"
-msgstr "¿Estás seguro de que quieres eliminar al jugador{name}del torneo?"
+msgstr "¿Seguro que quieres eliminar al jugador {name} del torneo?"
 
 msgid "Sei sicuro di voler rimuovere questo record dallo storico?"
-msgstr "¿Está seguro de que desea eliminar este registro del historial?"
+msgstr "¿Seguro que quieres eliminar este registro del historial?"
 
 #, python-brace-format
 msgid ""
@@ -7035,8 +7054,8 @@ msgstr ""
 #, python-brace-format
 msgid "Sei sicuro di voler spostare nel cestino il file di backup '{name}'?"
 msgstr ""
-"¿Está seguro de que desea mover el archivo de copia de seguridad '{name}' a "
-"la papelera?"
+"¿Seguro que quieres mover a la papelera el archivo de copia de seguridad "
+"'{name}'?"
 
 msgid "Seleziona Giorno"
 msgstr "Seleccionar día"
@@ -7052,21 +7071,22 @@ msgid ""
 msgstr "Selecciona el color del jugador más fuerte (tablero 1, ronda 1):"
 
 msgid "Seleziona il giocatore da ritirare definitivamente dal torneo:"
-msgstr "Seleccione el jugador para retirarse permanentemente del torneo:"
+msgstr "Selecciona el jugador que se retira definitivamente del torneo:"
 
 #, python-brace-format
 msgid "Seleziona il record FIDE corretto per {name} (Omonimia multipla):"
-msgstr "Seleccione el registro FIDE correcto para{name}(Múltiple Honymy):"
+msgstr ""
+"Selecciona el registro FIDE correcto para {name} (Homonimia múltiple):"
 
 #, python-brace-format
 msgid "Seleziona il record FIDE corretto per {name}:"
-msgstr "Seleccione el registro FIDE correcto para{name}:"
+msgstr "Selecciona el registro FIDE correcto para {name}:"
 
 msgid "Seleziona il valore del BYE secondo la regola FIDE:"
-msgstr "Seleccione el valor BYE según la regla FIDE:"
+msgstr "Selecciona el valor del BYE según la regla FIDE:"
 
 msgid "Seleziona la cartella di salvataggio per i report:"
-msgstr "Seleccione la carpeta para guardar los informes:"
+msgstr "Selecciona la carpeta de guardado para los informes:"
 
 msgid ""
 "Seleziona nell'elenco una copia sola, quella da ripristinare o da "
@@ -7091,10 +7111,10 @@ msgid "Sesso (Sex): {}"
 msgstr "Sexo: {}"
 
 msgid "Sesso (m/w)"
-msgstr "Sexo (hombre/mujer)"
+msgstr "Sexo (m/w, m = hombre, w = mujer)"
 
 msgid "Sesso (m/w):"
-msgstr "Género (m/w):"
+msgstr "Sexo (m/w, m = hombre, w = mujer):"
 
 #, python-brace-format
 msgid "Sesso: {gender}"
@@ -7105,29 +7125,30 @@ msgid "Sesso: {}"
 msgstr "Sexo: {}"
 
 msgid "Settembre"
-msgstr "septiembre"
+msgstr "Septiembre"
 
 msgid "Si consiglia di aggiornarlo. Vuoi scaricare la versione più recente?"
-msgstr "Se recomienda actualizarlo. ¿Quieres descargar la última versión?"
+msgstr ""
+"Se recomienda actualizarla. ¿Quieres descargar la versión más reciente?"
 
 #, python-brace-format
 msgid "Sicuro di cancellare {first} {last} (ID: {id})? (s/N)"
-msgstr "¿Está seguro de que desea eliminar {first} {last} (ID: {id})? (sí/no)"
+msgstr "¿Seguro que quieres eliminar a {first} {last} (ID: {id})? (s/N)"
 
 msgid "Sincronizzatore Database Tornello"
 msgstr "Sincronizador de base de datos de Tornello"
 
 msgid "Sincronizzazione Completata"
-msgstr "Sincronización completa"
+msgstr "Sincronización completada"
 
 msgid "Sincronizzazione Database"
-msgstr "Sincronizacion de la base de datos"
+msgstr "Sincronización de la base de datos"
 
 msgid "Sincronizzazione Database Giocatori"
-msgstr "Sincronización de la base de datos del jugador"
+msgstr "Sincronización de la base de datos de jugadores"
 
 msgid "Sincronizzazione Database Personale con FIDE"
-msgstr "Sincronización de bases de datos personales con FIDE"
+msgstr "Sincronización de la base de datos personal con FIDE"
 
 msgid "Sincronizzazione Terminata"
 msgstr "Sincronización finalizada"
@@ -7138,21 +7159,20 @@ msgid ""
 "Applicati: {app} | Saltati: {skp}"
 msgstr ""
 "Sincronización completada.\n"
-"Aplicado:{app}| Omitido:{skp}"
+"Aplicados: {app} | Omitidos: {skp}"
 
 msgid "Sincronizzazione impossibile senza il database FIDE."
 msgstr "Sincronización imposible sin base de datos FIDE."
 
 msgid "Sincronizzazione in corso"
-msgstr "Sincronización en progreso"
+msgstr "Sincronización en curso"
 
 #, python-brace-format
 msgid ""
 "Sincronizzazione massiva completata con successo! Aggiornati {num} "
 "giocatori."
 msgstr ""
-"¡La sincronización masiva se completó con éxito! Reproductores {num} "
-"actualizados."
+"¡Sincronización en masa completada con éxito! {num} jugadores actualizados."
 
 msgid "Sistema di Abbinamento: Svizzero Olandese (via bbpPairings)\n"
 msgstr "Sistema de Emparejamiento: Suizo Holandés (vía bbpPairings)\n"
@@ -7172,18 +7192,18 @@ msgid ""
 "variante principale \"Cut-1\" (BH-C1), che esclude il punteggio "
 "dell'avversario con il risultato più basso (Articolo 8.1, 14.1.1)."
 msgstr ""
-"Suma de las puntuaciones finales de todos los oponentes enfrentados. Se "
-"proporciona la variante principal \"Cut-1\" (BH-C1), que excluye la "
-"puntuación del oponente con el resultado más bajo (Artículo 8.1, 14.1.1)."
+"Suma de las puntuaciones finales de todos los oponentes enfrentados. Está "
+"prevista la variante principal \"Cut-1\" (BH-C1), que excluye la puntuación "
+"del oponente con el resultado más bajo (Artículo 8.1, 14.1.1)."
 
 msgid ""
 "Somma dei punteggi ottenuti negli scontri tra i giocatori a pari merito. Nel"
 " caso in cui due partecipanti si siano incontrati più volte, si utilizza la "
 "media dei punteggi ottenuti in tali incontri (Articolo 6.1.2)."
 msgstr ""
-"Sumatoria de puntuaciones obtenidas en partidos entre jugadores empatados. "
-"Si dos participantes se han reunido varias veces, se utilizará la media de "
-"las puntuaciones obtenidas en dichas reuniones (Artículo 6.1.2)."
+"Suma de las puntuaciones obtenidas en los encuentros entre los jugadores "
+"empatados. Si dos participantes se han enfrentado varias veces, se utiliza "
+"la media de las puntuaciones obtenidas en esos encuentros (Artículo 6.1.2)."
 
 msgid ""
 "Somma dei punteggi parziali ottenuti dal partecipante dopo ogni round. È "
@@ -7196,12 +7216,12 @@ msgstr ""
 
 msgid ""
 "Somma dei round in cui si ottengono più punti dell'avversario (o più punti "
-"di un patto non giocato) più la metà dei round in cui si ottiene lo stesso "
+"di una patta non giocata) più la metà dei round in cui si ottiene lo stesso "
 "punteggio dell'avversario (Articolo 7.7)."
 msgstr ""
-"Suma de las rondas en las que obtienes más puntos que tu oponente (o más "
-"puntos que un empate no jugado) más la mitad de las rondas en las que "
-"obtienes la misma puntuación que tu oponente (Artículo 7.7)."
+"Suma de las rondas en las que se obtienen más puntos que el oponente (o más "
+"puntos que unas tablas no jugadas) más la mitad de las rondas en las que se "
+"obtiene la misma puntuación que el oponente (Artículo 7.7)."
 
 msgid ""
 "Somma dei valori ottenuti moltiplicando il punteggio finale di ogni "
@@ -7231,7 +7251,7 @@ msgid "Sommario Aggiornamenti Disponibili"
 msgstr "Resumen de actualizaciones disponibles"
 
 msgid "Sonn-B"
-msgstr "hijo-b"
+msgstr "Sonn-B"
 
 msgid "Sonneborn-Berger"
 msgstr "Sonneborn-Berger"
@@ -7269,7 +7289,7 @@ msgid "Sposta Giù"
 msgstr "Mover hacia abajo"
 
 msgid "Sposta Su"
-msgstr "Subir"
+msgstr "Mover hacia arriba"
 
 msgid "Sposta regola selezionata verso il basso"
 msgstr "Mover la regla seleccionada hacia abajo"
@@ -7279,7 +7299,7 @@ msgstr "Mover la regla seleccionada hacia arriba"
 
 #, python-brace-format
 msgid "Spostati/Archiviati {count} file del torneo in: '{path}'"
-msgstr "Se movió/archivó el archivo de torneo{count}en: '{path}'"
+msgstr "Movidos/Archivados {count} archivos del torneo en: '{path}'"
 
 msgid "Standard"
 msgstr "Estándar"
@@ -7324,7 +7344,7 @@ msgstr ""
 "{}"
 
 msgid "Storico Partite nel Torneo:\n"
-msgstr "Historial de partidos del Torneo:\n"
+msgstr "Historial de Partidas en el Torneo:\n"
 
 msgid "Storico Tornei"
 msgstr "Historial de torneos"
@@ -7351,30 +7371,30 @@ msgid ""
 "Taglio dei due valori meno significativi: esclude dal calcolo i due "
 "contributi peggiori anziché uno solo."
 msgstr ""
-"Cortar los dos valores menos significativos: excluye del cálculo las dos "
-"peores contribuciones en lugar de solo una."
+"Corte de los dos valores menos significativos: excluye del cálculo las dos "
+"peores contribuciones en lugar de una sola."
 
 msgid ""
 "Taglio del valore meno significativo: esclude dal calcolo il singolo "
 "contributo peggiore. È in assoluto il modificatore più utilizzato nei "
-"tornei. NOTA: se il giocatore ha forfeit nel suo storico, il taglio deve "
-"escludere prioritariamente il contributo più basso derivante da quei turni "
+"tornei. NOTA: se il giocatore ha dei forfait nel suo storico, il taglio deve"
+" escludere prioritariamente il contributo più basso derivante da quei turni "
 "non giocati, a condizione che tale valore non sia inferiore al valore meno "
 "significativo assoluto dell'intero calcolo (Articolo 14, 16)."
 msgstr ""
-"Recorte de valor menos significativo: excluye del cálculo la peor "
+"Corte del valor menos significativo: excluye del cálculo la peor "
 "contribución. Es, con diferencia, el modificador más utilizado en los "
-"torneos. NOTA: Si el jugador tiene pérdidas en su historial, el corte debe "
-"excluir principalmente la contribución más baja resultante de aquellas "
-"rondas no jugadas, siempre que este valor no sea inferior al valor absoluto "
-"menos significativo de todo el cálculo (Artículos 14, 16)."
+"torneos. NOTA: si el jugador tiene incomparecencias en su historial, el "
+"corte debe excluir prioritariamente la contribución más baja derivada de "
+"esas rondas no jugadas, siempre que ese valor no sea inferior al valor menos"
+" significativo absoluto de todo el cálculo (Artículo 14, 16)."
 
 #, python-brace-format
 msgid "Tempo di Riflessione: {tc}"
-msgstr "Tiempo de reflexión:{tc}"
+msgstr "Tiempo de Reflexión: {tc}"
 
 msgid "Tempo di riflessione"
-msgstr "Tiempo para reflexionar"
+msgstr "Tiempo de reflexión"
 
 #, python-brace-format
 msgid ""
@@ -7389,25 +7409,25 @@ msgid ""
 "\n"
 "Seleziona questa voce per impostare la cadenza di gioco (es. '60+0' o '15+10'). Questo campo è obbligatorio."
 msgstr ""
-"Control de tiempo\n"
+"Tiempo de reflexión\n"
 "\n"
-"Seleccione este elemento para establecer el control de tiempo (ej. '60+0' o '15+10'). Este campo es obligatorio."
+"Selecciona este elemento para establecer el ritmo de juego (ej. '60+0' o '15+10'). Este campo es obligatorio."
 
 #, python-brace-format
 msgid "Tempo riflessione: {}"
 msgstr "Tiempo de reflexión: {}"
 
 msgid "Termine torneo superato."
-msgstr "Fin del torneo superado."
+msgstr "Plazo del torneo vencido."
 
 msgid "Time Machine"
-msgstr "Máquina del Tiempo"
+msgstr "Time Machine"
 
 msgid "Time Machine annullata o fallita. Uscita per sicurezza."
-msgstr "Time Machine cancelada o fallida. Salga por seguridad."
+msgstr "Time Machine cancelada o fallida. Salida por seguridad."
 
 msgid "Time Machine attivata: tornati al turno precedente."
-msgstr "Máquina del Tiempo activada: vuelve a la ronda anterior."
+msgstr "Time Machine activada: de vuelta a la ronda anterior."
 
 #, python-brace-format
 msgid "Time Machine attivata: tornati al turno {round}, tolti {count} turni."
@@ -7423,20 +7443,20 @@ msgstr "Título de árbitro/otro"
 
 #, python-brace-format
 msgid "Titolo Arbitro/Altro: {}"
-msgstr "Titulo de arbitro u otro: {}"
+msgstr "Título de árbitro/otro: {}"
 
 msgid "Titolo FIDE"
 msgstr "Título FIDE"
 
 msgid "Titolo FIDE (es. FM, '' per nessuno)"
-msgstr "Título FIDE (por ejemplo, FM, ''para nadie)"
+msgstr "Título FIDE (ej. FM, '' para ninguno)"
 
 msgid "Titolo FIDE (es. FM, o vuoto per nessuno):"
-msgstr "Título FIDE (por ejemplo, FM, o en blanco si no hay ninguno):"
+msgstr "Título FIDE (ej. FM, o vacío para ninguno):"
 
 #, python-brace-format
 msgid "Titolo FIDE: {title}"
-msgstr "Título FIDE:{title}"
+msgstr "Título FIDE: {title}"
 
 #, python-brace-format
 msgid "Titolo FIDE: {}"
@@ -7447,14 +7467,14 @@ msgstr "Título FOA"
 
 #, python-brace-format
 msgid "Titolo FOA: {}"
-msgstr "Titulo FOA: {}"
+msgstr "Título FOA: {}"
 
 msgid "Titolo Femminile"
 msgstr "Título femenino"
 
 #, python-brace-format
 msgid "Titolo Femminile: {}"
-msgstr "Titulo femenino: {}"
+msgstr "Título femenino: {}"
 
 msgid "Togli programmazione"
 msgstr "Quitar programación"
@@ -7493,9 +7513,9 @@ msgid ""
 "\n"
 "In questa sezione sono archiviati i tornei per cui è stata completata l'elaborazione dei turni e che sono stati finalizzati."
 msgstr ""
-"Torneos Finalizados\n"
+"Torneos completados\n"
 "\n"
-"En esta sección se archivan los torneos para los cuales se ha completado el procesamiento de las rondas y que han sido finalizados."
+"En esta sección están archivados los torneos cuyas rondas se han completado y que han sido finalizados."
 
 msgid "Tornei Esistenti Trovati"
 msgstr "Torneos Existentes Encontrados"
@@ -7507,7 +7527,7 @@ msgid ""
 msgstr ""
 "Torneos en Preparación\n"
 "\n"
-"En esta sección encontrará los torneos creados pero aún no iniciados (es decir, para los cuales aún no se han generado los emparejamientos de la primera ronda)."
+"En esta sección encuentras los torneos creados pero aún no iniciados (es decir, para los cuales aún no se han generado los emparejamientos de la primera ronda)."
 
 #, python-brace-format
 msgid "Tornei che tornerebbero negli storici: {numero}"
@@ -7545,7 +7565,7 @@ msgstr ""
 "Tornello no puede escribir en su propia carpeta:\n"
 "{cartella}\n"
 "\n"
-"El programa guarda junto a si la base de datos de jugadores, los torneos, el archivo y las copias de seguridad, asi que sin permiso de escritura no puede funcionar.\n"
+"El programa guarda junto a sí la base de datos de jugadores, los torneos, el archivo y las copias de seguridad, así que sin permiso de escritura no puede funcionar.\n"
 "\n"
 "Mueve la carpeta de Tornello donde tengas permiso de escritura, por ejemplo a Documentos o al Escritorio, y vuelve a iniciar el programa."
 
@@ -7603,7 +7623,7 @@ msgstr "Torneo Concluido y Finalizado Correctamente"
 
 #, python-brace-format
 msgid "Torneo Concluso: {}\n"
-msgstr "Torneo finalizado: {}\n"
+msgstr "Torneo Concluido: {}\n"
 
 msgid "Torneo Sconosciuto"
 msgstr "Torneo Desconocido"
@@ -7621,22 +7641,23 @@ msgid ""
 "Torneo creato. Quando gli iscritti sono al completo, avvialo con la voce "
 "calcola il turno 1."
 msgstr ""
-"Torneo creado. Cuando la lista de inscritos este completa, inicialo con la "
-"opcion calcular la ronda 1."
+"Torneo creado. Cuando la lista de inscritos esté completa, inícialo con la "
+"opción calcular la ronda 1."
 
 msgid ""
 "Torneo finalizzato con successo! I dati dei giocatori sono stati aggiornati."
 msgstr ""
-"¡Torneo finalizado con éxito! Los datos del jugador han sido actualizados."
+"¡Torneo finalizado con éxito! Los datos de los jugadores han sido "
+"actualizados."
 
 msgid "Torneo iniziato. Generati abbinamenti per il Turno 1."
-msgstr "Comenzó el torneo. Emparejamientos generados para la Ronda 1."
+msgstr "Torneo iniciado. Emparejamientos generados para la Ronda 1."
 
 msgid "Torneo non aperto"
 msgstr "Torneo no abierto"
 
 msgid "Torneo non avviabile"
-msgstr "Torneo no iniciable"
+msgstr "No se puede iniciar el torneo"
 
 msgid "Torneo non eliminato"
 msgstr "Torneo no eliminado"
@@ -7651,7 +7672,7 @@ msgstr "Torneo no guardado"
 msgid ""
 "Torneo riportato alla fase di iscrizione. I turni sono stati cancellati."
 msgstr ""
-"Torneo devuelto a la fase de inscripcion. Las rondas han sido borradas."
+"Torneo devuelto a la fase de inscripción. Las rondas han sido borradas."
 
 #, python-brace-format
 msgid "Torneo sospeso salvato in: '{filename}'"
@@ -7682,11 +7703,11 @@ msgstr ""
 
 #, python-brace-format
 msgid "Trovate modifiche disponibili per {num} giocatori:\n"
-msgstr "Encuentra modificaciones disponibles para jugadores {num}:\n"
+msgstr "Se encontraron cambios disponibles para {num} jugadores:\n"
 
 #, python-brace-format
 msgid "Trovate {count} corrispondenze."
-msgstr "Se encontraron{count}coincidencias."
+msgstr "Se encontraron {count} coincidencias."
 
 #, python-brace-format
 msgid "Trovate {num_matches} partite pendenti per '{search_term}':"
@@ -7695,7 +7716,7 @@ msgstr ""
 
 #, python-brace-format
 msgid "Trovati {} omonimi nel DB FIDE."
-msgstr "Se encontraron {} homónimos en la base de datos de la FIDE."
+msgstr "Se encontraron {} homónimos en la base de datos FIDE."
 
 msgid "Tu hai la"
 msgstr "Tú tienes la"
@@ -7724,7 +7745,7 @@ msgstr "Rondas recomendadas"
 
 #, python-brace-format
 msgid "Turni previsti: {}\n"
-msgstr "Turnos programados: {}\n"
+msgstr "Rondas previstas: {}\n"
 
 msgid ""
 "Turni, risultati, PGN, programmazioni, iscritti e ritiri restano gli stessi:"
@@ -7746,7 +7767,7 @@ msgstr "Ronda actual ({}/{})"
 
 #, python-brace-format
 msgid "Turno corrente: {round}"
-msgstr "Ronda actual:{round}"
+msgstr "Ronda actual: {round}"
 
 #, python-brace-format
 msgid "Turno corrente: {turno}"
@@ -7763,7 +7784,7 @@ msgstr "Ronda no encontrada"
 
 #, python-brace-format
 msgid "Turno {num}: {m_count} partite ({c_count} concluse)"
-msgstr "Ronda {num}: {m_count} partidas ({c_count} finalizadas)"
+msgstr "Ronda {num}: {m_count} partidas ({c_count} concluidas)"
 
 #, python-brace-format
 msgid "Turno {round_num} generato e salvato."
@@ -7855,7 +7876,7 @@ msgid "Una coppia non ha il giocatore con il bianco."
 msgstr "Una pareja no tiene jugador con blancas."
 
 msgid "Uscita dal gestore database giocatori."
-msgstr "Saliendo del administrador de base de datos del jugador."
+msgstr "Saliendo del gestor de la base de datos de jugadores."
 
 msgid "Uscita dal programma."
 msgstr "Saliendo del programa."
@@ -7864,15 +7885,15 @@ msgid ""
 "Utilizza il rating personale del partecipante (iniziale o come da "
 "regolamento specifico) come elemento di ordinamento della classifica."
 msgstr ""
-"Utilizar la calificación personal del participante (inicial o según "
-"normativa específica) como elemento de clasificación."
+"Utiliza el rating personal del participante (inicial o según el reglamento "
+"específico) como elemento de ordenación de la clasificación."
 
 msgid ""
 "Utilizza l'ordinamento numerico assegnato ai fini degli accoppiamenti come "
 "criterio di classificazione finale."
 msgstr ""
-"Utilice el orden numérico asignado para fines de emparejamiento como "
-"criterio de clasificación final."
+"Utiliza el orden numérico asignado para los emparejamientos como criterio de"
+" clasificación final."
 
 msgid "VB"
 msgstr "VB"
@@ -7881,7 +7902,7 @@ msgid "VN"
 msgstr "VN"
 
 msgid "Valore del BYE"
-msgstr "Valor de despedida"
+msgstr "Valor del BYE"
 
 msgid ""
 "Valore del BYE\n"
@@ -7890,15 +7911,15 @@ msgid ""
 msgstr ""
 "Valor del BYE\n"
 "\n"
-"Seleccione este elemento para definir la puntuación del BYE para los jugadores sin oponente (por defecto 0.5)."
+"Selecciona este elemento para definir la puntuación del BYE para los jugadores sin oponente (predeterminado 0.5)."
 
 #, python-brace-format
 msgid "Valore del BYE impostato a: {val}"
-msgstr "Valor BYE establecido en: {val}"
+msgstr "Valor del BYE establecido en: {val}"
 
 #, python-brace-format
 msgid "Valore del BYE: {val}"
-msgstr "Valor de despedida:{val}"
+msgstr "Valor del BYE: {val}"
 
 #, python-brace-format
 msgid "Valore del BYE: {}"
@@ -7935,49 +7956,48 @@ msgid ""
 "indipendentemente dai risultati degli incontri mancanti; la medesima logica "
 "si applica per determinare le posizioni successive (Articolo 6.3)."
 msgstr ""
-"Evaluar los resultados obtenidos exclusivamente en batallas entre "
-"participantes que se encuentran en igualdad de condiciones. En un sistema "
-"suizo, si los participantes empatados no han jugado todos entre sí, se "
-"aplica el criterio de si un jugador sería primero en la clasificación "
-"parcial independientemente de los resultados de los partidos faltantes; la "
-"misma lógica se aplica para determinar posiciones posteriores (artículo "
-"6.3)."
+"Evalúa los resultados obtenidos exclusivamente en los encuentros entre los "
+"participantes empatados. En un sistema suizo, si los participantes empatados"
+" no se han enfrentado todos entre sí, el criterio se aplica si un jugador "
+"quedaría primero en la clasificación parcial independientemente de los "
+"resultados de los encuentros que faltan; la misma lógica se aplica para "
+"determinar las posiciones siguientes (Artículo 6.3)."
 
 msgid ""
 "Valuta il numero di volte in cui a un partecipante è stato assegnato il "
 "colore nero nelle partite effettivamente disputate."
 msgstr ""
-"Califica el número de veces que a un participante se le asignó el color "
-"negro en partidos reales disputados."
+"Evalúa el número de veces que a un participante se le han asignado las "
+"negras en las partidas realmente disputadas."
 
 msgid ""
 "Valuta la forza del percorso di un giocatore basandosi sul rendimento "
 "complessivo degli avversari incontrati."
 msgstr ""
-"Evalúa la fuerza del camino de un jugador en función del desempeño general "
-"de los oponentes encontrados."
+"Evalúa la fuerza del recorrido de un jugador basándose en el rendimiento "
+"global de los oponentes enfrentados."
 
 msgid ""
 "Valuta la qualità dei risultati complessivi basandosi sulla media delle "
 "prestazioni tecniche (TPR) degli avversari incontrati sulla scacchiera."
 msgstr ""
-"Evaluar la calidad de los resultados generales en función del rendimiento "
-"técnico medio (TPR) de los oponentes encontrados en el tablero."
+"Evalúa la calidad de los resultados globales en función del rendimiento "
+"técnico medio (TPR) de los oponentes enfrentados en el tablero."
 
 msgid ""
 "Variante preventiva del Buchholz che neutralizza l'impatto dell'ultimo turno"
 " calcolando i punteggi come se tutte le partite dell'ultimo round si fossero"
 " concluse in parità."
 msgstr ""
-"Variante preventiva de Buchholz que neutraliza el impacto de la última ronda"
-" calculando los puntajes como si todos los partidos de la última ronda "
-"hubieran terminado en empate."
+"Variante preventiva del Buchholz que neutraliza el impacto de la última "
+"ronda calculando las puntuaciones como si todas las partidas de la última "
+"ronda hubieran terminado en tablas."
 
 msgid ""
 "Vecchio database FIDE JSON rimosso. È necessario riscaricare il database."
 msgstr ""
-"Se eliminó la antigua base de datos FIDE JSON. Necesita volver a descargar "
-"la base de datos."
+"Se eliminó la antigua base de datos FIDE JSON. Es necesario volver a "
+"descargar la base de datos."
 
 msgid "Vecchio file JSON FIDE rimosso."
 msgstr "Se eliminó el antiguo archivo JSON FIDE."
@@ -7986,7 +8006,7 @@ msgid "Verde (%):"
 msgstr "Verde (%):"
 
 msgid "Verifica Aggiornamenti FIDE"
-msgstr "Consulta las actualizaciones de la FIDE"
+msgstr "Verificar actualizaciones FIDE"
 
 #, python-brace-format
 msgid ""
@@ -8012,7 +8032,7 @@ msgid "Versione {} - Data Rilascio {} - [Nessun Torneo Caricato]"
 msgstr "Versión {} - Fecha de Lanzamiento {} - [Ningún Torneo Cargado]"
 
 msgid "Vice Arbitri (separati da virgola) [Default: nessuno]"
-msgstr "Árbitros suplentes (separados por comas) [Predeterminado: ninguno]"
+msgstr "Árbitros adjuntos (separados por comas) [Predeterminado: ninguno]"
 
 #, python-brace-format
 msgid "Vice Arbitri: {arbiters}\n"
@@ -8026,14 +8046,14 @@ msgstr "Ver &jugadores\tCtrl+G"
 
 #, python-brace-format
 msgid "Visualizzazione report torneo concluso '{name}'."
-msgstr "Viendo el informe del torneo concluyó '{name}'."
+msgstr "Viendo el informe del torneo concluido '{name}'."
 
 #, python-brace-format
 msgid "Visualizzazione scheda di {name}."
-msgstr "Viendo la tarjeta{name}."
+msgstr "Viendo la ficha de {name}."
 
 msgid "Vitt"
-msgstr "vitt"
+msgstr "Vic."
 
 msgid "Vittorie"
 msgstr "Victorias"
@@ -8045,15 +8065,15 @@ msgid ""
 "Vuoi (C)oncludere l'inserimento giocatori, (S)ospenderlo temporaneamente per"
 " riprenderlo in futuro, o (A)nnullare l'inserimento corrente?"
 msgstr ""
-"¿Quiere (C) finalizar la inserción del reproductor, (S) suspenderla "
-"temporalmente para reanudarla en el futuro o (A) cancelar la inserción "
+"¿Quieres (C)oncluir la introducción de jugadores, (S)uspenderla "
+"temporalmente para reanudarla en el futuro, o (A)nular la introducción "
 "actual?"
 
 msgid "Vuoi aggiornare adesso?"
 msgstr "¿Quieres actualizar ahora?"
 
-msgid "Vuoi aggiungere un nuovo giocatore? (S/n) "
-msgstr "¿Quieres agregar un nuevo jugador? (T/n) "
+msgid "Vuoi aggiungere un nuovo giocatore? (s/N) "
+msgstr "¿Quieres añadir un nuevo jugador? (s/N) "
 
 msgid ""
 "Vuoi allora mandare nel cestino di Windows il torneo e tutti i suoi file? Se"
@@ -8133,16 +8153,16 @@ msgstr "¿Quieres retirarlo de todos modos? El botón predeterminado es No."
 msgid ""
 "Vuoi scaricarlo ora da FIDE.com? (Richiede alcuni minuti) (INVIO|ESCAPE)"
 msgstr ""
-"¿Quieres descargarlo ahora desde FIDE.com? (Tarda unos minutos) "
-"(ENTRAR|ESCAPE)"
+"¿Quieres descargarla ahora desde FIDE.com? (Tarda unos minutos) "
+"(ENTER|ESCAPE)"
 
 msgid "Vuoi scaricarlo ora? (L'operazione potrebbe richiedere alcuni minuti)"
-msgstr "¿Quieres descargarlo ahora? (Esto puede tardar unos minutos)"
+msgstr "¿Quieres descargarla ahora? (La operación puede tardar unos minutos)"
 
 msgid "Vuoi tentare di rigenerare l'ID in base al nuovo nome/cognome? (s/N)"
 msgstr ""
 "¿Quieres intentar regenerar el ID basándose en el nuevo nombre/apellido? "
-"(sí/no)"
+"(s/N)"
 
 #, python-brace-format
 msgid ""
@@ -8166,23 +8186,23 @@ msgstr ""
 "irreversible."
 
 msgid "Vuoi tornare all'inserimento giocatori? (INVIO|ESCAPE)"
-msgstr "¿Quieres volver a la inserción de reproductores? (ENTRAR | ESCAPAR)"
+msgstr "¿Quieres volver a la introducción de jugadores? (ENTER|ESCAPE)"
 
 #, python-brace-format
 msgid ""
 "Warning: Avversario {opponent_id} non trovato o Elo mancante per calcolo "
 "Elo."
 msgstr ""
-"Advertencia: Oponente {opponent_id} no encontrado o Elo faltante para el "
-"cálculo de Elo."
+"Advertencia: Oponente {opponent_id} no encontrado o sin Elo para el cálculo "
+"del Elo."
 
 #, python-brace-format
 msgid ""
 "Warning: Avversario {opponent_id} non trovato o Elo mancante per calcolo "
 "Performance."
 msgstr ""
-"Advertencia: Oponente {opponent_id} no encontrado o Elo faltante para el "
-"cálculo de Rendimiento."
+"Advertencia: Oponente {opponent_id} no encontrado o sin Elo para el cálculo "
+"del Rendimiento."
 
 #, python-brace-format
 msgid "Warning: Dati giocatore incompleti per calcolo Elo ({player_id})."
@@ -8208,17 +8228,17 @@ msgstr ""
 #, python-brace-format
 msgid ""
 "Warning: Elo iniziale non valido ({elo}) per giocatore {player_id}. Usato "
-"{default_elo}]."
+"{default_elo}."
 msgstr ""
 "Advertencia: Elo inicial no válido ({elo}) para el jugador {player_id}. Se "
-"usó {default_elo}]."
+"usó {default_elo}."
 
 #, python-brace-format
 msgid ""
 "Warning: Elo non valido ({player_elo} o {opponent_elo}) nel calcolo atteso."
 msgstr ""
-"Advertencia: Elo no válido ({player_elo} o {opponent_elo}) en el cálculo "
-"esperado."
+"Advertencia: Elo no válido ({player_elo} o {opponent_elo}) en el cálculo de "
+"la puntuación esperada."
 
 msgid "Warning: File output coppie vuoto o illeggibile."
 msgstr "Advertencia: Archivo de salida de emparejamientos vacío o ilegible."
@@ -8226,12 +8246,12 @@ msgstr "Advertencia: Archivo de salida de emparejamientos vacío o ilegible."
 #, python-brace-format
 msgid "Warning: ID non numerici nella riga abbinamento: '{line}' (saltata)"
 msgstr ""
-"Advertencia: IDs no numéricos en la línea de emparejamiento: '{line}' "
-"(saltada)"
+"Advertencia: ID no numéricos en la línea de emparejamiento: '{line}' "
+"(omitida)"
 
 #, python-brace-format
 msgid "Warning: Riga abbinamento malformata: '{line}' (saltata)"
-msgstr "Advertencia: Línea de emparejamiento mal formada: '{line}' (saltada)"
+msgstr "Advertencia: Línea de emparejamiento mal formada: '{line}' (omitida)"
 
 #, python-brace-format
 msgid ""
@@ -8257,10 +8277,10 @@ msgstr ""
 "\n"
 
 msgid "aggiornamenti di punteggio Elo\n"
-msgstr "Actualizaciones de puntuación Elo\n"
+msgstr "actualizaciones de puntuación Elo\n"
 
 msgid "aggiungi giocatore"
-msgstr "agregar jugador"
+msgstr "añadir jugador"
 
 msgid "agosto"
 msgstr "agosto"
@@ -8292,7 +8312,7 @@ msgstr "bbpPairings ejecutado con éxito."
 
 msgid "bbpPairings non ha trovato alcun abbinamento valido per questo turno."
 msgstr ""
-"bbpPairings no ha encontrado ningun emparejamiento valido para esta ronda."
+"bbpPairings no ha encontrado ningún emparejamiento válido para esta ronda."
 
 #, python-brace-format
 msgid ""
@@ -8319,7 +8339,7 @@ msgid "bronzo"
 msgstr "bronce"
 
 msgid "bye"
-msgstr "BYE"
+msgstr "bye"
 
 msgid "calcola il turno 1"
 msgstr "calcular la ronda 1"
@@ -8348,7 +8368,7 @@ msgid "con l'ultimo database FIDE scaricato e propone aggiornamenti.\n"
 msgstr "con la última base de datos FIDE descargada y ofrece actualizaciones.\n"
 
 msgid "concluso"
-msgstr "concluyó"
+msgstr "concluido"
 
 msgid "concluso, nella cartella del programma"
 msgstr "concluido, en la carpeta del programa"
@@ -8413,7 +8433,7 @@ msgid "e restano i file con un nome che Tornello non riconosce."
 msgstr "y se conservan los archivos con un nombre que Tornello no reconoce."
 
 msgid "febbraio"
-msgstr "Febrero"
+msgstr "febrero"
 
 msgid "file del torneo nella cartella del programma"
 msgstr "archivo del torneo en la carpeta del programa"
@@ -8431,7 +8451,7 @@ msgid "giocate"
 msgstr "jugadas"
 
 msgid "giugno"
-msgstr "Junio"
+msgstr "junio"
 
 #, python-brace-format
 msgid "già incontrati ai turni {turni}"
@@ -8492,7 +8512,7 @@ msgid "in preparazione, {giocatori} gioc."
 msgstr "en preparación, {giocatori} jug."
 
 msgid "iscritti"
-msgstr "registrados"
+msgstr "inscritos"
 
 msgid "la cartella d'archivio va nel cestino;"
 msgstr "la carpeta de archivo va a la papelera;"
@@ -8548,7 +8568,7 @@ msgid "non indicata"
 msgstr "no indicada"
 
 msgid "novembre"
-msgstr "Noviembre"
+msgstr "noviembre"
 
 msgid "nuovi ID FIDE da associare\n"
 msgstr "nuevos ID FIDE para asociar\n"
@@ -8587,7 +8607,7 @@ msgid "programmate"
 msgstr "programadas"
 
 msgid "regole di spareggio"
-msgstr "criterios de desempate"
+msgstr "reglas de desempate"
 
 msgid "report di testo"
 msgstr "informe de texto"
@@ -8673,8 +8693,8 @@ msgid ""
 "{name} (Std: {elo_std}, Rap: {elo_rap} - ID FIDE: {fide_id} - Anno: {anno} -"
 " FED: {fed})"
 msgstr ""
-"{name} (Std: {elo_std}, Rap: {elo_rap} - ID FIDE: {fide_id} - Ano: {anno} - "
-"Fed: {fed})"
+"{name} (Std: {elo_std}, Rap: {elo_rap} - ID FIDE: {fide_id} - Año: {anno} - "
+"FED: {fed})"
 
 #, python-brace-format
 msgid "{name} (Std: {elo_std}, Rap: {elo_rap} - ID: {id})"
@@ -8691,8 +8711,8 @@ msgid ""
 "programma ti proporrà il ritiro."
 msgstr ""
 "{name} tiene una partida sin resultado en la ronda {round}. Registra antes "
-"ese resultado, indicando la incomparecencia si el jugador no se presento: "
-"justo despues el programa te propondra la retirada."
+"ese resultado, indicando la incomparecencia si el jugador no se presentó: "
+"justo después el programa te propondrá la retirada."
 
 #, python-brace-format
 msgid "{name} risulta già ritirato dal torneo."
@@ -8966,7 +8986,7 @@ msgstr "{} minuto"
 
 #, python-brace-format
 msgid "{} ora"
-msgstr "{} ahora"
+msgstr "{} hora"
 
 #, no-python-format, python-brace-format
 msgid "{} ore"
@@ -8974,7 +8994,7 @@ msgstr "{} horas"
 
 #, python-brace-format
 msgid "{}: Pos. {}/{} ({})"
-msgstr "{}: pos. {}/{} ({})"
+msgstr "{}: Pos. {}/{} ({})"
 
 msgid ""
 "È stato individuato un file di backup più vecchio di 18 mesi.\n"

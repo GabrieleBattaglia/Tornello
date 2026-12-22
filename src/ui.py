@@ -359,7 +359,7 @@ def input_schedule_details(existing_details=None):
     if not details.get("date") or not details.get("time"):
         print(
             _(
-                "Data e ora sono obbligatori per la pianificazione. Operazione annullata."
+                "Data e ora sono obbligatorie per la pianificazione. Operazione annullata."
             )
         )
         return None

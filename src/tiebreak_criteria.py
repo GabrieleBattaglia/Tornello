@@ -18,7 +18,7 @@ MODIFIERS = {
         "description": _(
             "Taglio del valore meno significativo: esclude dal calcolo il singolo "
             "contributo peggiore. È in assoluto il modificatore più utilizzato nei "
-            "tornei. NOTA: se il giocatore ha forfeit nel suo storico, il taglio "
+            "tornei. NOTA: se il giocatore ha dei forfait nel suo storico, il taglio "
             "deve escludere prioritariamente il contributo più basso derivante da "
             "quei turni non giocati, a condizione che tale valore non sia inferiore "
             "al valore meno significativo assoluto dell'intero calcolo (Articolo 14, 16)."
@@ -169,7 +169,7 @@ CRITERIA = {
         ),
         "formula": _(
             "Somma dei round in cui si ottengono più punti dell'avversario (o più "
-            "punti di un patto non giocato) più la metà dei round in cui si "
+            "punti di una patta non giocata) più la metà dei round in cui si "
             "ottiene lo stesso punteggio dell'avversario (Articolo 7.7)."
         ),
     },

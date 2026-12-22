@@ -602,11 +602,11 @@ class TestTimeMachineDellaConsole:
     61). Un turno del motore si rigenera con il motore, come prima."""
 
     @staticmethod
-    def _riavvolgi(monkeypatch, torneo, turno):
+    def _riavvolgi(monkeypatch, torneo, turno, conferma="si"):
         import utils
         from tournament import time_machine_torneo
 
-        risposte = [str(turno), "si"]
+        risposte = [str(turno), conferma]
         monkeypatch.setattr("builtins.input", lambda domanda="": risposte.pop(0))
         monkeypatch.setattr(utils, "play_sound", lambda *a, **k: True)
         uscita = io.StringIO()
@@ -614,6 +614,18 @@ class TestTimeMachineDellaConsole:
             esito = time_machine_torneo(torneo)
         assert risposte == []
         return esito, uscita.getvalue()
+
+    @pytest.mark.parametrize(("conferma", "torna"), [("si", True), ("sì", True), (" SÌ ", True), ("no", False), ("s", False), ("", False)])
+    def test_la_conferma_si_scrive_anche_con_l_accento(self, monkeypatch, conferma, torna):
+        """Dalla 10.20.4: sì con l'accento, come si scrive in italiano,
+        annullava l'operazione come un no."""
+        torneo = _torneo_saturo(turni=5)
+        _gioca(torneo, 4, [("B", "A", "0-1"), ("C", "D", "1/2-1/2")], manuale=True)
+
+        esito, detto = self._riavvolgi(monkeypatch, torneo, 4, conferma)
+
+        assert bool(esito) is torna
+        assert ("Conferma non data" in detto) is not torna
 
     def test_il_turno_composto_a_mano_torna_com_era(self, monkeypatch):
         torneo = _torneo_saturo(turni=5)

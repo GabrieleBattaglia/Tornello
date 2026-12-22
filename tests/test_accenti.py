@@ -63,7 +63,7 @@ def apostrofi_al_posto_degli_accenti(testo):
 def file_della_radice_estratti():
     """I nomi dei file .py della radice che pybabel estrae: quelli che
     corrispondono a un modello delle sezioni python di babel.cfg, come
-    [python: **.py], confrontato con pathmatch di Babel, la funzione che usa
+    [python: *.py], confrontato con pathmatch di Babel, la funzione che usa
     pybabel extract (revisione della 10.19.15, issue 70)."""
     from babel.util import pathmatch
 
@@ -121,7 +121,7 @@ class TestAccentiVeri:
 
     def test_si_leggono_anche_i_file_della_radice_che_pybabel_estrae(self):
         """Revisione della 10.19.15 (issue 70, decisione di Gabriele del 4
-        novembre 2026): babel.cfg, con [python: **.py], fa estrarre a
+        novembre 2026): babel.cfg, con [python: *.py], fa estrarre a
         pybabel anche i file .py della radice, e la prova li legge come
         quelli di src, compreso percorsi.py, che oggi non ha stringhe da
         tradurre. Fino ad allora leggeva soltanto src, e il messaggio della

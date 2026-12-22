@@ -63,6 +63,7 @@ from utils import (
     parse_flexible_date,
     sanitize_filename,
 )
+from version import __version__
 
 
 class UIAdapter(ABC):
@@ -134,7 +135,7 @@ class TournamentController:
         self.active_filename: str | None = None
 
     def start(self) -> None:
-        self.ui.show_message(_("\nBENVENUTI! Sono Tornello V9"))
+        self.ui.show_message(_("\nBENVENUTI! Sono Tornello {versione}").format(versione=__version__))
         self.ui.play_sound("avvio")
         # Un database dei giocatori che c'e' ma non si legge arriva vuoto, e
         # non si salva: lo si dice subito, prima delle iscrizioni (10.13.15).

@@ -591,7 +591,7 @@ def main_interactive_db_tool_loop(players_db_main_dict):
             )
             if (
                 get_input_with_default(
-                    _("Vuoi aggiungere un nuovo giocatore? (S/n) "), "n"
+                    _("Vuoi aggiungere un nuovo giocatore? (s/N) "), "n"
                 ).lower()
                 == "s"
             ):

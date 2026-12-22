@@ -130,7 +130,8 @@ def time_machine_torneo(torneo, percorso=None):
         .strip()
         .lower()
     )
-    if confirm != "si":
+    # Anche con l'accento, come si scrive: fino alla 10.20.3 annullava.
+    if confirm not in ("si", "sì"):
         print(_("Conferma non data. Operazione di riavvolgimento annullata."))
         return False
     prompt_template_4 = _("\nAvvio riavvolgimento al Turno {target_round}...")

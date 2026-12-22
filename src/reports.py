@@ -914,7 +914,7 @@ def _valore_di_colonna(key, hdr, raw_val):
     get_column_data con la 10.13.19, per scrivere allo stesso modo i valori
     salvati alla finalizzazione."""
     if raw_val is None:
-        return " " * max(0, len(hdr) - 4) + _("n.d.")
+        return _("n.d.").rjust(max(len(hdr), 4))
     if key in CRITERI_INTERI:
         return f"{int(raw_val):{max(len(hdr), 4)}d}"
     return f"{float(raw_val):{max(len(hdr), 5)}.1f}"
@@ -1770,26 +1770,28 @@ def get_standings_text(torneo, final=False, players_db=None):
 
         if show_ratings:
             elo_change_val = player.get("elo_change")
+            # Largo come i numeri anche nelle lingue che lo dicono piu' corto.
+            mancante = _("n.d.").rjust(4)
             elo_change_str = (
                 f"{int(elo_change_val):+4d}"
                 if elo_change_val is not None
-                else _("n.d.")
+                else mancante
             )
             if ritirato:
                 # Il ritirato non ha performance, ma dalla 10.19.5 ha la
                 # variazione Elo delle partite giocate prima del ritiro
                 # (issue 73). Nei tornei finalizzati fino alla 10.19.0 non
                 # l'ha, e la colonna dice n.d. senza la riga in fondo.
-                perf_str = _("n.d.")
+                perf_str = mancante
             else:
                 perf_val = player.get("performance_rating")
-                perf_str = f"{int(perf_val):4d}" if perf_val is not None else _("n.d.")
+                perf_str = f"{int(perf_val):4d}" if perf_val is not None else mancante
                 if concluso:
                     valori_mancanti += (perf_val is None) + (elo_change_val is None)
             line += f" {perf_str} {elo_change_str}"
 
         if ritirato:
-            line = f"{line.ljust(90)} [RITIRATO]"
+            line = f"{line.ljust(90)} [{_('RITIRATO')}]"
 
         out.write(line + "\n")
 

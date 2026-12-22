@@ -1722,6 +1722,27 @@ class TestPartiteDeiRitirati:
         archiviati = {pid: (k, variazione) for pid, (k, _partite, variazione) in _dati_archiviati().items()}
         assert colonna == archiviati
 
+    def test_le_parole_piu_corte_di_un_altra_lingua_tengono_le_colonne(self, banco, monkeypatch):
+        """n.d. occupa quattro posti, e n/a dell'inglese ne occupa tre: fino
+        alla 10.20.3 le colonne alla sua destra scivolavano di uno. Anche
+        RITIRATO si dice nella lingua scelta."""
+        import builtins
+
+        import reports
+
+        _ritira_g4(banco)
+        in_italiano = reports.get_standings_text(copy.deepcopy(banco.torneo))
+        inglese = {"n.d.": "n/a", "RITIRATO": "WITHDRAWN"}
+        monkeypatch.setattr(builtins, "_", lambda testo: inglese.get(testo, testo))
+
+        in_inglese = reports.get_standings_text(copy.deepcopy(banco.torneo))
+
+        def riga(testo):
+            return next(r for r in testo.splitlines() if "CognomeG4, NomeG4" in r)
+
+        assert "n.d." in riga(in_italiano)
+        assert riga(in_inglese) == riga(in_italiano).replace("n.d.", " n/a").replace("[RITIRATO]", "[WITHDRAWN]")
+
     def test_la_classifica_del_torneo_concluso_dice_la_variazione(self, banco):
         """Il torneo archiviato, riletto, mostra la variazione salvata del
         ritirato, senza la riga dei valori non salvati."""

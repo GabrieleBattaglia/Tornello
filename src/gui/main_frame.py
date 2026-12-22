@@ -883,7 +883,7 @@ class MainFrame(wx.Frame):
             "Sono progettato con orgoglio per essere completamente utilizzabile con screen reader (NVDA/JAWS).\n"
             "Premi tab, shift+tab o f5, f6 e f7 per esplorare le mie 3 sezioni principali\n"
             "  ma soprattutto presta attenzione a f6, il centro magico dei comandi, si fa quasi tutto da lì, è la tua plancia, capitano!\n\n"
-            "Ed ora un po di tasti rapidi:\n"
+            "Ed ora un po' di tasti rapidi:\n"
             " - F1: Guida / Manuale completo\n"
             " - F2: Visualizza il ChangeLog completo\n"
             " - F3: Visualizza i Crediti e Ringraziamenti\n"

@@ -124,6 +124,26 @@ def _controller(adattatore, torneo):
     return guida
 
 
+class TestBenvenuto:
+    def test_dice_la_versione_vera(self, monkeypatch, muto):
+        """Fino alla 10.20.3 diceva Tornello V9."""
+        from controller import TournamentController
+        from version import __version__
+
+        class Fine(Exception):
+            pass
+
+        def fermo(_suono):
+            raise Fine
+
+        detti = []
+        adattatore = types.SimpleNamespace(show_message=detti.append, play_sound=fermo)
+        with pytest.raises(Fine):
+            TournamentController(adattatore).start()
+
+        assert detti == [f"\nBENVENUTI! Sono Tornello {__version__}"]
+
+
 class TestRisultatiInConsole:
     def test_punti_storico_e_turno_successivo(self, monkeypatch, muto):
         from tournament import load_tournament

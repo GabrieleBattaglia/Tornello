@@ -579,7 +579,7 @@ def calculate_elo_change(player, tournament_players_dict, category="standard"):
     except (ValueError, TypeError):
         print(
             _(
-                "Warning: Elo iniziale non valido ({elo}) per giocatore {player_id}. Usato {default_elo}]."
+                "Warning: Elo iniziale non valido ({elo}) per giocatore {player_id}. Usato {default_elo}."
             ).format(
                 elo=initial_elo,
                 player_id=player.get("id", _("ID Mancante")),
