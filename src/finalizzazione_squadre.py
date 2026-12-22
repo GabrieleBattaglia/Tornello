@@ -19,13 +19,15 @@ from squadre import classifica_delle_squadre, squadra_del_giocatore, squadre
 
 def assegna_le_posizioni_finali(torneo):
     """Scrive in ogni squadra la posizione, i punti e gli spareggi della
-    classifica, da cui la rilegge un torneo concluso. Si chiama prima di
+    classifica, da cui la rilegge un torneo concluso, e il suo posto
+    nell'elenco, che ordina le ritirate, senza una posizione. Si chiama prima di
     segnare il torneo come concluso. Prima si calcola tutto e poi si scrive:
     se il calcolo si ferma con un errore, nessuna squadra e' cambiata.
     L'ordine di teams, quello di iscrizione, resta."""
-    for riga in classifica_delle_squadre(torneo):
+    for posto, riga in enumerate(classifica_delle_squadre(torneo), 1):
         riga.squadra.update(
             final_rank=riga.posizione,
+            final_order=posto,
             final_match_points=riga.punti_squadra,
             final_game_points=riga.punti_partita,
             final_tiebreaks=dict(riga.valori),

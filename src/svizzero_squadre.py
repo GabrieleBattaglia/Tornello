@@ -30,7 +30,7 @@ class Squadra:
     """Una squadra da abbinare.
 
     numero e' il suo TPN; colori sono quelli in prima scacchiera degli
-    incontri giocati davvero, dal primo, B o W; avversarie i numeri di quelle
+    incontri giocati davvero, dal primo, BIANCO o NERO; avversarie i numeri di quelle
     con cui ha giocato: un incontro finito a forfait si puo' ripetere. bye e'
     falso se ha gia' avuto il bye dell'abbinamento o ha vinto un incontro a
     forfait (C2). floater dice se nel turno prima ha giocato con una squadra
@@ -43,6 +43,11 @@ class Squadra:
     avversarie: frozenset = field(default_factory=frozenset)
     bye: bool = True
     floater: bool = False
+
+    def __post_init__(self):
+        self.colori = tuple(self.colori)
+        if not set(self.colori) <= {BIANCO, NERO}:
+            raise ValueError(f"colori che il motore non conosce: {self.colori}")
 
 
 @dataclass

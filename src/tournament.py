@@ -1493,7 +1493,7 @@ def _riporta_le_squadre_alla_preparazione(torneo, tieni_i_ritirati):
             togli_la_squadra(torneo, la_squadra["id"])
             continue
         la_squadra["withdrawn"] = False
-        for chiave in ("draw_number", "rating", "penalties", "final_rank", "final_match_points", "final_game_points", "final_tiebreaks"):
+        for chiave in ("draw_number", "rating", "penalties", "final_rank", "final_order", "final_match_points", "final_game_points", "final_tiebreaks"):
             la_squadra.pop(chiave, None)
 
 

@@ -269,6 +269,21 @@ def test_dalla_finalizzazione_alla_riapertura(banco, cestino_finto, primario):  
     assert [dopo["rounds"], dopo["teams"], dopo["concluded"]] == [prima["rounds"], prima["teams"], False]
 
 
+def test_di_un_torneo_concluso_non_si_cambiano_i_criteri(principale, avvia, finestre, monkeypatch):  # noqa: F811
+    """Trovato dalla revisione: la testata diceva i criteri nuovi sopra le
+    colonne e le posizioni di quelli vecchi."""
+    import gui.dialogs
+
+    monkeypatch.setattr(gui.dialogs, "TiebreakConfigDialog", lambda *a: pytest.fail("la finestra dei criteri si e' aperta"))
+    avvia(in_preparazione())
+    principale.current_tournament["concluded"] = True
+    finestre.clear()
+    principale.on_configure_tiebreaks()
+    assert "i suoi criteri di spareggio non si cambiano più" in finestre[0][1]
+    principale.show_tiebreaks_verbose()
+    assert "Invio" not in principale.main_text.GetValue()
+
+
 # ---------------------------------------------------------------------------
 # La Time Machine
 # ---------------------------------------------------------------------------

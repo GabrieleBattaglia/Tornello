@@ -3298,11 +3298,12 @@ class MainFrame(SquadreFrame, IncontriFrame, wx.Frame):
                 nome = criteri_nomi.get(entry, entry)
             lines.append(f"  {idx}. {nome}")
 
-        lines.append(
-            _(
-                "Fai doppio clic o premi Invio su questa voce per modificare le regole di spareggio."
+        if not (e_a_squadre(self.current_tournament) and self.current_tournament.get("concluded")):
+            lines.append(
+                _(
+                    "Fai doppio clic o premi Invio su questa voce per modificare le regole di spareggio."
+                )
             )
-        )
 
         self.append_log("\n".join(lines))
         self.main_text.SetInsertionPoint(0)
@@ -3320,6 +3321,11 @@ class MainFrame(SquadreFrame, IncontriFrame, wx.Frame):
         from gui.dialogs import TiebreakConfigDialog
         from utils import play_sound
 
+        torneo = self.current_tournament
+        if e_a_squadre(torneo) and torneo.get("concluded"):
+            # La classifica pubblicata resta quella coi criteri di allora.
+            self._valore_rifiutato(_("Il torneo {name} è concluso, e i suoi criteri di spareggio non si cambiano più.").format(name=torneo.get("name", "")))
+            return
         play_sound("apertura", self.current_tournament)
         dlg = TiebreakConfigDialog(self, self.current_tournament)
         if dlg.ShowModal() == wx.ID_OK:

@@ -170,7 +170,7 @@ def _testata(torneo):
         else _("Sistema di Abbinamento: svizzero a squadre, con il motore di Tornello"),
         *(etichetta(chiave, valori) for chiave in chiavi_delle_impostazioni(girone)),
         _("Valore del BYE: {}").format(testo_del_bye(torneo)),
-        _("Criteri di Spareggio: {tiebreaks}\n").format(tiebreaks=", ".join(get_criterion_display_name(c["key"], c["modifiers"]) for c in criteri_di_spareggio(torneo))).rstrip("\n"),
+        _("Criteri di Spareggio: {tiebreaks}\n").format(tiebreaks="; ".join(get_criterion_display_name(c["key"], c["modifiers"]) for c in criteri_di_spareggio(torneo)) or _("nessuno")).rstrip("\n"),
         data_del_report().rstrip("\n"),
     ]
 
@@ -229,7 +229,8 @@ def _tabella_delle_squadre(torneo):
     righe = [_("Pos Num Squadra                  [ Elo]") + " " + "".join(f" {titolo:>{celle - 1}}" for titolo, celle, _valore in colonne)]
     for riga in classifica:
         s = riga.squadra
-        testo = f"{riga.posizione:>3} {s.get('draw_number') or '':>3} {_nome_ed_elo(torneo, s)} "
+        posizione = _("RIT") if riga.posizione == "RIT" else riga.posizione
+        testo = f"{posizione:>3} {s.get('draw_number') or '':>3} {_nome_ed_elo(torneo, s)} "
         testo += "".join(f" {valore(riga):>{celle - 1}}" for _titolo, celle, valore in colonne)
         if s.get("withdrawn"):
             testo += f" [{_('RITIRATA')}]"

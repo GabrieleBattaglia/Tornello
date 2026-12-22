@@ -300,20 +300,25 @@ def media_della_squadra(torneo, la_squadra):
     return media_elo(giocatori_della_squadra(torneo, la_squadra), scacchiere(torneo))
 
 
+def media_intera(torneo, la_squadra):
+    """La media Elo di adesso, all'intero, col mezzo punto in su."""
+    return int(media_della_squadra(torneo, la_squadra) + 0.5)
+
+
 def rating_della_squadra(torneo, la_squadra):
     """Il rating di una squadra: la sua media Elo, all'intero. A torneo
     iniziato e' quella di quando sono nati i numeri, perche' un giocatore
     aggiunto dopo non la cambi: l'articolo 10 del C.07 vuole il primo
     rating."""
     di_partenza = la_squadra.get("rating")
-    return di_partenza if type(di_partenza) is int else int(media_della_squadra(torneo, la_squadra) + 0.5)
+    return di_partenza if type(di_partenza) is int else media_intera(torneo, la_squadra)
 
 
 def fissa_i_numeri(torneo, numeri):
     """Scrive in ogni squadra il suo numero, da un dizionario per
     identificativo, e il rating di adesso."""
     for la_squadra in squadre(torneo):
-        la_squadra["rating"] = int(media_della_squadra(torneo, la_squadra) + 0.5)
+        la_squadra["rating"] = media_intera(torneo, la_squadra)
         la_squadra["draw_number"] = numeri[la_squadra["id"]]
 
 
@@ -433,9 +438,15 @@ def cambia_la_modalita(torneo, da_parte):
 
     Tornando individuale restano iscritti i giocatori delle squadre, e si
     ritrovano quelli usciti prima; tornando alle squadre si ritrovano quelle
-    lasciate, senza chi nel frattempo e' stato tolto. Gli spareggi sono altri,
-    e ripartono da quelli predefiniti, compresi quelli che un cambio di
-    tipologia aveva messo da parte."""
+    lasciate, senza chi nel frattempo e' stato tolto. Gli spareggi sono altri:
+    partono da quelli predefiniti, e tornando indietro si ritrovano quelli
+    scelti, a meno che nel frattempo il torneo sia passato fra svizzero e
+    girone; quelli che un cambio di tipologia aveva messo da parte escono."""
+    lasciati, ripresi = ("spareggi_squadre", "spareggi_giocatori") if e_a_squadre(torneo) else ("spareggi_giocatori", "spareggi_squadre")
+    da_parte[lasciati] = e_un_girone(torneo), torneo.pop("tiebreaks", None)
+    di_un_girone, criteri = da_parte.pop(ripresi, (None, None))
+    if criteri is not None and di_un_girone == e_un_girone(torneo):
+        torneo["tiebreaks"] = criteri
     if e_a_squadre(torneo):
         da_parte.update(team_settings=torneo.pop("team_settings"), teams=torneo.pop("teams", None) or [])
         iscritti = {p["id"] for p in torneo["players"]}
@@ -453,7 +464,6 @@ def cambia_la_modalita(torneo, da_parte):
         if torneo.get("bye_value") not in ammessi:
             torneo["bye_value"] = ammessi[0]
     torneo["players_dict"] = {p["id"]: p for p in torneo["players"]}
-    torneo.pop("tiebreaks", None)
     for tipologie in (True, False):
         da_parte.pop(tipologie, None)
 
@@ -909,7 +919,7 @@ def classifica_delle_squadre(torneo):
                     punti_partita=suoi.punti_partita,
                     primario=suoi.primario,
                     secondario=suoi.secondario,
-                    valori=dict(zip(sigle, valori.get(chi, [0.0] * len(sigle)), strict=True)),
+                    valori=dict(zip(sigle, valori.get(chi, [None] * len(sigle)), strict=True)),
                 )
             )
     posizioni = posizioni_con_i_pari_merito(righe, lambda riga: riga.gruppo, lambda riga: bool(riga.squadra.get("withdrawn")))
@@ -933,7 +943,7 @@ def _classifica_pubblicata(torneo):
 
     def ordine(riga):
         posizione = riga.posizione if isinstance(riga.posizione, int) else 0
-        return riga.squadra["id"] in fuori, -riga.primario, bool(riga.squadra.get("withdrawn")), posizione, riga.squadra.get("draw_number") or 0
+        return riga.squadra["id"] in fuori, -riga.primario, bool(riga.squadra.get("withdrawn")), posizione, riga.squadra.get("final_order") or 0, riga.squadra.get("draw_number") or 0
 
     return sorted(righe, key=ordine)
 

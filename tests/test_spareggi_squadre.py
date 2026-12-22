@@ -504,9 +504,14 @@ class TestCatalogo:
             assert sorted(chi for g in gruppi for chi in g) == ["S1", "S2", "S3", "S4"]
             assert all(isinstance(v[0], (int, float)) for v in valori_.values()), chiave
             testo = criteri_a_squadre.get_criterion_explanation(chiave, {}, tipo)
-            assert testo.splitlines()[1].endswith(chiave) and "giocatore " not in testo
+            assert "giocatore " not in testo
+            seconda = testo.splitlines()[1]
+            assert seconda.endswith(chiave) if chiave != "MPvGP" else seconda == "Colonna nella classifica: PPar, o PSq se il punteggio primario sono i punti partita"
+        # Trovato dalla revisione: su una barra da 40 celle, col numero
+        # davanti, due nomi non devono sembrare lo stesso; e la virgola
+        # separa altro.
         nomi = [criteri_a_squadre.get_criterion_display_name(k) for k in chiavi]
-        assert len(set(nomi)) == len(nomi)
+        assert len({nome[:36] for nome in nomi}) == len(nomi) and not any("," in nome for nome in nomi)
 
     def test_una_chiave_sconosciuta(self):
         torneo = torneo_a_squadre(4, 4)
@@ -518,9 +523,9 @@ class TestCatalogo:
 
     def test_nomi_e_sigle(self):
         casi = [
-            ("BH", {"score": "game", "cut1": True}, "Buchholz, punti partita [Cut-1]", "BH:GP-C1"),
-            ("BH", {"score": "match"}, "Buchholz, punti squadra", "BH:MP"),
-            ("KS", {"score": "game", "limit": 1.5}, "Sistema Koya, punti partita [limite 50% +1.5]", "KS:GP+1.5"),
+            ("BH", {"score": "game", "cut1": True}, "Buchholz in punti partita [Cut-1]", "BH:GP-C1"),
+            ("BH", {"score": "match"}, "Buchholz in punti squadra", "BH:MP"),
+            ("KS", {"score": "game", "limit": 1.5}, "Sistema Koya in punti partita [limite 50% +1.5]", "KS:GP+1.5"),
             ("SSSC", {"fore": True, "divisor": 5}, "Punteggio e forza del calendario [Fore Buchholz, divisore 5]", "SSSC-F-K5"),
             ("TPN", {"reverse": True}, "Numero della squadra [al contrario]", "TPN-R"),
             ("EDE", {"cut1": True}, "Scontro diretto esteso", "EDE"),
@@ -544,6 +549,106 @@ class TestCatalogo:
         predefinita = [{"key": k, "modifiers": {}} for k in ("MPvGP", "EDE", "EMGSB")]
         assert criteri_a_squadre.catena_valida(catena, ANDATA) == criteri_a_squadre.catena_valida(None, SVIZZERO) == predefinita
         json.dumps(attesa)
+
+    def test_una_catena_svuotata_resta_vuota(self):
+        """Trovato dalla revisione: tornavano i tre criteri di partenza. A
+        pari punteggio primario la posizione e' la stessa."""
+        torneo = svizzero(4, 3)
+        turno(torneo, [("S1", "S2"), ("S3", "S4")], [(1, 1, 1, 1), (1, 1, 1, 0)])
+        torneo["tiebreaks"] = []
+        assert criteri_a_squadre.catena_valida([], SVIZZERO) == []
+        assert [(r.squadra["id"], r.posizione, r.valori) for r in squadre.classifica_delle_squadre(torneo)] == [("S1", 1, {}), ("S3", 1, {}), ("S2", 3, {}), ("S4", 3, {})]
+
+    def test_ogni_taglio_dice_che_cosa_toglie(self):
+        """Trovato dalla revisione: per l'ARO e per i progressivi la
+        spiegazione parlava dei punti dell'avversaria."""
+
+        def riga(chiave, taglio, tipo=SVIZZERO):
+            return next(r for r in criteri_a_squadre.get_criterion_explanation(chiave, {}, tipo).splitlines() if f"• {taglio} " in r)
+
+        assert "Toglie il rating più basso fra le avversarie" in riga("ARO", "Cut-1") and "i due più alti" in riga("ARO", "Median-2")
+        assert "Toglie il punteggio dopo il primo turno" in riga("PS", "Cut-1", ANDATA)
+        assert "ha saltato un turno per scelta" in riga("EMGSB", "Cut-1") and "saltato" not in riga("EMGSB", "Cut-1", ANDATA)
+
+
+class TestTrovatiDallaRevisione:
+    def test_fore_buchholz_con_una_ritirata_e_nessun_bye(self):
+        """Chi non e' nell'ultimo turno lo salta anche prima che si giochi: il
+        valore non cambia quando gli incontri finiscono pari."""
+        torneo = svizzero(5, 2)
+        turno(torneo, [("S1", "S2"), ("S3", "S5"), ("S4", None)], [(1, 1, 1, 1), (1, 1, 1, 0)])
+        torneo["teams"][4]["withdrawn"] = True
+        nuovo = turno(torneo, [("S1", "S3"), ("S2", "S4")], [None, None])
+        prima = valori(torneo, "FB")
+        # La 3: la 1 arriva a 3; la 5, ferma a zero, ha la patta del turno
+        # saltato, che per lei e' l'ultimo.
+        assert prima[3] == 3 + 1
+        for incontro in nuovo["team_matches"]:
+            gioca(torneo, nuovo, incontro, ["1/2-1/2"] * 4)
+        assert valori(torneo, "FB") == prima == valori(torneo, "BH")
+
+    def test_il_secondo_taglio_non_dipende_dall_ordine(self):
+        """Articolo 16.5.1: se il meno significativo viene gia' da un turno
+        saltato per scelta, i due valori sono lo stesso, e si toglie quello."""
+        saltati, giocati = [(5, 0, True), (1, 0, True)], [(3, 6, False), (2, 4, False)]
+        for contributi in (saltati + giocati, saltati[::-1] + giocati):
+            assert sorted(modulo._tagliati(contributi, {"cut2": True})) == [(3, 6, False), (5, 0, True)]
+
+    def test_la_performance_al_mezzo_centesimo(self, monkeypatch):
+        """11,5 punti su 20 sono il 57,5%, e in binario 57,49999: la tabella
+        vuole 58, che vale 57 punti in piu'."""
+        from types import SimpleNamespace
+
+        voci = [SimpleNamespace(contro="S2", punti={PUNTI_PARTITA: punti}) for punti in (2.5, 2.5, 2.5, 2, 2)]
+        monkeypatch.setattr(modulo, "_giocati", lambda _p, _chi: voci)
+        monkeypatch.setattr(modulo, "_rating", lambda _p, _chi: 2000)
+        assert modulo._performance(SimpleNamespace(vittoria={PUNTI_PARTITA: 4}), "S1", PUNTI_PARTITA) == 2057
+
+    def test_fuori_classifica_non_ci_sono_spareggi(self, monkeypatch):
+        """Una squadra fuori classifica ha n.d., e RIT si traduce."""
+        import builtins
+
+        import report_squadre
+        from finalizzazione_squadre import assegna_le_posizioni_finali
+
+        torneo = svizzero(5, 4)
+        torneo["tournament_type"] = ANDATA
+        for giro in calendario(5):
+            turno(torneo, [(f"S{a}", None if b is None else f"S{b}") for a, b in giro], [])
+        squadre.ritira_la_squadra(torneo, "S5")
+        torneo["tiebreaks"] = [{"key": k, "modifiers": {}} for k in ("BC", "RTNG")]
+
+        def traduci(testo):
+            return "WDN" if testo == "RIT" else testo
+
+        monkeypatch.setattr(builtins, "_", traduci, raising=False)
+        monkeypatch.setattr(report_squadre, "_", traduci, raising=False)
+        nome = torneo["teams"][4]["name"]
+        riga = next(r for r in report_squadre._tabella_delle_squadre(torneo) if nome in r)
+        assert riga.startswith(f"WDN   5 {nome}") and riga.count("n.d.") == 2
+        assegna_le_posizioni_finali(torneo)
+        assert torneo["teams"][4]["final_tiebreaks"] == {"BC": None, "RTNG": None}
+
+    @pytest.mark.parametrize("seme", range(6))
+    def test_un_torneo_concluso_tiene_l_ordine(self, seme):
+        """Anche fra due ritirate, che non hanno una posizione."""
+        from finalizzazione_squadre import assegna_le_posizioni_finali
+
+        caso = random.Random(seme)
+        torneo = svizzero(6, 5)
+        torneo["tournament_type"] = ANDATA
+        for giro in calendario(6):
+            turno(torneo, [(f"S{a}", f"S{b}") for a, b in giro], [])
+        for nuovo in torneo["rounds"]:
+            for incontro in nuovo["team_matches"]:
+                gioca(torneo, nuovo, incontro, [caso.choice(["1-0", "0-1", "1/2-1/2"]) for _tavolo in range(4)])
+        for chi in caso.sample(["S1", "S2", "S3", "S4", "S5", "S6"], 3):
+            squadre.squadra(torneo, chi)["withdrawn"] = True
+        prima = [r.squadra["id"] for r in squadre.classifica_delle_squadre(torneo)]
+        assegna_le_posizioni_finali(torneo)
+        torneo["concluded"] = True
+        assert [r.squadra["id"] for r in squadre.classifica_delle_squadre(torneo)] == prima
+
 
 class TestFinestra:
     """La configurazione degli spareggi di un torneo a squadre."""
@@ -591,16 +696,16 @@ class TestFinestra:
     def test_i_criteri_offerti(self, finestra, tipo, quanti):
         dialogo = finestra(torneo_a_squadre(4, 4, tipo=tipo))
         assert dialogo.list_available.GetCount() == quanti
-        assert dialogo.list_applied.GetStrings() == ["1. Punteggio secondario", "2. Scontro diretto esteso", "3. Sonneborn-Berger, punti squadra per punti partita"]
+        assert dialogo.list_applied.GetStrings() == ["1. Punteggio secondario", "2. Scontro diretto esteso", "3. Sonneborn-Berger EMGSB: punti squadra per punti partita"]
         assert "Buchholz" in dialogo.list_available.GetStrings() if tipo == SVIZZERO else "Sistema Koya" in dialogo.list_available.GetStrings()
 
     def test_il_punteggio_e_i_tagli(self, finestra):
         """Il punteggio si sceglie fra tre voci; di tagli ne vale uno."""
         torneo = torneo_a_squadre(4, 4, tipo=SVIZZERO)
         dialogo = finestra(torneo, "BH")
-        assert self._scegli(dialogo, "Punti partita") == ("1. Buchholz, punti partita", {"score": "game"})
-        assert self._scegli(dialogo, "Cut-1") == ("1. Buchholz, punti partita [Cut-1]", {"score": "game", "cut1": True})
-        assert self._scegli(dialogo, "Median-2") == ("1. Buchholz, punti partita [Median-2]", {"score": "game", "median2": True})
+        assert self._scegli(dialogo, "Punti partita") == ("1. Buchholz in punti partita", {"score": "game"})
+        assert self._scegli(dialogo, "Cut-1") == ("1. Buchholz in punti partita [Cut-1]", {"score": "game", "cut1": True})
+        assert self._scegli(dialogo, "Median-2") == ("1. Buchholz in punti partita [Median-2]", {"score": "game", "median2": True})
         assert self._scegli(dialogo, "Punteggio primario") == ("1. Buchholz [Median-2]", {"median2": True})
         assert self._scegli(dialogo, "Median-2") == ("1. Buchholz", {})
         assert [nome for nome, _accesa in dialogo.menu[1]] == ["Punteggio primario - disattivo", "Punti squadra - disattivo", "Punti partita - attivo", "Cut-1 - disattivo", "Cut-2 - disattivo", "Median-1 - disattivo", "Median-2 - disattivo"]
@@ -627,6 +732,6 @@ class TestFinestra:
         dialogo.EndModal = lambda esito: None
         dialogo.on_ok(None)
         righe = get_standings_text(torneo).splitlines()
-        assert "Criteri di Spareggio: Buchholz, punti partita, Scontro diretto esteso" in righe
+        assert "Criteri di Spareggio: Buchholz in punti partita; Scontro diretto esteso" in righe
         assert next(r for r in righe if r.startswith("Pos Num"))[40:].split() == ["PSq", "PPar", "BH:GP", "EDE"]
         assert [r[40:].split() for r in righe if r[4:7].strip() in ("1", "2") and r[8:12].strip()] == [["2", "3", "1", "0"], ["0", "1", "3", "0"]]

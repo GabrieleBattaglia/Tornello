@@ -27,10 +27,11 @@ from squadre import (
     impostazioni,
     impostazioni_di_partenza,
     incontri,
-    media_della_squadra,
+    media_intera,
     nome_del_giocatore,
     numero,
     problemi_di_una_squadra,
+    rating_della_squadra,
     squadra,
     squadra_del_giocatore,
     squadre,
@@ -373,7 +374,7 @@ class SquadreFrame:
         """Il nome, quanti giocatori ha, e, finche' ne mancano, quanti ne
         servono."""
         quanti = len(giocatori_della_squadra(torneo, la_squadra))
-        testo = _("{nome}, giocatori {quanti}, media Elo {media}").format(nome=la_squadra.get("name"), quanti=quanti, media=round(media_della_squadra(torneo, la_squadra)))
+        testo = _("{nome}, giocatori {quanti}, media Elo {media}").format(nome=la_squadra.get("name"), quanti=quanti, media=rating_della_squadra(torneo, la_squadra))
         tavoli = impostazioni(torneo)["boards"]
         if quanti < tavoli:
             testo += _(", ne servono almeno {minimo}").format(minimo=tavoli)
@@ -448,9 +449,11 @@ class SquadreFrame:
             _("SCHEDA DELLA SQUADRA {nome}").format(nome=la_squadra.get("name")),
             _("Capitano: {nome}").format(nome=la_squadra.get("captain") or _("Non impostato")),
             _("Scacchiere per incontro: {}").format(tavoli),
-            _("Media Elo dei {quanti} più forti: {media}").format(quanti=min(tavoli, len(giocatori)), media=round(media_della_squadra(torneo, la_squadra))),
-            _("Giocatori in ordine di scacchiera:"),
+            _("Media Elo dei {quanti} più forti: {media}").format(quanti=min(tavoli, len(giocatori)), media=media_intera(torneo, la_squadra)),
         ]
+        if torneo.get("rounds") and rating_della_squadra(torneo, la_squadra) != media_intera(torneo, la_squadra):
+            righe.append(_("Media Elo alla partenza, quella di classifica e spareggi: {media}").format(media=rating_della_squadra(torneo, la_squadra)))
+        righe.append(_("Giocatori in ordine di scacchiera:"))
         righe += [_("{numero}. {nome}, Elo {elo}").format(numero=posto, nome=nome_del_giocatore(g), elo=elo_intero_da_scrivere(g.get("initial_elo"))) for posto, g in enumerate(giocatori, 1)]
         righe += problemi_di_una_squadra(torneo, la_squadra)
         if torneo.get("rounds"):

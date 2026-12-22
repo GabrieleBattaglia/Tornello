@@ -1,5 +1,19 @@
 CHANGELOG DI TORNELLO
 
+11.5.1 (2026.12.22)
+	Gli spareggi dei tornei a squadre, corretti dopo la revisione (issue 92).
+	+ Correzione: Il Fore Buchholz era più basso del giusto, prima dell'ultimo turno, per chi aveva incontrato una squadra ritirata, e cambiava al primo incontro finito.
+	+ Correzione: Il Cut-2 dei quattro Sonneborn-Berger dipendeva dall'ordine dei turni saltati da una squadra; ora toglie sempre gli stessi due contributi.
+	+ Correzione: La performance in punti partita, quando la percentuale finisce col mezzo, come 57,5%, si arrotonda sempre in su.
+	+ Correzione: Togliendo tutti i criteri di spareggio la lista resta vuota, e a pari punteggio primario la posizione è la stessa: prima tornavano da soli i tre di partenza.
+	+ Correzione: Passando un torneo in preparazione dalle squadre ai giocatori e di nuovo alle squadre si ritrovano anche gli spareggi scelti.
+	+ Correzione: Di un torneo a squadre concluso i criteri di spareggio non si cambiano più: la classifica dichiarava quelli nuovi sopra le posizioni di quelli vecchi.
+	+ Correzione: In un torneo concluso le squadre ritirate restano nell'ordine che avevano.
+	+ Correzione: Una squadra fuori classifica ha n.d. negli spareggi, e non più zero; e la sigla RIT si traduce anche nella classifica delle squadre.
+	+ Correzione: La media Elo di una squadra è la stessa nell'albero, nella scheda e nella classifica; se a torneo iniziato la lista cambia, la scheda dice anche quella alla partenza.
+	+ I nomi dei criteri non hanno più virgole, e quelli che cominciavano uguali hanno la sigla nelle prime 40 celle: Sonneborn-Berger EMGSB: punti squadra per punti partita. Nella classifica i criteri sono separati dal punto e virgola.
+	+ La spiegazione di Cut-1, Cut-2 e Median dice che cosa si toglie per ogni criterio: i rating per l'ARO, i punteggi dei primi turni per i progressivi.
+
 11.5.0 (2026.12.22)
 	I tornei a squadre, quinta parte: lo svizzero a squadre, dall'avvio all'archivio (issue 92, tappa 14). Con questa versione i tornei a squadre ci sono tutti, svizzeri e gironi.
 	+ Novità: Uno svizzero a squadre si avvia dalla voce calcola il turno 1. La finestra Numeri delle squadre propone i numeri della media Elo, e l'arbitro può spostare una squadra più su o più giù; poi Tornello abbina il turno col suo motore, il C.04.6 della FIDE. Se il colore iniziale è casuale lo sorteggia l'avvio.

@@ -370,6 +370,14 @@ def test_cento_squadre():
         _gioca_a_caso(caso, squadre, trovato, forfait=0)
 
 
+def test_i_colori_scritti_in_un_altro_modo():
+    """Una lista va bene, un colore che il motore non conosce no: prima dava
+    preferenze sbagliate senza dirlo."""
+    assert preferenza(Squadra(1, colori=["w", "b", "b"])) == (BIANCO, True)
+    with pytest.raises(ValueError, match="non conosce"):
+        Squadra(1, colori=("white", "black"))
+
+
 def test_i_nomi_delle_preferenze():
     """I tre modi sono quelli delle impostazioni del torneo."""
     import squadre

@@ -73,6 +73,20 @@ MODIFIERS = {
     "reverse": {"name": _("Al contrario"), "description": _("Inverte l'ordine del criterio (Articoli 7.8 e 10.6).")},
 }
 
+# I tagli dei criteri che non sommano i punti delle avversarie.
+_TAGLI_PROPRI = {
+    "ARO": {
+        "cut1": _("Toglie il rating più basso fra le avversarie (Articolo 14.1)."),
+        "cut2": _("Toglie i due rating più bassi fra le avversarie (Articolo 14.2)."),
+        "median1": _("Toglie il rating più basso e il più alto fra le avversarie (Articolo 14.3)."),
+        "median2": _("Toglie i due rating più bassi e i due più alti fra le avversarie (Articolo 14.4)."),
+    },
+    "PS": {
+        "cut1": _("Toglie il punteggio dopo il primo turno (Articolo 14.1)."),
+        "cut2": _("Toglie i punteggi dopo i primi due turni (Articolo 14.2)."),
+    },
+}
+
 _SOLO_SCACCHIERE = _("Conta le scacchiere, chiunque ci abbia giocato. I forfait valgono come le partite, e con il BYE dell'abbinamento ogni scacchiera vale una vittoria (Articolo 12).")
 _ELIMINATORIA = _("Se alla fine restano pari esattamente due squadre, uguali nei punti squadra e nei punti partita, decidono le scacchiere del loro incontro diretto (Articolo 13.3.2).")
 
@@ -219,25 +233,25 @@ CRITERIA = {
         "formula": _("Totale dei punti partita, o dei punti squadra. Nella classifica ha già la sua colonna."),
     },
     "EMMSB": {
-        "name": _("Sonneborn-Berger, punti squadra per punti squadra"),
+        "name": _("Sonneborn-Berger EMMSB: punti squadra per punti squadra"),
         "col_header": "EMMSB",
         "description": _("Pesa ogni risultato con la forza dell'avversaria, tutto in punti squadra (Articolo 13.2.1)."),
         "formula": _("Somma dei punti squadra finali di ogni avversaria per i punti squadra fatti contro di lei."),
     },
     "EMGSB": {
-        "name": _("Sonneborn-Berger, punti squadra per punti partita"),
+        "name": _("Sonneborn-Berger EMGSB: punti squadra per punti partita"),
         "col_header": "EMGSB",
         "description": _("Pesa ogni risultato con la forza dell'avversaria: i suoi punti squadra per i punti partita fatti contro di lei (Articolo 13.2.2)."),
         "formula": _("Somma dei punti squadra finali di ogni avversaria per i punti partita fatti contro di lei."),
     },
     "EGMSB": {
-        "name": _("Sonneborn-Berger, punti partita per punti squadra"),
+        "name": _("Sonneborn-Berger EGMSB: punti partita per punti squadra"),
         "col_header": "EGMSB",
         "description": _("Pesa ogni risultato con la forza dell'avversaria: i suoi punti partita per i punti squadra fatti contro di lei (Articolo 13.2.3)."),
         "formula": _("Somma dei punti partita finali di ogni avversaria per i punti squadra fatti contro di lei."),
     },
     "EGGSB": {
-        "name": _("Sonneborn-Berger, punti partita per punti partita"),
+        "name": _("Sonneborn-Berger EGGSB: punti partita per punti partita"),
         "col_header": "EGGSB",
         "description": _("Pesa ogni risultato con la forza dell'avversaria, tutto in punti partita (Articolo 13.2.4)."),
         "formula": _("Somma dei punti partita finali di ogni avversaria per i punti partita fatti contro di lei."),
@@ -251,25 +265,25 @@ CRITERIA = {
         "formula": _("Punti fatti contro le altre squadre pari, nel punteggio primario; poi, se serve, nel secondario."),
     },
     "EDEBT": {
-        "name": _("Scontro diretto esteso, poi Board Count e prime scacchiere"),
+        "name": _("Scontro diretto esteso EDEBT: poi Board Count e prime scacchiere"),
         "col_header": "EDEBT",
         "description": _("È lo scontro diretto esteso.") + " " + _ELIMINATORIA,
         "formula": _("Come lo scontro diretto esteso; poi il Board Count dell'incontro diretto, e poi le prime scacchiere."),
     },
     "EDEBB": {
-        "name": _("Scontro diretto esteso, poi Board Count e ultime scacchiere escluse"),
+        "name": _("Scontro diretto esteso EDEBB: poi Board Count e ultime scacchiere escluse"),
         "col_header": "EDEBB",
         "description": _("È lo scontro diretto esteso.") + " " + _ELIMINATORIA,
         "formula": _("Come lo scontro diretto esteso; poi il Board Count dell'incontro diretto, e poi l'esclusione delle ultime scacchiere."),
     },
     "EDET": {
-        "name": _("Scontro diretto esteso, poi prime scacchiere"),
+        "name": _("Scontro diretto esteso EDET: poi prime scacchiere"),
         "col_header": "EDET",
         "description": _("È lo scontro diretto esteso.") + " " + _ELIMINATORIA,
         "formula": _("Come lo scontro diretto esteso; poi le prime scacchiere dell'incontro diretto."),
     },
     "EDEB": {
-        "name": _("Scontro diretto esteso, poi ultime scacchiere escluse"),
+        "name": _("Scontro diretto esteso EDEB: poi ultime scacchiere escluse"),
         "col_header": "EDEB",
         "description": _("È lo scontro diretto esteso.") + " " + _ELIMINATORIA,
         "formula": _("Come lo scontro diretto esteso; poi l'esclusione delle ultime scacchiere dell'incontro diretto."),
@@ -283,6 +297,17 @@ CRITERIA = {
         ),
     },
 }
+
+
+def descrizione_del_modificatore(criterion_key, modificatore, tipologia=SVIZZERO):
+    """Che cosa fa un modificatore su un criterio. Nei gironi non ci sono
+    turni saltati per scelta (articolo 15.2)."""
+    sua = _TAGLI_PROPRI.get(criterion_key, {}).get(modificatore)
+    if sua:
+        return sua
+    if modificatore == "cut1" and tipologia != SVIZZERO:
+        return _("Toglie il contributo meno significativo, quello dell'avversaria con meno punti (Articolo 14.1).")
+    return MODIFIERS[modificatore]["description"]
 
 
 def _nota_dei_gironi(criterion_key):
@@ -335,8 +360,9 @@ def _attivi(criterion_key, modifiers):
 
 
 def get_criterion_display_name(criterion_key, active_modifiers=None):
-    """Il nome di un criterio coi modificatori accesi: Buchholz, punti partita
-    [Cut-1]."""
+    """Il nome di un criterio coi modificatori accesi: Buchholz in punti
+    partita [Cut-1]. Nessun nome ha una virgola, che separa i criteri di un
+    elenco."""
     info = CRITERIA.get(criterion_key)
     if not info:
         return criterion_key
@@ -344,7 +370,7 @@ def get_criterion_display_name(criterion_key, active_modifiers=None):
     fra_parentesi = []
     for modificatore in _attivi(criterion_key, active_modifiers):
         if modificatore == "score":
-            nome += f", {nome_del_riferimento(active_modifiers)}"
+            nome = _("{nome} in {punteggio}").format(nome=nome, punteggio=nome_del_riferimento(active_modifiers))
         elif modificatore == "limit":
             fra_parentesi.append(_("limite 50% {limite:+.1f}").format(limite=limite_del_koya(active_modifiers)))
         elif modificatore == "divisor":
@@ -394,9 +420,14 @@ def get_criterion_explanation(criterion_key, active_modifiers=None, tipologia=SV
     info = CRITERIA.get(criterion_key)
     if not info:
         return _("Criterio non riconosciuto.")
+    if criterion_key == "MPvGP":
+        # La sua colonna e' quella dell'altro punteggio.
+        sigla = _("Colonna nella classifica: {partita}, o {squadra} se il punteggio primario sono i punti partita").format(partita=_("PPar"), squadra=_("PSq"))
+    else:
+        sigla = _("Sigla nella classifica: {sigla}").format(sigla=get_column_header(criterion_key, active_modifiers))
     righe = [
         info["name"],
-        _("Sigla nella classifica: {sigla}").format(sigla=get_column_header(criterion_key, active_modifiers)),
+        sigla,
         "",
         _("Descrizione:"),
         info["description"],
@@ -422,14 +453,17 @@ def get_criterion_explanation(criterion_key, active_modifiers=None, tipologia=SV
             stato = str(active_modifiers["divisor"]) if modificatore in accesi else _("quello calcolato")
         else:
             stato = _("ATTIVO") if modificatore in accesi else _("disattivo")
-        righe.append(f"  • {MODIFIERS[modificatore]['name']} ({stato}): {MODIFIERS[modificatore]['description']}")
+        righe.append(f"  • {MODIFIERS[modificatore]['name']} ({stato}): {descrizione_del_modificatore(criterion_key, modificatore, tipologia)}")
     return "\n".join(righe)
 
 
 def catena_valida(criteri, tipologia):
     """Le voci di una catena che valgono in questa tipologia, coi soli
     modificatori che il criterio ammette: un file scritto a mano puo' averne
-    altri. Se non ne resta nessuna, la catena di partenza."""
+    altri. Se non ne resta nessuna, la catena di partenza; una catena che
+    l'arbitro ha svuotato resta vuota, e valgono soltanto i punti."""
+    if criteri == []:
+        return []
     valide = []
     for voce in criteri or []:
         if not isinstance(voce, dict) or not vale_per(voce.get("key"), tipologia):

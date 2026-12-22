@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tornello 8.3.0\n"
 "Report-Msgid-Bugs-To: gabriele.battaglia@gmail.com\n"
-"POT-Creation-Date: 2026-12-22 22:50+0100\n"
+"POT-Creation-Date: 2026-12-22 22:56+0100\n"
 "PO-Revision-Date: 2025-06-24 16:23+0200\n"
 "Last-Translator: Gabriele Battaglia <gabriele.battaglia@gmail.com>\n"
 "Language-Team: pt <LL@li.org>\n"
@@ -2167,6 +2167,14 @@ msgstr "Colaboradores / Árbitros Adjuntos: {}"
 #, python-brace-format
 msgid "Collaboratori: {}"
 msgstr "Colaboradores: {}"
+
+#, python-brace-format
+msgid ""
+"Colonna nella classifica: {partita}, o {squadra} se il punteggio primario "
+"sono i punti partita"
+msgstr ""
+"Coluna na classificação: {partita}, ou {squadra} se a pontuação primária são"
+" os pontos de partida"
 
 msgid "Colore al giocatore più forte"
 msgstr "Cor do jogador mais forte"
@@ -5012,6 +5020,14 @@ msgstr ""
 
 #, python-brace-format
 msgid ""
+"Il torneo {name} è concluso, e i suoi criteri di spareggio non si cambiano "
+"più."
+msgstr ""
+"O torneio {name} está concluído, e os seus critérios de desempate não podem "
+"mais ser alterados."
+
+#, python-brace-format
+msgid ""
 "Il torneo {name} è concluso, e i suoi giocatori non si tolgono e non si "
 "ritirano più."
 msgstr ""
@@ -6253,6 +6269,10 @@ msgstr "Buchholz Médio dos Adversários"
 
 msgid "Media Buchholz delle avversarie"
 msgstr "Buchholz médio das adversárias"
+
+#, python-brace-format
+msgid "Media Elo alla partenza, quella di classifica e spareggi: {media}"
+msgstr "Elo médio no início, o da classificação e dos desempates: {media}"
 
 #, python-brace-format
 msgid "Media Elo dei {quanti} più forti: {media}"
@@ -8936,19 +8956,21 @@ msgstr "Confronto direto"
 msgid "Scontro diretto esteso"
 msgstr "Confronto direto estendido"
 
-msgid "Scontro diretto esteso, poi Board Count e prime scacchiere"
-msgstr "Confronto direto estendido, depois Board Count e primeiros tabuleiros"
+msgid "Scontro diretto esteso EDEB: poi ultime scacchiere escluse"
+msgstr "Confronto direto estendido EDEB: depois últimos tabuleiros excluídos"
 
-msgid "Scontro diretto esteso, poi Board Count e ultime scacchiere escluse"
+msgid ""
+"Scontro diretto esteso EDEBB: poi Board Count e ultime scacchiere escluse"
 msgstr ""
-"Confronto direto estendido, depois Board Count e últimos tabuleiros "
+"Confronto direto estendido EDEBB: depois Board Count e últimos tabuleiros "
 "excluídos"
 
-msgid "Scontro diretto esteso, poi prime scacchiere"
-msgstr "Confronto direto estendido, depois primeiros tabuleiros"
+msgid "Scontro diretto esteso EDEBT: poi Board Count e prime scacchiere"
+msgstr ""
+"Confronto direto estendido EDEBT: depois Board Count e primeiros tabuleiros"
 
-msgid "Scontro diretto esteso, poi ultime scacchiere escluse"
-msgstr "Confronto direto estendido, depois últimos tabuleiros excluídos"
+msgid "Scontro diretto esteso EDET: poi prime scacchiere"
+msgstr "Confronto direto estendido EDET: depois primeiros tabuleiros"
 
 msgid "ScrDir"
 msgstr "CfrDir"
@@ -9426,17 +9448,17 @@ msgstr "Sonn-B"
 msgid "Sonneborn-Berger"
 msgstr "Sonneborn-Berger"
 
-msgid "Sonneborn-Berger, punti partita per punti partita"
-msgstr "Sonneborn-Berger, pontos de partida por pontos de partida"
+msgid "Sonneborn-Berger EGGSB: punti partita per punti partita"
+msgstr "Sonneborn-Berger EGGSB: pontos de partida por pontos de partida"
 
-msgid "Sonneborn-Berger, punti partita per punti squadra"
-msgstr "Sonneborn-Berger, pontos de partida por pontos de match"
+msgid "Sonneborn-Berger EGMSB: punti partita per punti squadra"
+msgstr "Sonneborn-Berger EGMSB: pontos de partida por pontos de match"
 
-msgid "Sonneborn-Berger, punti squadra per punti partita"
-msgstr "Sonneborn-Berger, pontos de match por pontos de partida"
+msgid "Sonneborn-Berger EMGSB: punti squadra per punti partita"
+msgstr "Sonneborn-Berger EMGSB: pontos de match por pontos de partida"
 
-msgid "Sonneborn-Berger, punti squadra per punti squadra"
-msgstr "Sonneborn-Berger, pontos de match por pontos de match"
+msgid "Sonneborn-Berger EMMSB: punti squadra per punti squadra"
+msgstr "Sonneborn-Berger EMMSB: pontos de match por pontos de match"
 
 msgid "Sono necessari almeno 2 giocatori per avviare un torneo."
 msgstr "São necessários pelo menos 2 jogadores para iniciar um torneio."
@@ -9882,11 +9904,32 @@ msgstr ""
 "Cut-1 (Artigo 14.2)."
 
 msgid ""
+"Toglie i due rating più bassi e i due più alti fra le avversarie (Articolo "
+"14.4)."
+msgstr ""
+"Exclui os dois ratings mais baixos e os dois mais altos entre as adversárias"
+" (Artigo 14.4)."
+
+msgid "Toglie i due rating più bassi fra le avversarie (Articolo 14.2)."
+msgstr ""
+"Exclui os dois ratings mais baixos entre as adversárias (Artigo 14.2)."
+
+msgid "Toglie i punteggi dopo i primi due turni (Articolo 14.2)."
+msgstr "Exclui as pontuações após as duas primeiras rodadas (Artigo 14.2)."
+
+msgid ""
 "Toglie il contributo meno significativo e il più significativo (Articolo "
 "14.3)."
 msgstr ""
 "Exclui a contribuição menos significativa e a mais significativa (Artigo "
 "14.3)."
+
+msgid ""
+"Toglie il contributo meno significativo, quello dell'avversaria con meno "
+"punti (Articolo 14.1)."
+msgstr ""
+"Exclui a contribuição menos significativa, a da adversária com menos pontos "
+"(Artigo 14.1)."
 
 msgid ""
 "Toglie il contributo meno significativo, quello dell'avversaria con meno "
@@ -9898,6 +9941,17 @@ msgstr ""
 " Se a equipe pulou uma rodada por decisão própria, exclui-se primeiro a "
 "contribuição mais baixa dessas rodadas, desde que não seja inferior à menos "
 "significativa (Artigos 14.1 e 16.5)."
+
+msgid "Toglie il punteggio dopo il primo turno (Articolo 14.1)."
+msgstr "Exclui a pontuação após a primeira rodada (Artigo 14.1)."
+
+msgid ""
+"Toglie il rating più basso e il più alto fra le avversarie (Articolo 14.3)."
+msgstr ""
+"Exclui o rating mais baixo e o mais alto entre as adversárias (Artigo 14.3)."
+
+msgid "Toglie il rating più basso fra le avversarie (Articolo 14.1)."
+msgstr "Exclui o rating mais baixo entre as adversárias (Artigo 14.1)."
 
 #, python-brace-format
 msgid "Torna al turno {round}"
@@ -11745,6 +11799,10 @@ msgid ""
 msgstr ""
 "{nome} tem {numero} registros deste torneio no histórico: o último é "
 "removido."
+
+#, python-brace-format
+msgid "{nome} in {punteggio}"
+msgstr "{nome} em {punteggio}"
 
 #, python-brace-format
 msgid "{nome} non ha ancora una coppia."

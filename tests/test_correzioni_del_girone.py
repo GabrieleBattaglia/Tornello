@@ -24,6 +24,10 @@ from test_numeri_nel_file import (  # noqa: F401 - fixture
 )
 from test_risultati_del_girone import _avviato, _dettagli, _gioca, _partite, _punti
 
+# ui prende create_backup da utils quando si importa: si importa adesso, prima
+# che una prova sostituisca quella di utils, o le resterebbe la finta.
+import ui
+
 NO_PREDEFINITO = "Il pulsante predefinito è No."
 
 
@@ -287,7 +291,6 @@ class TestFinalizza:
     def test_si_finalizza(self, principale, suoni, monkeypatch, cestino_finto, tipo):  # noqa: F811
         """Dopo i forfait alle partite rimaste: Elo, medaglie e storico nel
         database, e il torneo in archivio, col turno corrente qualunque."""
-        import ui
         from db_players import load_players_db
 
         _apri(principale, _avviato(5, tipo))

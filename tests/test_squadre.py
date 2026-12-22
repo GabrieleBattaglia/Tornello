@@ -562,7 +562,25 @@ class TestModalita:
         torneo = self._individuale(bye_value=0.0, tiebreaks=[{"key": "BH", "modifiers": {}}])
         da_parte = {True: {"tiebreaks": None}, False: {"tiebreaks": None}}
         cambia_la_modalita(torneo, da_parte)
-        assert torneo["bye_value"] == 0.5 and "tiebreaks" not in torneo and set(da_parte) == {"iscritti"}
+        assert torneo["bye_value"] == 0.5 and "tiebreaks" not in torneo and set(da_parte) == {"iscritti", "spareggi_giocatori"}
+
+    def test_gli_spareggi_si_ritrovano(self):
+        """Trovato dalla revisione: Squadre a no e poi a si' perdeva la catena
+        composta dall'arbitro, senza dirlo."""
+        delle_squadre, dei_giocatori = [{"key": "EDEBT", "modifiers": {}}], [{"key": "WIN", "modifiers": {}}]
+        torneo, da_parte = self._individuale(tiebreaks=dei_giocatori), {}
+        cambia_la_modalita(torneo, da_parte)
+        assert "tiebreaks" not in torneo
+        torneo["tiebreaks"] = delle_squadre
+        cambia_la_modalita(torneo, da_parte)
+        assert torneo["tiebreaks"] == dei_giocatori
+        cambia_la_modalita(torneo, da_parte)
+        assert torneo["tiebreaks"] == delle_squadre
+        # Passato a girone, i criteri di uno svizzero non si riprendono.
+        cambia_la_modalita(torneo, da_parte)
+        torneo["tournament_type"] = ANDATA
+        cambia_la_modalita(torneo, da_parte)
+        assert "tiebreaks" not in torneo
 
     def test_gli_iscritti_si_ritrovano_anche_dopo_aver_provato_le_squadre(self):
         """Trovato dalla rilettura: bastava una squadra aggiunta per perdere

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-22 22:50+0100\n"
+"POT-Creation-Date: 2026-12-22 22:56+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1895,6 +1895,12 @@ msgstr ""
 
 #, python-brace-format
 msgid "Collaboratori: {}"
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"Colonna nella classifica: {partita}, o {squadra} se il punteggio primario"
+" sono i punti partita"
 msgstr ""
 
 msgid "Colore al giocatore più forte"
@@ -4335,6 +4341,12 @@ msgstr ""
 
 #, python-brace-format
 msgid ""
+"Il torneo {name} è concluso, e i suoi criteri di spareggio non si "
+"cambiano più."
+msgstr ""
+
+#, python-brace-format
+msgid ""
 "Il torneo {name} è concluso, e i suoi giocatori non si tolgono e non si "
 "ritirano più."
 msgstr ""
@@ -5380,6 +5392,10 @@ msgid "Media Buchholz Avversari"
 msgstr ""
 
 msgid "Media Buchholz delle avversarie"
+msgstr ""
+
+#, python-brace-format
+msgid "Media Elo alla partenza, quella di classifica e spareggi: {media}"
 msgstr ""
 
 #, python-brace-format
@@ -7789,16 +7805,16 @@ msgstr ""
 msgid "Scontro diretto esteso"
 msgstr ""
 
-msgid "Scontro diretto esteso, poi Board Count e prime scacchiere"
+msgid "Scontro diretto esteso EDEB: poi ultime scacchiere escluse"
 msgstr ""
 
-msgid "Scontro diretto esteso, poi Board Count e ultime scacchiere escluse"
+msgid "Scontro diretto esteso EDEBB: poi Board Count e ultime scacchiere escluse"
 msgstr ""
 
-msgid "Scontro diretto esteso, poi prime scacchiere"
+msgid "Scontro diretto esteso EDEBT: poi Board Count e prime scacchiere"
 msgstr ""
 
-msgid "Scontro diretto esteso, poi ultime scacchiere escluse"
+msgid "Scontro diretto esteso EDET: poi prime scacchiere"
 msgstr ""
 
 msgid "ScrDir"
@@ -8188,16 +8204,16 @@ msgstr ""
 msgid "Sonneborn-Berger"
 msgstr ""
 
-msgid "Sonneborn-Berger, punti partita per punti partita"
+msgid "Sonneborn-Berger EGGSB: punti partita per punti partita"
 msgstr ""
 
-msgid "Sonneborn-Berger, punti partita per punti squadra"
+msgid "Sonneborn-Berger EGMSB: punti partita per punti squadra"
 msgstr ""
 
-msgid "Sonneborn-Berger, punti squadra per punti partita"
+msgid "Sonneborn-Berger EMGSB: punti squadra per punti partita"
 msgstr ""
 
-msgid "Sonneborn-Berger, punti squadra per punti squadra"
+msgid "Sonneborn-Berger EMMSB: punti squadra per punti squadra"
 msgstr ""
 
 msgid "Sono necessari almeno 2 giocatori per avviare un torneo."
@@ -8602,8 +8618,24 @@ msgid ""
 msgstr ""
 
 msgid ""
+"Toglie i due rating più bassi e i due più alti fra le avversarie "
+"(Articolo 14.4)."
+msgstr ""
+
+msgid "Toglie i due rating più bassi fra le avversarie (Articolo 14.2)."
+msgstr ""
+
+msgid "Toglie i punteggi dopo i primi due turni (Articolo 14.2)."
+msgstr ""
+
+msgid ""
 "Toglie il contributo meno significativo e il più significativo (Articolo "
 "14.3)."
+msgstr ""
+
+msgid ""
+"Toglie il contributo meno significativo, quello dell'avversaria con meno "
+"punti (Articolo 14.1)."
 msgstr ""
 
 msgid ""
@@ -8611,6 +8643,17 @@ msgid ""
 "punti. Se la squadra ha saltato un turno per scelta sua, si toglie prima "
 "il contributo più basso di quei turni, purché non sia inferiore al meno "
 "significativo (Articoli 14.1 e 16.5)."
+msgstr ""
+
+msgid "Toglie il punteggio dopo il primo turno (Articolo 14.1)."
+msgstr ""
+
+msgid ""
+"Toglie il rating più basso e il più alto fra le avversarie (Articolo "
+"14.3)."
+msgstr ""
+
+msgid "Toglie il rating più basso fra le avversarie (Articolo 14.1)."
 msgstr ""
 
 #, python-brace-format
@@ -10231,6 +10274,10 @@ msgstr ""
 msgid ""
 "{nome} ha {numero} voci di questo torneo nello storico: se ne toglie "
 "l'ultima."
+msgstr ""
+
+#, python-brace-format
+msgid "{nome} in {punteggio}"
 msgstr ""
 
 #, python-brace-format

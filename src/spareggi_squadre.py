@@ -112,11 +112,15 @@ def _prospetto_senza_aggiustare(torneo):
             if voce is not None:
                 p.voci[chi].append(_voce(voce))
             elif (chi, turno) not in in_corso and not p.girone:
-                # Nello svizzero un turno senza incontro e' un bye chiesto
-                # dalla squadra, come quelli dopo un ritiro (articolo 16.1.1).
-                p.voci[chi].append(SimpleNamespace(turno=turno, contro=None, stato=ASSENTE, punti={PUNTI_SQUADRA: 0.0, PUNTI_PARTITA: 0.0}, nera=False, incontro=None))
+                p.voci[chi].append(_assenza(turno))
         p.totale[chi] = {PUNTI_SQUADRA: conto[chi].punti_squadra, PUNTI_PARTITA: conto[chi].punti_partita}
     return p
+
+
+def _assenza(turno):
+    """Nello svizzero un turno senza incontro e' un bye chiesto dalla squadra,
+    come quelli dopo un ritiro (articolo 16.1.1)."""
+    return SimpleNamespace(turno=turno, contro=None, stato=ASSENTE, punti={PUNTI_SQUADRA: 0.0, PUNTI_PARTITA: 0.0}, nera=False, incontro=None)
 
 
 def _voce(voce):
@@ -165,6 +169,11 @@ def con_l_ultimo_turno_pari(p):
             p.voci[chi].append(SimpleNamespace(turno=ultimo.get("round"), contro=contro, stato=GIOCATO, punti=dict(p.patta), nera=chi != coppia[0], incontro=incontro))
             for unita, patta in p.patta.items():
                 p.totale[chi][unita] += patta - sum(voce.punti[unita] for voce in di_prima)
+    if incontri(ultimo) and not p.girone:
+        # Chi non e' nell'ultimo turno lo salta anche prima che si giochi.
+        for voci in p.voci.values():
+            if all(voce.turno != ultimo.get("round") for voce in voci):
+                voci.append(_assenza(ultimo.get("round")))
     aggiusta(p)
     return p
 
@@ -203,8 +212,9 @@ def _tagliati(contributi, modificatori):
     """I contributi che restano dopo i tagli. Il meno significativo e' quello
     dell'avversaria con meno punti, e fra piu' avversarie pari il piu' basso
     (14.1.1 e 14.1.2). Con dei turni non giocati per scelta si toglie il piu'
-    alto fra quello e il piu' basso venuto da uno di quei turni (16.5). Ne
-    resta sempre almeno uno."""
+    alto fra quello e il piu' basso venuto da uno di quei turni; se gia'
+    quello viene da uno di loro, sono lo stesso (16.5). Ne resta sempre almeno
+    uno."""
     bassi, alti = _quanti_tagli(modificatori)
     restano = list(contributi)
     for _volta in range(bassi):
@@ -212,7 +222,7 @@ def _tagliati(contributi, modificatori):
             break
         via = min(restano, key=lambda c: c[:2])
         volontari = [c for c in restano if c[2]]
-        if volontari:
+        if volontari and not via[2]:
             via = max(min(volontari, key=lambda c: c[1]), via, key=lambda c: c[1])
         restano.remove(via)
     for _volta in range(alti):
@@ -335,12 +345,13 @@ def _rating(p, chi):
 
 def _performance(p, chi, unita):
     """TPR, articolo 10.2: l'ARO piu' la differenza della tabella per la
-    frazione dei punti possibili. Senza incontri giocati e' il suo rating."""
+    frazione dei punti possibili, al centesimo, col mezzo in su. Senza
+    incontri giocati e' il suo rating."""
     giocati = _giocati(p, chi)
     if not giocati:
         return _rating(p, chi)
     frazione = sum(voce.punti[unita] for voce in giocati) / (len(giocati) * p.vittoria[unita])
-    return _media([_rating(p, voce.contro) for voce in giocati]) + DP_FIDE[math.floor(frazione * 100 + 0.5) / 100]
+    return _media([_rating(p, voce.contro) for voce in giocati]) + DP_FIDE[math.floor(round(frazione * 100, 6) + 0.5) / 100]
 
 
 def _performance_perfetta(p, chi, unita):

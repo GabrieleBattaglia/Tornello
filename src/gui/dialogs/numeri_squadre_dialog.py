@@ -17,7 +17,7 @@ import wx
 
 from abbinamento_squadre import numeri_delle_squadre
 from gui.dialogs.sorteggio_dialog import SorteggioDialog
-from squadre import media_della_squadra, numeri_dalla_media, squadra, squadre
+from squadre import media_intera, numeri_dalla_media, squadra, squadre
 from utils import play_sound
 
 _ = getattr(builtins, "_", lambda s: s)
@@ -63,7 +63,7 @@ class NumeriSquadreDialog(SorteggioDialog):
         self._aggiorna(0)
 
     def _riga(self, chi):
-        media = round(media_della_squadra(self.torneo, squadra(self.torneo, chi)))
+        media = media_intera(self.torneo, squadra(self.torneo, chi))
         return _("{numero}. {nome}, media Elo {media}").format(numero=self.numeri[chi], nome=self.nomi[chi], media=media)
 
     def _righe_della_situazione(self):
