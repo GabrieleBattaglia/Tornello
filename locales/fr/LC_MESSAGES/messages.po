@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: gabriele.battaglia@gmail.com\n"
-"POT-Creation-Date: 2026-12-22 17:50+0100\n"
+"POT-Creation-Date: 2026-12-22 18:01+0100\n"
 "PO-Revision-Date: 2026-04-13 22:12+0200\n"
 "Last-Translator: Gabriele Battaglia <gabriele.battaglia@gmail.com>\n"
 "Language-Team: fr <LL@li.org>\n"
@@ -932,6 +932,9 @@ msgstr "&Ajouter la paire"
 msgid "&Aiuto"
 msgstr "Aid&e"
 
+msgid "&Alza il limite di mezzo punto"
+msgstr "&Augmenter la limite d'un demi-point"
+
 msgid "&Annulla"
 msgstr "&Annuler"
 
@@ -1027,6 +1030,9 @@ msgstr "&Pas à pas"
 
 msgid "&Proposta automatica"
 msgstr "&Proposition automatique"
+
+msgid "&Riporta il limite al 50%"
+msgstr "&Remettre la limite à 50%"
 
 msgid "&Ripristina"
 msgstr "&Restaurer"
@@ -1141,6 +1147,9 @@ msgid "A quale turno vuoi tornare? (1-{max_round}, o vuoto per annullare): "
 msgstr ""
 "À quelle ronde voulez-vous revenir ? (1-{max_round}, ou vide pour annuler) :"
 " "
+
+msgid "A&bbassa il limite di mezzo punto"
+msgstr "&Baisser la limite d'un demi-point"
 
 msgid "A&vversario:"
 msgstr "Ad&versaire :"
@@ -2224,6 +2233,13 @@ msgstr "Cumulatif"
 #, python-brace-format
 msgid "DETTAGLIO PARTITA - TURNO {num}"
 msgstr "DÉTAILS DE LA PARTIE - RONDE {num}"
+
+msgid ""
+"Dai turni del torneo si tolgono le sconfitte a forfait; il turno di riposo "
+"non si toglie (Articolo 7.6, 15.2)."
+msgstr ""
+"Des rondes du tournoi on retire les défaites par forfait ; la ronde de repos"
+" n'est pas retirée (Article 7.6, 15.2)."
 
 msgid "Data"
 msgstr "Date"
@@ -3404,6 +3420,13 @@ msgid ""
 msgstr ""
 "Les fichiers du tournoi ne seront pas archivés, mais le reste de la "
 "finalisation est complet."
+
+msgid ""
+"I forfait contano come partite, il riposo non conta, e un avversario "
+"incontrato due volte si conta due volte (Articolo 4.4, 15.2)."
+msgstr ""
+"Les forfaits comptent comme des parties, le repos ne compte pas, et un "
+"adversaire rencontré deux fois compte deux fois (Article 4.4, 15.2)."
 
 msgid ""
 "I salvataggi ci riprovano, anche dopo una chiusura di Tornello, e fino alla "
@@ -5069,6 +5092,9 @@ msgstr "Médailles de bois"
 msgid "Legni (Medaglia di legno): {}"
 msgstr "Médailles de bois : {}"
 
+msgid "Limite"
+msgstr "Limite"
+
 msgid "Lingua (Language)"
 msgstr "Langue (Language)"
 
@@ -5324,6 +5350,9 @@ msgstr "Pays (FED)"
 #, python-brace-format
 msgid "Nazione (FED): {}"
 msgstr "Pays (FED) : {}"
+
+msgid "Nei gironi all'italiana:"
+msgstr "Dans les tournois toutes rondes :"
 
 msgid "Nel cestino di Windows non va nessun file."
 msgstr "Aucun fichier ne va dans la corbeille de Windows."
@@ -6342,6 +6371,15 @@ msgid "Premi Invio per uscire dal tool di sincronizzazione..."
 msgstr "Appuyez sur Entrée pour quitter l'outil de synchronisation..."
 
 msgid ""
+"Premia chi ha fatto punti contro la parte alta della classifica: contano "
+"soltanto gli avversari che hanno raggiunto almeno la metà dei punti "
+"possibili nel torneo. È un criterio dei gironi all'italiana."
+msgstr ""
+"Récompense les points marqués contre le haut du classement : seuls comptent "
+"les adversaires qui ont atteint au moins la moitié des points possibles dans"
+" le tournoi. C'est un critère des tournois toutes rondes."
+
+msgid ""
 "Premia i risultati positivi ottenuti contro avversari che hanno concluso il "
 "torneo con punteggi elevati."
 msgstr ""
@@ -6491,6 +6529,18 @@ msgstr "Vous pouvez revenir à n'importe quelle ronde de 1 à {max_round}."
 
 msgid "Python"
 msgstr "Python"
+
+msgid ""
+"Quando i giocatori a pari punti si sono incontrati tutti, decide l'ordine "
+"fra loro, e chi resta pari si confronta di nuovo soltanto con gli altri "
+"rimasti pari. Finché manca un incontro, non separa nessuno. I forfait "
+"contano come partite (Articolo 6.2, 15.2)."
+msgstr ""
+"Quand les joueurs à égalité de points se sont tous rencontrés, il décide de "
+"l'ordre entre eux, et ceux qui restent à égalité sont comparés de nouveau "
+"seulement avec les autres restés à égalité. Tant qu'il manque une rencontre,"
+" il ne sépare personne. Les forfaits comptent comme des parties (Article "
+"6.2, 15.2)."
 
 msgid "Questa funzione ripristina lo stato del torneo a un turno precedente."
 msgstr "Cette fonction restaure l'état du tournoi à une ronde précédente."
@@ -7252,8 +7302,15 @@ msgid ""
 msgstr ""
 "Synchronisation de masse terminée avec succès ! {num} joueurs mis à jour."
 
+msgid "Sistema Koya"
+msgstr "Système Koya"
+
 msgid "Sistema di Abbinamento: Svizzero Olandese (via bbpPairings)\n"
 msgstr "Système d'appariement : suisse néerlandais (via bbpPairings)\n"
+
+#, python-brace-format
+msgid "Sistema di Abbinamento: {tipologia}, con le tabelle di Berger\n"
+msgstr "Système d'appariement : {tipologia}, avec les tables de Berger\n"
 
 msgid "Sistema operativo"
 msgstr "Système d'exploitation"
@@ -7291,6 +7348,15 @@ msgstr ""
 "Somme des scores partiels obtenus par le participant après chaque ronde. La "
 "variante \"Cut-1\" (PS-C1) est prévue, qui exclut le score obtenu après la "
 "première ronde (articles 7.5, 14.1.1)."
+
+msgid ""
+"Somma dei punti ottenuti contro gli avversari che hanno almeno la metà dei "
+"punti possibili. La soglia si può alzare o abbassare di mezzo punto per "
+"volta (Articolo 9.2, 14.5)."
+msgstr ""
+"Somme des points obtenus contre les adversaires qui ont au moins la moitié "
+"des points possibles. Le seuil peut être relevé ou abaissé d'un demi-point à"
+" la fois (Article 9.2, 14.5)."
 
 msgid ""
 "Somma dei round in cui si ottengono più punti dell'avversario (o più punti "
@@ -7369,6 +7435,15 @@ msgstr "Descendre"
 
 msgid "Sposta Su"
 msgstr "Monter"
+
+msgid ""
+"Sposta di mezzo punto per volta la soglia del Koya, che di partenza è la "
+"metà dei punti possibili: più alta, contano meno avversari; più bassa, ne "
+"contano di più (Articolo 14.5)."
+msgstr ""
+"Déplace d'un demi-point à la fois le seuil du Koya, qui est au départ la "
+"moitié des points possibles : plus haut, moins d'adversaires comptent ; plus"
+" bas, ils sont plus nombreux (Article 14.5)."
 
 msgid "Sposta regola selezionata verso il basso"
 msgstr "Déplacer la règle sélectionnée vers le bas"
@@ -7968,6 +8043,20 @@ msgstr "Une seule copie"
 msgid "Una coppia non ha il giocatore con il bianco."
 msgstr "Une paire n'a pas de joueur avec les Blancs."
 
+msgid ""
+"Una vittoria a forfait conta come una partita, una sconfitta a forfait no "
+"(Articolo 15.2)."
+msgstr ""
+"Une victoire par forfait compte comme une partie, une défaite par forfait "
+"non (Article 15.2)."
+
+msgid ""
+"Una vittoria a forfait vale uno, una sconfitta a forfait zero; il riposo "
+"vale uno, mezzo o zero, secondo i suoi punti (Articolo 7.7)."
+msgstr ""
+"Une victoire par forfait vaut un, une défaite par forfait zéro ; le repos "
+"vaut un, un demi ou zéro, selon ses points (Article 7.7)."
+
 msgid "Uscita dal gestore database giocatori."
 msgstr "Sortie du gestionnaire de la base de données des joueurs."
 
@@ -8359,6 +8448,10 @@ msgid ""
 msgstr ""
 "Avertissement : StartRank {rank} introuvable dans la table des joueurs "
 "(ligne : '{line}')."
+
+#, python-brace-format
+msgid "[limite 50% {limite:+.1f}]"
+msgstr "[limite 50% {limite:+.1f}]"
 
 msgid ""
 "aggiornamenti di dati anagrafici/titoli\n"
@@ -9111,6 +9204,13 @@ msgstr "{} heures"
 #, python-brace-format
 msgid "{}: Pos. {}/{} ({})"
 msgstr "{} : Pos. {}/{} ({})"
+
+msgid ""
+"È il numero avuto al sorteggio, e viene prima chi ha il numero più basso "
+"(Articolo 7.8)."
+msgstr ""
+"C'est le numéro obtenu au tirage au sort, et le joueur qui a le numéro le "
+"plus bas passe devant (Article 7.8)."
 
 msgid ""
 "È stato individuato un file di backup più vecchio di 18 mesi.\n"

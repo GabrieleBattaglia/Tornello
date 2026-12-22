@@ -3094,20 +3094,10 @@ class MainFrame(wx.Frame):
             return
         self.main_text.Clear()
 
-        from tiebreak_criteria import (
-            get_criterion_display_name,
-            get_default_tiebreaks,
-            migrate_old_tiebreaks,
-        )
+        from reports import criteri_di_spareggio
+        from tiebreak_criteria import get_criterion_display_name
 
-        # Ottieni la priorità dei tiebreaks con retrocompatibilità
-        raw_tiebreaks = self.current_tournament.get("tiebreaks", None)
-        if raw_tiebreaks is None:
-            tiebreak_entries = get_default_tiebreaks()
-        elif raw_tiebreaks and isinstance(raw_tiebreaks[0], str):
-            tiebreak_entries = migrate_old_tiebreaks(raw_tiebreaks)
-        else:
-            tiebreak_entries = raw_tiebreaks
+        tiebreak_entries = criteri_di_spareggio(self.current_tournament)
 
         lines = []
         lines.append(_("REGOLE DI SPAREGGIO CONFIGURATE"))

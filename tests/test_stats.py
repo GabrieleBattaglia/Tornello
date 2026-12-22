@@ -481,14 +481,16 @@ def test_il_piazzamento_finale_segue_i_criteri_configurati():
 
 def test_finalize_usa_gli_stessi_criteri_della_classifica():
     """Verifica diretta sul codice: la funzione che assegna il piazzamento
-    finale legge la configurazione dei criteri invece di una lista fissa."""
+    finale legge la configurazione dei criteri invece di una lista fissa, e
+    dalla 10.23.0 ordina proprio con la chiave della classifica."""
     import inspect
 
     import ui
 
     sorgente = inspect.getsource(ui.finalize_tournament)
     assert "tiebreak_order_final" in sorgente
-    assert "get_criterion_value" in sorgente
+    assert "criteri_di_spareggio(torneo)" in sorgente
+    assert "chiave_della_classifica(torneo, tiebreak_order_final)" in sorgente
     # La vecchia sequenza fissa non deve piu' comparire.
     assert "-bucch_c1, -bucch_tot, -performance, -elo_initial" not in sorgente
 

@@ -4,6 +4,7 @@ import traceback
 from datetime import datetime
 
 from config import DATE_FORMAT_ISO
+from gironi import e_un_girone, nome_della_tipologia, tipologia
 from stats import (
     compute_aro,
     compute_buchholz,
@@ -22,8 +23,10 @@ from tiebreak_criteria import (
     get_column_header,
     get_criterion_display_name,
     get_default_tiebreaks,
+    intestazioni_delle_colonne,
     migrate_old_tiebreaks,
     normalize_tiebreak_entry,
+    vale_per,
 )
 from utils import (
     _ensure_players_dict,
@@ -925,15 +928,48 @@ def _valore_di_colonna(key, hdr, raw_val):
     return f"{float(raw_val):{larghezza}.1f}"
 
 
+# Nei gironi le colonne che possono avere i quarti di punto, il
+# Sonneborn-Berger e lo scontro diretto con la media di due partite, si
+# scrivono con due decimali, e i punti standard con uno: larghezza e
+# decimali. Le altre sono come nello svizzero.
+COLONNE_DEI_GIRONI = {"SB": (7, 2), "DE": (5, 2), "STD": (5, 1)}
+
+
+def _colonna_del_girone(chiave, intestazione, valore):
+    """L'intestazione di una colonna di spareggio di un girone e il suo
+    valore, larghi uguale; n.d. se il valore manca."""
+    if chiave not in COLONNE_DEI_GIRONI:
+        return intestazione.rjust(_larghezza_di_colonna(chiave, intestazione)), _valore_di_colonna(chiave, intestazione, valore)
+    minimo, decimali = COLONNE_DEI_GIRONI[chiave]
+    larghezza = max(len(intestazione), minimo)
+    scritto = _("n.d.") if valore is None else f"{float(valore):.{decimali}f}"
+    return intestazione.rjust(larghezza), scritto.rjust(larghezza)
+
+
+def spareggi_del_girone(torneo, criteri):
+    """Gli spareggi della classifica di un girone all'italiana, per
+    identificativo del giocatore: per ogni colonna, dalla sua intestazione, il
+    valore. E' quello che la finalizzazione salva in final_tiebreaks."""
+    from spareggi_gironi import classifica_del_girone
+
+    intestazioni = intestazioni_delle_colonne(criteri)
+    _gruppi, valori = classifica_del_girone(torneo, criteri)
+    return {chi: dict(zip(intestazioni, del_giocatore, strict=True)) for chi, del_giocatore in valori.items()}
+
+
 def criteri_di_spareggio(torneo):
     """I criteri di spareggio del torneo, nel formato a dizionari: quelli
     scelti dall'arbitro, i nomi del formato vecchio convertiti, o quelli
-    predefiniti se il torneo non ne ha."""
+    predefiniti se il torneo non ne ha. In un girone all'italiana restano
+    fuori quelli che il regolamento non ammette nei gironi, che un file
+    scritto a mano puo' avere."""
     raw_tiebreaks = torneo.get("tiebreaks", None)
     if raw_tiebreaks is None:
-        return get_default_tiebreaks()
+        return get_default_tiebreaks(tipologia(torneo))
     if raw_tiebreaks and isinstance(raw_tiebreaks[0], str):
-        return migrate_old_tiebreaks(raw_tiebreaks)
+        raw_tiebreaks = migrate_old_tiebreaks(raw_tiebreaks)
+    if e_un_girone(torneo):
+        return [criterio for criterio in raw_tiebreaks if vale_per(criterio.get("key", ""), tipologia(torneo))]
     return raw_tiebreaks
 
 
@@ -1244,6 +1280,22 @@ def _chiave_della_classifica(player_item, torneo, criteri):
     return tuple(sort_tuple)
 
 
+def chiave_della_classifica(torneo, criteri):
+    """La funzione che da' a ogni giocatore la sua chiave di ordinamento nella
+    classifica. Nello svizzero e' _chiave_della_classifica, un giocatore per
+    volta. In un girone all'italiana l'ordine dipende da chi e' ancora pari, e
+    la classifica si calcola una volta sola, per tutti: la chiave e' il numero
+    d'ordine del gruppo, uguale per chi resta pari dopo tutti i criteri."""
+    if not e_un_girone(torneo):
+        return lambda giocatore: _chiave_della_classifica(giocatore, torneo, criteri)
+
+    from spareggi_gironi import classifica_del_girone
+
+    gruppi, _valori = classifica_del_girone(torneo, criteri)
+    ordine = {giocatore.get("id"): (numero,) for numero, gruppo in enumerate(gruppi) for giocatore in gruppo}
+    return lambda giocatore: ordine[giocatore.get("id")]
+
+
 def _posizioni_dall_ordine(ordinati, chiave_di):
     """Le posizioni di una lista ordinata con _chiave_della_classifica, per
     identificativo: a parita' di tutti i criteri la stessa posizione, RIT ai
@@ -1289,8 +1341,12 @@ def aggiorna_i_numeri_in_corso(torneo, players_db=None):
         p_id = p.get("id")
         if not p_id:
             continue
-        p["buchholz"] = compute_buchholz(p_id, torneo)
-        p["buchholz_cut1"] = compute_buchholz_cut1(p_id, torneo)
+        if e_un_girone(torneo):
+            # Il regolamento non lo ammette nei gironi (C.07, articolo 8).
+            p["buchholz"], p["buchholz_cut1"] = 0.0, None
+        else:
+            p["buchholz"] = compute_buchholz(p_id, torneo)
+            p["buchholz_cut1"] = compute_buchholz_cut1(p_id, torneo)
         p["aro"] = compute_aro(p_id, torneo)
         if p.get("withdrawn", False):
             p["final_rank"] = "RIT"
@@ -1342,9 +1398,7 @@ def ordina_la_classifica_in_corso(torneo, final=False, criteri=None):
             p_item["display_rank"] = i + 1
         return players_sorted
 
-    def chiave(p_item):
-        return _chiave_della_classifica(p_item, torneo, criteri)
-
+    chiave = chiave_della_classifica(torneo, criteri)
     players_sorted = sorted(players, key=chiave)
     if not final or (
         players_sorted
@@ -1588,10 +1642,8 @@ def get_standings_text(torneo, final=False, players_db=None):
                 posizioni_calcolate_oggi = True
                 copia = copy.deepcopy(torneo)
                 copia["players_dict"] = {g.get("id"): g for g in copia.get("players", [])}
-                chiavi_di_oggi = {
-                    g.get("id"): _chiave_della_classifica(g, copia, tiebreak_order)
-                    for g in copia.get("players", [])
-                }
+                chiave_di_oggi = chiave_della_classifica(copia, tiebreak_order)
+                chiavi_di_oggi = {g.get("id"): chiave_di_oggi(g) for g in copia.get("players", [])}
                 players_sorted = sorted(players, key=lambda g: chiavi_di_oggi[g.get("id")])
                 posizioni = _posizioni_dall_ordine(
                     players_sorted, lambda g: chiavi_di_oggi[g.get("id")]
@@ -1641,7 +1693,11 @@ def get_standings_text(torneo, final=False, players_db=None):
     if deputy_arbiters_str and deputy_arbiters_str.strip():
         out.write(_("Vice Arbitri: {arbiters}\n").format(arbiters=deputy_arbiters_str))
     out.write(_("Controllo Tempo: {time_control}\n").format(time_control=tempo_da_mostrare(torneo)))
-    out.write(_("Sistema di Abbinamento: Svizzero Olandese (via bbpPairings)\n"))
+    girone = e_un_girone(torneo)
+    if girone:
+        out.write(_("Sistema di Abbinamento: {tipologia}, con le tabelle di Berger\n").format(tipologia=nome_della_tipologia(tipologia(torneo))))
+    else:
+        out.write(_("Sistema di Abbinamento: Svizzero Olandese (via bbpPairings)\n"))
 
     # Lista ordinata per importanza dei criteri di spareggio attivi negli headers
     tiebreak_order_display = tiebreak_order
@@ -1695,7 +1751,11 @@ def get_standings_text(torneo, final=False, players_db=None):
     dynamic_cols = [crit for crit in tiebreak_order_display if _ha_una_colonna(crit)]
 
     headers_list = []
-    for crit in dynamic_cols:
+    if girone:
+        intestazioni = intestazioni_delle_colonne(dynamic_cols)
+        spareggi = {} if concluso else spareggi_del_girone(torneo, dynamic_cols)
+        headers_list = [_colonna_del_girone(crit["key"], hdr, None)[0] for crit, hdr in zip(dynamic_cols, intestazioni, strict=True)]
+    for crit in () if girone else dynamic_cols:
         intestazione = _intestazione_di_colonna(crit, torneo)
         if intestazione:
             headers_list.append(intestazione)
@@ -1741,7 +1801,15 @@ def get_standings_text(torneo, final=False, players_db=None):
         line = f"{rank_display_str} {title_display_str} {name_display_str} {elo_ini_str} {pts_val:5.1f}"
 
         vals_list = []
-        for crit in dynamic_cols:
+        if girone:
+            # A torneo concluso i valori salvati alla finalizzazione.
+            salvati = (player.get("final_tiebreaks") or {}) if concluso else spareggi[p_id]
+            for crit, intestazione in zip(dynamic_cols, intestazioni, strict=True):
+                valore = None if ritirato else salvati.get(intestazione)
+                if valore is None and not ritirato:
+                    valori_mancanti += 1
+                vals_list.append(_colonna_del_girone(crit["key"], intestazione, valore)[1])
+        for crit in () if girone else dynamic_cols:
             if not concluso:
                 col_res = get_column_data(crit, player, torneo)
                 if col_res:

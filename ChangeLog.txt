@@ -1,5 +1,13 @@
 CHANGELOG DI TORNELLO
 
+10.23.0 (2026.12.22)
+	I gironi all'italiana, seconda tappa: gli spareggi (issue 92). Le regole sono quelle del C.07 dell'Handbook FIDE.
+	+ Novità: Il Koya, KS, cioè i punti fatti contro chi ha almeno la metà dei punti possibili. Il suo limite si alza e si abbassa di mezzo punto per volta, dal pulsante Modificatori.
+	+ Novità: Ogni torneo offre soltanto i criteri che valgono per lui: i 19 di sempre nello svizzero; nei gironi 17, con il Koya e senza Buchholz, Fore Buchholz e media Buchholz avversari, che la FIDE non ammette.
+	+ Novità: Nei gironi lo scontro diretto si riapplica a chi resta pari, usa la media se due giocatori si sono incontrati due volte, e vale fra i soli giocatori ancora pari. I forfait contano come partite, tranne le sconfitte a forfait nei criteri sul rendimento del giocatore e tutti i forfait in quelli sul rating.
+	+ Novità: Gli spareggi predefiniti dei gironi sono scontro diretto, numero di vittorie, Sonneborn-Berger e Koya. La spiegazione di ogni criterio dice che cosa cambia nei gironi.
+	+ Negli svizzeri non cambia niente. La finalizzazione adesso ordina con la stessa funzione della classifica.
+
 10.22.0 (2026.12.22)
 	I gironi all'italiana, prima tappa: le fondamenta (issue 92). Nella finestra non si vede ancora niente di nuovo.
 	+ Novità: Il calendario di un girone, di sola andata o di andata e ritorno, con le tabelle di Berger dell'Handbook FIDE, C.05, Annex 1. Nell'andata e ritorno gli ultimi due turni dell'andata si scambiano, come raccomanda la FIDE, e nessuno ha tre partite di fila con lo stesso colore.

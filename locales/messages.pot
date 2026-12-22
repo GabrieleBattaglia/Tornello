@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-22 17:50+0100\n"
+"POT-Creation-Date: 2026-12-22 18:01+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -777,6 +777,9 @@ msgstr ""
 msgid "&Aiuto"
 msgstr ""
 
+msgid "&Alza il limite di mezzo punto"
+msgstr ""
+
 msgid "&Annulla"
 msgstr ""
 
@@ -871,6 +874,9 @@ msgid "&Passo per passo"
 msgstr ""
 
 msgid "&Proposta automatica"
+msgstr ""
+
+msgid "&Riporta il limite al 50%"
 msgstr ""
 
 msgid "&Ripristina"
@@ -980,6 +986,9 @@ msgstr ""
 
 #, python-brace-format
 msgid "A quale turno vuoi tornare? (1-{max_round}, o vuoto per annullare): "
+msgstr ""
+
+msgid "A&bbassa il limite di mezzo punto"
 msgstr ""
 
 msgid "A&vversario:"
@@ -1925,6 +1934,11 @@ msgstr ""
 
 #, python-brace-format
 msgid "DETTAGLIO PARTITA - TURNO {num}"
+msgstr ""
+
+msgid ""
+"Dai turni del torneo si tolgono le sconfitte a forfait; il turno di "
+"riposo non si toglie (Articolo 7.6, 15.2)."
 msgstr ""
 
 msgid "Data"
@@ -2969,6 +2983,11 @@ msgstr ""
 msgid ""
 "I file del torneo non saranno archiviati ma il resto della finalizzazione"
 " è completo."
+msgstr ""
+
+msgid ""
+"I forfait contano come partite, il riposo non conta, e un avversario "
+"incontrato due volte si conta due volte (Articolo 4.4, 15.2)."
 msgstr ""
 
 msgid ""
@@ -4301,6 +4320,9 @@ msgstr ""
 msgid "Legni (Medaglia di legno): {}"
 msgstr ""
 
+msgid "Limite"
+msgstr ""
+
 msgid "Lingua (Language)"
 msgstr ""
 
@@ -4530,6 +4552,9 @@ msgstr ""
 
 #, python-brace-format
 msgid "Nazione (FED): {}"
+msgstr ""
+
+msgid "Nei gironi all'italiana:"
 msgstr ""
 
 msgid "Nel cestino di Windows non va nessun file."
@@ -5434,6 +5459,12 @@ msgid "Premi Invio per uscire dal tool di sincronizzazione..."
 msgstr ""
 
 msgid ""
+"Premia chi ha fatto punti contro la parte alta della classifica: contano "
+"soltanto gli avversari che hanno raggiunto almeno la metà dei punti "
+"possibili nel torneo. È un criterio dei gironi all'italiana."
+msgstr ""
+
+msgid ""
 "Premia i risultati positivi ottenuti contro avversari che hanno concluso "
 "il torneo con punteggi elevati."
 msgstr ""
@@ -5561,6 +5592,13 @@ msgid "Puoi tornare a un qualsiasi turno da 1 a {max_round}."
 msgstr ""
 
 msgid "Python"
+msgstr ""
+
+msgid ""
+"Quando i giocatori a pari punti si sono incontrati tutti, decide l'ordine"
+" fra loro, e chi resta pari si confronta di nuovo soltanto con gli altri "
+"rimasti pari. Finché manca un incontro, non separa nessuno. I forfait "
+"contano come partite (Articolo 6.2, 15.2)."
 msgstr ""
 
 msgid "Questa funzione ripristina lo stato del torneo a un turno precedente."
@@ -6240,7 +6278,14 @@ msgid ""
 "giocatori."
 msgstr ""
 
+msgid "Sistema Koya"
+msgstr ""
+
 msgid "Sistema di Abbinamento: Svizzero Olandese (via bbpPairings)\n"
+msgstr ""
+
+#, python-brace-format
+msgid "Sistema di Abbinamento: {tipologia}, con le tabelle di Berger\n"
 msgstr ""
 
 msgid "Sistema operativo"
@@ -6270,6 +6315,12 @@ msgid ""
 "Somma dei punteggi parziali ottenuti dal partecipante dopo ogni round. È "
 "prevista la variante \"Cut-1\" (PS-C1) che esclude il punteggio ottenuto "
 "dopo il primo turno (Articolo 7.5, 14.1.1)."
+msgstr ""
+
+msgid ""
+"Somma dei punti ottenuti contro gli avversari che hanno almeno la metà "
+"dei punti possibili. La soglia si può alzare o abbassare di mezzo punto "
+"per volta (Articolo 9.2, 14.5)."
 msgstr ""
 
 msgid ""
@@ -6331,6 +6382,12 @@ msgid "Sposta Giù"
 msgstr ""
 
 msgid "Sposta Su"
+msgstr ""
+
+msgid ""
+"Sposta di mezzo punto per volta la soglia del Koya, che di partenza è la "
+"metà dei punti possibili: più alta, contano meno avversari; più bassa, ne"
+" contano di più (Articolo 14.5)."
 msgstr ""
 
 msgid "Sposta regola selezionata verso il basso"
@@ -6872,6 +6929,16 @@ msgstr ""
 msgid "Una coppia non ha il giocatore con il bianco."
 msgstr ""
 
+msgid ""
+"Una vittoria a forfait conta come una partita, una sconfitta a forfait no"
+" (Articolo 15.2)."
+msgstr ""
+
+msgid ""
+"Una vittoria a forfait vale uno, una sconfitta a forfait zero; il riposo "
+"vale uno, mezzo o zero, secondo i suoi punti (Articolo 7.7)."
+msgstr ""
+
 msgid "Uscita dal gestore database giocatori."
 msgstr ""
 
@@ -7181,6 +7248,10 @@ msgstr ""
 msgid ""
 "Warning: StartRank {rank} non trovato nella mappa giocatori (riga: "
 "'{line}')."
+msgstr ""
+
+#, python-brace-format
+msgid "[limite 50% {limite:+.1f}]"
 msgstr ""
 
 msgid ""
@@ -7872,6 +7943,11 @@ msgstr ""
 
 #, python-brace-format
 msgid "{}: Pos. {}/{} ({})"
+msgstr ""
+
+msgid ""
+"È il numero avuto al sorteggio, e viene prima chi ha il numero più basso "
+"(Articolo 7.8)."
 msgstr ""
 
 msgid ""

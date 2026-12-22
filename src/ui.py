@@ -33,6 +33,7 @@ from db_players import (
 # che deve trovare le stesse voci che la finalizzazione ha scritto.
 from db_players import identita_del_torneo as _identita_del_torneo
 from db_players import voce_di_questo_torneo as _voce_di_questo_torneo
+from gironi import e_un_girone
 from reports import (
     byte_della_raccolta_pgn,
     file_della_raccolta_pgn,
@@ -1929,8 +1930,12 @@ def finalize_tournament(torneo, players_db, current_tournament_filename, avvisi=
             )
             continue
 
-        p["buchholz"] = compute_buchholz(p_id, torneo)
-        p["buchholz_cut1"] = compute_buchholz_cut1(p_id, torneo)
+        if e_un_girone(torneo):
+            # Il regolamento non lo ammette nei gironi (C.07, articolo 8).
+            p["buchholz"], p["buchholz_cut1"] = 0.0, None
+        else:
+            p["buchholz"] = compute_buchholz(p_id, torneo)
+            p["buchholz_cut1"] = compute_buchholz_cut1(p_id, torneo)
         p["aro"] = compute_aro(p_id, torneo)
         p["performance_rating"] = calculate_performance_rating(
             p, players_dict_for_calculations
@@ -1948,33 +1953,16 @@ def finalize_tournament(torneo, players_db, current_tournament_filename, avvisi=
     # ignorava la configurazione: il piazzamento assegnato non corrispondeva
     # all'ordine con cui la classifica veniva poi stampata, e nel report finale
     # le posizioni comparivano fuori sequenza. Rilievo D1.
-    from reports import get_criterion_value
-    from tiebreak_criteria import get_default_tiebreaks, migrate_old_tiebreaks
+    # Dalla 10.23.0 la chiave e' proprio quella della classifica, una sola,
+    # che sa ordinare anche i gironi all'italiana (issue 92).
+    from reports import chiave_della_classifica, criteri_di_spareggio
 
-    raw_tiebreaks = torneo.get("tiebreaks", None)
-    if raw_tiebreaks is None:
-        tiebreak_order_final = get_default_tiebreaks()
-    elif raw_tiebreaks and isinstance(raw_tiebreaks[0], str):
-        tiebreak_order_final = migrate_old_tiebreaks(raw_tiebreaks)
-    else:
-        tiebreak_order_final = raw_tiebreaks
-
-    def sort_key_final(player):
-        try:
-            points = float(player.get("points", 0.0))
-        except (ValueError, TypeError):
-            points = 0.0
-        status_val = (
-            1 if not player.get("withdrawn", False) else 0
-        )  # 1 per attivo, 0 per ritirato
-        chiave = [-points, -status_val]
-        for criterio in tiebreak_order_final:
-            chiave.append(-get_criterion_value(player, criterio, torneo))
-        return tuple(chiave)
+    tiebreak_order_final = criteri_di_spareggio(torneo)
 
     # Resta None se l'ordinamento si ferma prima del salvataggio.
     torneo_salvato = None
     try:
+        sort_key_final = chiave_della_classifica(torneo, tiebreak_order_final)
         players_sorted = sorted(torneo.get("players", []), key=sort_key_final)
         # Due giocatori pari nei punti e in tutti i criteri di spareggio
         # hanno la stessa posizione finale, come nella classifica in corso:
@@ -1995,14 +1983,17 @@ def finalize_tournament(torneo, players_db, current_tournament_filename, avvisi=
         # li rilegge da qui invece di ricalcolarli con le regole di oggi
         # (decisione di Gabriele, 10.13.19). Fino alla 10.13.18 restavano
         # soltanto Buchholz, Buchholz Cut-1 e ARO.
-        from reports import valori_degli_spareggi
+        from reports import spareggi_del_girone, valori_degli_spareggi
 
+        del_girone = spareggi_del_girone(torneo, tiebreak_order_final) if e_un_girone(torneo) else None
         for p_item in players_sorted:
             if p_item.get("withdrawn", False):
                 p_item.pop("final_tiebreaks", None)
             else:
-                p_item["final_tiebreaks"] = valori_degli_spareggi(
-                    p_item, torneo, tiebreak_order_final
+                p_item["final_tiebreaks"] = (
+                    valori_degli_spareggi(p_item, torneo, tiebreak_order_final)
+                    if del_girone is None
+                    else del_girone[p_item["id"]]
                 )
         torneo["players"] = players_sorted
         # Segna il torneo come concluso e salva lo stato su file prima di archiviarlo

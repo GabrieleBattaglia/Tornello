@@ -3,17 +3,19 @@ import builtins
 import wx
 from GBwx import STILE_ADATTABILE, adatta_finestra, pannello_scorrevole
 
+from gironi import tipologia
 from gui.accessibility import CustomAccessible, NomeAccessibileTesto
 from gui.settings import apply_visual_settings
+from reports import criteri_di_spareggio
 from tiebreak_criteria import (
     CRITERIA,
+    LIMITE_MASSIMO,
     MODIFIERS,
     get_all_criteria_keys,
     get_criterion_display_name,
     get_criterion_explanation,
-    get_default_tiebreaks,
     get_supported_modifiers,
-    migrate_old_tiebreaks,
+    limite_del_koya,
 )
 from utils import play_sound
 
@@ -27,8 +29,10 @@ class TiebreakConfigDialog(wx.Dialog):
 
     Ogni criterio applicato è memorizzato come dizionario:
         {"key": "BH", "modifiers": {"cut1": True}}
-    La lista disponibile mostra sempre tutti i 19 criteri FIDE e permette
-    l'aggiunta multipla dello stesso criterio con modificatori diversi.
+    La lista disponibile mostra i criteri FIDE che valgono per la tipologia
+    del torneo, i 19 dello svizzero o i 17 dei gironi all'italiana (issue
+    92), e permette l'aggiunta multipla dello stesso criterio con
+    modificatori diversi.
     """
 
     def __init__(self, parent, torneo):
@@ -48,19 +52,14 @@ class TiebreakConfigDialog(wx.Dialog):
 
             self.settings = load_settings()
 
-        # Lista completa delle chiavi disponibili (sempre tutti i 19 criteri)
-        self.available_keys = get_all_criteria_keys()
+        # Le chiavi disponibili: quelle che valgono per la tipologia
+        self.tipologia = tipologia(torneo)
+        self.available_keys = get_all_criteria_keys(self.tipologia)
 
-        # Carica i criteri attivi con retrocompatibilità
-        raw_tiebreaks = torneo.get("tiebreaks", None)
-        if raw_tiebreaks is None:
-            self.applied_entries = get_default_tiebreaks()
-        elif raw_tiebreaks and isinstance(raw_tiebreaks[0], str):
-            self.applied_entries = migrate_old_tiebreaks(raw_tiebreaks)
-        else:
-            self.applied_entries = [dict(e) for e in raw_tiebreaks]
-            for entry in self.applied_entries:
-                entry["modifiers"] = dict(entry.get("modifiers", {}))
+        # I criteri attivi, copiati: con Annulla il torneo resta com'era
+        self.applied_entries = [
+            {**e, "modifiers": dict(e.get("modifiers", {}))} for e in criteri_di_spareggio(torneo)
+        ]
 
         panel = self.pannello = pannello_scorrevole(self)
         main_vbox = wx.BoxSizer(wx.VERTICAL)
@@ -267,7 +266,7 @@ class TiebreakConfigDialog(wx.Dialog):
     # ------------------------------------------------------------------
 
     def populate_available(self):
-        """Popola la lista disponibili con tutti i 19 criteri FIDE."""
+        """Popola la lista disponibili con i criteri FIDE della tipologia."""
         self.list_available.Clear()
         for key in self.available_keys:
             info = CRITERIA.get(key)
@@ -291,7 +290,7 @@ class TiebreakConfigDialog(wx.Dialog):
 
     def update_explanation(self, key, modifiers=None):
         """Aggiorna l'area di spiegazione e applica gli stili per garantire l'accessibilità visiva."""
-        text = get_criterion_explanation(key, modifiers)
+        text = get_criterion_explanation(key, modifiers, self.tipologia)
         self.text_expl.SetValue(text)
         apply_visual_settings(self.text_expl, self.settings)
 
@@ -400,7 +399,11 @@ class TiebreakConfigDialog(wx.Dialog):
         menu = wx.Menu()
         modifiers_state = entry.get("modifiers", {})
 
+        if "limit" in supported:
+            self._voci_del_limite(menu, limite_del_koya(modifiers_state))
         for mod_key in supported:
+            if mod_key == "limit":
+                continue
             mod_info = MODIFIERS.get(mod_key)
             if not mod_info:
                 continue
@@ -421,6 +424,35 @@ class TiebreakConfigDialog(wx.Dialog):
 
         self.PopupMenu(menu)
         menu.Destroy()
+
+    def _voci_del_limite(self, menu, limite):
+        """Le voci del menu dei modificatori per il limite del Koya, che si
+        sposta di mezzo punto per volta; quelle che non farebbero niente sono
+        spente."""
+        for nome, nuovo in (
+            (_("&Alza il limite di mezzo punto"), limite + 0.5),
+            (_("A&bbassa il limite di mezzo punto"), limite - 0.5),
+            (_("&Riporta il limite al 50%"), 0.0),
+        ):
+            voce = menu.Append(wx.ID_ANY, nome)
+            menu.Enable(voce.GetId(), nuovo != limite and abs(nuovo) <= LIMITE_MASSIMO)
+            self.Bind(wx.EVT_MENU, lambda evt, valore=nuovo: self.on_sposta_il_limite(valore), voce)
+
+    def on_sposta_il_limite(self, limite):
+        """Il limite nuovo del Koya sul criterio applicato selezionato; al 50%
+        la chiave non si scrive."""
+        idx = self.list_applied.GetSelection()
+        if idx == wx.NOT_FOUND or idx >= len(self.applied_entries):
+            return
+        entry = self.applied_entries[idx]
+        modificatori = entry.setdefault("modifiers", {})
+        modificatori.pop("limit", None)
+        if limite:
+            modificatori["limit"] = limite
+        self.populate_applied()
+        play_sound("conferma", self.torneo)
+        self.list_applied.SetSelection(idx)
+        self.update_explanation(entry["key"], modificatori)
 
     def on_toggle_modifier(self, event, modifier_key):
         """Attiva/disattiva un modificatore sul criterio applicato selezionato."""

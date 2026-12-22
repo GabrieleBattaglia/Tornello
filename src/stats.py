@@ -4,6 +4,7 @@ from collections import Counter
 from datetime import datetime
 
 from config import DATE_FORMAT_ISO, DEFAULT_ELO, DEFAULT_K_FACTOR
+from gironi import e_un_girone
 from utils import elo_nei_conti, format_points, get_player_by_id
 
 
@@ -1896,9 +1897,15 @@ def compute_rating_tiebreak(player_id, torneo):
 
 
 def compute_tiebreak_value(player_id, torneo, criterion_key, modifiers=None):
-    """Dispatcher: calcola il valore di un criterio di spareggio con modificatori."""
+    """Dispatcher: calcola il valore di un criterio di spareggio con modificatori.
+    Un girone all'italiana ha le sue regole, in spareggi_gironi (issue 92)."""
     if modifiers is None:
         modifiers = {}
+
+    if e_un_girone(torneo):
+        from spareggi_gironi import valore_dello_spareggio
+
+        return valore_dello_spareggio(player_id, torneo, criterion_key, modifiers)
 
     if criterion_key == "DE":
         return compute_direct_encounter(player_id, torneo)

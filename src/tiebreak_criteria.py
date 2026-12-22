@@ -1,10 +1,13 @@
 """
-Registro centrale dei criteri di spareggio FIDE per tornei svizzeri individuali.
+Registro centrale dei criteri di spareggio FIDE per tornei individuali,
+svizzeri e, dalla 10.23.0, gironi all'italiana (issue 92).
 In conformità al FIDE Handbook 07 (Play-Off and Tie-Break Regulations)
 efficaci dal 1° Marzo 2026.
 """
 
 import builtins
+
+from gironi import SVIZZERO
 
 _ = getattr(builtins, "_", lambda s: s)
 
@@ -46,6 +49,16 @@ MODIFIERS = {
             "meno significativi e i due valori più significativi dal calcolo."
         ),
     },
+    # Non si accende e si spegne come gli altri: e' un numero, i punti da
+    # aggiungere alla soglia, a mezzo punto per volta (Articolo 14.5).
+    "limit": {
+        "name": _("Limite"),
+        "description": _(
+            "Sposta di mezzo punto per volta la soglia del Koya, che di partenza è "
+            "la metà dei punti possibili: più alta, contano meno avversari; più "
+            "bassa, ne contano di più (Articolo 14.5)."
+        ),
+    },
 }
 
 
@@ -59,11 +72,21 @@ CRITERION_MODIFIERS = {
     "SB": ["cut1"],  # Solo Cut-1
     "ARO": ["cut1"],  # Solo Cut-1
     "PS": ["cut1"],  # Solo Cut-1
+    "KS": ["limit"],  # Solo il limite
 }
+
+# Quanto si puo' spostare il limite del Koya, in punti, in su e in giu'.
+LIMITE_MASSIMO = 5.0
+
+# I criteri che non valgono per ogni tipologia di torneo. La nota
+# dell'articolo 8 vieta nei gironi il Buchholz e i suoi derivati; il Koya,
+# articolo 9.2, e' soltanto dei gironi.
+SOLTANTO_NELLO_SVIZZERO = frozenset({"BH", "AOB", "FB"})
+SOLTANTO_NEI_GIRONI = frozenset({"KS"})
 
 
 # ---------------------------------------------------------------------------
-# Catalogo dei 19 criteri di spareggio FIDE
+# Catalogo dei 20 criteri di spareggio FIDE: 19 nello svizzero, 17 nei gironi
 # ---------------------------------------------------------------------------
 CRITERIA = {
     "DE": {
@@ -240,6 +263,20 @@ CRITERIA = {
             "con il punteggio più basso (Articolo 9.1, 14.1.1)."
         ),
     },
+    "KS": {
+        "name": _("Sistema Koya"),
+        "col_header": "KS",
+        "description": _(
+            "Premia chi ha fatto punti contro la parte alta della classifica: "
+            "contano soltanto gli avversari che hanno raggiunto almeno la metà dei "
+            "punti possibili nel torneo. È un criterio dei gironi all'italiana."
+        ),
+        "formula": _(
+            "Somma dei punti ottenuti contro gli avversari che hanno almeno la metà "
+            "dei punti possibili. La soglia si può alzare o abbassare di mezzo "
+            "punto per volta (Articolo 9.2, 14.5)."
+        ),
+    },
     "ARO": {
         "name": _("Media Rating Avversari"),
         "col_header": "ARO",
@@ -361,6 +398,58 @@ OLD_TO_NEW_MAPPING = {
 # ---------------------------------------------------------------------------
 
 
+def vale_per(criterion_key, tipologia):
+    """Vero se il criterio si puo' usare in un torneo di questa tipologia."""
+    if tipologia == SVIZZERO:
+        return criterion_key not in SOLTANTO_NEI_GIRONI
+    return criterion_key not in SOLTANTO_NELLO_SVIZZERO
+
+
+def limite_del_koya(modifiers):
+    """I punti aggiunti alla soglia del Koya, zero se il limite e' il 50%."""
+    try:
+        return float((modifiers or {}).get("limit") or 0)
+    except (TypeError, ValueError):
+        return 0.0
+
+
+def _nota_dei_gironi(criterion_key):
+    """Che cosa cambia nei gironi all'italiana per un criterio che vale anche
+    nello svizzero; None se non cambia niente."""
+    forfait = _(
+        "Una vittoria a forfait conta come una partita, una sconfitta a forfait "
+        "no (Articolo 15.2)."
+    )
+    note = {
+        "DE": _(
+            "Quando i giocatori a pari punti si sono incontrati tutti, decide "
+            "l'ordine fra loro, e chi resta pari si confronta di nuovo soltanto con "
+            "gli altri rimasti pari. Finché manca un incontro, non separa nessuno. "
+            "I forfait contano come partite (Articolo 6.2, 15.2)."
+        ),
+        "WON": forfait,
+        "BPG": forfait,
+        "BWG": forfait,
+        "REP": _(
+            "Dai turni del torneo si tolgono le sconfitte a forfait; il turno di "
+            "riposo non si toglie (Articolo 7.6, 15.2)."
+        ),
+        "STD": _(
+            "Una vittoria a forfait vale uno, una sconfitta a forfait zero; il "
+            "riposo vale uno, mezzo o zero, secondo i suoi punti (Articolo 7.7)."
+        ),
+        "TPN": _(
+            "È il numero avuto al sorteggio, e viene prima chi ha il numero più "
+            "basso (Articolo 7.8)."
+        ),
+        "SB": _(
+            "I forfait contano come partite, il riposo non conta, e un avversario "
+            "incontrato due volte si conta due volte (Articolo 4.4, 15.2)."
+        ),
+    }
+    return note.get(criterion_key)
+
+
 def get_supported_modifiers(criterion_key):
     """Restituisce la lista di chiavi modificatore supportate da un criterio."""
     return list(CRITERION_MODIFIERS.get(criterion_key, []))
@@ -378,7 +467,11 @@ def get_criterion_display_name(criterion_key, active_modifiers=None):
 
     name = info["name"]
 
-    if active_modifiers:
+    if criterion_key == "KS":
+        limite = limite_del_koya(active_modifiers)
+        if limite:
+            name += " " + _("[limite 50% {limite:+.1f}]").format(limite=limite)
+    elif active_modifiers:
         active_names = []
         for mod_key in CRITERION_MODIFIERS.get(criterion_key, []):
             if active_modifiers.get(mod_key, False):
@@ -402,7 +495,11 @@ def get_column_header(criterion_key, active_modifiers=None):
 
     header = info["col_header"]
 
-    if active_modifiers:
+    if criterion_key == "KS":
+        limite = limite_del_koya(active_modifiers)
+        if limite:
+            header += f"{limite:+.1f}"
+    elif active_modifiers:
         suffix_map = {
             "cut1": "C1",
             "cut2": "C2",
@@ -421,10 +518,26 @@ def get_column_header(criterion_key, active_modifiers=None):
     return header
 
 
-def get_criterion_explanation(criterion_key, active_modifiers=None):
+def intestazioni_delle_colonne(criteri):
+    """Le intestazioni delle colonne di una lista di criteri a dizionari,
+    tutte diverse: un criterio che torna uguale, come lo scontro diretto, che
+    il regolamento permette di usare piu' volte (Articolo 4.3), prende il
+    numero, DE e poi DE-2. Le usa la classifica dei gironi."""
+    viste = {}
+    intestazioni = []
+    for criterio in criteri:
+        intestazione = get_column_header(criterio.get("key", ""), criterio.get("modifiers"))
+        viste[intestazione] = viste.get(intestazione, 0) + 1
+        quante = viste[intestazione]
+        intestazioni.append(intestazione if quante == 1 else f"{intestazione}-{quante}")
+    return intestazioni
+
+
+def get_criterion_explanation(criterion_key, active_modifiers=None, tipologia=SVIZZERO):
     """
     Restituisce il testo completo di spiegazione per il criterio, inclusivo
-    della formula di calcolo e dello stato dei modificatori.
+    della formula di calcolo e dello stato dei modificatori. Per un girone
+    dice anche che cosa cambia nei gironi.
     """
     info = CRITERIA.get(criterion_key)
     if not info:
@@ -440,6 +553,11 @@ def get_criterion_explanation(criterion_key, active_modifiers=None):
     lines.append("")
     lines.append(_("Formula di calcolo:"))
     lines.append(info["formula"])
+    nota = None if tipologia == SVIZZERO else _nota_dei_gironi(criterion_key)
+    if nota:
+        lines.append("")
+        lines.append(_("Nei gironi all'italiana:"))
+        lines.append(nota)
 
     # Informazioni sui modificatori applicabili
     supported = get_supported_modifiers(criterion_key)
@@ -449,7 +567,9 @@ def get_criterion_explanation(criterion_key, active_modifiers=None):
         for mod_key in supported:
             mod = MODIFIERS.get(mod_key)
             if mod:
-                if active_modifiers and active_modifiers.get(mod_key, False):
+                if mod_key == "limit":
+                    stato = f"50% {limite_del_koya(active_modifiers):+.1f}"
+                elif active_modifiers and active_modifiers.get(mod_key, False):
                     stato = _("ATTIVO")
                 else:
                     stato = _("disattivo")
@@ -461,12 +581,16 @@ def get_criterion_explanation(criterion_key, active_modifiers=None):
     return "\n".join(lines)
 
 
-def get_default_tiebreaks():
+def get_default_tiebreaks(tipologia=SVIZZERO):
     """
     Restituisce la configurazione predefinita dei criteri di spareggio
     nel nuovo formato (lista di dizionari).
     Corrisponde all'attuale default di Tornello: BH-C1, BH, ARO, RTNG.
+    Nei gironi all'italiana: scontro diretto, numero di vittorie,
+    Sonneborn-Berger e Koya (decisione di Gabriele del 22 dicembre 2026).
     """
+    if tipologia != SVIZZERO:
+        return [{"key": chiave, "modifiers": {}} for chiave in ("DE", "WIN", "SB", "KS")]
     return [
         {"key": "BH", "modifiers": {"cut1": True}},
         {"key": "BH", "modifiers": {}},
@@ -505,9 +629,10 @@ def migrate_old_tiebreaks(old_list):
     return new_list if new_list else get_default_tiebreaks()
 
 
-def get_all_criteria_keys():
-    """Restituisce tutte le chiavi dei criteri nell'ordine del regolamento."""
-    return list(CRITERIA.keys())
+def get_all_criteria_keys(tipologia=SVIZZERO):
+    """Restituisce le chiavi dei criteri che valgono per una tipologia di
+    torneo, nell'ordine del regolamento."""
+    return [chiave for chiave in CRITERIA if vale_per(chiave, tipologia)]
 
 
 def normalize_tiebreak_entry(entry):
