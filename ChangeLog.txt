@@ -1,5 +1,12 @@
 CHANGELOG DI TORNELLO
 
+10.20.5 (2026.12.22)
+	Il pacchetto e il repository (issue 89).
+	+ Fix: Nel pacchetto entrano del motore degli abbinamenti soltanto l'eseguibile e le tre licenze. Prima entravano anche i suoi file di lavoro, con i nomi dei giocatori dell'ultimo turno abbinato da chi compilava: dal pacchetto della 10.19.66 erano stati tolti a mano. Se provando l'eseguibile si abbina un turno, zip_maker.py li toglie prima di comprimere.
+	+ Fix: Gli stessi file non sono più su GitHub a ogni abbinamento.
+	+ Modifica: Tolto unidecode, una libreria che il programma caricava e non usava.
+	+ Modifica: Nuove prove automatiche controllano che cosa entra nel pacchetto e nel repository.
+
 10.20.4 (2026.12.22)
 	Le traduzioni in inglese, spagnolo, francese e portoghese, rilette tutte (issue 88 e 91).
 	+ Fix: Più di duemila frasi corrette nelle quattro lingue. Venivano quasi tutte da un traduttore automatico, che chiamava Tornello un tornello della metropolitana, il giocatore un lettore di dischi, il BYE un arrivederci, e il mese di maggio, in francese, Può; altre avevano perso gli accenti, gli spazi fra una parola e un numero, o mescolavano il tu e il lei. Il portoghese adesso è tutto brasiliano.

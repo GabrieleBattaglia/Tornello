@@ -26,18 +26,25 @@ CATALOGHI = [
     for percorso in Path(SPECPATH, 'locales').rglob('*.mo')
 ]
 
+# Del motore servono l'eseguibile e le tre licenze, scritti uno per uno: con la
+# cartella intera entravano nel pacchetto anche i file che il motore riscrive a
+# ogni abbinamento, con i nomi dei giocatori veri (issue 89).
+MOTORE = [
+    (f'bbppairings/{nome}', 'bbppairings')
+    for nome in ('bbpPairings.exe', 'Apache-2.0.txt', 'LICENSE-BBPpairings.txt', 'README-BBPpairings.txt')
+]
+
 a = Analysis(
     ['tornello.py'],
     pathex=[src_path, gbutils_path],
     binaries=[],
     datas=[
-        ('bbppairings', 'bbppairings'),
         ('MANUALE.txt', '.'),
         ('ChangeLog.txt', '.'),
         ('CREDITS.txt', '.'),
         (COLLEZIONE_SUONI, '.'),  # Collezione condivisa di GBUtils (v9.3.16)
-    ] + CATALOGHI,
-    hiddenimports=['unidecode'],
+    ] + MOTORE + CATALOGHI,
+    hiddenimports=[],
     hookspath=[],
     runtime_hooks=[],
     excludes=['tkinter', 'doctest', 'pdb', 'PyQt5',

@@ -35,13 +35,6 @@ from utils import (
     scrivi_json_atomico,
 )
 
-try:
-    from unidecode import unidecode
-except ImportError:
-
-    def unidecode(x):
-        return x
-
 
 def _scrivi_log_errore(messaggio):
     """

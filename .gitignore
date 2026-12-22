@@ -9,6 +9,9 @@ test/
 backup/
 __pycache__/
 *.mo
+# I cataloghi compilati delle traduzioni si versionano apposta: chi lancia i
+# sorgenti li trova gia' pronti.
+!/locales/**/*.mo
 
 # File di runtime/config locali
 selected_language.json
