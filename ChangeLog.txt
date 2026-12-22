@@ -1,5 +1,18 @@
 CHANGELOG DI TORNELLO
 
+10.28.0 (2026.12.22)
+	I gironi all'italiana, settima tappa: l'andata e ritorno, e le correzioni di una rilettura delle tappe precedenti (issue 92).
+	+ Novità: Nell'italiana di andata e ritorno il nome di ogni turno dice se è di andata o di ritorno: nell'albero, nell'elenco dei turni, nel report del turno e nel file dei dettagli.
+	+ Novità: In un girone la finestra che programma una partita propone, oltre ai giorni del suo turno, i primi da oggi: una partita si può rinviare, anche quando il suo turno è passato, o anticipare. I giorni sono trentuno al massimo.
+	+ Correzione: La copia di sicurezza che nasce prima di togliere dei risultati a un girone ha sempre le ultime modifiche. Se l'ultimo salvataggio non era riuscito, prima si riprova; se non riesce ancora, non cambia niente.
+	+ Correzione: Prima di ripristinare una copia di un girone sorteggiato di nuovo, il confronto dice quante partite hanno altri giocatori, e non attribuisce più i risultati a chi non li ha fatti.
+	+ Correzione: Se la data di inizio cambia a girone iniziato, il file dei dettagli di un turno riaperto va comunque nel cestino.
+	+ Correzione: I file dei dettagli di un girone vanno nel cestino soltanto se il torneo è stato salvato.
+	+ Correzione: In un girone i riposi non contano come partite nell'albero e nell'elenco dei turni.
+	+ Correzione: La domanda di Ctrl+Z in un girone dice che spariscono anche le programmazioni e i PGN, e quante partite hanno un PGN.
+	+ Correzione: In un girone una partita programmata in un giorno passato riapre la finestra con un giorno già scelto.
+	+ Negli svizzeri non cambia niente.
+
 10.27.0 (2026.12.22)
 	I gironi all'italiana, sesta tappa: i ritiri, secondo il regolamento FIDE per gli arbitri, C.05, articolo 6.6 (issue 92).
 	+ Novità: Il ritiro da un girone chiude da sé tutte le partite che mancano: le vincono a forfait gli avversari, e fra due ritirati è doppio forfait. La domanda, con No predefinito, dice prima quante partite ha giocato il giocatore, se resta in classifica e quante partite diventano forfait.

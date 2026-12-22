@@ -80,24 +80,35 @@ def domanda_togli_programmazione(scacchiera, bianco, nero, programmazione):
 def giorni_del_turno_di_un_girone(torneo, turno, oggi):
     """I giorni proposti per programmare una partita di un girone
     all'italiana, e quello gia' scelto. Le partite si programmano in tutti i
-    turni, anche in quelli lontani (issue 92): i giorni vanno da oggi a tre
-    giorni dopo la fine del turno, e se sono piu' di trentuno i primi si
-    tolgono, ma mai quelli del turno. Il giorno scelto e' il primo del turno,
-    o oggi se il turno e' gia' cominciato. None se il turno non ha date."""
+    turni (issue 92), e una partita si puo' rinviare o anticipare: i giorni
+    sono trentuno al massimo, quelli del turno, con i tre dopo la sua fine, e
+    poi i primi da oggi, fino a tre giorni dopo la fine del torneo. Per un
+    turno lontano restano quindi due gruppi, i prossimi giorni e quelli del
+    turno. Il giorno scelto e' il primo del turno, o oggi se il turno e' gia'
+    cominciato. None se il turno non ha date."""
     periodo = next((rd for rd in torneo.get("round_dates", []) if rd.get("round") == turno), None)
     try:
         inizio = datetime.date.fromisoformat(periodo["start_date"])
         fine = datetime.date.fromisoformat(periodo["end_date"])
     except (KeyError, TypeError, ValueError):
         return None
-    un_mese = datetime.timedelta(days=30)
-    # Con le differenze e non con le somme: una fine al 9999-12-31, piu' tre
-    # giorni, fermerebbe datetime (issue 76).
-    ultimo = max(fine, oggi) + min(datetime.timedelta(days=3), datetime.date.max - max(fine, oggi))
-    primo = oggi if ultimo - oggi <= un_mese else max(oggi, min(inizio, ultimo - un_mese))
-    quanti = min((ultimo - primo).days, 30) + 1
-    giorni = [primo + datetime.timedelta(days=n) for n in range(quanti)]
-    return giorni, min(max(oggi, inizio), giorni[-1])
+    try:
+        fine_del_torneo = datetime.date.fromisoformat(torneo["end_date"])
+    except (KeyError, TypeError, ValueError):
+        fine_del_torneo = fine
+
+    def da(primo, fino):
+        """Trentuno giorni al massimo da primo, fino a tre dopo fino. Con le
+        differenze e non con le somme: una fine al 9999-12-31, piu' tre
+        giorni, fermerebbe datetime (issue 76)."""
+        fino = max(fino, oggi)
+        ultimo = fino + min(datetime.timedelta(days=3), datetime.date.max - fino)
+        return [primo + datetime.timedelta(days=n) for n in range(min((ultimo - primo).days, 30) + 1)]
+
+    del_turno = da(max(inizio, oggi), fine) if fine >= oggi else []
+    prossimi = [giorno for giorno in da(oggi, max(fine, fine_del_torneo)) if giorno not in del_turno]
+    giorni = sorted(del_turno + prossimi[: 31 - len(del_turno)])
+    return giorni, del_turno[0] if del_turno else oggi
 
 
 class ScheduleDialog(wx.Dialog):
@@ -208,6 +219,10 @@ class ScheduleDialog(wx.Dialog):
                 curr_date = datetime.datetime.strptime(curr_date_str, "%Y-%m-%d").date()
             except ValueError:
                 pass
+        # In un girone una programmazione vecchia, di un giorno che non si
+        # propone piu', lascia la scelta di partenza.
+        if e_un_girone(self.tournament_data) and curr_date not in dates_list:
+            curr_date = None
 
         for d in dates_list:
             style = wx.RB_GROUP if first else 0

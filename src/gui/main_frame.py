@@ -19,11 +19,13 @@ from gironi import (
     GIRONI,
     MINIMO_ISCRITTI,
     SVIZZERO,
+    andata_o_ritorno,
     bye_predefinito,
     e_un_girone,
     fuori_classifica,
     giocate_e_previste,
     nome_della_tipologia,
+    numero_del_turno,
     partite_del_giocatore,
     partite_senza_risultato,
     resta_in_classifica,
@@ -2241,6 +2243,10 @@ class MainFrame(wx.Frame):
                     break
             if not all_done:
                 r_label = _("Turno corrente ({}/{})").format(r_num, tot_rounds)
+        # Nell'andata e ritorno il nome dice di quale girone e' il turno.
+        parte = andata_o_ritorno(data, r_num)
+        if parte:
+            r_label = f"{r_label}, {parte}"
         # Dalla 10.12.0 un turno composto a mano dall'arbitro si riconosce
         # dal nome (issue 38).
         if r.get("manual_pairing"):
@@ -2266,9 +2272,11 @@ class MainFrame(wx.Frame):
             else:
                 matches_to_play.append(m)
 
-        # Calcola numero e percentuale per le giocate
-        played_count = len(matches_played)
-        total_count = len(r.get("matches", []))
+        # Calcola numero e percentuale per le giocate. In un girone il riposo
+        # c'e' in tutti i turni, anche in quelli da giocare, e non si conta.
+        riposi = sum(m.get("black_player_id") is None for m in r.get("matches", [])) if e_un_girone(data) else 0
+        played_count = len(matches_played) - riposi
+        total_count = len(r.get("matches", [])) - riposi
         pct = (played_count / total_count * 100.0) if total_count > 0 else 0.0
         giocate_label = f"{_('giocate')} ({played_count}/{total_count}, {pct:.1f}%)"
         self.tree_ctrl.SetItemText(giocate_parent, giocate_label)
@@ -3029,7 +3037,11 @@ class MainFrame(wx.Frame):
                 _(
                     "Partite Giocate - Turno {num}\n\nQuesta sezione elenca le partite del turno {num} che sono già state disputate o che hanno un risultato registrato."
                 ).format(num=round_num)
-                + _("\n\nNel turno corrente, con Canc su una partita la si riporta fra quelle da giocare.")
+                + (
+                    _("\n\nCon Canc su una partita la si riporta fra quelle da giocare, in qualunque turno.")
+                    if e_un_girone(self.current_tournament)
+                    else _("\n\nNel turno corrente, con Canc su una partita la si riporta fra quelle da giocare.")
+                )
             )
         elif action == "category_da_giocare":
             self.main_text.Clear()
@@ -3319,10 +3331,13 @@ class MainFrame(wx.Frame):
             for r in rounds:
                 r_num = r.get("round")
                 matches = r.get("matches", [])
+                if e_un_girone(t):
+                    # Senza il riposo, che non e' una partita.
+                    matches = [m for m in matches if m.get("black_player_id") is not None]
                 concluded = sum(1 for m in matches if m.get("result") is not None)
                 info.append(
                     _("Turno {num}: {m_count} partite ({c_count} concluse)").format(
-                        num=r_num, m_count=len(matches), c_count=concluded
+                        num=numero_del_turno(t, r_num), m_count=len(matches), c_count=concluded
                     )
                 )
 
@@ -5610,11 +5625,13 @@ class MainFrame(wx.Frame):
         ]
         if not self._si_o_no(_("Annulla ritiro"), "\n\n".join(parti)):
             return False
+        completi = self._turni_completi()
         annulla_il_ritiro(torneo, giocatore.get("id"))
-        self._save_state()
+        salvato = self._save_state()
         self.set_status(_("Ritiro annullato: {name} è di nuovo nel torneo.").format(name=nome))
         play_sound("cancellato", torneo)
-        self._dettagli_dei_turni_riaperti()
+        if salvato:
+            self._dettagli_dei_turni_riaperti(completi)
         return True
 
     def _bivio_torneo_non_proseguibile(
@@ -6352,23 +6369,27 @@ class MainFrame(wx.Frame):
         if conferma != wx.ID_YES or not self._copia_prima_di_togliere("pre_risultati_tolti"):
             return
 
+        completi = self._turni_completi()
         for partita in da_togliere:
             cancella_risultato(torneo, numero, partita)
-        self._save_state()
+        salvato = self._save_state()
         self._tree_restore_target = {"action": "show_round_report", "filepath": self.active_filename, "round": numero}
         self.populate_tree()
         self.show_single_round_report_verbose(numero)
         self.set_status(_("Risultati tolti dal turno {round}: {count}.").format(round=numero, count=len(da_togliere)))
         play_sound("cancellato", torneo)
-        self._dettagli_dei_turni_riaperti()
+        if salvato:
+            self._dettagli_dei_turni_riaperti(completi)
 
     def _copia_prima_di_togliere(self, momento):
         """La copia di sicurezza del torneo aperto prima che un girone perda
         dei risultati. Vero se e' riuscita: la domanda l'ha promessa, e senza
-        non si toglie niente."""
+        non si toglie niente. La copia e' quella del file: se le ultime
+        modifiche sono soltanto in memoria, prima si riprova a salvarle."""
         from utils import create_backup, play_sound
 
-        if create_backup(self.active_filename, momento):
+        salvato = not self._ha_modifiche_soltanto_in_memoria() or self._save_state()
+        if salvato and create_backup(self.active_filename, momento):
             return True
         play_sound("errore", self.current_tournament)
         self._dialogo_informativo(
@@ -6379,18 +6400,25 @@ class MainFrame(wx.Frame):
         )
         return False
 
-    def _dettagli_dei_turni_riaperti(self):
+    def _turni_completi(self):
+        """I numeri dei turni completi del torneo aperto."""
+        return {r.get("round") for r in self.current_tournament.get("rounds", []) if turno_completo(r)}
+
+    def _dettagli_dei_turni_riaperti(self, completi_prima):
         """I file dei dettagli di un girone dopo dei risultati tolti: quelli
         dei turni non piu' completi vanno nel cestino, e negli altri tornano
         giusti i punti. Un file che il cestino non prende lo si dice. In uno
-        svizzero non fa niente."""
+        svizzero non fa niente. Si chiama soltanto a torneo salvato: riaperto
+        dal file di prima, il turno sarebbe completo senza i suoi dettagli.
+        completi_prima sono i turni che lo erano prima di togliere."""
         if not e_un_girone(self.current_tournament):
             return
         from reports import allinea_i_dettagli_dei_turni
         from tournament import messaggio_dei_dettagli_rimasti
         from utils import play_sound
 
-        rimasti = allinea_i_dettagli_dei_turni(self.current_tournament, self._nel_cestino)
+        riaperti = completi_prima - self._turni_completi()
+        rimasti = allinea_i_dettagli_dei_turni(self.current_tournament, self._nel_cestino, riaperti)
         if rimasti:
             play_sound("errore", self.current_tournament)
             self._dialogo_informativo(*messaggio_dei_dettagli_rimasti(rimasti, self.current_tournament))
@@ -6572,8 +6600,9 @@ class MainFrame(wx.Frame):
         if conferma != wx.ID_YES:
             return
 
+        completi = self._turni_completi()
         cancella_risultato(self.current_tournament, numero, partita)
-        self._save_state()
+        salvato = self._save_state()
         self._tree_restore_target = {
             "action": "activate_match",
             "filepath": self.active_filename,
@@ -6587,7 +6616,8 @@ class MainFrame(wx.Frame):
             _("Risultato cancellato: la scacchiera {board} del turno {round} torna fra le partite da giocare.").format(board=scacchiera, round=numero)
         )
         play_sound("cancellato", self.current_tournament)
-        self._dettagli_dei_turni_riaperti()
+        if salvato:
+            self._dettagli_dei_turni_riaperti(completi)
 
     def _perche_il_risultato_resta(self, motivo, partita, numero, scacchiera):
         """Titolo e testo del messaggio che spiega perche' CANC non riporta
@@ -7797,8 +7827,12 @@ class MainFrame(wx.Frame):
         )
         parti = [
             _(
-                "Vuoi riportare il torneo {name} alla preparazione? In un girone i turni nascono tutti insieme, e non se ne toglie uno solo. Spariscono il calendario, i numeri del sorteggio e tutti i risultati. Risultati registrati: {count}."
-            ).format(name=torneo.get("name", _("Torneo Sconosciuto")), count=risultati),
+                "Vuoi riportare il torneo {name} alla preparazione? In un girone i turni nascono tutti insieme, e non se ne toglie uno solo. Spariscono il calendario, i numeri del sorteggio e tutti i risultati, con le programmazioni e i PGN delle partite. Risultati registrati: {count}. Partite con il PGN: {pgn}."
+            ).format(
+                name=torneo.get("name", _("Torneo Sconosciuto")),
+                count=risultati,
+                pgn=sum(bool(m.get("pgn")) for r in torneo.get("rounds", []) for m in r.get("matches", [])),
+            ),
             _("Gli iscritti restano, compreso chi si è ritirato: potrai cambiarli, e sorteggiare di nuovo."),
             _("Per correggere un risultato c'è invece CANC sulla sua partita, in qualunque turno."),
             _("Prima Tornello fa una copia di sicurezza."),

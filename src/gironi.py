@@ -153,6 +153,21 @@ def calendario(iscritti, valore=ANDATA):
     return andata + ritorno
 
 
+def andata_o_ritorno(torneo, numero):
+    """Di quale girone e' un turno, nell'andata e ritorno; niente negli altri
+    tornei."""
+    if tipologia(torneo) != ANDATA_E_RITORNO or not isinstance(numero, int):
+        return ""
+    return _("andata") if numero <= turni_del_ciclo(len(torneo.get("players", []))) else _("ritorno")
+
+
+def numero_del_turno(torneo, numero):
+    """Il numero di un turno come si legge nei report: nell'andata e ritorno
+    dice anche di quale girone e', per esempio 7, ritorno."""
+    parte = andata_o_ritorno(torneo, numero)
+    return f"{numero}, {parte}" if parte else numero
+
+
 # ---------------------------------------------------------------------------
 # Il sorteggio
 # ---------------------------------------------------------------------------

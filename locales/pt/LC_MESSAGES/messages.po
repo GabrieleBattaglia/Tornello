@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tornello 8.3.0\n"
 "Report-Msgid-Bugs-To: gabriele.battaglia@gmail.com\n"
-"POT-Creation-Date: 2026-12-22 18:39+0100\n"
+"POT-Creation-Date: 2026-12-22 18:45+0100\n"
 "PO-Revision-Date: 2025-06-24 16:23+0200\n"
 "Last-Translator: Gabriele Battaglia <gabriele.battaglia@gmail.com>\n"
 "Language-Team: pt <LL@li.org>\n"
@@ -32,6 +32,10 @@ msgstr "\tElo Standard: {elo} (Partidas FIDE: {partite})\n"
 #, python-brace-format
 msgid "\tElo {cadenza}: {elo} (Partite FIDE: {partite}, K: {k})\n"
 msgstr "\tElo {cadenza}: {elo} (Partidas FIDE: {partite}, K: {k})\n"
+
+#, python-brace-format
+msgid "\tGirone: {parte}\n"
+msgstr "\tTodos contra todos: {parte}\n"
 
 #, python-brace-format
 msgid ""
@@ -81,6 +85,15 @@ msgstr "\t[r] para retirar um jogador do torneio;"
 
 msgid "\t[t] Time Machine, per tornare all'inizio di un turno;"
 msgstr "\t[t] Time Machine, para voltar ao início de uma rodada;"
+
+msgid ""
+"\n"
+"\n"
+"Con Canc su una partita la si riporta fra quelle da giocare, in qualunque turno."
+msgstr ""
+"\n"
+"\n"
+"DELETE sobre uma partida a devolve às partidas a jogar, em qualquer rodada."
 
 msgid ""
 "\n"
@@ -3549,6 +3562,14 @@ msgid ""
 msgstr ""
 "Não foi possível calcular o calendário das rodadas: o torneio é criado sem "
 "as datas das rodadas."
+
+#, python-brace-format
+msgid ""
+"Il calendario del girone tornerebbe quello della copia. Partite con altri "
+"giocatori: {numero}"
+msgstr ""
+"O calendário do torneio voltaria a ser o da cópia. Partidas com outros "
+"jogadores: {numero}"
 
 #, python-brace-format
 msgid "Il database FIDE locale ({}) non è presente."
@@ -8543,13 +8564,15 @@ msgstr ""
 msgid ""
 "Vuoi riportare il torneo {name} alla preparazione? In un girone i turni "
 "nascono tutti insieme, e non se ne toglie uno solo. Spariscono il "
-"calendario, i numeri del sorteggio e tutti i risultati. Risultati "
-"registrati: {count}."
+"calendario, i numeri del sorteggio e tutti i risultati, con le "
+"programmazioni e i PGN delle partite. Risultati registrati: {count}. Partite"
+" con il PGN: {pgn}."
 msgstr ""
 "Você quer levar o torneio {name} de volta à preparação? Num torneio todos "
 "contra todos as rodadas são criadas todas juntas, e não se remove uma só. "
-"Desaparecem o calendário, os números do sorteio e todos os resultados. "
-"Resultados registrados: {count}."
+"Desaparecem o calendário, os números do sorteio e todos os resultados, com "
+"os agendamentos e os PGN das partidas. Resultados registrados: {count}. "
+"Partidas com PGN: {pgn}."
 
 #, python-brace-format
 msgid "Vuoi riprendere la creazione di '{name}'?"
@@ -8728,6 +8751,9 @@ msgstr "no fechamento do programa"
 
 msgid "alla nascita del torneo"
 msgstr "na criação do torneio"
+
+msgid "andata"
+msgstr "primeira volta"
 
 msgid "aprile"
 msgstr "abril"
@@ -9057,6 +9083,9 @@ msgstr "relatório de texto"
 #, python-brace-format
 msgid "riposo di {nome}"
 msgstr "descanso de {nome}"
+
+msgid "ritorno"
+msgstr "segunda volta"
 
 #, python-brace-format
 msgid "senza numero, {nome}"

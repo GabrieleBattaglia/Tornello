@@ -181,6 +181,7 @@ class TestTimeMachine:
         torneo = principale.current_tournament
         _gioca(principale, _partite(torneo, 1) + _partite(torneo, 4) + _partite(torneo, 2)[:1])
         torneo["players"][2]["withdrawn"] = True
+        _partite(torneo, 4)[0]["pgn"] = '[Event "Girone"]'
         momenti.clear()
         suoni.clear()
         domande = _domande(monkeypatch)
@@ -189,7 +190,7 @@ class TestTimeMachine:
 
         domanda = domande.aperte[0]
         assert (len(domande.aperte), domanda.titolo, domanda.no_predefinito) == (1, "Torna alla preparazione", True)
-        assert "Risultati registrati: 5." in domanda.testo and domanda.testo.endswith(NO_PREDEFINITO)
+        assert "e i PGN delle partite. Risultati registrati: 5. Partite con il PGN: 1." in domanda.testo and domanda.testo.endswith(NO_PREDEFINITO)
         assert momenti == ["pre_ritorno_preparazione"] and suoni == ["time_machine"]
         for dati in (principale.current_tournament, _nel_file(percorso)):
             assert dati["rounds"] == [] and dati["total_rounds"] == 5 and dati["current_round"] == 1
@@ -334,6 +335,145 @@ class TestFinalizza:
         principale._canc_sul_turno({"round": 2, "filepath": principale.active_filename})
         assert domande.aperte[0].titolo == "Torneo concluso" and "i risultati dei suoi turni non si tolgono più" in domande.aperte[0].testo
         assert all(m["result"] == "1-0" for m in _partite(torneo)) and momenti == []
+
+
+class TestSalvataggioCheNonRiesce:
+    """Trovati dalla rilettura delle tappe 4 e 5."""
+
+    @pytest.fixture
+    def disco(self, monkeypatch):
+        """Il file del torneo che si scrive, o no."""
+        import tournament
+
+        vero = tournament.scrivi_json_atomico
+        stato = type("Disco", (), {"pieno": False})()
+
+        def scrivi(*a, **k):
+            if stato.pieno:
+                raise PermissionError(13, "Accesso negato")
+            return vero(*a, **k)
+
+        monkeypatch.setattr(tournament, "scrivi_json_atomico", scrivi)
+        return stato
+
+    @pytest.mark.parametrize("azione", ["turno", "time_machine"])
+    def test_la_copia_ha_le_ultime_modifiche(self, principale, suoni, monkeypatch, cestino_finto, disco, azione):  # noqa: F811
+        """Due risultati soltanto in memoria: prima della copia il torneo si
+        salva, e la copia li ha; se non si salva, non cambia niente."""
+        import utils
+
+        percorso = _apri(principale, _avviato(4))
+        torneo = principale.current_tournament
+        nella_copia = []
+
+        def copia(percorso_del_file, momento="backup", cartella=None):
+            nella_copia.append(sum(m["result"] is not None for m in _partite(_nel_file(percorso_del_file))))
+            return True
+
+        monkeypatch.setattr(utils, "create_backup", copia)
+        _gioca(principale, _partite(torneo, 1))
+        disco.pieno = True
+        _domande(monkeypatch)
+        _gioca(principale, _partite(torneo, 2))
+        principale.populate_tree()
+
+        def agisci():
+            if azione == "turno":
+                _canc(principale, _voce_del_turno(principale, 2))
+            else:
+                principale.on_rollback_round(None)
+
+        domande = _domande(monkeypatch)
+        agisci()
+        assert domande.aperte[-1].titolo == "Copia di sicurezza non riuscita" and nella_copia == []
+        assert sum(m["result"] is not None for m in _partite(principale.current_tournament)) == 4
+
+        disco.pieno = False
+        agisci()
+        assert nella_copia == [4]
+        assert sum(m["result"] is not None for m in _partite(_nel_file(percorso))) == (2 if azione == "turno" else 0)
+
+    @pytest.mark.parametrize("su_tutto_il_turno", [True, False])
+    def test_i_dettagli_restano_col_file_di_prima(self, principale, suoni, monkeypatch, momenti, cestino_finto, report, disco, su_tutto_il_turno):  # noqa: F811
+        _apri(principale, _avviato(4, custom_save_path=str(report)))
+        torneo = principale.current_tournament
+        _gioca(principale, _partite(torneo, 1) + _partite(torneo, 2))
+        principale.populate_tree()
+        _domande(monkeypatch)
+        disco.pieno = True
+        if su_tutto_il_turno:
+            _canc(principale, _voce_del_turno(principale, 2))
+        else:
+            _canc(principale, _voce_della_partita(principale, 2, _partite(torneo, 2)[0]))
+        assert sorted(_dettagli(report)) == [1, 2] and cestino_finto.ricevuti == []
+
+
+class TestDataDiInizioCorretta:
+    def test_il_file_del_turno_riaperto_va_nel_cestino(self, principale, suoni, monkeypatch, momenti, cestino_finto, report):  # noqa: F811
+        """La data di inizio cambiata a girone iniziato non fa sembrare il
+        file di un'altra edizione; quello di un turno che non era completo,
+        di un'altra edizione davvero, resta."""
+        _apri(principale, _avviato(4, custom_save_path=str(report)))
+        torneo = principale.current_tournament
+        _gioca(principale, _partite(torneo, 1) + _partite(torneo, 2))
+        (uno,) = glob.glob(str(report / "*Turno 1 Dettagli.txt"))
+        altra_edizione = uno.replace("Turno 1", "Turno 3")
+        with open(uno, encoding="utf-8-sig") as origine, open(altra_edizione, "w", encoding="utf-8-sig") as copia_di_prima:
+            copia_di_prima.write(origine.read())
+        torneo["start_date"] = "2026-12-02"
+        principale._save_state()
+        principale.populate_tree()
+        _domande(monkeypatch)
+        _canc(principale, _voce_del_turno(principale, 2))
+        assert sorted(_dettagli(report)) == [1, 3]
+        assert [os.path.basename(p) for p in cestino_finto.ricevuti] == ["Tornello - Girone - Turno 2 Dettagli.txt"]
+
+
+class TestConfrontoPrimaDelRipristino:
+    """Un sorteggio nuovo da' gli stessi numeri di partita ad altri
+    giocatori."""
+
+    def _due_sorteggi(self, quanti, esito_attuale):
+        from tournament import _apply_match_result_to_players, aggiorna_il_girone, registra_il_girone
+
+        tornei = []
+        for ordine, esito in ((1, "1-0"), (-1, esito_attuale)):
+            torneo = _torneo(quanti)
+            registra_il_girone(torneo, {p["id"]: n for n, p in enumerate(torneo["players"][::ordine], 1)})
+            for partita in _partite(torneo, 1):
+                _apply_match_result_to_players(torneo, partita, esito, *((1.0, 0.0) if esito == "1-0" else (0.0, 1.0)))
+            aggiorna_il_girone(torneo)
+            tornei.append(torneo)
+        return tornei
+
+    @pytest.mark.parametrize("esito", ["1-0", "0-1"])
+    def test_dice_che_cambia_il_calendario(self, esito):
+        from copie_di_sicurezza import confronta_torneo, righe_del_confronto_torneo
+
+        copia, attuale = self._due_sorteggi(5, esito)
+        confronto = confronta_torneo(copia, attuale)
+        chi = [{(m["round"], m["id"]): (m["white_player_id"], m["black_player_id"]) for m in _partite(t)} for t in (copia, attuale)]
+        diverse = sum(chi[0][k] != chi[1][k] for k in chi[0])
+        assert diverse >= 8
+        righe = righe_del_confronto_torneo(confronto)
+        assert righe[0] == f"Il calendario del girone tornerebbe quello della copia. Partite con altri giocatori: {diverse}"
+        cognomi = {p["id"]: p["last_name"] for p in copia["players"]}
+        for torneo, elenco in ((attuale, "risultati_persi"), (copia, "risultati_ritrovati")):
+            attesi = [(m["id"], m["result"]) for m in _partite(torneo, 1) if chi[0][1, m["id"]] != chi[1][1, m["id"]]]
+            assert [(p["id"], p["result"]) for _k, p in confronto[elenco]] == attesi and attesi
+        prima = _partite(copia, 1)[0]
+        assert f"  T1, {cognomi[prima['white_player_id']]}-{cognomi[prima['black_player_id']]}: 1-0" in righe
+
+    def test_lo_stesso_calendario_e_uno_svizzero_come_prima(self):
+        from copie_di_sicurezza import confronta_torneo, righe_del_confronto_torneo
+
+        copia, attuale = self._due_sorteggi(5, "1-0")
+        stesso = copy.deepcopy(copia)
+        _partite(stesso, 1)[0]["result"] = "0-1"
+        confronto = confronta_torneo(copia, stesso)
+        assert confronto["partite_con_altri_giocatori"] == 0 and len(confronto["risultati_diversi"]) == 1
+        svizzeri = [{**t, "tournament_type": "swiss"} for t in (copia, attuale)]
+        assert "restano gli stessi" in righe_del_confronto_torneo(confronta_torneo(*svizzeri))[0]
 
 
 class TestMotivi:

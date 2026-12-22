@@ -564,8 +564,14 @@ def confronta_torneo(copia, attuale):
     quello attuale, partita per partita: turni e risultati che si
     perderebbero o cambierebbero, PGN e programmazioni perse, iscritti in
     piu' o in meno, ritiri annullati, e un torneo concluso che tornerebbe in
-    corso. Le partite si riconoscono dal turno e dal loro numero."""
+    corso. Le partite si riconoscono dal turno e dal loro numero. In un
+    girone all'italiana un sorteggio nuovo rifa' il calendario, e gli stessi
+    numeri vanno ad altri giocatori: allora quella attuale si perde e quella
+    della copia torna, e si dice quante sono (issue 92)."""
     pc, pa = _partite(copia), _partite(attuale)
+    altri_giocatori = set()
+    if e_un_girone(copia) or e_un_girone(attuale):
+        altri_giocatori = {k for k in pa.keys() & pc.keys() if _chi_gioca(pa[k]) != _chi_gioca(pc[k])}
     gc = {g.get("id"): g for g in _giocatori_del_torneo(copia)}
     ga = {g.get("id"): g for g in _giocatori_del_torneo(attuale)}
     nomi = {pid: _nome_del_giocatore(g, pid) for pid, g in {**gc, **ga}.items()}
@@ -587,11 +593,15 @@ def confronta_torneo(copia, attuale):
         "pgn_diversi": [],
         "programmazioni_perse": [],
         "programmazioni_diverse": [],
+        "partite_con_altri_giocatori": sum(not (_e_un_bye(pa[k]) and _e_un_bye(pc[k])) for k in altri_giocatori),
         "nomi": nomi,
         "cognomi": cognomi,
     }
+    confronti = []
     for k in ordinate(pa.keys() | pc.keys()):
         a, c = pa.get(k) or {}, pc.get(k) or {}
+        confronti += [(k, a, {}), (k, {}, c)] if k in altri_giocatori else [(k, a, c)]
+    for k, a, c in confronti:
         partita = a or c
         if _e_un_bye(partita):
             continue
@@ -623,6 +633,10 @@ def confronta_torneo(copia, attuale):
     return esito
 
 
+def _chi_gioca(partita):
+    return partita.get("white_player_id"), partita.get("black_player_id")
+
+
 def _la_partita(cognomi, chiave, partita):
     """Una partita detta in breve: "T1, Rossi-Bianchi"."""
     bianco, nero = partita.get("white_player_id"), partita.get("black_player_id")
@@ -641,6 +655,12 @@ def righe_del_confronto_torneo(esito):
         righe.append(_("Turni che si perderebbero: {turni}").format(turni=", ".join(str(t) for t in esito["turni_persi"])))
     if esito["turni_ritrovati"]:
         righe.append(_("Turni che tornerebbero: {turni}").format(turni=", ".join(str(t) for t in esito["turni_ritrovati"])))
+    if esito["partite_con_altri_giocatori"]:
+        righe.append(
+            _("Il calendario del girone tornerebbe quello della copia. Partite con altri giocatori: {numero}").format(
+                numero=esito["partite_con_altri_giocatori"]
+            )
+        )
     righe += _elenco(
         _("Risultati che si perderebbero: {numero}"),
         [f"{_la_partita(cognomi, k, p)}: {p.get('result')}" for k, p in esito["risultati_persi"]],

@@ -4,7 +4,15 @@ import traceback
 from datetime import datetime
 
 from config import DATE_FORMAT_ISO
-from gironi import e_un_girone, fuori_classifica, nome_della_tipologia, punti_in_classifica, tipologia
+from gironi import (
+    andata_o_ritorno,
+    e_un_girone,
+    fuori_classifica,
+    nome_della_tipologia,
+    numero_del_turno,
+    punti_in_classifica,
+    tipologia,
+)
 from stats import (
     compute_aro,
     compute_buchholz,
@@ -118,7 +126,7 @@ def get_current_round_report_text(torneo, round_num=None):
     if not all_matches_in_round and round_data is None:
         out = io.StringIO()
         out.write(_("Nome Torneo: {name} - ").format(name=tournament_name_for_file))
-        out.write(_("Turno: {round_num}\n").format(round_num=round_num))
+        out.write(_("Turno: {round_num}\n").format(round_num=numero_del_turno(torneo, round_num)))
         out.write(
             _(" Periodo Turno: {start} - {end}\n").format(
                 start=start_date_turn_display, end=end_date_turn_display
@@ -221,7 +229,7 @@ def get_current_round_report_text(torneo, round_num=None):
 
     out = io.StringIO()
     out.write(_("Nome Torneo: {} - ").format(tournament_name_for_file))
-    out.write(_("Turno: {}\n").format(round_num))
+    out.write(_("Turno: {}\n").format(numero_del_turno(torneo, round_num)))
     # Dalla 10.12.0 il turno composto a mano dall'arbitro lo dice (issue 38).
     if round_data and round_data.get("manual_pairing"):
         out.write(_(" Abbinamenti composti a mano dall'arbitro\n"))
@@ -616,6 +624,9 @@ def _righe_dei_dettagli_del_turno(torneo, round_data, completed_round_number, pa
     )
     if round_data.get("manual_pairing"):
         yield _("\tAbbinamenti composti a mano dall'arbitro\n")
+    parte = andata_o_ritorno(torneo, completed_round_number)
+    if parte:
+        yield _("\tGirone: {parte}\n").format(parte=parte)
     round_dates_list = torneo.get("round_dates", [])
     current_round_dates = next(
         (
@@ -770,7 +781,7 @@ def _dettagli_scritti_nel_file(percorso):
     return testo[: piede.start()] if piede else testo
 
 
-def allinea_i_dettagli_dei_turni(torneo, cestino=None):
+def allinea_i_dettagli_dei_turni(torneo, cestino=None, riaperti=()):
     """Dalla 10.19.50 (decisione di Gabriele dell'8 novembre 2026), dopo il
     ripristino di una copia, nella cartella dei report i dettagli dei turni
     completati del torneo ripristinato dicono quello che dice il torneo: il
@@ -811,7 +822,9 @@ def allinea_i_dettagli_dei_turni(torneo, cestino=None):
     dove sono.
     In un girone all'italiana, che ha tutti i turni da subito, i file li
     scrive aggiorna_i_dettagli_del_girone, e nel cestino vanno anche quelli
-    dei turni non completi (issue 92)."""
+    dei turni non completi (issue 92). riaperti sono i turni che hanno appena
+    smesso di essere completi: il loro file e' di questa edizione anche se
+    l'intestazione ha un'altra data di inizio, corretta a girone iniziato."""
     import copy
 
     from tournament import dettagli_dei_turni_nel_cestino, torna_al_turno
@@ -820,8 +833,8 @@ def allinea_i_dettagli_dei_turni(torneo, cestino=None):
     numeri = _numeri_dei_turni_completati(torneo)
     if e_un_girone(torneo):
         aggiorna_i_dettagli_del_girone(torneo, cartella=cartella)
-        tolti = [n for n in reversed(turni_con_i_dettagli_nella_cartella(torneo, cartella)) if n not in numeri]
-        return dettagli_dei_turni_nel_cestino(torneo, tolti, cestino, cartella)
+        tolti = {*turni_con_i_dettagli_nella_cartella(torneo, cartella), *riaperti} - set(numeri)
+        return dettagli_dei_turni_nel_cestino(torneo, sorted(tolti, reverse=True), cestino, cartella)
     al_turno = copy.deepcopy(torneo)
     al_turno.pop("players_dict", None)
     # Dall'ultimo turno al primo: ogni torna_al_turno toglie soltanto i turni

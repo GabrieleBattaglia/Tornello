@@ -220,6 +220,35 @@ class TestCursore:
         assert self._scelta(principale)[0] == "finalize_tournament_action"
 
 
+class TestRiposiNeiConteggi:
+    def test_un_riposo_non_e_una_partita_giocata(self, principale, suoni):  # noqa: F811
+        """Nell'albero e nel report dei turni; la voce del riposo resta."""
+        _apri(principale, _avviato(5))
+        _gioca(principale, _partite(principale.current_tournament, 3)[:1])
+        principale.populate_tree()
+        albero = principale.tree_ctrl
+        for turno, attesa in ((1, "giocate (0/2, 0.0%)"), (3, "giocate (1/2, 50.0%)")):
+            voce = principale._find_matching_item(principale.tree_root, {"action": "category_giocate", "filepath": principale.active_filename, "round": turno})
+            assert albero.GetItemText(voce) == attesa
+            assert albero.GetChildrenCount(voce, False) == turno // 2 + 1
+        principale.show_rounds_report_verbose()
+        righe = principale.main_text.GetValue().splitlines()
+        assert "Turno 1: 2 partite (0 concluse)" in righe and "Turno 3: 2 partite (1 concluse)" in righe
+
+    def test_canc_vale_in_qualunque_turno(self, principale, suoni):  # noqa: F811
+        """Il testo del ramo giocate, in un girone e in uno svizzero."""
+        for torneo, attesa in (
+            (_avviato(4), "fra quelle da giocare, in qualunque turno."),
+            (_avviato(4, name="Svizzero") | {"tournament_type": "swiss"}, "Nel turno corrente, con Canc su una partita"),
+        ):
+            _apri(principale, torneo)
+            # Il turno 3 e' l'ultimo, il solo che uno svizzero mostra.
+            voce = principale._find_matching_item(principale.tree_root, {"action": "category_giocate", "filepath": principale.active_filename, "round": 3})
+            assert voce and voce.IsOk()
+            principale.tree_ctrl.SelectItem(voce)
+            assert attesa in principale.main_text.GetValue()
+
+
 class TestPieDiPagina:
     def test_i_riposi_non_contano(self, principale, suoni):  # noqa: F811
         from stats import indicatori_pie_di_pagina
@@ -244,13 +273,16 @@ class TestGiorniProposti:
 
     OGGI = datetime.date(2026, 12, 22)
 
-    def _giorni(self, inizio, fine):
+    def _giorni(self, inizio, fine, **altro):
+        """Il primo giorno, l'ultimo, quanti sono, quello scelto, e i salti:
+        l'ultimo giorno prima di ognuno e il primo dopo."""
         from gui.dialogs.result_dialog import giorni_del_turno_di_un_girone
 
-        torneo = {"round_dates": [{"round": 7, "start_date": inizio, "end_date": fine}]}
+        torneo = {"round_dates": [{"round": 7, "start_date": inizio, "end_date": fine}], **altro}
         giorni, scelto = giorni_del_turno_di_un_girone(torneo, 7, self.OGGI)
-        assert scelto in giorni and all((b - a).days == 1 for a, b in itertools.pairwise(giorni))
-        return giorni[0].isoformat(), giorni[-1].isoformat(), len(giorni), scelto.isoformat()
+        assert scelto in giorni and giorni == sorted(set(giorni)) and giorni[0] >= self.OGGI
+        salti = [(a.isoformat(), b.isoformat()) for a, b in itertools.pairwise(giorni) if (b - a).days > 1]
+        return giorni[0].isoformat(), giorni[-1].isoformat(), len(giorni), scelto.isoformat(), *salti
 
     @pytest.mark.parametrize(
         ("inizio", "fine", "attesi"),
@@ -259,8 +291,8 @@ class TestGiorniProposti:
             ("2026-12-20", "2026-12-26", ("2026-12-22", "2026-12-29", 8, "2026-12-22")),
             ("2026-11-01", "2026-11-07", ("2026-12-22", "2026-12-25", 4, "2026-12-22")),
             ("2026-12-28", "2027-01-03", ("2026-12-22", "2027-01-06", 16, "2026-12-28")),
-            # Lontano: gli ultimi trentuno giorni prima del limite.
-            ("2027-03-01", "2027-03-07", ("2027-02-08", "2027-03-10", 31, "2027-03-01")),
+            # Lontano: i dieci giorni del turno, e i primi ventuno da oggi.
+            ("2027-03-01", "2027-03-07", ("2026-12-22", "2027-03-10", 31, "2027-03-01", ("2027-01-11", "2027-03-01"))),
             # Lontano e lungo: dal primo giorno del turno.
             ("2027-03-01", "2027-05-30", ("2027-03-01", "2027-03-31", 31, "2027-03-01")),
             ("2026-12-20", "9999-12-31", ("2026-12-22", "2027-01-21", 31, "2026-12-22")),
@@ -268,6 +300,22 @@ class TestGiorniProposti:
     )
     def test_i_giorni(self, inizio, fine, attesi):
         assert self._giorni(inizio, fine) == attesi
+
+    @pytest.mark.parametrize(
+        ("inizio", "fine", "fine_del_torneo", "attesi"),
+        [
+            # Rinviata: un turno passato, o in corso, a torneo ancora lungo.
+            ("2026-12-02", "2026-12-08", "2027-04-30", ("2026-12-22", "2027-01-21", 31, "2026-12-22")),
+            ("2026-12-20", "2026-12-26", "2027-04-30", ("2026-12-22", "2027-01-21", 31, "2026-12-22")),
+            # La fine del torneo vicina, passata, scritta male.
+            ("2026-12-02", "2026-12-08", "2027-01-05", ("2026-12-22", "2027-01-08", 18, "2026-12-22")),
+            ("2026-12-02", "2026-12-08", "2026-12-20", ("2026-12-22", "2026-12-25", 4, "2026-12-22")),
+            ("2026-12-28", "2027-01-03", "boh", ("2026-12-22", "2027-01-06", 16, "2026-12-28")),
+            ("2026-12-02", "2026-12-08", "9999-12-31", ("2026-12-22", "2027-01-21", 31, "2026-12-22")),
+        ],
+    )
+    def test_i_rinvii(self, inizio, fine, fine_del_torneo, attesi):
+        assert self._giorni(inizio, fine, end_date=fine_del_torneo) == attesi
 
     @pytest.mark.parametrize("date", [[], [{"round": 7}], [{"round": 7, "start_date": None, "end_date": "boh"}]])
     def test_senza_date(self, date):
@@ -286,8 +334,16 @@ class TestGiorniProposti:
             {"round": 1, "start_date": oggi.isoformat(), "end_date": oggi.isoformat()},
             {"round": 5, "start_date": lontano.isoformat(), "end_date": lontano.isoformat()},
         ]
-        for turno, scelto in ((1, oggi), (5, lontano)):
-            dlg = ScheduleDialog(principale, {}, principale.settings, torneo, turno=turno)
+        # Una programmazione di un giorno passato vale come nessuna.
+        passata = {"date": (oggi - datetime.timedelta(days=2)).isoformat(), "time": "21:00"}
+        fra_tre_giorni = {"date": (oggi + datetime.timedelta(days=3)).isoformat(), "time": "21:00"}
+        for turno, programmazione, scelto in (
+            (1, {}, oggi),
+            (5, {}, lontano),
+            (5, passata, lontano),
+            (5, fra_tre_giorni, oggi + datetime.timedelta(days=3)),
+        ):
+            dlg = ScheduleDialog(principale, programmazione, principale.settings, torneo, turno=turno)
             assert [d for d, rb in dlg.radio_buttons if rb.GetValue()] == [scelto]
             dlg.DestroyChildren()
             dlg.Destroy()

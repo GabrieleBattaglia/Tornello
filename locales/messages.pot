@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-22 18:39+0100\n"
+"POT-Creation-Date: 2026-12-22 18:45+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -30,6 +30,10 @@ msgstr ""
 
 #, python-brace-format
 msgid "\tElo {cadenza}: {elo} (Partite FIDE: {partite}, K: {k})\n"
+msgstr ""
+
+#, python-brace-format
+msgid "\tGirone: {parte}\n"
 msgstr ""
 
 #, python-brace-format
@@ -73,6 +77,13 @@ msgid "\t[r] per ritirare un giocatore dal torneo;"
 msgstr ""
 
 msgid "\t[t] Time Machine, per tornare all'inizio di un turno;"
+msgstr ""
+
+msgid ""
+"\n"
+"\n"
+"Con Canc su una partita la si riporta fra quelle da giocare, in qualunque"
+" turno."
 msgstr ""
 
 msgid ""
@@ -3134,6 +3145,12 @@ msgstr ""
 msgid ""
 "Il calendario dei turni non si è potuto calcolare: il torneo nasce senza "
 "le date dei turni."
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"Il calendario del girone tornerebbe quello della copia. Partite con altri"
+" giocatori: {numero}"
 msgstr ""
 
 #, python-brace-format
@@ -7447,8 +7464,9 @@ msgstr ""
 msgid ""
 "Vuoi riportare il torneo {name} alla preparazione? In un girone i turni "
 "nascono tutti insieme, e non se ne toglie uno solo. Spariscono il "
-"calendario, i numeri del sorteggio e tutti i risultati. Risultati "
-"registrati: {count}."
+"calendario, i numeri del sorteggio e tutti i risultati, con le "
+"programmazioni e i PGN delle partite. Risultati registrati: {count}. "
+"Partite con il PGN: {pgn}."
 msgstr ""
 
 #, python-brace-format
@@ -7595,6 +7613,9 @@ msgid "alla chiusura del programma"
 msgstr ""
 
 msgid "alla nascita del torneo"
+msgstr ""
+
+msgid "andata"
 msgstr ""
 
 msgid "aprile"
@@ -7918,6 +7939,9 @@ msgstr ""
 
 #, python-brace-format
 msgid "riposo di {nome}"
+msgstr ""
+
+msgid "ritorno"
 msgstr ""
 
 #, python-brace-format
