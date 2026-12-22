@@ -255,7 +255,8 @@ class PlayerEnrollmentDialog(wx.Dialog):
                 continue
 
             if not query:
-                # Se la query è vuota, ordiniamo solo alfabeticamente
+                # Con la ricerca vuota tutti hanno la stessa rilevanza: l'ordine
+                # lo danno l'Elo, dal piu' alto, e poi cognome e nome.
                 score = (
                     0,
                     0,

@@ -1,5 +1,19 @@
 CHANGELOG DI TORNELLO
 
+10.20.3 (2026.12.22)
+	Osservazioni raccolte a novembre (issue 74).
+	+ Fix: Dal prompt dei comandi, [cancella] su una partita giocata fa le stesse cose di CANC nella finestra: una partita che aveva giorno e ora torna fra le programmate, e la console lo dice, e il suo PGN ha il risultato in sospeso. Fino alla 10.20.2 la raccolta delle partite diceva ancora il risultato cancellato, e la partita finiva fra quelle da programmare.
+	+ Fix: Con il volume a zero Tornello tace davvero: l'avvertimento, la proposta automatica e l'inversione dei colori si sentivano ancora.
+	+ Fix: Un torneo che non si apre lo dice il messaggio Apertura non riuscita una volta, sulla prima voce del suo ramo dell'albero; sulle altre lo dice la barra di stato. INVIO riprova, e le frecce anche, tornando da un altro torneo. Fino alla 10.20.2 il messaggio usciva a ogni freccia.
+	+ Fix: Con le ultime modifiche di un torneo soltanto in memoria, la domanda Torneo non salvato arriva prima di scaricare un aggiornamento, e con No l'aggiornamento non parte. Fino alla 10.20.2 arrivava alla chiusura, e una risposta oltre i trenta secondi faceva perdere l'aggiornamento senza dirlo.
+	+ Fix: L'esportazione del calendario si apre nella cartella dei report del torneo, dove l'eliminazione e l'archiviazione lo ritrovano, e i suoi messaggi sono accessibili, con il suono dell'errore e la sola descrizione del motivo.
+	+ Fix: Dal prompt dei comandi, completata una creazione sospesa, il file del riepilogo che finisce con _sospeso.txt va nel cestino. Fino alla 10.20.2 restava accanto al torneo.
+	+ Fix: Il file Tornello - Players_DB.txt scrive il fattore K stimato delle tre cadenze, per esempio 20 (Rapid 10, Blitz 40), e non più soltanto quello standard.
+	+ Fix: Dal prompt dei comandi, un guasto del controllo degli aggiornamenti resta anche in error.log, come nella finestra.
+	+ Fix: Per i file di torneo scritti a mano: un torneo senza nome, che non si può salvare, dice come rimediare; senza il valore del BYE la scelta dal ramo Dati parte da 0.5, quello che il programma usa; con un nome cambiato nel file la voce dell'albero non si mescola più con quello nuovo.
+	+ Modifica: Il testo del ramo giocate dice che nel turno corrente, con CANC, una partita si riporta fra quelle da giocare.
+	+ Modifica: Il manuale dice i tre valori del BYE, 0.0, 0.5 e 1.0, e scrive le percentuali con il simbolo.
+
 10.20.2 (2026.12.22)
 	+ Modifica: Tornello manda i file nel cestino di Windows con la funzione comune di GBUtils, nata proprio qui, al posto della copia che si teneva. Il comportamento resta lo stesso; in più, se Windows dice che l'operazione è stata interrotta, il file conta come rimasto al suo posto (issue 94).
 	+ Modifica: Le prove automatiche del programma non suonano più nelle casse di chi lavora (issue 72), e quella della classifica finale non cade più quando l'orologio cambia secondo fra un calcolo e l'altro (issue 82).

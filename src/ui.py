@@ -1249,32 +1249,25 @@ def update_match_result(torneo, percorso=None):
                     "Confermi la CANCELLAZIONE del risultato per {w} vs {b}? (INVIO|ESCAPE): "
                 ).format(w=w_name_c, b=b_name_c)
             ):
-                # Reset partita
-                match_to_cancel["result"] = None
-                match_to_cancel.pop("white_score", None)
-                match_to_cancel.pop("black_score", None)
+                # Dalla 10.20.3 (issue 74) lo fa cancella_risultato, come nella
+                # finestra: la partita torna fra le programmate se aveva una
+                # data, e il suo PGN ha il risultato in sospeso. Fino alla
+                # 10.20.2 la console rifaceva da se' soltanto una parte, e la
+                # raccolta delle partite diceva un risultato che non c'era piu'.
+                from tournament import cancella_risultato
 
-                # Rimuovi da results_history
-                if wp_data_c and "results_history" in wp_data_c:
-                    wp_data_c["results_history"] = [
-                        res
-                        for res in wp_data_c["results_history"]
-                        if res.get("round") != current_round_num
-                    ]
-                if bp_data_c and "results_history" in bp_data_c:
-                    bp_data_c["results_history"] = [
-                        res
-                        for res in bp_data_c["results_history"]
-                        if res.get("round") != current_round_num
-                    ]
-
-                from tournament import ricalcola_punti_tutti_giocatori
-
-                ricalcola_punti_tutti_giocatori(torneo)
+                cancella_risultato(torneo, current_round_num, match_to_cancel)
                 any_changes_made_in_this_session = True
                 save_tournament(torneo, filepath=percorso)
                 play_sound("cancellato", torneo)
                 print(_("Risultato cancellato e punteggi ricalcolati."))
+                programmazione = match_to_cancel.get("schedule_info") or {}
+                if programmazione.get("date"):
+                    print(
+                        _("Torna fra le programmate, con la programmazione di prima: {date} alle {time}.").format(
+                            date=format_date_locale(programmazione.get("date")), time=programmazione.get("time")
+                        )
+                    )
             else:
                 print(_("Cancellazione annullata."))
             continue
@@ -1445,9 +1438,9 @@ def update_match_result(torneo, percorso=None):
                         if enter_escape(
                             _("Confermi rimozione pianificazione? (INVIO|ESCAPE)")
                         ):
-                            selected_match_obj_for_processing["is_scheduled"] = False
-                            if "schedule_info" in selected_match_obj_for_processing:
-                                del selected_match_obj_for_processing["schedule_info"]
+                            from tournament import togli_programmazione
+
+                            togli_programmazione(selected_match_obj_for_processing)
                             any_changes_made_in_this_session = True
                             save_tournament(torneo, filepath=percorso)
                             play_sound("pianifica_rimuovi", torneo)

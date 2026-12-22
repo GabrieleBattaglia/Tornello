@@ -321,7 +321,7 @@ def get_current_round_report_text(torneo, round_num=None):
     return out.getvalue()
 
 
-def _cartella_dei_report(torneo):
+def cartella_dei_report(torneo):
     """La cartella dei report del torneo: quella scelta per il torneo, e
     senza una cartella scelta quella del programma. Una cartella scelta che
     non si raggiunge, per esempio su una chiavetta staccata, la sostituisce
@@ -341,7 +341,7 @@ def _nella_cartella_dei_report(torneo, nome_file):
     alla 10.3.2 in quel caso restava il solo nome del file, e il report
     finiva nella cartella da cui Tornello era stato avviato, dove la
     finalizzazione non lo trovava piu' per archiviarlo."""
-    return os.path.join(_cartella_dei_report(torneo), nome_file)
+    return os.path.join(cartella_dei_report(torneo), nome_file)
 
 
 def save_current_tournament_round_file(torneo):
@@ -387,7 +387,7 @@ def file_dei_dettagli_del_turno(torneo, numero, cartella=None):
     conclude, e dalla 10.13.60 la Time Machine lo manda nel cestino quando
     toglie il turno (issue 68): il nome si fa in un posto solo, perche' le
     due strade trovino lo stesso file. Con cartella il file sta li', in una
-    cartella dei report gia' cercata con _cartella_dei_report:
+    cartella dei report gia' cercata con cartella_dei_report:
     allinea_i_dettagli_dei_turni la cerca una volta per tutti i turni, e
     dalla 10.19.51 ci cerca anche i file dei turni che il torneo non ha, con
     turni_con_i_dettagli_nella_cartella."""
@@ -812,7 +812,7 @@ def allinea_i_dettagli_dei_turni(torneo, cestino=None):
 
     from tournament import dettagli_dei_turni_nel_cestino, torna_al_turno
 
-    cartella = _cartella_dei_report(torneo)
+    cartella = cartella_dei_report(torneo)
     numeri = _numeri_dei_turni_completati(torneo)
     al_turno = copy.deepcopy(torneo)
     al_turno.pop("players_dict", None)

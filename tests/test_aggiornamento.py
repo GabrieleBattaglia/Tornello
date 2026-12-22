@@ -388,6 +388,7 @@ class TestConsole:
 
     def test_check_updates_con_un_guasto_prosegue(self, monkeypatch, avvio, capsys):
         import aggiornamenti
+        from config import user_data_path
 
         def guasta():
             raise OSError("disco pieno")
@@ -395,6 +396,9 @@ class TestConsole:
         monkeypatch.setattr(aggiornamenti, "aggiorna_da_console", guasta)
         assert avvio.check_updates() is None
         assert "disco pieno" in capsys.readouterr().out
+        # Dalla 10.20.3 resta anche in error.log, come nella finestra.
+        with open(user_data_path("error.log"), encoding="utf-8") as file:
+            assert "Controllo aggiornamenti non riuscito: disco pieno" in file.read()
 
     def test_l_aggiornamento_viene_prima_dell_invito_alla_donazione(self):
         """Nel ramo --cli, check_updates va chiamata prima di atexit.register:
@@ -540,7 +544,10 @@ class TestChiusuraPerAggiornamento:
         )
         pronto = "Aggiornamento pronto, il programma si chiude per applicarlo."
         main_frame.MainFrame._fine_aggiornamento(telaio, True, [pronto])
-        assert registro == [("chiudi avanzamento",), ("stato", pronto), ("Close",)]
+        # Close(True) dalla 10.20.3 (issue 74): la domanda sul torneo non
+        # salvato e' gia' venuta prima dello scaricamento, e la chiusura non
+        # si puo' piu' fermare.
+        assert registro == [("chiudi avanzamento",), ("stato", pronto), ("Close", True)]
         assert not hasattr(telaio, "_chiusura_per_aggiornamento")
 
     def test_con_la_barra_di_stato_guasta_si_chiude_lo_stesso(self, main_frame, monkeypatch):
@@ -561,7 +568,7 @@ class TestChiusuraPerAggiornamento:
             Close=registro.passo("Close"),
         )
         main_frame.MainFrame._fine_aggiornamento(telaio, True, ["Aggiornamento pronto, il programma si chiude per applicarlo."])
-        assert registro == [("chiudi avanzamento",), ("Close",)]
+        assert registro == [("chiudi avanzamento",), ("Close", True)]
         assert len(log) == 1 and "illeggibile" in log[0]
 
     def test_il_blocco_si_toglie_prima_di_chiudere_la_finestra(self, main_frame):
@@ -642,7 +649,7 @@ class TestProposta:
             funzione(*a)
 
         monkeypatch.setattr(wx, "CallLater", rinvia)
-        stato = SimpleNamespace(libera=[True], risposta=True, vivo=True)
+        stato = SimpleNamespace(libera=[True], risposta=True, vivo=True, lascia=True)
 
         class TelaioFinto:
             def __bool__(self):
@@ -660,6 +667,10 @@ class TestProposta:
                 registro.append(("chiedi", *argomenti))
                 return stato.risposta
 
+            def _si_puo_lasciare_il_torneo(self):
+                registro.append(("si lascia?", stato.lascia))
+                return stato.lascia
+
             def _apri_avanzamento(self):
                 registro.append(("avanzamento",))
 
@@ -668,12 +679,22 @@ class TestProposta:
     def test_si_apre_l_avanzamento_e_poi_risponde(self, ponte):
         esito = ponte.mf.MainFrame._proponi_aggiornamento(ponte.telaio, "10.6.5", "10.7.0", "note")
         assert esito is True
-        assert ponte.registro == [("libera?", True), ("chiedi", "10.6.5", "10.7.0", "note"), ("avanzamento",)]
+        assert ponte.registro == [("libera?", True), ("chiedi", "10.6.5", "10.7.0", "note"), ("si lascia?", True), ("avanzamento",)]
+
+    def test_con_un_torneo_non_salvato_si_chiede_prima(self, ponte):
+        """Dalla 10.20.3 (issue 74): con No alla domanda Torneo non salvato
+        l'aggiornamento non parte. Fino alla 10.20.2 la domanda arrivava alla
+        chiusura, a scaricamento fatto, mentre lo script che applica
+        l'aggiornamento aspettava trenta secondi e poi rinunciava."""
+        ponte.stato.lascia = False
+        assert ponte.mf.MainFrame._proponi_aggiornamento(ponte.telaio, "10.6.5", "10.7.0", "note") is False
+        assert ponte.registro[-1] == ("si lascia?", False)
 
     def test_non_adesso(self, ponte):
         ponte.stato.risposta = False
         assert ponte.mf.MainFrame._proponi_aggiornamento(ponte.telaio, "10.6.5", "10.7.0", None) is False
         assert ("avanzamento",) not in ponte.registro
+        assert ("si lascia?", True) not in ponte.registro
 
     def test_con_un_dialogo_aperto_aspetta(self, ponte):
         ponte.stato.libera = [False, False, True]

@@ -137,6 +137,7 @@ def _telaio(torneo):
             self.current_tournament = torneo
             self.active_filename = "prova.json"
             self.creation_mode = False
+            self._file_non_aperto = None
             self.area_centrale = []
 
         def _svuota(self):

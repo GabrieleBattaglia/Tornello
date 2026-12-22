@@ -541,6 +541,16 @@ class TournamentController:
         self.tournament.creation_suspended = False
         self._completa_la_creazione()
 
+        # Il riepilogo della creazione sospesa non serve piu', e dalla 10.20.3
+        # va nel cestino, come i dettagli di un turno annullato; se il cestino
+        # non lo prende resta dov'e'. Fino alla 10.20.2 restava accanto al
+        # torneo fino alla sua finalizzazione (issue 74).
+        riepilogo = os.path.splitext(self.active_filename)[0] + "_sospeso.txt"
+        if os.path.isfile(riepilogo):
+            from GBUtils import nel_cestino
+
+            nel_cestino(riepilogo)
+
     def _nome_del_torneo_libero(self, nome: str) -> bool:
         """Vero se un torneo nuovo creato in console puo' chiamarsi nome. Un
         nome il cui file coinciderebbe con un file del programma, come il

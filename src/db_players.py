@@ -1076,9 +1076,11 @@ def save_players_db_txt(players_db, percorso=None):
                 )
 
                 games_played_total = player.get("games_played", 0)
-                current_k_factor = get_k_factor(
-                    player, current_date_iso
-                )  # Assicurati che get_k_factor sia accessibile
+                # Dalla 10.20.3 (issue 74) la stima e' delle tre cadenze:
+                # fino alla 10.20.2 diceva soltanto quella standard.
+                current_k_factor = "{} (Rapid {}, Blitz {})".format(
+                    *(get_k_factor(player, current_date_iso, cadenza) for cadenza in ("standard", "rapid", "blitz"))
+                )
                 registration_date_display = format_date_locale(
                     player.get("registration_date")
                 )

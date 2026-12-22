@@ -177,6 +177,17 @@ class CustomAccessible(wx.Accessible):
         return wx.ACC_NOT_SUPPORTED, ""
 
 
+def _seguito_dell_etichetta(etichetta, nome):
+    """Quello che la voce di un torneo dice dopo il suo nome: niente, o le
+    parti fra parentesi, con lo spazio davanti. None se la voce non e' di un
+    torneo con quel nome, per esempio Alfa con il nome Al: fino alla 10.20.2
+    bastava che cominciasse allo stesso modo, e con il nome nuovo X la voce
+    diventava Xfa (issue 74)."""
+    if etichetta == nome:
+        return ""
+    return etichetta[len(nome):] if etichetta.startswith(f"{nome} (") else None
+
+
 class MainFrame(wx.Frame):
     """
     Finestra principale (MainFrame) di Tornello v9.0.
@@ -277,6 +288,9 @@ class MainFrame(wx.Frame):
         # torneo non esce dalla memoria, quando si apre un torneo dal suo file
         # o nessun torneo resta aperto (vedi load_tournament).
         self._tornei_non_salvati = set()
+        # Il file che le frecce non hanno potuto aprire, finche' il cursore
+        # resta sulle voci del suo ramo (vedi on_tree_selection_changed).
+        self._file_non_aperto = None
 
         self._init_ui()
         self._setup_shortcuts()
@@ -1101,7 +1115,12 @@ class MainFrame(wx.Frame):
                 wx.CallLater(RIPROVA_A_FINESTRA_LIBERA_MS, nella_finestra)
                 return
             try:
-                if self._chiedi_aggiornamento(versione_attuale, versione_nuova, note):
+                # Dalla 10.20.3 (issue 74) un torneo con modifiche soltanto in
+                # memoria si salva, o si lascia con Si' alla domanda, prima
+                # dello scaricamento: con No l'aggiornamento non parte. Fino
+                # alla 10.20.2 la domanda arrivava alla chiusura, con lo
+                # script che aspetta trenta secondi e poi rinuncia.
+                if self._chiedi_aggiornamento(versione_attuale, versione_nuova, note) and self._si_puo_lasciare_il_torneo():
                     self._apri_avanzamento()
                     risposta.append(True)
             finally:
@@ -1182,7 +1201,10 @@ class MainFrame(wx.Frame):
                     from gui.settings import _registra
 
                     _registra(f"Esito dell'aggiornamento non scritto nella barra di stato: {errore}")
-            self.Close()
+            # Una chiusura che non si puo' fermare: la domanda sul torneo non
+            # salvato e' gia' venuta prima dello scaricamento, e on_close
+            # riprova il salvataggio senza chiedere niente.
+            self.Close(True)
             return
         self._quando_libera(self._dopo_aggiornamento, list(avvisi))
 
@@ -1580,8 +1602,9 @@ class MainFrame(wx.Frame):
             # allora anche la voce lo dice vuoto. Il controllo che la
             # revisione della 10.19.16 aveva aggiunto per il nome vuoto
             # accettato da Dati non serve piu'.
-            if testo.startswith(vecchio):
-                self.tree_ctrl.SetItemText(voce, nuovo + testo[len(vecchio) :])
+            seguito = _seguito_dell_etichetta(testo, vecchio)
+            if seguito is not None:
+                self.tree_ctrl.SetItemText(voce, nuovo + seguito)
         # Avvio torneo sta al primo livello; sotto i turni c'e' calcola il
         # turno 1, con la stessa azione, che il nome non lo dice.
         figlia, cookie = self.tree_ctrl.GetFirstChild(radice)
@@ -2886,6 +2909,16 @@ class MainFrame(wx.Frame):
             return
 
         filepath = data.get("filepath")
+        chiave = _chiave_del_percorso(filepath) if filepath else None
+        if chiave is not None and chiave == self._file_non_aperto and not self.current_tournament:
+            # Dalla 10.20.3 (issue 74) un file che non si e' aperto lo dice il
+            # messaggio una volta, sulla prima voce del suo ramo: sulle altre
+            # resta la barra di stato. INVIO riprova, e cosi' le frecce quando
+            # tornano da un altro torneo. Fino alla 10.20.2 ogni freccia
+            # dentro il ramo riapriva lo stesso messaggio.
+            self.set_status(_("Il torneo non si è aperto: nessun torneo aperto."))
+            return
+        self._file_non_aperto = None
         if filepath and not self._e_il_torneo_aperto(filepath):
             # Dalla 10.19.21 il torneo aperto con le ultime modifiche
             # soltanto in memoria si lascia dopo un salvataggio riuscito, o
@@ -2910,6 +2943,7 @@ class MainFrame(wx.Frame):
             # Un file che non si e' aperto l'ha gia' detto il messaggio, e
             # quello che segue non vale per un altro torneo.
             if not self._e_il_torneo_aperto(filepath):
+                self._file_non_aperto = chiave
                 return
 
         action = data.get("action")
@@ -2958,6 +2992,7 @@ class MainFrame(wx.Frame):
                 _(
                     "Partite Giocate - Turno {num}\n\nQuesta sezione elenca le partite del turno {num} che sono già state disputate o che hanno un risultato registrato."
                 ).format(num=round_num)
+                + _("\n\nNel turno corrente, con Canc su una partita la si riporta fra quelle da giocare.")
             )
         elif action == "category_da_giocare":
             self.main_text.Clear()
@@ -4512,6 +4547,16 @@ class MainFrame(wx.Frame):
             return
         self._tornei_non_salvati.add(chiave)
         play_sound("errore")
+        if not self.current_tournament.get("name"):
+            # Un nome vuoto viene soltanto da un file scritto a mano, e il
+            # rimedio non e' chiudere un altro programma (10.20.3, issue 74).
+            self._dialogo_informativo(
+                _("Torneo non salvato"),
+                _(
+                    "Il torneo del file {file} non ha un nome, e senza nome non si può salvare. Le ultime modifiche sono soltanto in memoria. Dagli un nome dalla voce Nome torneo del ramo Dati."
+                ).format(file=percorso),
+            )
+            return
         self._dialogo_informativo(
             _("Torneo non salvato"),
             _(
@@ -4718,8 +4763,8 @@ class MainFrame(wx.Frame):
             ramo_del_file = None
         else:
             ramo_del_file = "category_prep"
-        etichetta = self.tree_ctrl.GetItemText(vecchia)
-        if ramo != ramo_del_file or not etichetta.startswith(nome_in_memoria):
+        seguito = _seguito_dell_etichetta(self.tree_ctrl.GetItemText(vecchia), nome_in_memoria)
+        if ramo != ramo_del_file or seguito is None:
             self.populate_tree()
             return
         file_della_voce = self.tree_ctrl.GetItemData(vecchia).get("filepath")
@@ -4732,7 +4777,7 @@ class MainFrame(wx.Frame):
                 genitore,
                 file_della_voce,
                 data,
-                label_suffix=etichetta[len(nome_in_memoria):],
+                label_suffix=seguito,
                 dopo=vecchia,
             )
             self.tree_ctrl.Delete(vecchia)
@@ -7837,7 +7882,7 @@ class MainFrame(wx.Frame):
                 _("Valore del BYE"),
                 choices,
             )
-            curr_str = str(self.current_tournament.get("bye_value", 1.0))
+            curr_str = str(self.current_tournament.get("bye_value", 0.5))
             if curr_str in choices:
                 dlg.SetSelection(choices.index(curr_str))
             if dlg.ShowModal() == wx.ID_OK:
@@ -8599,6 +8644,7 @@ class MainFrame(wx.Frame):
     def on_export_ics(self, event):
         if not self.current_tournament:
             return
+        from utils import play_sound
 
         # Controlla se ci sono partite pianificate
         has_scheduled = False
@@ -8613,11 +8659,10 @@ class MainFrame(wx.Frame):
                 break
 
         if not has_scheduled:
-            wx.MessageBox(
-                _("Non ci sono partite pianificate in questo torneo."),
-                _("Esporta Calendario"),
-                wx.OK | wx.ICON_INFORMATION,
-            )
+            # Dalla 10.20.3 (issue 74) i due messaggi dell'esportazione sono
+            # quelli accessibili delle altre finestre, con il loro suono.
+            play_sound("errore", self.current_tournament)
+            self._dialogo_informativo(_("Esporta Calendario"), _("Non ci sono partite pianificate in questo torneo."))
             return
 
         # Il nome ripulito, come quello degli altri report: cosi' il calendario
@@ -8625,6 +8670,11 @@ class MainFrame(wx.Frame):
         # utils.file_del_torneo, e l'eliminazione e la finalizzazione lo
         # trovano. Fino alla 10.13.46 il nome del torneo entrava cosi' com'era,
         # con gli spazi, e il calendario non si riconosceva (issue 67).
+        # Dalla 10.20.3 (issue 74) la finestra si apre nella cartella dei
+        # report del torneo: l'eliminazione e la finalizzazione riconoscono il
+        # calendario soltanto li'. Fino alla 10.20.2 Windows proponeva
+        # l'ultima cartella usata, da un programma qualunque.
+        from reports import cartella_dei_report
         from utils import sanitize_filename
 
         nome_ripulito = sanitize_filename(self.current_tournament.get("name", "Torneo_Senza_Nome"))
@@ -8634,6 +8684,7 @@ class MainFrame(wx.Frame):
             _("Salva file iCalendar (.ics)"),
             wildcard="iCalendar files (*.ics)|*.ics",
             style=wx.FD_SAVE | wx.FD_OVERWRITE_PROMPT,
+            defaultDir=cartella_dei_report(self.current_tournament),
             defaultFile=default_filename,
         )
 
@@ -8671,15 +8722,10 @@ class MainFrame(wx.Frame):
                             path=os.path.basename(path)
                         )
                     )
-                from utils import play_sound
-
                 play_sound("conferma")
             except Exception as e:
-                wx.MessageBox(
-                    _("Errore durante l'esportazione: {e}").format(e=e),
-                    _("Errore"),
-                    wx.ICON_ERROR,
-                )
+                play_sound("errore", self.current_tournament)
+                self._dialogo_informativo(_("Errore"), _("Errore durante l'esportazione: {e}").format(e=_descrizione_del_motivo(e)))
         dlg.Destroy()
 
     def find_active_tree_item_by_action(self, action):

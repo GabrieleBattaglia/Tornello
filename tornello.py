@@ -81,6 +81,10 @@ def check_updates():
             sys.exit(0)
     except Exception as e_update:  # noqa: BLE001 - un controllo aggiornamenti guasto non deve impedire l'avvio
         print(_("Controllo aggiornamenti fallito: {}").format(e_update))
+        # Come nella finestra, il guasto resta anche in error.log (10.20.3).
+        from db_players import _scrivi_log_errore
+
+        _scrivi_log_errore(f"Controllo aggiornamenti non riuscito: {e_update}")
 
 
 def verifica_permessi_di_scrittura():

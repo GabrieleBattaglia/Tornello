@@ -6877,9 +6877,10 @@ class TestTorneoCheNonSiSalva:
     def test_un_file_con_il_nome_vuoto(self, principale, suoni, monkeypatch, capsys):
         """Un file di torneo scritto a mano con il nome vuoto, che dal ramo
         Dati dalla 10.19.17 non si puo' piu' dare, si apre, e i suoi
-        salvataggi non riescono: save_tournament fa arrivare come motivo la
-        frase che stampa in console, a ogni salvataggio come prima, e il
-        messaggio la dice una volta."""
+        salvataggi non riescono: la frase esce in console a ogni salvataggio,
+        come prima, e il messaggio esce una volta. Dalla 10.20.3 (issue 74)
+        dice il rimedio vero, il nome dal ramo Dati: fino alla 10.20.2 diceva
+        di chiudere un altro programma, con due spazi al posto del nome."""
         from config import user_data_path
 
         percorso = user_data_path("Tornello - Senza_nome.json")
@@ -6895,7 +6896,11 @@ class TestTorneoCheNonSiSalva:
 
         frase = "Errore: Nome del torneo non presente. Impossibile salvare."
         assert capsys.readouterr().out.splitlines().count(frase) == 2
-        assert [(f.titolo, f.testo) for f in finestre] == [self._messaggio(principale.active_filename, frase[:-1], nome="")]
+        testo = (
+            f"Il torneo del file {principale.active_filename} non ha un nome, e senza nome non si può salvare. "
+            "Le ultime modifiche sono soltanto in memoria. Dagli un nome dalla voce Nome torneo del ramo Dati."
+        )
+        assert [(f.titolo, f.testo) for f in finestre] == [("Torneo non salvato", testo)]
         assert suoni.count("errore") == 1
 
     def test_il_motivo_di_un_errore_che_non_viene_dal_sistema(self, principale, suoni, monkeypatch, capsys):

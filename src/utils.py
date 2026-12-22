@@ -696,6 +696,13 @@ EVENTI = {
 }
 
 
+def _volume_del_suono(torneo):
+    """Il volume di un suono: quello del torneo, se ne ha uno suo, o quello
+    delle impostazioni. Zero e' silenzio."""
+    proprio = torneo.get("base_volume") if isinstance(torneo, dict) else None
+    return _volume_base() if proprio is None else proprio
+
+
 def play_sound(event_name, torneo=None, sync=False):
     """
     Riproduce un effetto acustico per feedback utente.
@@ -704,12 +711,14 @@ def play_sound(event_name, torneo=None, sync=False):
     quale: e' il caso di apertura, spostamento, lista e simili.
     Il volume viene da quello scelto nelle impostazioni, o da base_volume del
     torneo se il torneo ne ha uno suo. Restituisce True se il suono e' partito.
+    Dalla 10.20.3 il volume a zero e' silenzio: tre preset hanno note piu'
+    forti del volume di base, e a zero si sentivano ancora (issue 74).
     """
     from GBUtils import Acusticator
 
-    volume = _volume_base()
-    if torneo and isinstance(torneo, dict):
-        volume = torneo.get("base_volume", volume)
+    volume = _volume_del_suono(torneo)
+    if volume <= 0:
+        return False
     return Acusticator.play(
         EVENTI.get(event_name, event_name), sync=sync, volume=volume
     )
@@ -762,9 +771,9 @@ def bip_di_scelta(indice, quante, torneo=None):
     """
     from GBUtils import Acusticator
 
-    volume = _volume_base()
-    if torneo and isinstance(torneo, dict):
-        volume = torneo.get("base_volume", volume)
+    volume = _volume_del_suono(torneo)
+    if volume <= 0:
+        return
     passo = min(1.0, 36 / max(quante - 1, 1))
     frequenza = 261.63 * 2 ** (indice * passo / 12)
     Acusticator([frequenza, 0.04, 0, volume], kind=1, adsr=[10, 0, 100, 30])
