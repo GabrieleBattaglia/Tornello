@@ -60,6 +60,9 @@ FINESTRE = (
     "sorteggio",
     # La squadra di un torneo a squadre, nata con la 11.1.0 (issue 92).
     "squadra",
+    # La formazione e le penalita' di una squadra, nate con la 11.2.0.
+    "formazione",
+    "penalita",
 )
 
 # Le finestre con i riquadri, e quanti ne hanno almeno: senza, la prova sui
@@ -122,7 +125,9 @@ def ambiente(app_grafica, monkeypatch):
         backup_cleanup_dialog,
         fide_query_dialog,
         fide_update_dialog,
+        formazione_dialog,
         manual_pairing_dialog,
+        penalita_dialog,
         player_enrollment_dialog,
         players_db_dialog,
         sorteggio_dialog,
@@ -136,7 +141,7 @@ def ambiente(app_grafica, monkeypatch):
     monkeypatch.setattr(GBwx, "area_utile", lambda finestra: wx.Rect(*AREA))
     monkeypatch.setattr(utils, "play_sound", _muto)
     monkeypatch.setattr(utils, "bip_di_scelta", _muto)
-    for modulo in (backup_cleanup_dialog, manual_pairing_dialog, fide_query_dialog, player_enrollment_dialog, players_db_dialog, sorteggio_dialog, squadra_dialog, sync_database_dialog, tiebreak_config_dialog, visual_settings_dialog):
+    for modulo in (backup_cleanup_dialog, formazione_dialog, penalita_dialog, manual_pairing_dialog, fide_query_dialog, player_enrollment_dialog, players_db_dialog, sorteggio_dialog, squadra_dialog, sync_database_dialog, tiebreak_config_dialog, visual_settings_dialog):
         monkeypatch.setattr(modulo, "play_sound", _muto)
     monkeypatch.setattr(fide_update_dialog, "FideUpdateThread", _ThreadFinto)
     for modulo in (players_db_dialog, sync_database_dialog):
@@ -157,13 +162,29 @@ def _squadra_grande():
     return {"team_settings": {"boards": 10}, "teams": [la_squadra], "players": list(giocatori.values()), "rounds": []}, la_squadra
 
 
+def _incontro_grande():
+    """Due squadre da venti giocatori su dieci scacchiere, con due penalita':
+    il torneo, il turno e l'incontro."""
+    from test_squadre import con_un_turno, torneo_a_squadre
+
+    from squadre import PUNTI_SQUADRA, aggiungi_la_penalita
+
+    torneo = torneo_a_squadre(2, 10, 20)
+    turno = con_un_turno(torneo)
+    for motivo in ("ritardo alla scacchiera", "telefono acceso"):
+        aggiungi_la_penalita(torneo, "S1", 1, PUNTI_SQUADRA, motivo)
+    return torneo, turno, turno["team_matches"][0]
+
+
 def _crea(nome, a):
     from gui.dialogs.accessible_msg_dialog import AccessibleMsgDialog
     from gui.dialogs.backup_cleanup_dialog import BackupCleanupDialog
     from gui.dialogs.donation_dialog import DonationDialog
     from gui.dialogs.fide_query_dialog import FideQueryDialog
     from gui.dialogs.fide_update_dialog import FideUpdateDialog
+    from gui.dialogs.formazione_dialog import FormazioneDialog
     from gui.dialogs.manual_pairing_dialog import ManualPairingDialog
+    from gui.dialogs.penalita_dialog import PenalitaDialog
     from gui.dialogs.player_enrollment_dialog import PlayerEnrollmentDialog
     from gui.dialogs.players_db_dialog import PlayersDbDialog
     from gui.dialogs.result_dialog import ResultDialog, ScheduleDialog
@@ -196,6 +217,8 @@ def _crea(nome, a):
         "composizione manuale": lambda: ManualPairingDialog(t, _torneo_da_comporre(), 2, s),
         "sorteggio": lambda: SorteggioDialog(t, {"tournament_type": "round_robin", "players": list(_giocatori(15).values())}, s),
         "squadra": lambda: SquadraDialog(t, *_squadra_grande(), {}, s),
+        "formazione": lambda: FormazioneDialog(t, *_incontro_grande(), "S1", s),
+        "penalita": lambda: PenalitaDialog(t, _incontro_grande()[0], _incontro_grande()[0]["teams"][0], s),
     }
     return costruttori[nome]()
 

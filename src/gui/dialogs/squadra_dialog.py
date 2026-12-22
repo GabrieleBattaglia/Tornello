@@ -221,6 +221,7 @@ class SquadraDialog(wx.Dialog):
         """Il giocatore scelto cambia posto con quello accanto."""
         indice = self.lista.GetSelection()
         nuovo = indice + di_quanto
+        self.lista.SetFocus()
         if indice == wx.NOT_FOUND or not 0 <= nuovo < len(self.giocatori):
             play_sound("errore")
             return

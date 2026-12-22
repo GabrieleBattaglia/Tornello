@@ -13,7 +13,7 @@ from gironi import (
     punti_in_classifica,
     tipologia,
 )
-from squadre import e_a_squadre
+from squadre import e_a_squadre, numero_della_scacchiera
 from stats import (
     compute_aro,
     compute_buchholz,
@@ -62,6 +62,50 @@ def calcola_tempo_rimanente(end_date_str):
         return None
 
 
+def _periodo_del_turno(torneo, round_num):
+    """L'inizio e la fine di un turno come si leggono, e la riga con il tempo
+    che manca, vuota se il turno e' finito o non ha date."""
+    round_dates_info = torneo.get("round_dates", [])
+    current_round_period_info = next(
+        (rd for rd in round_dates_info if rd.get("round") == round_num), None
+    )
+    periodo = current_round_period_info or {}
+    start_date_turn_display = format_date_locale(periodo.get("start_date"))
+    end_date_turn_display = format_date_locale(periodo.get("end_date"))
+    time_left_str = ""
+    if current_round_period_info and current_round_period_info.get("end_date"):
+        end_date_str = current_round_period_info.get("end_date")
+        diff = calcola_tempo_rimanente(end_date_str)
+        if diff and diff.total_seconds() > 0:
+            days = diff.days
+            hours = diff.seconds // 3600
+            time_left_str = _(
+                " Mancano {days} giorni e {hours} ore al termine del periodo utile per questo turno."
+            ).format(days=days, hours=hours)
+    return start_date_turn_display, end_date_turn_display, time_left_str
+
+
+def testata_del_turno(torneo, round_num, round_data):
+    """Le prime righe del report di un turno, uguali per ogni torneo."""
+    start_date_turn_display, end_date_turn_display, time_left_str = _periodo_del_turno(torneo, round_num)
+    out = []
+    out.append(_("Nome Torneo: {} - ").format(torneo.get("name", "Torneo_Senza_Nome")))
+    out.append(_("Turno: {}\n").format(numero_del_turno(torneo, round_num)))
+    # Dalla 10.12.0 il turno composto a mano dall'arbitro lo dice (issue 38).
+    if round_data and round_data.get("manual_pairing"):
+        out.append(_(" Abbinamenti composti a mano dall'arbitro\n"))
+    out.append(
+        _(" Periodo Turno: {} - {}\n").format(
+            start_date_turn_display, end_date_turn_display
+        )
+    )
+    if time_left_str:
+        out.append(time_left_str + "\n")
+    else:
+        out.append("\n")
+    return "".join(out)
+
+
 def get_current_round_report_text(torneo, round_num=None):
     """
     Restituisce lo stato del turno specificato (o corrente) come stringa.
@@ -93,24 +137,7 @@ def get_current_round_report_text(torneo, round_num=None):
         torneo["players_dict"] = {p["id"]: p for p in torneo.get("players", [])}
     players_dict = torneo["players_dict"]
 
-    round_dates_info = torneo.get("round_dates", [])
-    current_round_period_info = next(
-        (rd for rd in round_dates_info if rd.get("round") == round_num), None
-    )
-    periodo = current_round_period_info or {}
-    start_date_turn_display = format_date_locale(periodo.get("start_date"))
-    end_date_turn_display = format_date_locale(periodo.get("end_date"))
-    time_left_str = ""
-    if current_round_period_info and current_round_period_info.get("end_date"):
-        end_date_str = current_round_period_info.get("end_date")
-        diff = calcola_tempo_rimanente(end_date_str)
-        if diff and diff.total_seconds() > 0:
-            days = diff.days
-            hours = diff.seconds // 3600
-            time_left_str = _(
-                " Mancano {days} giorni e {hours} ore al termine del periodo utile per questo turno."
-            ).format(days=days, hours=hours)
-
+    start_date_turn_display, end_date_turn_display, time_left_str = _periodo_del_turno(torneo, round_num)
     played_matches_active = []
     played_matches_withdrawn = []
     scheduled_pending_active = []
@@ -139,6 +166,11 @@ def get_current_round_report_text(torneo, round_num=None):
             out.write("\n")
         out.write(_(" (Nessuna partita ancora definita o caricata per questo turno)\n"))
         return out.getvalue()
+
+    if e_a_squadre(torneo) and round_data is not None:
+        from report_squadre import testo_del_turno
+
+        return testo_del_turno(torneo, round_num, round_data)
 
     for match in all_matches_in_round:
         wp_obj = players_dict.get(match.get("white_player_id"))
@@ -229,20 +261,7 @@ def get_current_round_report_text(torneo, round_num=None):
     scheduled_pending_withdrawn.sort(key=lambda x: x[0])
 
     out = io.StringIO()
-    out.write(_("Nome Torneo: {} - ").format(tournament_name_for_file))
-    out.write(_("Turno: {}\n").format(numero_del_turno(torneo, round_num)))
-    # Dalla 10.12.0 il turno composto a mano dall'arbitro lo dice (issue 38).
-    if round_data and round_data.get("manual_pairing"):
-        out.write(_(" Abbinamenti composti a mano dall'arbitro\n"))
-    out.write(
-        _(" Periodo Turno: {} - {}\n").format(
-            start_date_turn_display, end_date_turn_display
-        )
-    )
-    if time_left_str:
-        out.write(time_left_str + "\n")
-    else:
-        out.write("\n")
+    out.write(testata_del_turno(torneo, round_num, round_data))
 
     current_printed_date_str = None
     if scheduled_pending_active:
@@ -553,6 +572,10 @@ def numeri_delle_scacchiere(round_data):
     lo stesso identificativo, che i file del programma non hanno, vale
     l'ultima, come nell'albero."""
     partite = sorted(round_data.get("matches", []), key=lambda m: m.get("id", 0))
+    # In un torneo a squadre il numero dice anche l'incontro: 3.2 e' la
+    # seconda scacchiera del terzo.
+    if round_data.get("team_matches") is not None:
+        return {m.get("id"): numero_della_scacchiera(m) for m in partite}
     return {m.get("id"): numero for numero, m in enumerate(partite, 1)}
 
 
@@ -648,6 +671,11 @@ def _righe_dei_dettagli_del_turno(torneo, round_data, completed_round_number, pa
         )
     else:
         yield _("\tPeriodo del Turno: Date non trovate\n")
+    if round_data.get("team_matches") is not None:
+        from report_squadre import righe_del_turno_concluso
+
+        yield from righe_del_turno_concluso(torneo, round_data)
+        return
     # Le colonne sono quelle delle righe qui sotto (issue 99).
     header_partite = _(
         "Sc | ID  | Bianco                   [ Elo] (Pt  ) - Nero                     [ Elo] (Pt  ) | Risultato"
@@ -2303,12 +2331,15 @@ def generate_ics_content(torneo):
                 arbiter = o_nd(sched.get("arbiter") or torneo.get("chief_arbiter"))
                 channel = o_nd(sched.get("channel"))
 
-                # In un file .ics l'a capo dentro un testo si scrive \n.
-                description = (
-                    _("Torneo: {torneo}\nTurno: {turno}\nScacchiera: {scacchiera}\nArbitro: {arbitro}")
-                    .format(torneo=name, turno=r_num, scacchiera=board_num, arbitro=arbiter)
-                    .replace("\n", "\\n")
+                description = _("Torneo: {torneo}\nTurno: {turno}\nScacchiera: {scacchiera}\nArbitro: {arbitro}").format(
+                    torneo=name, turno=r_num, scacchiera=board_num, arbitro=arbiter
                 )
+                if r.get("team_matches") is not None:
+                    from report_squadre import testi_del_calendario
+
+                    summary, description = testi_del_calendario(torneo, r, m, arbiter)
+                # In un file .ics l'a capo dentro un testo si scrive \n.
+                description = description.replace("\n", "\\n")
 
                 lines.extend(
                     [

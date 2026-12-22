@@ -18,6 +18,7 @@ from gironi import (
     punti_in_classifica,
     tipologia,
 )
+from squadre import e_a_squadre
 
 # Le celle di una riga: il numero e il cognome, e poi le colonne.
 CELLE_DEL_NOME = 16
@@ -119,6 +120,10 @@ def righe_delle_statistiche(torneo):
     pie' di pagina."""
     from stats import _percentuale
 
+    if e_a_squadre(torneo):
+        import report_squadre
+
+        return report_squadre.righe_delle_statistiche(torneo)
     partite = [(t.get("round"), m) for t in torneo.get("rounds", []) for m in t.get("matches", []) if m.get("black_player_id") is not None]
     if not partite:
         return []
@@ -153,4 +158,8 @@ def righe_delle_statistiche(torneo):
 
 def testo_del_tabellone(torneo):
     """Il tabellone e, sotto, le statistiche."""
+    if e_a_squadre(torneo):
+        import report_squadre
+
+        return "\n".join(report_squadre.righe_del_tabellone(torneo) + report_squadre.righe_delle_statistiche(torneo))
     return "\n".join(righe_del_tabellone(torneo) + righe_delle_statistiche(torneo))

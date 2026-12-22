@@ -27,6 +27,7 @@ from db_players import (
     crea_nuovo_giocatore_nel_db,
     generate_player_id,
     load_players_db,
+    piazzamento_di_squadra,
     save_players_db,
     storico_dal_piu_recente,
 )
@@ -70,6 +71,15 @@ def _elo_da_mostrare(player_data, chiave):
     che un database scritto a mano puo' avere, si scrive ?, come nella
     finestra dalla 10.19.65: fino alla 10.19.73 qui si scriveva None."""
     return elo_da_scrivere(player_data.get(chiave, "N/D"))
+
+
+def _piazzamento(voce):
+    """Il piazzamento di una voce dello storico, per esempio 4° su 12; in un
+    torneo a squadre quello della squadra, 1° su 4 squadre con Alfa
+    (issue 92)."""
+    if "team" in voce:
+        return piazzamento_di_squadra(voce)
+    return f"{format_rank_ordinal(voce.get('rank', '?'))} su {voce.get('total_players', '?')}"
 
 
 def display_player_details(player_data):
@@ -123,11 +133,10 @@ def display_player_details(player_data):
         # senza; prima tutto lo storico restava nell'ordine in cui era.
         tournaments_s_list = storico_dal_piu_recente(tournaments)
         for i, t_rec_item in enumerate(tournaments_s_list):
-            total_p_val = t_rec_item.get("total_players", "?")
             start_d = format_date_locale(t_rec_item.get("date_started"))
             end_d = format_date_locale(t_rec_item.get("date_completed"))
             print(
-                f"  {i + 1}. {format_rank_ordinal(t_rec_item.get('rank', '?'))} su {total_p_val} in '{t_rec_item.get('tournament_name', 'N/D')}'"
+                f"  {i + 1}. {_piazzamento(t_rec_item)} in '{t_rec_item.get('tournament_name', 'N/D')}'"
             )
             print(
                 f"     Date: {start_d} - {end_d} (ID Torneo: {t_rec_item.get('tournament_id', 'N/A')})"
@@ -452,13 +461,11 @@ def edit_player_data(player_id_to_edit, players_db_dict_ref):
             )
 
             for i, t_disp in enumerate(sorted_tournaments_for_display):
-                rank_disp = format_rank_ordinal(t_disp.get("rank", "?"))
                 name_disp = t_disp.get("tournament_name", "Nome Torneo Mancante")
-                players_disp = t_disp.get("total_players", "?")
                 start_disp = format_date_locale(t_disp.get("date_started"))
                 end_disp = format_date_locale(t_disp.get("date_completed"))
                 tid_disp = t_disp.get("tournament_id", "N/A")
-                print(f"  {i + 1}. {rank_disp} su {players_disp} in '{name_disp}'")
+                print(f"  {i + 1}. {_piazzamento(t_disp)} in '{name_disp}'")
                 print(
                     f"     {_('Date')}: {start_disp} - {end_disp} (ID Torneo: {tid_disp})"
                 )

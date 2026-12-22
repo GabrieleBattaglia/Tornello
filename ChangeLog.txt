@@ -1,5 +1,18 @@
 CHANGELOG DI TORNELLO
 
+11.2.0 (2026.12.22)
+	I tornei a squadre, seconda parte: il girone all'italiana, dall'avvio all'archivio (issue 92, tappa 11). Lo svizzero a squadre si prepara, ma non si avvia ancora.
+	+ Novità: Un girone a squadre si avvia come quello individuale: il sorteggio dei numeri, a caso, dalla media Elo o a mano, e poi tutti gli incontri, con le tabelle di Berger, anche in andata e ritorno.
+	+ Novità: Nell'albero ogni turno ha i suoi incontri, e ogni incontro le sue scacchiere. INVIO su una scacchiera registra il risultato, come sempre; il punteggio dell'incontro e i punti delle due squadre si aggiornano da soli.
+	+ Novità: INVIO su un incontro apre le formazioni, il tavolino e le penalità. La finestra Formazione mette in campo le riserve, sposta i giocatori se l'ordine delle scacchiere è libero, e lascia un posto vuoto, che è un forfait.
+	+ Novità: Un incontro si assegna a tavolino, a una delle due squadre o perso per tutte e due. Le partite già giocate restano, e valgono per l'Elo. Quando una squadra non ha più della metà dei giocatori Tornello lo propone, ma decide l'arbitro.
+	+ Novità: Le penalità in punti squadra o in punti partita, col loro motivo, che si legge nella classifica e nei report.
+	+ Novità: Il ritiro di una squadra, con CANC sul suo nome. Con almeno la metà degli incontri giocati resta in classifica; con meno esce, e i suoi incontri non danno punti a nessuno. Finché il torneo è aperto il ritiro si annulla.
+	+ Novità: La classifica delle squadre, la classifica individuale di ogni scacchiera, il tabellone e i file dei turni, con gli incontri scacchiera per scacchiera.
+	+ Novità: Finalizzando, la variazione Elo va a ogni giocatore, e nel database entra una medaglia per scacchiera e una di squadra, contate a parte. Si archivia e si riapre come gli altri tornei.
+	+ I PGN hanno i nomi delle squadre, il numero dell'incontro e la scacchiera.
+	+ Nei tornei individuali non cambia niente.
+
 11.1.0 (2026.12.22)
 	I tornei a squadre, prima parte: le squadre e le loro regole (issue 92, tappa 10). Un torneo a squadre si prepara, ma non si avvia ancora.
 	+ Novità: La voce Squadre, dopo Tipologia, nella procedura guidata e nel ramo Dati di un torneo in preparazione. Con sì a incontrarsi sono le squadre, nello svizzero e nei due gironi.

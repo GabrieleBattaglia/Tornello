@@ -33,6 +33,11 @@ from db_players import (
 # che deve trovare le stesse voci che la finalizzazione ha scritto.
 from db_players import identita_del_torneo as _identita_del_torneo
 from db_players import voce_di_questo_torneo as _voce_di_questo_torneo
+from finalizzazione_squadre import (
+    assegna_le_posizioni_finali,
+    dai_la_medaglia_di_squadra,
+    piazzamento_nello_storico,
+)
 from gironi import e_un_girone
 from reports import (
     byte_della_raccolta_pgn,
@@ -41,6 +46,7 @@ from reports import (
     save_standings_text,
     save_suspended_tournament_summary,
 )
+from squadre import e_a_squadre
 from stats import (
     calculate_elo_change,
     calculate_performance_rating,
@@ -1930,8 +1936,9 @@ def finalize_tournament(torneo, players_db, current_tournament_filename, avvisi=
             )
             continue
 
-        if e_un_girone(torneo):
-            # Il regolamento non lo ammette nei gironi (C.07, articolo 8).
+        if e_un_girone(torneo) or e_a_squadre(torneo):
+            # Il regolamento non lo ammette nei gironi (C.07, articolo 8), e in
+            # un torneo a squadre e' delle squadre, non dei giocatori.
             p["buchholz"], p["buchholz_cut1"] = 0.0, None
         else:
             p["buchholz"] = compute_buchholz(p_id, torneo)
@@ -1957,49 +1964,66 @@ def finalize_tournament(torneo, players_db, current_tournament_filename, avvisi=
     # che sa ordinare anche i gironi all'italiana (issue 92).
     from reports import chiave_della_classifica, criteri_di_spareggio
 
-    tiebreak_order_final = criteri_di_spareggio(torneo)
+    # In un torneo a squadre le posizioni sono delle squadre, coi loro criteri,
+    # e i giocatori non ne hanno.
+    a_squadre = e_a_squadre(torneo)
+    tiebreak_order_final = None if a_squadre else criteri_di_spareggio(torneo)
 
     # Resta None se l'ordinamento si ferma prima del salvataggio.
     torneo_salvato = None
     try:
-        sort_key_final = chiave_della_classifica(torneo, tiebreak_order_final)
-        players_sorted = sorted(torneo.get("players", []), key=sort_key_final)
-        # Due giocatori pari nei punti e in tutti i criteri di spareggio
-        # hanno la stessa posizione finale, come nella classifica in corso:
-        # Tornello non sorteggia (C.07, articolo 4.2; decisione di
-        # Gabriele, 10.13.35). Fino alla 10.13.34 la chiave dell'ultimo
-        # confronto non si aggiornava mai, e per di piu' escludeva i punti:
-        # nessuna posizione era mai condivisa. La medaglia segue la
-        # posizione, e due primi a pari merito hanno tutti e due l'oro.
-        from reports import posizioni_con_i_pari_merito
+        if a_squadre:
+            assegna_le_posizioni_finali(torneo)
+        else:
+            sort_key_final = chiave_della_classifica(torneo, tiebreak_order_final)
+            players_sorted = sorted(torneo.get("players", []), key=sort_key_final)
+            # Due giocatori pari nei punti e in tutti i criteri di spareggio
+            # hanno la stessa posizione finale, come nella classifica in corso:
+            # Tornello non sorteggia (C.07, articolo 4.2; decisione di
+            # Gabriele, 10.13.35). Fino alla 10.13.34 la chiave dell'ultimo
+            # confronto non si aggiornava mai, e per di piu' escludeva i punti:
+            # nessuna posizione era mai condivisa. La medaglia segue la
+            # posizione, e due primi a pari merito hanno tutti e due l'oro.
+            from reports import posizioni_con_i_pari_merito
 
-        posizioni_finali = posizioni_con_i_pari_merito(
-            players_sorted, sort_key_final, lambda g: g.get("withdrawn", False)
-        )
-        for p_item, posizione in zip(players_sorted, posizioni_finali, strict=True):
-            p_item["final_rank"] = "RIT" if posizione is None else posizione
-        # I valori delle colonne di spareggio, come li mostra la classifica,
-        # restano salvati nel giocatore: la classifica di un torneo concluso
-        # li rilegge da qui invece di ricalcolarli con le regole di oggi
-        # (decisione di Gabriele, 10.13.19). Fino alla 10.13.18 restavano
-        # soltanto Buchholz, Buchholz Cut-1 e ARO.
-        from reports import spareggi_del_girone, valori_degli_spareggi
+            posizioni_finali = posizioni_con_i_pari_merito(
+                players_sorted, sort_key_final, lambda g: g.get("withdrawn", False)
+            )
+            for p_item, posizione in zip(players_sorted, posizioni_finali, strict=True):
+                p_item["final_rank"] = "RIT" if posizione is None else posizione
+            # I valori delle colonne di spareggio, come li mostra la classifica,
+            # restano salvati nel giocatore: la classifica di un torneo concluso
+            # li rilegge da qui invece di ricalcolarli con le regole di oggi
+            # (decisione di Gabriele, 10.13.19). Fino alla 10.13.18 restavano
+            # soltanto Buchholz, Buchholz Cut-1 e ARO.
+            from reports import spareggi_del_girone, valori_degli_spareggi
 
-        del_girone = spareggi_del_girone(torneo, tiebreak_order_final) if e_un_girone(torneo) else None
-        for p_item in players_sorted:
-            if p_item.get("withdrawn", False):
-                p_item.pop("final_tiebreaks", None)
-            else:
-                p_item["final_tiebreaks"] = (
-                    valori_degli_spareggi(p_item, torneo, tiebreak_order_final)
-                    if del_girone is None
-                    else del_girone[p_item["id"]]
-                )
-        torneo["players"] = players_sorted
+            del_girone = spareggi_del_girone(torneo, tiebreak_order_final) if e_un_girone(torneo) else None
+            for p_item in players_sorted:
+                if p_item.get("withdrawn", False):
+                    p_item.pop("final_tiebreaks", None)
+                else:
+                    p_item["final_tiebreaks"] = (
+                        valori_degli_spareggi(p_item, torneo, tiebreak_order_final)
+                        if del_girone is None
+                        else del_girone[p_item["id"]]
+                    )
+            torneo["players"] = players_sorted
         # Segna il torneo come concluso e salva lo stato su file prima di archiviarlo
         torneo["concluded"] = True
         torneo_salvato = save_tournament(torneo, filepath=percorso_del_torneo)
     except Exception as e_sort:
+        if a_squadre:
+            # Il database riceverebbe un piazzamento che non c'e': ci si
+            # ferma prima di toccare qualcosa.
+            traceback.print_exc()
+            torneo["concluded"] = False
+            avvisa(
+                _(
+                    "La classifica finale delle squadre non si è potuta calcolare: {error}. La finalizzazione si ferma qui, e il torneo, il database dei giocatori e l'archivio restano come erano."
+                ).format(error=e_sort)
+            )
+            return False
         print(
             _(
                 "Errore durante l'ordinamento dei giocatori per la classifica: {error}"
@@ -2187,8 +2211,11 @@ def finalize_tournament(torneo, players_db, current_tournament_filename, avvisi=
             tournament_history_entry = {
                 "tournament_name": tournament_name_original,
                 "tournament_id": id_nello_storico,
-                "rank": p_final_data.get("final_rank", "N/A"),
-                "total_players": num_players,
+                **(
+                    piazzamento_nello_storico(torneo, p_final_data)
+                    if a_squadre
+                    else {"rank": p_final_data.get("final_rank", "N/A"), "total_players": num_players}
+                ),
                 "date_started": inizio_nello_storico,
                 "date_completed": torneo.get(
                     "end_date", datetime.now().strftime(DATE_FORMAT_ISO)
@@ -2201,6 +2228,7 @@ def finalize_tournament(torneo, players_db, current_tournament_filename, avvisi=
             if db_id != player_id:
                 tournament_history_entry["id_nel_torneo"] = player_id
             db_player_record["tournaments_played"].append(tournament_history_entry)
+            dai_la_medaglia_di_squadra(db_player_record, tournament_history_entry)
 
             player_final_rank = p_final_data.get("final_rank")
             if isinstance(player_final_rank, int) and player_final_rank in [

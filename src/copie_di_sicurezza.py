@@ -34,12 +34,14 @@ from dataclasses import dataclass, field
 from GBUtils import nel_cestino
 
 from db_players import (
+    MEDAGLIE_DI_SQUADRA,
     identita_del_torneo,
     scheda_dal_torneo,
     togli_torneo_dallo_storico,
     voce_di_questo_torneo,
 )
 from gironi import e_un_girone
+from squadre import e_a_squadre, e_il_riposo, incontri, testo_della_penalita
 from stats import campo_elo_della_cadenza
 from utils import (
     copia_di_sicurezza,
@@ -244,6 +246,10 @@ def leggi_copia(percorso):
 
 
 def _e_un_bye(partita):
+    # In un torneo a squadre chi non ha avversario ha davanti un posto vuoto,
+    # e vince a forfait: la squadra che riposa non ha partite.
+    if partita.get("team_match_id") is not None:
+        return False
     return partita.get("result") == "BYE" or not partita.get("black_player_id")
 
 
@@ -278,6 +284,7 @@ def riassunto_torneo(dati):
         if all(p.get("result") is not None for p in t.get("matches") or [] if isinstance(p, dict))
     )
     giocatori = _giocatori_del_torneo(dati)
+    squadre = _squadre_del_torneo(dati).values()
     return {
         "nome": str(dati.get("name") or ""),
         "identificativo": str(dati.get("tournament_id") or ""),
@@ -292,6 +299,10 @@ def riassunto_torneo(dati):
         "partite": len(partite),
         "giocatori": len(giocatori),
         "ritirati": sum(1 for g in giocatori if g.get("withdrawn")),
+        # Senza valore in un torneo individuale. In uno a squadre si ritira la
+        # squadra, e i giocatori mai.
+        "squadre": len(squadre) if e_a_squadre(dati) else None,
+        "squadre_ritirate": sum(1 for s in squadre if s.get("withdrawn")),
         "concluso": bool(dati.get("concluded")),
     }
 
@@ -436,8 +447,11 @@ def contenuto_breve(copia, con_origine=False):
                 partite=r["partite"],
                 giocatori=r["giocatori"],
             )
-        if r["ritirati"]:
-            testo += _(", {ritirati} rit.").format(ritirati=r["ritirati"])
+        if r["squadre"] is not None:
+            testo += _(", 1 squadra") if r["squadre"] == 1 else _(", {squadre} squadre").format(squadre=r["squadre"])
+        ritirati = r["ritirati"] if r["squadre"] is None else r["squadre_ritirate"]
+        if ritirati:
+            testo += _(", {ritirati} rit.").format(ritirati=ritirati)
         if r["concluso"]:
             testo += _(", concluso")
     elif copia.tipo == "database":
@@ -490,8 +504,12 @@ def dettagli_della_copia(copia, oggi):
             _("Turno corrente: {turno}").format(turno=r["turno_corrente"] if r["turno_corrente"] is not None else "?"),
             _("Risultati: {risultati} su {partite}").format(risultati=r["risultati"], partite=r["partite"]),
             _("Giocatori: {giocatori}").format(giocatori=r["giocatori"]),
-            _("Ritirati: {ritirati}").format(ritirati=r["ritirati"]),
         ]
+        if r["squadre"] is None:
+            righe.append(_("Ritirati: {ritirati}").format(ritirati=r["ritirati"]))
+        else:
+            righe.append(_("Squadre: {numero}").format(numero=r["squadre"]))
+            righe.append(_("Squadre ritirate: {numero}").format(numero=r["squadre_ritirate"]))
     elif copia.tipo == "database":
         righe += [
             _("Database dei giocatori"),
@@ -559,6 +577,133 @@ def _senza_cache(dati):
     return {k: v for k, v in dati.items() if k != "players_dict"}
 
 
+def _squadre_del_torneo(dati):
+    """Le squadre di un torneo letto, per identificativo; nessuna se non e' a
+    squadre."""
+    elenco = dati.get("teams") or [] if e_a_squadre(dati) else []
+    return {s.get("id"): s for s in elenco if isinstance(s, dict)}
+
+
+def _squadre_cambiate(copia, attuale):
+    """Gli identificativi che nella copia sono di una squadra e oggi di
+    un'altra: quello di una squadra tolta dal torneo in preparazione va alla
+    prossima. E' la stessa squadra se ha lo stesso nome, o almeno un giocatore
+    in comune."""
+    sc, sa = _squadre_del_torneo(copia), _squadre_del_torneo(attuale)
+    return {
+        chi
+        for chi in sc.keys() & sa.keys()
+        if sc[chi].get("name") != sa[chi].get("name") and not set(sc[chi].get("players") or []) & set(sa[chi].get("players") or [])
+    }
+
+
+def _la_squadra(identificativo, cambiate):
+    """Come il confronto riconosce una squadra della copia: dal suo
+    identificativo, se oggi non e' di un'altra."""
+    return (identificativo, "copia") if identificativo in cambiate else identificativo
+
+
+def _incontri(dati, cambiate=()):
+    """Gli incontri di un torneo a squadre, per turno e coppia di squadre: e'
+    la coppia che dice se un incontro e' lo stesso, dovunque stia nel turno."""
+    if not e_a_squadre(dati):
+        return {}
+    return {
+        (t.get("round"), _la_squadra(i.get("white_team_id"), cambiate), _la_squadra(i.get("black_team_id"), cambiate)): i
+        for t in _turni(dati)
+        for i in incontri(t)
+        if isinstance(i, dict)
+    }
+
+
+def _partite_delle_squadre(dati, cambiate=()):
+    """Le partite di un torneo a squadre, come _partite, ma riconosciute
+    dall'incontro e dalla scacchiera."""
+    dove = {(k[0], i.get("id")): k for k, i in _incontri(dati, cambiate).items()}
+    return {
+        (t.get("round"), dove.get((t.get("round"), p.get("team_match_id"))), p.get("board")): p
+        for t in _turni(dati)
+        for p in t.get("matches") or []
+        if isinstance(p, dict)
+    }
+
+
+def _confronta_le_squadre(copia, attuale, cambiate, formazioni):
+    """La parte di confronta_torneo che riguarda le squadre: quelle in piu' o
+    in meno, i ritiri, gli incontri con altre squadre, le formazioni, gli
+    incontri a tavolino e le penalita'. formazioni sono gli incontri in cui
+    cambia almeno un giocatore."""
+    sa = _squadre_del_torneo(attuale)
+    sc = {_la_squadra(chi, cambiate): s for chi, s in _squadre_del_torneo(copia).items()}
+    nomi = {chi: str(s.get("name") or chi) for chi, s in {**sc, **sa}.items()}
+    ia, ic = _incontri(attuale), _incontri(copia, cambiate)
+    turni_in_comune = {k[0] for k in ia} & {k[0] for k in ic}
+
+    def per_nome(squadre):
+        return sorted(squadre, key=lambda chi: nomi[chi])
+
+    esito = {
+        "nomi": nomi,
+        "in_meno": per_nome(sa.keys() - sc.keys()),
+        "in_piu": per_nome(sc.keys() - sa.keys()),
+        "ritiri_annullati": per_nome(chi for chi in sa.keys() & sc.keys() if sa[chi].get("withdrawn") and not sc[chi].get("withdrawn")),
+        "ritiri_ritrovati": per_nome(chi for chi in sa.keys() & sc.keys() if sc[chi].get("withdrawn") and not sa[chi].get("withdrawn")),
+        "incontri_con_altre_squadre": sum(k[0] in turni_in_comune and not e_il_riposo(ia[k]) for k in ia.keys() - ic.keys()),
+        "formazioni": [],
+        "tavolini_persi": [],
+        "tavolini_diversi": [],
+        "tavolini_ritrovati": [],
+        "penalita_perse": [],
+        "penalita_ritrovate": [],
+    }
+    for k in sorted(ia.keys() | ic.keys(), key=lambda k: (k[0] or 0, (ia.get(k) or ic[k]).get("id") or 0)):
+        oggi, nella_copia = ia.get(k, {}).get("awarded"), ic.get(k, {}).get("awarded")
+        if k in formazioni:
+            esito["formazioni"].append(k)
+        if oggi and not nella_copia:
+            esito["tavolini_persi"].append((k, oggi))
+        elif oggi and nella_copia and oggi != nella_copia:
+            esito["tavolini_diversi"].append((k, oggi, nella_copia))
+        elif nella_copia and not oggi:
+            esito["tavolini_ritrovati"].append((k, nella_copia))
+    for chi in per_nome(sa.keys() & sc.keys()):
+        rimaste = list(sc[chi].get("penalties") or [])
+        for penalita in sa[chi].get("penalties") or []:
+            if penalita in rimaste:
+                rimaste.remove(penalita)
+            else:
+                esito["penalita_perse"].append((chi, penalita))
+        esito["penalita_ritrovate"] += [(chi, penalita) for penalita in rimaste]
+    return esito
+
+
+def _righe_delle_squadre(esito):
+    """Il confronto di _confronta_le_squadre in righe da leggere."""
+    nomi = esito["nomi"]
+
+    def incontro(k):
+        return _("T{turno}, {bianco}-{nero}").format(turno=k[0], bianco=nomi.get(k[1], k[1]), nero=nomi.get(k[2], k[2]))
+
+    righe = _elenco(_("Squadre che sparirebbero: {numero}"), [nomi[chi] for chi in esito["in_meno"]])
+    righe += _elenco(_("Squadre che tornerebbero: {numero}"), [nomi[chi] for chi in esito["in_piu"]])
+    righe += _elenco(_("Ritiri di squadra che si annullerebbero: {numero}"), [nomi[chi] for chi in esito["ritiri_annullati"]])
+    righe += _elenco(_("Ritiri di squadra che tornerebbero: {numero}"), [nomi[chi] for chi in esito["ritiri_ritrovati"]])
+    if esito["incontri_con_altre_squadre"]:
+        righe.append(_("Incontri che cambierebbero squadre: {numero}").format(numero=esito["incontri_con_altre_squadre"]))
+    righe += _elenco(_("Incontri che cambierebbero formazione: {numero}"), [incontro(k) for k in esito["formazioni"]])
+    righe += _elenco(_("Incontri a tavolino che si perderebbero: {numero}"), [f"{incontro(k)}: {oggi}" for k, oggi in esito["tavolini_persi"]])
+    righe += _elenco(
+        _("Incontri a tavolino che cambierebbero: {numero}"),
+        [_("{partita}: {oggi} diventa {copia}").format(partita=incontro(k), oggi=oggi, copia=nella_copia) for k, oggi, nella_copia in esito["tavolini_diversi"]],
+    )
+    righe += _elenco(
+        _("Incontri a tavolino che tornerebbero: {numero}"), [f"{incontro(k)}: {nella_copia}" for k, nella_copia in esito["tavolini_ritrovati"]]
+    )
+    righe += _elenco(_("Penalità che si perderebbero: {numero}"), [f"{nomi[chi]}: {testo_della_penalita(p)}" for chi, p in esito["penalita_perse"]])
+    righe += _elenco(_("Penalità che tornerebbero: {numero}"), [f"{nomi[chi]}: {testo_della_penalita(p)}" for chi, p in esito["penalita_ritrovate"]])
+    return righe
+
+
 def confronta_torneo(copia, attuale):
     """Che cosa cambierebbe rimettendo il torneo della copia al posto di
     quello attuale, partita per partita: turni e risultati che si
@@ -567,10 +712,16 @@ def confronta_torneo(copia, attuale):
     corso. Le partite si riconoscono dal turno e dal loro numero. In un
     girone all'italiana un sorteggio nuovo rifa' il calendario, e gli stessi
     numeri vanno ad altri giocatori: allora quella attuale si perde e quella
-    della copia torna, e si dice quante sono (issue 92)."""
-    pc, pa = _partite(copia), _partite(attuale)
+    della copia torna, e si dice quante sono (issue 92).
+    In un torneo a squadre una partita si riconosce dalle due squadre e dalla
+    scacchiera: altri giocatori sono un'altra formazione, e il calendario e'
+    lo stesso se le squadre si incontrano allo stesso modo."""
+    a_squadre = e_a_squadre(copia) or e_a_squadre(attuale)
+    cambiate = _squadre_cambiate(copia, attuale)
+    pc = _partite_delle_squadre(copia, cambiate) if e_a_squadre(copia) else _partite(copia)
+    pa = _partite_delle_squadre(attuale) if e_a_squadre(attuale) else _partite(attuale)
     altri_giocatori = set()
-    if e_un_girone(copia) or e_un_girone(attuale):
+    if a_squadre or e_un_girone(copia) or e_un_girone(attuale):
         altri_giocatori = {k for k in pa.keys() & pc.keys() if _chi_gioca(pa[k]) != _chi_gioca(pc[k])}
     gc = {g.get("id"): g for g in _giocatori_del_torneo(copia)}
     ga = {g.get("id"): g for g in _giocatori_del_torneo(attuale)}
@@ -579,8 +730,14 @@ def confronta_torneo(copia, attuale):
     turni_copia = {t.get("round") for t in _turni(copia)}
     turni_attuali = {t.get("round") for t in _turni(attuale)}
 
+    def posto(k):
+        if len(k) == 2:
+            return k[0] or 0, k[1] or 0
+        partita = pa.get(k) or pc[k]
+        return k[0] or 0, partita.get("team_match_id") or 0, k[2] or 0
+
     def ordinate(chiavi):
-        return sorted(chiavi, key=lambda k: (k[0] or 0, k[1] or 0))
+        return sorted(chiavi, key=posto)
 
     esito = {
         "identico": _senza_cache(copia) == _senza_cache(attuale),
@@ -593,7 +750,8 @@ def confronta_torneo(copia, attuale):
         "pgn_diversi": [],
         "programmazioni_perse": [],
         "programmazioni_diverse": [],
-        "partite_con_altri_giocatori": sum(not (_e_un_bye(pa[k]) and _e_un_bye(pc[k])) for k in altri_giocatori),
+        "partite_con_altri_giocatori": 0 if a_squadre else sum(not (_e_un_bye(pa[k]) and _e_un_bye(pc[k])) for k in altri_giocatori),
+        "squadre": _confronta_le_squadre(copia, attuale, cambiate, {k[1] for k in altri_giocatori}) if a_squadre else None,
         "nomi": nomi,
         "cognomi": cognomi,
     }
@@ -616,6 +774,13 @@ def confronta_torneo(copia, attuale):
             esito["pgn_persi"].append((k, a))
         elif a.get("pgn") and c.get("pgn") and a["pgn"] != c["pgn"]:
             esito["pgn_diversi"].append((k, a))
+    # In un torneo a squadre la programmazione e' della scacchiera, e resta
+    # anche se nella formazione cambia il giocatore.
+    if a_squadre:
+        confronti = [(k, pa.get(k) or {}, pc.get(k) or {}) for k in ordinate(pa.keys() | pc.keys())]
+    for k, a, c in confronti:
+        if _e_un_bye(a or c):
+            continue
         if a.get("schedule_info") and not c.get("schedule_info"):
             esito["programmazioni_perse"].append((k, a))
         elif a.get("schedule_info") and c.get("schedule_info") and a["schedule_info"] != c["schedule_info"]:
@@ -638,7 +803,10 @@ def _chi_gioca(partita):
 
 
 def _la_partita(cognomi, chiave, partita):
-    """Una partita detta in breve: "T1, Rossi-Bianchi"."""
+    """Una partita detta in breve: "T1, Rossi-Bianchi". A chi manca, in un
+    torneo a squadre, un posto vuoto."""
+    if partita.get("team_match_id") is not None:
+        cognomi = {**cognomi, None: _("posto vuoto")}
     bianco, nero = partita.get("white_player_id"), partita.get("black_player_id")
     return _("T{turno}, {bianco}-{nero}").format(
         turno=chiave[0], bianco=cognomi.get(bianco, bianco), nero=cognomi.get(nero, nero)
@@ -661,6 +829,8 @@ def righe_del_confronto_torneo(esito):
                 numero=esito["partite_con_altri_giocatori"]
             )
         )
+    if esito["squadre"]:
+        righe += _righe_delle_squadre(esito["squadre"])
     righe += _elenco(
         _("Risultati che si perderebbero: {numero}"),
         [f"{_la_partita(cognomi, k, p)}: {p.get('result')}" for k, p in esito["risultati_persi"]],
@@ -839,7 +1009,17 @@ def righe_del_confronto_database(esito):
 
 def _medaglia_a_parole(chiave):
     """Una medaglia del database detta a parole, per il testo dello storno."""
-    return {"gold": _("oro"), "silver": _("argento"), "bronze": _("bronzo"), "wood": _("legno")}.get(chiave, chiave)
+    parole = {
+        "gold": _("oro"),
+        "silver": _("argento"),
+        "bronze": _("bronzo"),
+        "wood": _("legno"),
+        "team_gold": _("oro di squadra"),
+        "team_silver": _("argento di squadra"),
+        "team_bronze": _("bronzo di squadra"),
+        "team_wood": _("legno di squadra"),
+    }
+    return parole.get(chiave, chiave)
 
 
 # I campi dell'Elo su cui una finalizzazione puo' aver messo la variazione di
@@ -950,6 +1130,14 @@ def _scheda_cambiata_dopo(scheda, giocatore, voce):
     return any(scheda.get(chiave) != creata.get(chiave) for chiave in (set(creata) | set(scheda)) - esclusi)
 
 
+def _non_ha_mosso_niente(voce, giocatore):
+    """Vero se la finalizzazione di un torneo a squadre a questo giocatore ha
+    dato soltanto la voce dello storico: una riserva, senza variazione e senza
+    partite. I tornei di dopo non dipendono da questo, e la voce si toglie
+    anche se ce ne sono."""
+    return "team" in voce and giocatore is not None and not giocatore.get("elo_change") and not giocatore.get("games_this_tournament")
+
+
 def storno_finalizzazione(giocatori, torneo_archiviato, giocatori_prima=None, iscritti_in_corso=()):
     """Toglie dal database gli effetti della finalizzazione di un torneo:
     Elo, partite giocate, voce dello storico e medaglia. Non scrive niente:
@@ -986,7 +1174,8 @@ def storno_finalizzazione(giocatori, torneo_archiviato, giocatori_prima=None, is
     ha nel torneo: con quello lo si cerca fra i giocatori del torneo.
     Un giocatore che dopo questo torneo ne ha nello storico un altro e' un
     conflitto: l'Elo del torneo successivo e' calcolato su quello da togliere,
-    e prima va riaperto quello (decisione di Gabriele)."""
+    e prima va riaperto quello (decisione di Gabriele). Non lo e' chi in un
+    torneo a squadre non ha giocato, vedi _non_ha_mosso_niente."""
     schede = copy.deepcopy(giocatori)
     identificativo, inizio = identita_del_torneo(torneo_archiviato)
     nome = torneo_archiviato.get("name")
@@ -1009,8 +1198,14 @@ def storno_finalizzazione(giocatori, torneo_archiviato, giocatori_prima=None, is
             continue
         nome_giocatore = _nome_del_giocatore(scheda, pid)
         indice = indici[-1]
+        voce = storico[indice]
+        # Il giocatore del torneo. Una voce scritta su una scheda trovata per
+        # identificativo FIDE ha l'identificativo del torneo in id_nel_torneo
+        # (10.13.16): senza, il giocatore non si troverebbe, e l'Elo non si
+        # stornerebbe.
+        giocatore = nel_torneo.get(voce.get("id_nel_torneo") or pid)
         successive = [v for v in storico[indice + 1:] if isinstance(v, dict)]
-        if successive:
+        if successive and not _non_ha_mosso_niente(voce, giocatore):
             esito["conflitti"].append((pid, nome_giocatore, successive))
             continue
         if len(indici) > 1:
@@ -1019,12 +1214,6 @@ def storno_finalizzazione(giocatori, torneo_archiviato, giocatori_prima=None, is
                     nome=nome_giocatore, numero=len(indici)
                 )
             )
-        voce = storico[indice]
-        # Il giocatore del torneo. Una voce scritta su una scheda trovata per
-        # identificativo FIDE ha l'identificativo del torneo in id_nel_torneo
-        # (10.13.16): senza, il giocatore non si troverebbe, e l'Elo non si
-        # stornerebbe.
-        giocatore = nel_torneo.get(voce.get("id_nel_torneo") or pid)
         # Un giocatore che il database non aveva, e che la finalizzazione ha
         # creato con i dati del torneo (10.13.16), torna com'era prima, cioe'
         # fuori dal database, con tutta la scheda. Solo se questo torneo e'
@@ -1134,7 +1323,7 @@ def storno_finalizzazione(giocatori, torneo_archiviato, giocatori_prima=None, is
                 )
         medaglie_prima = dict(scheda.get("medals") or {})
         togli_torneo_dallo_storico(scheda, indice)
-        for chiave in ("gold", "silver", "bronze", "wood"):
+        for chiave in ("gold", "silver", "bronze", "wood", *MEDAGLIE_DI_SQUADRA.values()):
             if (scheda.get("medals") or {}).get(chiave, 0) < medaglie_prima.get(chiave, 0):
                 stornato["medaglia"] = chiave
         stornato["elo_a"] = scheda.get(campo)
@@ -1284,6 +1473,8 @@ def _problema_del_torneo(dati):
         return _("La copia non ha l'elenco dei giocatori o quello dei turni.")
     if any(not isinstance(g, dict) or not g.get("id") for g in dati["players"]):
         return _("Nella copia c'è un giocatore senza identificativo.")
+    if e_a_squadre(dati) and (not isinstance(dati.get("teams"), list) or any(not isinstance(s, dict) or not s.get("id") for s in dati["teams"])):
+        return _("La copia non ha l'elenco delle squadre.")
     return None
 
 

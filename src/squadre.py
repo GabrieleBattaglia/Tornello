@@ -214,6 +214,7 @@ def controlla_la_forma(torneo):
     meta' l'albero. In un torneo individuale non fa niente."""
     if not e_a_squadre(torneo):
         return
+    valore_del_bye(torneo)
     iscritti = {p["id"] for p in torneo["players"]}
     note = set()
     for la_squadra in torneo["teams"]:
@@ -225,6 +226,8 @@ def controlla_la_forma(torneo):
             float(penalita["points"])
     tavoli = list(range(1, scacchiere(torneo) + 1))
     for turno in torneo.get("rounds", []):
+        if not all(isinstance(numero, int) for numero in [turno["round"], *(p["id"] for p in turno["matches"])]):
+            raise ValueError("un turno o una partita non ha il suo numero")
         for incontro in turno["team_matches"]:
             if incontro["white_team_id"] not in note or incontro["black_team_id"] not in note | {None}:
                 raise ValueError("un incontro ha una squadra che il torneo non ha")
@@ -236,6 +239,8 @@ def controlla_la_forma(torneo):
                 raise ValueError("una partita ha un incontro, o un giocatore, che il torneo non ha")
             if partita.get("result") is not None:
                 PUNTI_DEL_RISULTATO[partita["result"]]
+            if posto_vuoto(partita) and partita.get("result") not in (forfait_del_posto_vuoto(partita), "0-0F"):
+                raise ValueError("a una scacchiera manca un giocatore, e il risultato non e' il suo forfait")
 
 
 # ---------------------------------------------------------------------------
@@ -567,40 +572,48 @@ def _mettili_alle_scacchiere(partite, della_prima, della_seconda):
         partita["white_player_id"], partita["black_player_id"] = uno, altro
 
 
+def risultato_dell_arbitro(partita):
+    """Vero se la scacchiera ha un risultato registrato, che non e' il
+    forfait di un posto vuoto ne' quello dato a tavolino o da un ritiro."""
+    return partita.get("result") is not None and not posto_vuoto(partita) and not partita.get("forfeit_by_award") and not partita.get("forfeit_by_withdrawal")
+
+
 def risultati_dell_arbitro(turno, incontro):
-    """Quante scacchiere di un incontro hanno un risultato registrato, senza
-    contare i forfait dei posti vuoti e quelli dati a tavolino o da un
-    ritiro."""
-    return sum(
-        p.get("result") is not None and not posto_vuoto(p) and not p.get("forfeit_by_award") and not p.get("forfeit_by_withdrawal")
-        for p in partite_dell_incontro(turno, incontro)
-    )
+    """Quante scacchiere di un incontro ne hanno uno."""
+    return sum(map(risultato_dell_arbitro, partite_dell_incontro(turno, incontro)))
+
+
+def scacchiere_gia_giocate(turno, incontro, identificativo, nuova):
+    """Le scacchiere su cui la formazione nuova cambierebbe un giocatore che
+    ha gia' un risultato dell'arbitro: prima quel risultato va tolto. Le
+    partite di un incontro si possono giocare in giorni diversi, e le altre
+    scacchiere si cambiano lo stesso."""
+    di_adesso = formazione(turno, incontro, identificativo)
+    return [p["board"] for p, prima, dopo in zip(partite_dell_incontro(turno, incontro), di_adesso, nuova, strict=True) if prima != dopo and risultato_dell_arbitro(p)]
 
 
 def schiera(torneo, turno, incontro, identificativo, nuova):
-    """Mette in campo una formazione nuova, scacchiera per scacchiera. Il
-    turno di gioco resta programmato com'era, tranne dove ora manca un
-    giocatore; dove cambia un giocatore se ne va il PGN, che era di un'altra
-    partita. Un incontro a tavolino torna da giocare. Chi chiama ha gia'
-    controllato che l'incontro non abbia risultati, e dopo chiama
+    """Mette in campo una formazione nuova, cambiando le sole scacchiere
+    dove cambia il giocatore: li' se ne vanno il forfait del posto vuoto e il
+    PGN, che era di un'altra partita. Il turno di gioco resta programmato
+    com'era, tranne dove ora manca un giocatore. Un incontro a tavolino torna
+    da giocare. Un giocatore che ha gia' un risultato resta dov'e', e chi
+    chiama lo ha controllato con scacchiere_gia_giocate; dopo si chiama
     tournament.aggiorna_dopo_le_squadre."""
-    partite = partite_dell_incontro(turno, incontro)
-    if len(nuova) != len(partite):
-        raise ValueError("la formazione non ha un posto per scacchiera")
-    altra = incontro["black_team_id"] if identificativo == incontro["white_team_id"] else incontro["white_team_id"]
-    dell_altra = formazione(turno, incontro, altra)
-    prima = [(p.get("white_player_id"), p.get("black_player_id")) for p in partite]
+    if scacchiere_gia_giocate(turno, incontro, identificativo, nuova):
+        raise ValueError("la formazione cambia un giocatore che ha gia' un risultato")
     _senza_il_tavolino(torneo, turno, incontro)
-    for partita in partite:
+    for partita, chi in zip(partite_dell_incontro(turno, incontro), nuova, strict=True):
+        lato = "white_player_id" if squadre_ai_colori(incontro, partita)[0] == identificativo else "black_player_id"
+        if partita[lato] == chi:
+            continue
         togli_il_risultato(torneo, partita)
-    della_prima, della_seconda = (nuova, dell_altra) if identificativo == incontro["white_team_id"] else (dell_altra, nuova)
-    _mettili_alle_scacchiere(partite, della_prima, della_seconda)
-    for partita, com_era in zip(partite, prima, strict=True):
-        if (partita["white_player_id"], partita["black_player_id"]) != com_era:
-            partita.pop("pgn", None)
+        partita[lato] = chi
+        partita.pop("pgn", None)
         if posto_vuoto(partita):
             partita["is_scheduled"] = False
             partita.pop("schedule_info", None)
+    partite = partite_dell_incontro(turno, incontro)
     assegna_i_posti_vuoti(torneo, partite)
     _incontri_dei_ritirati(torneo)
 
@@ -656,18 +669,24 @@ def assegna_a_tavolino(torneo, turno, incontro, risultato, per_ritiro=False):
     vittoria piena, anche nei punti partita, e l'Elo non si muove. Le
     scacchiere senza un risultato diventano forfait, e cosi' quelle chiuse da
     un ritiro; quelle gia' giocate restano come sono, perche' per l'Elo
-    valgono. Dopo si chiama tournament.aggiorna_dopo_le_squadre."""
+    valgono. In un incontro senza risultati, davanti a un posto vuoto un
+    giocatore della squadra che perde non vince: sono due assenti (C.05,
+    articolo 6.6). Dopo si chiama tournament.aggiorna_dopo_le_squadre."""
     _senza_il_tavolino(torneo, turno, incontro)
+    cominciato = risultati_dell_arbitro(turno, incontro) > 0
     incontro["awarded"] = risultato
     if per_ritiro:
         incontro["awarded_by_withdrawal"] = True
     for partita in partite_dell_incontro(turno, incontro):
         if partita.get("forfeit_by_withdrawal"):
             togli_il_risultato(torneo, partita)
-        if partita.get("result") is not None:
-            continue
         della_prima = _bianco_alla_prima(partita["board"])
         forfait = {"1-F": "1-F" if della_prima else "F-1", "F-1": "F-1" if della_prima else "1-F"}.get(risultato, "0-0F")
+        if posto_vuoto(partita) and not cominciato and partita.get("result") not in (forfait, "0-0F"):
+            togli_il_risultato(torneo, partita)
+            forfait = "0-0F"
+        if partita.get("result") is not None:
+            continue
         scrivi_il_risultato(torneo, partita, forfait, "forfeit_by_award")
 
 
@@ -684,6 +703,7 @@ def _senza_il_tavolino(torneo, turno, incontro):
     for partita in partite_dell_incontro(turno, incontro):
         if partita.get("forfeit_by_award"):
             togli_il_risultato(torneo, partita)
+            assegna_i_posti_vuoti(torneo, [partita])
 
 
 def squadre_senza_giocatori(torneo, turno, incontro):
@@ -837,6 +857,42 @@ def testo_della_penalita(penalita):
     return frase.format(punti=f"-{numero(penalita.get('points') or 0)}", turno=penalita.get("round") or 0, motivo=penalita.get("reason") or _("senza motivo"))
 
 
+def classifica_delle_squadre(torneo):
+    """La classifica: una riga per squadra, dalla prima, con la posizione, i
+    punti squadra, i punti partita e i valori degli spareggi. Prima il
+    punteggio primario; a pari punti le ritirate vengono dopo le altre, con
+    RIT al posto della posizione, e le squadre fuori classifica sono in
+    fondo. Chi e' pari in tutto ha la stessa posizione.
+
+    Di un torneo concluso sono i valori salvati dalla finalizzazione, perche'
+    una classifica pubblicata non cambia (decisione di Gabriele,
+    10.13.19)."""
+    from reports import posizioni_con_i_pari_merito
+
+    fuori = squadre_fuori_classifica(torneo)
+    concluso = bool(torneo.get("concluded")) and all("final_rank" in s for s in squadre(torneo))
+    conto = {} if concluso else conti(torneo)
+    righe = []
+    for s in squadre(torneo):
+        punti = (s.get("final_match_points") or 0, s.get("final_game_points") or 0) if concluso else (conto[s["id"]].punti_squadra, conto[s["id"]].punti_partita)
+        primario, secondario = reversed(punti) if primario_a_punti_partita(torneo) else punti
+        righe.append(SimpleNamespace(squadra=s, posizione=s.get("final_rank"), punti_squadra=punti[0], punti_partita=punti[1], primario=primario, secondario=secondario, valori=dict(s.get("final_tiebreaks") or {})))
+
+    def ritirata(riga):
+        return bool(riga.squadra.get("withdrawn"))
+
+    def chiave(riga):
+        return riga.squadra["id"] in fuori, -riga.primario, ritirata(riga), -riga.secondario
+
+    if concluso:
+        righe.sort(key=lambda r: (r.squadra["id"] in fuori, -r.primario, ritirata(r), r.posizione if isinstance(r.posizione, int) else 0, (r.squadra.get("name") or "").lower()))
+        return righe
+    righe.sort(key=lambda r: (*chiave(r), r.squadra.get("draw_number") or 0))
+    for riga, posizione in zip(righe, posizioni_con_i_pari_merito(righe, chiave, ritirata), strict=True):
+        riga.posizione = "RIT" if posizione is None else posizione
+    return righe
+
+
 # ---------------------------------------------------------------------------
 # I ritiri
 # ---------------------------------------------------------------------------
@@ -873,6 +929,30 @@ def squadre_fuori_classifica(torneo):
     if not e_un_girone(torneo):
         return frozenset()
     return frozenset(s["id"] for s in squadre(torneo) if s.get("withdrawn") and not resta_in_classifica(*giocati_e_previsti(torneo, s["id"])))
+
+
+def partite_fuori_classifica(torneo):
+    """Le partite che non danno punti, quelle degli incontri con una squadra
+    fuori classifica, come coppie di giocatore e turno. Si guarda l'incontro e
+    non l'avversario, che davanti a un posto vuoto non c'e'."""
+    fuori = squadre_fuori_classifica(torneo)
+    if not fuori:
+        return frozenset()
+    return frozenset(
+        (chi, turno.get("round"))
+        for turno in torneo.get("rounds", [])
+        for incontro in incontri(turno)
+        if fuori & {incontro.get("white_team_id"), incontro.get("black_team_id")}
+        for partita in partite_dell_incontro(turno, incontro)
+        for chi in (partita.get("white_player_id"), partita.get("black_player_id"))
+        if chi is not None
+    )
+
+
+def nessun_risultato(torneo):
+    """Vero se il torneo non ha ancora un risultato: i forfait dei posti
+    vuoti, che nascono col calendario, non lo sono."""
+    return not any(incontro.get("awarded") or risultati_dell_arbitro(turno, incontro) for turno in torneo.get("rounds", []) for incontro in incontri(turno))
 
 
 def ritira_la_squadra(torneo, identificativo):
@@ -967,7 +1047,11 @@ def classifica_per_scacchiera(torneo, performance=None):
     dei turni, valgono le partite giocate e le vittorie a forfait, come nel
     regolamento del Mondiale a squadre delle scuole. Gli incontri con una
     squadra fuori classifica non contano, come nella classifica delle
-    squadre. performance e' una funzione che la da' per un giocatore."""
+    squadre. performance e' una funzione che la da' per un giocatore. Chi e'
+    pari in tutto ha la stessa posizione, che e' None per chi non arriva al
+    minimo."""
+    from reports import posizioni_con_i_pari_merito
+
     if performance is None:
         from stats import calculate_performance_rating
 
@@ -1010,7 +1094,8 @@ def classifica_per_scacchiera(torneo, performance=None):
                 in_classifica=valide_di[chi] >= minimo,
             )
         )
-    for tavolo, sue in righe.items():
+    for sue in righe.values():
         sue.sort(key=lambda r: (not r.in_classifica, -r.percentuale, -(r.performance or 0), nome_del_giocatore(r.giocatore).lower()))
-        righe[tavolo] = sue
+        for riga, posizione in zip(sue, posizioni_con_i_pari_merito(sue, lambda r: (r.percentuale, r.performance), lambda r: not r.in_classifica), strict=True):
+            riga.posizione = posizione
     return dict(sorted(righe.items()))

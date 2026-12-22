@@ -493,7 +493,7 @@ class TestJson:
 
 
 class TestForma:
-    @pytest.mark.parametrize("guasto", ["squadre", "nome", "giocatori", "sparito", "incontri", "estranea", "tavolo", "tavoli", "orfana", "ignoto", "risultato"])
+    @pytest.mark.parametrize("guasto", ["squadre", "nome", "giocatori", "sparito", "incontri", "estranea", "tavolo", "tavoli", "orfana", "ignoto", "risultato", "bye", "turno", "partita", "senza forfait", "forfait storto"])
     def test_un_file_storto_si_rifiuta(self, guasto):
         torneo = torneo_a_squadre(3, 2)
         turno = con_un_turno(torneo, (("S1", "S2"), ("S3", None)))
@@ -519,6 +519,15 @@ class TestForma:
             turno["matches"][1]["black_player_id"] = "SPARITO"
         elif guasto == "risultato":
             turno["matches"][1]["result"] = "0-0"
+        elif guasto == "bye":
+            torneo["bye_value"] = "mezzo"
+        elif guasto == "turno":
+            turno["round"] = None
+        elif guasto == "partita":
+            turno["matches"][1]["id"] = None
+        elif guasto.endswith(("forfait", "storto")):
+            turno["matches"][1]["black_player_id"] = None
+            turno["matches"][1]["result"] = None if guasto == "senza forfait" else "F-1"
         else:
             turno["matches"][0]["team_match_id"] = 7
         with pytest.raises((KeyError, TypeError, ValueError, AttributeError)):

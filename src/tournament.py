@@ -30,7 +30,18 @@ from gironi import (
     turni_del_girone,
     turno_completo,
 )
-from squadre import e_a_squadre, problemi_delle_squadre, squadre, squadre_in_gioco, togli_la_squadra
+from squadre import (
+    e_a_squadre,
+    incontro_della_partita,
+    partite_fuori_classifica,
+    posto_vuoto,
+    problemi_delle_squadre,
+    ritirate,
+    squadre,
+    squadre_in_gioco,
+    togli_la_squadra,
+    turno_a_squadre,
+)
 from tiebreak_criteria import get_default_tiebreaks, migrate_old_tiebreaks, vale_per
 from utils import (
     _ensure_players_dict,
@@ -1207,7 +1218,7 @@ def registra_il_girone(torneo, numeri):
     from models import Match, Round
 
     if e_a_squadre(torneo):
-        raise ValueError("un girone a squadre ha un calendario di incontri")
+        return _registra_il_girone_a_squadre(torneo, numeri)
     identificativi = {p["id"] for p in iscritti_al_girone(torneo)}
     if set(numeri) != identificativi or not numeri_completi(numeri):
         raise ValueError("i numeri del sorteggio non corrispondono agli iscritti")
@@ -1240,6 +1251,40 @@ def registra_il_girone(torneo, numeri):
     pulisci_esito_abbinamento(torneo)
     _ensure_players_dict(torneo)
     return turni
+
+
+def _registra_il_girone_a_squadre(torneo, numeri):
+    """registra_il_girone per le squadre: le tabelle di Berger danno gli
+    incontri, e ogni incontro nasce con le partite delle sue scacchiere e i
+    primi della lista di ogni squadra. Le ritirate escono con i loro
+    giocatori."""
+    if set(numeri) != {s["id"] for s in squadre_in_gioco(torneo)} or not numeri_completi(numeri):
+        raise ValueError("i numeri del sorteggio non corrispondono alle squadre")
+    for chi in ritirate(torneo):
+        togli_la_squadra(torneo, chi)
+    prepara_il_calendario(torneo)
+    _ensure_players_dict(torneo)
+    for la_squadra in squadre(torneo):
+        la_squadra["draw_number"] = numeri[la_squadra["id"]]
+    chi_ha = {numero: identificativo for identificativo, numero in numeri.items()}
+    torneo["rounds"] = [
+        turno_a_squadre(torneo, numero, [(chi_ha[prima], None if seconda is None else chi_ha[seconda]) for prima, seconda in coppie])
+        for numero, coppie in enumerate(calendario(len(numeri), tipologia(torneo)), 1)
+    ]
+    torneo.pop("creation_suspended", None)
+    pulisci_esito_abbinamento(torneo)
+    aggiorna_dopo_le_squadre(torneo)
+    return torneo["rounds"]
+
+
+def aggiorna_dopo_le_squadre(torneo):
+    """Quello che dipende dai risultati, da rifare dopo ogni cambio che fanno
+    le funzioni di squadre.py: una formazione, un tavolino, un ritiro. In un
+    girone il turno corrente e l'ordine dello storico, e sempre i punti dei
+    giocatori."""
+    _ensure_players_dict(torneo)
+    aggiorna_il_girone(torneo)
+    ricalcola_punti_tutti_giocatori(torneo)
 
 
 def _controlla_le_squadre(torneo):
@@ -1425,7 +1470,7 @@ def _riporta_le_squadre_alla_preparazione(torneo, tieni_i_ritirati):
             togli_la_squadra(torneo, la_squadra["id"])
             continue
         la_squadra["withdrawn"] = False
-        for chiave in ("draw_number", "penalties", "final_rank", "final_tiebreaks"):
+        for chiave in ("draw_number", "penalties", "final_rank", "final_match_points", "final_game_points", "final_tiebreaks"):
             la_squadra.pop(chiave, None)
 
 
@@ -1650,19 +1695,22 @@ def ricalcola_punti_tutti_giocatori(torneo):
     basandosi unicamente sulla loro cronologia dei risultati.
     Questa è la fonte di verità per i punteggi.
     In un girone all'italiana un ritirato con meno della meta' delle partite
-    giocate e' fuori classifica, e nessuno ha punti per le partite con lui.
+    giocate e' fuori classifica, e nessuno ha punti per le partite con lui; in
+    uno a squadre vale per la squadra e per tutti i suoi giocatori.
     """
     if not torneo or "players" not in torneo:
         return  # Non fare nulla se il torneo non è valido
 
     fuori = fuori_classifica(torneo)
+    senza_valore = partite_fuori_classifica(torneo) if e_a_squadre(torneo) else ()
     for p in torneo.get("players", []):
         if fuori:
             p["points"] = punti_in_classifica(p, fuori)
             continue
         p["points"] = 0.0  # Azzera i punti
         for res in p.get("results_history", []):
-            p["points"] += float(res.get("score", 0.0))
+            if (p.get("id"), res.get("round")) not in senza_valore:
+                p["points"] += float(res.get("score", 0.0))
 
 
 def _apply_match_result_to_players(torneo, match_obj, result_str, w_score, b_score):
@@ -1721,6 +1769,7 @@ def _apply_match_result_to_players(torneo, match_obj, result_str, w_score, b_sco
             for i, m in enumerate(r.get("matches", [])):
                 if m.get("id") == match_obj.get("id"):
                     r["matches"][i]["result"] = result_str
+                    r["matches"][i].pop("forfeit_by_award", None)
                     # Rimuovi la pianificazione se c'era
                     if r["matches"][i].get("is_scheduled"):
                         r["matches"][i]["is_scheduled"] = False
@@ -1743,7 +1792,11 @@ def togli_programmazione(partita):
 
 def e_un_riposo(partita):
     """Vero se la partita e' il riposo di un giocatore, il bye: senza
-    avversario, o con l'avversario segnaposto dei turni vecchi."""
+    avversario, o con l'avversario segnaposto dei turni vecchi. In un torneo a
+    squadre non lo e' mai: chi non ha avversario ha davanti un posto vuoto, e
+    la squadra che riposa non ha partite."""
+    if partita.get("team_match_id") is not None:
+        return False
     nero = partita.get("black_player_id")
     return not nero or nero == "BYE_PLAYER_ID" or partita.get("result") == "BYE"
 
@@ -1773,16 +1826,28 @@ def motivo_per_tenere_il_risultato(torneo, numero_turno, partita):
     togliendo il turno.
     In un girone all'italiana, dove nessun turno dipende dai risultati di un
     altro, turno_chiuso non c'e': un risultato si toglie in qualunque turno
-    (issue 92)."""
+    (issue 92).
+    In un torneo a squadre il ritiro e' della squadra, e ci sono:
+    posto_vuoto, per il forfait di una scacchiera a cui manca un giocatore,
+    che se ne va cambiando la formazione;
+    squadra_ritirata, in un girone, dove i forfait li decide il ritiro;
+    a_tavolino, per un incontro assegnato intero."""
     if torneo.get("concluded"):
         return "torneo_concluso"
     if partita.get("result") is None:
         return "senza_risultato"
     if e_un_riposo(partita):
         return "riposo"
+    if e_a_squadre(torneo) and posto_vuoto(partita):
+        return "posto_vuoto"
     turni = torneo.get("rounds", [])
     if not e_un_girone(torneo) and (not turni or numero_turno != max(t.get("round", 0) for t in turni)):
         return "turno_chiuso"
+    if e_a_squadre(torneo):
+        incontro = incontro_della_partita(next(t for t in turni if t.get("round") == numero_turno), partita)
+        if e_un_girone(torneo) and ritirate(torneo) & {incontro.get("white_team_id"), incontro.get("black_team_id")}:
+            return "squadra_ritirata"
+        return "a_tavolino" if incontro.get("awarded") else None
     giocatori = torneo.get("players_dict", {})
     for chi in (partita.get("white_player_id"), partita.get("black_player_id")):
         if giocatori.get(chi, {}).get("withdrawn"):
@@ -1899,6 +1964,7 @@ def _riporta_da_giocare(torneo, numero_turno, partita):
     giocatori, senza ricalcolare i punti."""
     partita["result"] = None
     partita.pop("forfeit_by_withdrawal", None)
+    partita.pop("forfeit_by_award", None)
     partita.pop("white_score", None)
     partita.pop("black_score", None)
     giocatori = torneo.get("players_dict", {})

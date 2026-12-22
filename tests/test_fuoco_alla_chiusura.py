@@ -269,6 +269,23 @@ def _squadra(genitore):
     return SquadraDialog(genitore, *_squadra_grande(), {}, genitore.settings)
 
 
+def _formazione(genitore):
+    from test_finestre_adattabili import _incontro_grande
+
+    from gui.dialogs.formazione_dialog import FormazioneDialog
+
+    return FormazioneDialog(genitore, *_incontro_grande(), "S1", genitore.settings)
+
+
+def _penalita(genitore):
+    from test_finestre_adattabili import _incontro_grande
+
+    from gui.dialogs.penalita_dialog import PenalitaDialog
+
+    torneo = _incontro_grande()[0]
+    return PenalitaDialog(genitore, torneo, torneo["teams"][0], genitore.settings)
+
+
 def _messaggio(genitore):
     from gui.dialogs.accessible_msg_dialog import AccessibleMsgDialog
 
@@ -303,6 +320,8 @@ FINESTRE = {
     "composizione manuale": (_composizione, "tree_ctrl", lambda f: f.btn_annulla, lambda f: f.btn_conferma, ("ID_CANCEL", "ID_CANCEL", "ID_OK")),
     "sorteggio": (_sorteggio, "tree_ctrl", lambda f: f.btn_annulla, lambda f: f.btn_conferma, ("ID_CANCEL", "ID_CANCEL", "ID_OK")),
     "squadra": (_squadra, "tree_ctrl", lambda f: f.btn_annulla, lambda f: f.btn_conferma, ("ID_CANCEL", "ID_CANCEL", "ID_OK")),
+    "formazione": (_formazione, "tree_ctrl", lambda f: f.btn_annulla, lambda f: f.btn_conferma, ("ID_CANCEL", "ID_CANCEL", "ID_OK")),
+    "penalita": (_penalita, "tree_ctrl", lambda f: f.btn_annulla, lambda f: f.btn_conferma, ("ID_CANCEL", "ID_CANCEL", "ID_OK")),
 }
 CHIUSURE = ("esc", "annulla", "ok")
 CASI = [(nome, chiusura) for nome, voce in FINESTRE.items() for indice, chiusura in enumerate(CHIUSURE) if voce[4][indice]]

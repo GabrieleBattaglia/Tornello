@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-22 21:49+0100\n"
+"POT-Creation-Date: 2026-12-22 22:32+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -34,6 +34,12 @@ msgstr ""
 
 #, python-brace-format
 msgid "\tGirone: {parte}\n"
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"\tMedagliere di squadra: Oro: {gold}, Argento: {silver}, Bronzo: "
+"{bronze}, Legno: {wood}\n"
 msgstr ""
 
 #, python-brace-format
@@ -506,6 +512,12 @@ msgid ""
 " {arbiter}\n"
 msgstr ""
 
+#, python-brace-format
+msgid ""
+"   {time} Scacchiera {board}, {white} vs {black}, Canale: {channel}, "
+"Arbitro: {arbiter}"
+msgstr ""
+
 msgid "   È questo il giocatore corretto? (INVIO|ESCAPE)"
 msgstr ""
 
@@ -641,6 +653,10 @@ msgstr ""
 msgid " (ESCAPE per No | INVIO per Sì): "
 msgstr ""
 
+#, python-brace-format
+msgid " (Elo: {elo}, Naz: {fed})"
+msgstr ""
+
 msgid " (GIÀ NEL TORNEO)"
 msgstr ""
 
@@ -732,6 +748,14 @@ msgid " IDG:{match_id} {white_player} - {black_player} (Pianificazione Errata)"
 msgstr ""
 
 #, python-brace-format
+msgid " Incontri conclusi ({count}):"
+msgstr ""
+
+#, python-brace-format
+msgid " Incontri da finire ({count}):"
+msgstr ""
+
+#, python-brace-format
 msgid ""
 " Mancano {days} giorni e {hours} ore al termine del periodo utile per "
 "questo turno."
@@ -747,6 +771,9 @@ msgstr ""
 
 #, python-brace-format
 msgid " Periodo Turno: {} - {}\n"
+msgstr ""
+
+msgid " Pos Cognome Nome               [ Elo]   Pti Gio      % Perf  Var Squadra"
 msgstr ""
 
 #, python-brace-format
@@ -796,6 +823,9 @@ msgid "&Aggiungi coppia"
 msgstr ""
 
 msgid "&Aggiungi giocatori"
+msgstr ""
+
+msgid "&Aggiungi penalità"
 msgstr ""
 
 msgid "&Aiuto"
@@ -867,6 +897,9 @@ msgstr ""
 msgid "&Gestione Giocatori Locale\tCtrl+D"
 msgstr ""
 
+msgid "&Gioca o riserva"
+msgstr ""
+
 msgid "&Giocatori da abbinare:"
 msgstr ""
 
@@ -891,10 +924,16 @@ msgstr ""
 msgid "&Iscrizione Squadra...\tCtrl+I"
 msgstr ""
 
+msgid "&Motivo:"
+msgstr ""
+
 msgid "&Nome della squadra:"
 msgstr ""
 
 msgid "&Numero del giocatore"
+msgstr ""
+
+msgid "&Numero della squadra"
 msgstr ""
 
 msgid "&Nuovo Torneo...\tCtrl+N"
@@ -916,6 +955,9 @@ msgid "&Passo per passo"
 msgstr ""
 
 msgid "&Proposta automatica"
+msgstr ""
+
+msgid "&Punti da togliere:"
 msgstr ""
 
 msgid "&Riporta il limite al 50%"
@@ -954,6 +996,9 @@ msgstr ""
 msgid "&Torneo"
 msgstr ""
 
+msgid "&Turno:"
+msgstr ""
+
 msgid "&Verifica Aggiornamenti FIDE"
 msgstr ""
 
@@ -962,6 +1007,9 @@ msgstr ""
 
 #, python-brace-format
 msgid "({count}) tornei:\n"
+msgstr ""
+
+msgid ", 1 squadra"
 msgstr ""
 
 #, python-brace-format
@@ -995,6 +1043,10 @@ msgstr ""
 
 #, python-brace-format
 msgid ", {ritirati} rit."
+msgstr ""
+
+#, python-brace-format
+msgid ", {squadre} squadre"
 msgstr ""
 
 #, python-brace-format
@@ -1045,8 +1097,18 @@ msgstr ""
 msgid "A ogni turno un giocatore riposa."
 msgstr ""
 
+msgid "A ogni turno una squadra riposa."
+msgstr ""
+
 #, python-brace-format
 msgid "A quale turno vuoi tornare? (1-{max_round}, o vuoto per annullare): "
+msgstr ""
+
+msgid "A tavolino: perdono tutte e due"
+msgstr ""
+
+#, python-brace-format
+msgid "A tavolino: vince {squadra}"
 msgstr ""
 
 msgid "A torneo iniziato si aggiunge solo in fondo."
@@ -1205,6 +1267,18 @@ msgid ""
 "{files}"
 msgstr ""
 
+#, python-brace-format
+msgid ""
+"Alla scacchiera {board} manca il giocatore di {squadra}, e il forfait è "
+"già scritto."
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"Alla scacchiera {board} mancano tutti e due i giocatori, e il doppio "
+"forfait è già scritto."
+msgstr ""
+
 msgid "Anagrafica"
 msgstr ""
 
@@ -1224,6 +1298,12 @@ msgid ""
 "Anche il file del torneo, in {path}, non si è potuto riportare allo stato"
 " di prima: sul disco risulta concluso, anche se il database non ha "
 "ricevuto niente."
+msgstr ""
+
+msgid "Ancora nessun risultato."
+msgstr ""
+
+msgid "Andata"
 msgstr ""
 
 msgid "Andrebbe nel cestino una copia:"
@@ -1316,6 +1396,19 @@ msgstr ""
 
 #, python-brace-format
 msgid "Argenti (Argento): {}"
+msgstr ""
+
+msgid "Argenti di squadra"
+msgstr ""
+
+#, python-brace-format
+msgid "Argenti di squadra: {}"
+msgstr ""
+
+msgid "Assegnato a tavolino dal ritiro di una squadra."
+msgstr ""
+
+msgid "Assegnato a tavolino dall'arbitro."
 msgstr ""
 
 msgid "Attenzione: Nessun giocatore per generare la classifica."
@@ -1437,6 +1530,10 @@ msgstr ""
 msgid "Bianco alla prima scacchiera del Turno 1?"
 msgstr ""
 
+#, python-brace-format
+msgid "Bianco: {name}, {team}"
+msgstr ""
+
 msgid "Bianco?"
 msgstr ""
 
@@ -1451,6 +1548,13 @@ msgstr ""
 
 #, python-brace-format
 msgid "Bronzi (Bronzo): {}"
+msgstr ""
+
+msgid "Bronzi di squadra"
+msgstr ""
+
+#, python-brace-format
+msgid "Bronzi di squadra: {}"
 msgstr ""
 
 msgid "Bucch"
@@ -1480,6 +1584,11 @@ msgstr ""
 msgid ""
 "CANC lavora sulle voci di tornei, giocatori, turni, partite giocate e "
 "partite programmate."
+msgstr ""
+
+msgid ""
+"CANC lavora sulle voci di tornei, squadre, giocatori, turni, incontri e "
+"scacchiere."
 msgstr ""
 
 msgid "CLASSIFICA FINALE"
@@ -1512,6 +1621,12 @@ msgstr ""
 msgid ""
 "Calendario esportato in '{path}', ma {n} partite pianificate non ci sono "
 "entrate: la loro data non è leggibile."
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"Cambia chi gioca, e si perde il PGN di queste scacchiere: {scacchiere}. "
+"Vuoi continuare?"
 msgstr ""
 
 msgid "Canale/Link partita"
@@ -1590,6 +1705,9 @@ msgid ""
 "Changelog di Tornello\n"
 "File ChangeLog.txt non trovato. Consultare la guida online o ripristinare"
 " il file."
+msgstr ""
+
+msgid "Che cosa vuoi aprire?"
 msgstr ""
 
 msgid "Chiedi &aiuto al PUB..."
@@ -1677,6 +1795,9 @@ msgstr ""
 
 #, python-brace-format
 msgid "Classifica Parziale - Durante Turno {round_num}"
+msgstr ""
+
+msgid "Classifica per scacchiera"
 msgstr ""
 
 msgid "Club/Società"
@@ -1812,6 +1933,11 @@ msgstr ""
 
 #, python-brace-format
 msgid "Composizione manuale del turno {turno}"
+msgstr ""
+
+msgid ""
+"Con Invio su una squadra si aprono i suoi dati e le penalità; con Canc si"
+" ritira, o si annulla il suo ritiro."
 msgstr ""
 
 msgid ""
@@ -1972,6 +2098,10 @@ msgid "Conteggio totale delle partite vinte \"over the board\" (Articolo 7.2)."
 msgstr ""
 
 msgid "Contenuto"
+msgstr ""
+
+#, python-brace-format
+msgid "Contro {squadra}"
 msgstr ""
 
 msgid "Controlla presenza database FIDE all'avvio"
@@ -2293,6 +2423,13 @@ msgid "Disponibile la versione"
 msgstr ""
 
 msgid "Dona con PayPal"
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"Dopo il turno {round} è già stato abbinato il turno seguente, e i suoi "
+"incontri non si cambiano più. Per riaprirlo c'è la Time Machine, con CANC"
+" sulla voce del turno."
 msgstr ""
 
 #, python-brace-format
@@ -2934,12 +3071,38 @@ msgstr ""
 msgid "Formato ora non valido. Usa HH (es. 9) o HH:MM (es. 15:30)."
 msgstr ""
 
+#, python-brace-format
+msgid "Formazione di {squadra}"
+msgstr ""
+
+#, python-brace-format
+msgid "Formazione di {squadra} in campo, e tavolino tolto."
+msgstr ""
+
+#, python-brace-format
+msgid "Formazione di {squadra} in campo."
+msgstr ""
+
+#, python-brace-format
+msgid "Formazione di {squadra} lasciata com'era."
+msgstr ""
+
+msgid "Formazione non valida"
+msgstr ""
+
 msgid "Formula di calcolo:"
 msgstr ""
 
 msgid ""
 "Fornisce una valutazione basata sulla media dei punteggi Buchholz degli "
 "avversari con cui il giocatore ha disputato partite effettive."
+msgstr ""
+
+msgid "Fuori classifica: i suoi punti non contano."
+msgstr ""
+
+#, python-brace-format
+msgid "Fuori classifica: {squadre}. I loro incontri non danno punti."
 msgstr ""
 
 #, python-brace-format
@@ -2989,6 +3152,12 @@ msgstr ""
 msgid ""
 "Gestore Database Giocatori Tornello\n"
 "\tVersione: {vers}\n"
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"Giocano già in {tavoli}, uno per scacchiera. Prima metti in riserva chi "
+"non gioca."
 msgstr ""
 
 msgid "Giocato&ri in ordine di scacchiera:"
@@ -3088,6 +3257,17 @@ msgstr ""
 
 #, python-brace-format
 msgid "Giocatori inseriti: {}\n"
+msgstr ""
+
+#, python-brace-format
+msgid "Giocatori insufficienti, ne serve più della metà: {squadre}."
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"Giocatori insufficienti: {squadre}. Per il regolamento FIDE (C.05, "
+"articolo 7.2) ne servono più della metà delle scacchiere, e chi non ci "
+"arriva è assente. Con No si gioca lo stesso."
 msgstr ""
 
 #, python-brace-format
@@ -3196,6 +3376,12 @@ msgstr ""
 
 #, python-brace-format
 msgid ""
+"I risultati del turno {round} sono soltanto di incontri con una squadra "
+"ritirata, e CANC non li toglie."
+msgstr ""
+
+#, python-brace-format
+msgid ""
 "I risultati del turno {round} sono soltanto di partite con un giocatore "
 "ritirato, e CANC non li toglie."
 msgstr ""
@@ -3251,10 +3437,26 @@ msgstr ""
 msgid "ID: {id} | Sesso: {sex} | Nazione: {fed}\n"
 msgstr ""
 
+#, python-brace-format
+msgid "INCONTRO {numero} - TURNO {round}"
+msgstr ""
+
 msgid "INFORMAZIONI DETTAGLIATE DEL TORNEO"
 msgstr ""
 
+msgid "INVIO apre formazioni, tavolino e penalità."
+msgstr ""
+
+msgid "INVIO apre le penalità."
+msgstr ""
+
+msgid "INVIO mette in riserva o in gioco."
+msgstr ""
+
 msgid "INVIO su un giocatore scrive il suo numero."
+msgstr ""
+
+msgid "INVIO su una squadra scrive il suo numero."
 msgstr ""
 
 msgid ""
@@ -3325,6 +3527,11 @@ msgid "Il database attuale non si legge: {errore}"
 msgstr ""
 
 msgid "Il database dei giocatori non ha più questo torneo."
+msgstr ""
+
+msgid ""
+"Il database dei giocatori non si legge, e la variazione Elo non si può "
+"calcolare."
 msgstr ""
 
 msgid ""
@@ -3529,6 +3736,21 @@ msgstr ""
 
 #, python-brace-format
 msgid ""
+"Il forfait della scacchiera {board} viene dal posto vuoto, e non si "
+"toglie da solo."
+msgstr ""
+
+msgid "Il forfait viene dal posto vuoto."
+msgstr ""
+
+msgid "Il forfait viene dal ritiro di una squadra."
+msgstr ""
+
+msgid "Il forfait viene dall'incontro a tavolino."
+msgstr ""
+
+#, python-brace-format
+msgid ""
 "Il giocatore {giocatore} non si è potuto rimuovere dal torneo {nome}, nel"
 " file {file}, per un errore imprevisto: {errore}. Il file del torneo e i "
 "suoi iscritti restano com'erano."
@@ -3706,6 +3928,12 @@ msgstr ""
 
 #, python-brace-format
 msgid ""
+"Il numero {numero} è già della squadra {nome}. Prima toglilo a lei, "
+"oppure usa Togli tutti i numeri per riscriverli da capo."
+msgstr ""
+
+#, python-brace-format
+msgid ""
 "Il numero {numero} è già di {nome}. Prima toglilo a lui, oppure usa Togli"
 " tutti i numeri per riscriverli da capo."
 msgstr ""
@@ -3760,6 +3988,21 @@ msgid ""
 "completo."
 msgstr ""
 
+#, python-brace-format
+msgid "Il riposo di {squadra} non è un risultato da togliere."
+msgstr ""
+
+msgid "Il riposo non dà punti."
+msgstr ""
+
+#, python-brace-format
+msgid "Il riposo vale {valore}, quando il turno è completo."
+msgstr ""
+
+#, python-brace-format
+msgid "Il riposo vale {valore}."
+msgstr ""
+
 msgid ""
 "Il ripristino del database intero serve solo per i disastri: per riaprire"
 " un torneo concluso si ripristina la sua copia di prima della "
@@ -3798,6 +4041,9 @@ msgid ""
 "Il risultato della scacchiera {board} non si cancella: {white} e {black} "
 "si sono ritirati dal torneo con questa partita, e senza il risultato il "
 "loro ritiro resterebbe senza il turno da cui vale."
+msgstr ""
+
+msgid "Il risultato si scrive su ogni scacchiera."
 msgstr ""
 
 msgid ""
@@ -3881,6 +4127,12 @@ msgstr ""
 
 #, python-brace-format
 msgid ""
+"Il torneo {name} non si può ancora finalizzare. Incontri da finire: "
+"{count}."
+msgstr ""
+
+#, python-brace-format
+msgid ""
 "Il torneo {name} non si può ancora finalizzare. Partite senza risultato: "
 "{count}."
 msgstr ""
@@ -3903,6 +4155,10 @@ msgstr ""
 msgid ""
 "Il torneo {name} è concluso, e i suoi giocatori non si tolgono e non si "
 "ritirano più."
+msgstr ""
+
+#, python-brace-format
+msgid "Il torneo {name} è concluso, e i suoi incontri non si cambiano più."
 msgstr ""
 
 #, python-brace-format
@@ -4163,6 +4419,16 @@ msgid "In Preparazione"
 msgstr ""
 
 #, python-brace-format
+msgid "In gioco: {quanti} su {tavoli} scacchiere"
+msgstr ""
+
+msgid ""
+"In ogni casella i punti squadra e, dopo la barra, i punti partita. Segni:"
+" + vinto a tavolino, F perso a tavolino, * da finire, X la squadra "
+"stessa."
+msgstr ""
+
+#, python-brace-format
 msgid ""
 "In un torneo a squadre i giocatori si iscrivono con la loro squadra. "
 "Iscritti che escono dal torneo: {quanti}. Se poi riporti Squadre a no, "
@@ -4178,10 +4444,107 @@ msgstr ""
 msgid "Incolla qui il pgn della partita (opzionale):"
 msgstr ""
 
+#, python-brace-format
+msgid "Incontri a tavolino che cambierebbero: {numero}"
+msgstr ""
+
+#, python-brace-format
+msgid "Incontri a tavolino che si perderebbero: {numero}"
+msgstr ""
+
+#, python-brace-format
+msgid "Incontri a tavolino che tornerebbero: {numero}"
+msgstr ""
+
+#, python-brace-format
+msgid "Incontri a tavolino: {count}"
+msgstr ""
+
+#, python-brace-format
+msgid "Incontri ancora da giocare, che le avversarie vincono a tavolino: {count}."
+msgstr ""
+
+#, python-brace-format
+msgid "Incontri che cambierebbero formazione: {numero}"
+msgstr ""
+
+#, python-brace-format
+msgid "Incontri che cambierebbero squadre: {numero}"
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"Incontri chiusi dal ritiro: {count}. Tornano da giocare, tranne quelli "
+"con un'altra ritirata. I risultati che avevi registrato tu restano, e "
+"tutti i suoi incontri contano di nuovo in classifica."
+msgstr ""
+
 msgid "Incontri col Nero"
 msgstr ""
 
+#, python-brace-format
+msgid ""
+"Incontri cominciati con una squadra già ritirata, dove le scacchiere che "
+"mancano le perdono tutte e due, e il risultato può cambiare: {count}."
+msgstr ""
+
+#, python-brace-format
+msgid "Incontri con una squadra già ritirata, che perdono tutte e due: {count}."
+msgstr ""
+
+#, python-brace-format
+msgid "Incontri conclusi: {count}"
+msgstr ""
+
+msgid "Incontri da finire"
+msgstr ""
+
+#, python-brace-format
+msgid "Incontri del turno {round}:"
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"Incontri già cominciati, dove diventano forfait soltanto le scacchiere "
+"che mancano: {count}."
+msgstr ""
+
+#, python-brace-format
+msgid "Incontri in calendario: {count}"
+msgstr ""
+
+#, python-brace-format
+msgid "Incontri pareggiati: {count}"
+msgstr ""
+
+msgid "Incontri:"
+msgstr ""
+
 msgid "Incontro Diretto"
+msgstr ""
+
+msgid "Incontro a tavolino"
+msgstr ""
+
+msgid "Incontro non cambiato"
+msgstr ""
+
+msgid "Incontro non trovato"
+msgstr ""
+
+msgid "Incontro non valido"
+msgstr ""
+
+#, python-brace-format
+msgid "Incontro {numero}, Bianco {white}, Nero {black}"
+msgstr ""
+
+#, python-brace-format
+msgid "Incontro {numero}, turno {round}"
+msgstr ""
+
+#, python-brace-format
+msgid "Incontro {numero}: {squadre}, {punteggio}"
 msgstr ""
 
 msgid "Indietro"
@@ -4369,6 +4732,37 @@ msgstr ""
 msgid "K-Factor"
 msgstr ""
 
+msgid "L'incontro non ha risultati da togliere."
+msgstr ""
+
+msgid ""
+"L'incontro non è del torneo aperto: spostati prima sul suo torneo, "
+"nell'albero, poi ripeti l'operazione."
+msgstr ""
+
+msgid ""
+"L'incontro torna da finire, e i suoi punti squadra non contano finché non"
+" ha tutti i risultati."
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"L'incontro {incontro} è assegnato a tavolino. Togli prima il tavolino, "
+"con CANC sull'incontro."
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"L'incontro {numero} del turno {round} non è più nel torneo {nome}: forse "
+"il file {file} è cambiato dopo che l'albero lo aveva letto. Il torneo "
+"resta com'era, e l'albero mostra i suoi incontri aggiornati."
+msgstr ""
+
+msgid ""
+"L'incontro è assegnato a tavolino, e con la formazione nuova torna da "
+"giocare. Vuoi continuare?"
+msgstr ""
+
 msgid "L'ora è obbligatoria."
 msgstr ""
 
@@ -4402,6 +4796,13 @@ msgid ""
 msgstr ""
 
 msgid "La cartella d'archivio è nel cestino."
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"La classifica finale delle squadre non si è potuta calcolare: {error}. La"
+" finalizzazione si ferma qui, e il torneo, il database dei giocatori e "
+"l'archivio restano come erano."
 msgstr ""
 
 msgid ""
@@ -4445,6 +4846,9 @@ msgid "La copia non ha il nome del torneo."
 msgstr ""
 
 msgid "La copia non ha l'elenco dei giocatori o quello dei turni."
+msgstr ""
+
+msgid "La copia non ha l'elenco delle squadre."
 msgstr ""
 
 #, python-brace-format
@@ -4626,6 +5030,11 @@ msgid ""
 msgstr ""
 
 msgid ""
+"Le squadre restano, comprese quelle ritirate: potrai cambiarle, e "
+"sorteggiare di nuovo."
+msgstr ""
+
+msgid ""
 "Le squadre sono a posto, ma questa versione di Tornello non avvia ancora "
 "un torneo a squadre di questa tipologia."
 msgstr ""
@@ -4642,6 +5051,13 @@ msgstr ""
 
 #, python-brace-format
 msgid "Legni (Medaglia di legno): {}"
+msgstr ""
+
+msgid "Legni di squadra"
+msgstr ""
+
+#, python-brace-format
+msgid "Legni di squadra: {}"
 msgstr ""
 
 msgid "Limite"
@@ -4715,6 +5131,12 @@ msgstr ""
 
 #, python-brace-format
 msgid ""
+"Manca ancora il numero di queste squadre:\n"
+"{nomi}"
+msgstr ""
+
+#, python-brace-format
+msgid ""
 "Manca ancora il numero di questi giocatori:\n"
 "{nomi}"
 msgstr ""
@@ -4736,6 +5158,9 @@ msgid "Medaglie diverse: {giocatori}"
 msgstr ""
 
 msgid "Medagliere"
+msgstr ""
+
+msgid "Medagliere di squadra"
 msgstr ""
 
 msgid "Media Buchholz Avversari"
@@ -4990,6 +5415,9 @@ msgstr ""
 msgid "Nella copia ci sono due schede con lo stesso identificativo."
 msgstr ""
 
+msgid "Nelle scacchiere dispari ha il Bianco la squadra nominata per prima."
+msgstr ""
+
 #, python-brace-format
 msgid "Nemmeno lo stato di prima si è potuto rimettere: è nella copia {copia}."
 msgstr ""
@@ -5008,6 +5436,10 @@ msgid "Nero (scelto dall'arbitro)"
 msgstr ""
 
 msgid "Nero: BYE"
+msgstr ""
+
+#, python-brace-format
+msgid "Nero: {name}, {team}"
 msgstr ""
 
 msgid "Nero?"
@@ -5140,6 +5572,9 @@ msgid ""
 "'{search_term}'."
 msgstr ""
 
+msgid "Nessuna penalità"
+msgstr ""
+
 msgid "Nessuna risposta."
 msgstr ""
 
@@ -5232,6 +5667,9 @@ msgstr ""
 msgid "Nome torneo: {}"
 msgstr ""
 
+msgid "Nome, capitano e giocatori"
+msgstr ""
+
 msgid "Nome: "
 msgstr ""
 
@@ -5267,6 +5705,11 @@ msgid ""
 msgstr ""
 
 msgid "Non ci sono partite pianificate in questo torneo."
+msgstr ""
+
+msgid ""
+"Non conta per la classifica: una squadra si è ritirata con meno della "
+"metà degli incontri giocati."
 msgstr ""
 
 msgid "Non disputata"
@@ -5374,6 +5817,9 @@ msgid "Novità di questa versione:"
 msgstr ""
 
 msgid "Nuclei logici"
+msgstr ""
+
+msgid "Num Squadra                   PSq  PPar"
 msgstr ""
 
 msgid "Num Squadra                  [ Elo] Gioc"
@@ -5536,6 +5982,9 @@ msgstr ""
 msgid "Oggi il database dei giocatori non c'è."
 msgstr ""
 
+msgid "Ogni riga ha gli incontri di una squadra contro i numeri scritti in alto."
+msgstr ""
+
 msgid ""
 "Ogni riga ha i risultati di un giocatore contro i numeri scritti in alto,"
 " che sono quelli del sorteggio."
@@ -5593,11 +6042,24 @@ msgstr ""
 msgid "Ordine di priorità dei criteri di spareggio attivi:\n"
 msgstr ""
 
+msgid "Ordine fisso: quello della lista."
+msgstr ""
+
+msgid "Ordine libero: la scacchiera si sceglie."
+msgstr ""
+
 msgid "Ori (Oro)"
 msgstr ""
 
 #, python-brace-format
 msgid "Ori (Oro): {}"
+msgstr ""
+
+msgid "Ori di squadra"
+msgstr ""
+
+#, python-brace-format
+msgid "Ori di squadra: {}"
 msgstr ""
 
 #, python-brace-format
@@ -5613,6 +6075,15 @@ msgstr ""
 
 #, python-brace-format
 msgid "PGN che si perderebbero: {numero}"
+msgstr ""
+
+msgid "PGN che si perdono"
+msgstr ""
+
+msgid "PPar"
+msgstr ""
+
+msgid "PSq"
 msgstr ""
 
 msgid "Partita aggiornata con PGN."
@@ -5760,6 +6231,10 @@ msgid "Partite giocate diverse: {giocatori}"
 msgstr ""
 
 #, python-brace-format
+msgid "Partite giocate, che valgono per l'Elo: {count}."
+msgstr ""
+
+#, python-brace-format
 msgid "Partite in calendario: {count}"
 msgstr ""
 
@@ -5811,6 +6286,49 @@ msgstr ""
 msgid "Patte: {count}"
 msgstr ""
 
+msgid "Penalità"
+msgstr ""
+
+msgid "Penalità &date:"
+msgstr ""
+
+#, python-brace-format
+msgid "Penalità che si perderebbero: {numero}"
+msgstr ""
+
+#, python-brace-format
+msgid "Penalità che tornerebbero: {numero}"
+msgstr ""
+
+#, python-brace-format
+msgid "Penalità date: {count}"
+msgstr ""
+
+msgid "Penalità di questo turno:"
+msgstr ""
+
+#, python-brace-format
+msgid "Penalità di {squadra}"
+msgstr ""
+
+#, python-brace-format
+msgid "Penalità di {squadra} lasciate com'erano."
+msgstr ""
+
+#, python-brace-format
+msgid "Penalità di {squadra}: {count}."
+msgstr ""
+
+msgid "Penalità fino a questo turno:"
+msgstr ""
+
+msgid "Penalità non valida"
+msgstr ""
+
+#, python-brace-format
+msgid "Penalità: {penalita}"
+msgstr ""
+
 msgid ""
 "Per correggere un risultato c'è invece CANC sulla sua partita, in "
 "qualunque turno."
@@ -5819,6 +6337,9 @@ msgstr ""
 msgid ""
 "Per eliminare il torneo posizionati sul suo nome nell'albero e premi il "
 "tasto Canc."
+msgstr ""
+
+msgid "Per far giocare qualcuno cambia la formazione, con INVIO sull'incontro."
 msgstr ""
 
 msgid ""
@@ -5830,6 +6351,14 @@ msgstr ""
 
 #, python-brace-format
 msgid "Per ogni origine restano le ultime {quante} copie."
+msgstr ""
+
+msgid ""
+"Per percentuale di punti, poi per performance. n.c.: meno partite della "
+"metà dei turni, senza contare le sconfitte a forfait."
+msgstr ""
+
+msgid "Per scrivere i risultati togli prima il tavolino, con CANC."
 msgstr ""
 
 #, python-brace-format
@@ -5878,6 +6407,9 @@ msgstr ""
 msgid "Percorso non valido o non scrivibile: {}"
 msgstr ""
 
+msgid "Perdono tutte e due"
+msgstr ""
+
 msgid "Perf"
 msgstr ""
 
@@ -5908,10 +6440,24 @@ msgid "Pianificazione rimossa."
 msgstr ""
 
 #, python-brace-format
+msgid "Pochi per un incontro valido: più di {meta}."
+msgstr ""
+
+#, python-brace-format
 msgid "Poi spediscila tu: Tornello non spedisce niente da solo. {iscriviti}"
 msgstr ""
 
+msgid "Pos Num Squadra                  [ Elo]"
+msgstr ""
+
 msgid "Pos. (Tab)  Tit Cognome, Nome               [ Elo] Punti"
+msgstr ""
+
+#, python-brace-format
+msgid "Posti vuoti: {count}"
+msgstr ""
+
+msgid "Posto vuoto"
 msgstr ""
 
 msgid ""
@@ -5990,6 +6536,9 @@ msgstr ""
 msgid "Prima va riaperto, partendo dall'ultimo: {tornei}."
 msgstr ""
 
+msgid "Primi della &lista"
+msgstr ""
+
 msgid ""
 "Procedi\n"
 "\n"
@@ -6055,6 +6604,9 @@ msgstr ""
 msgid "Pulizia Backup Consigliata"
 msgstr ""
 
+msgid "Punte&ggio:"
+msgstr ""
+
 msgid "Punteggi Progressivi"
 msgstr ""
 
@@ -6089,7 +6641,15 @@ msgid "Punti Totali"
 msgstr ""
 
 #, python-brace-format
+msgid "Punti alla fine del turno {round}"
+msgstr ""
+
+#, python-brace-format
 msgid "Punti correnti: {pts}"
+msgstr ""
+
+#, python-brace-format
+msgid "Punti partita: {punti}, tolti {tolti}"
 msgstr ""
 
 msgid ""
@@ -6097,6 +6657,18 @@ msgid ""
 "\n"
 "Premi Invio su questa voce per cambiarli: 2-1-0 o 3-1-0, per la vittoria,"
 " la patta e la sconfitta della squadra."
+msgstr ""
+
+#, python-brace-format
+msgid "Punti squadra: {prima} a {seconda}"
+msgstr ""
+
+#, python-brace-format
+msgid "Punti squadra: {punti}, punti partita: {partita}"
+msgstr ""
+
+#, python-brace-format
+msgid "Punti squadra: {punti}, tolti {tolti}"
 msgstr ""
 
 #, python-brace-format
@@ -6123,6 +6695,13 @@ msgstr ""
 msgid ""
 "Questa partita è già pianificata. Vuoi (M)odificare o (R)imuovere la "
 "pianificazione? (Invio per annullare): "
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"Questa squadra non è più nel torneo {nome}: forse il file {file} è "
+"cambiato dopo che l'albero lo aveva letto. Il torneo resta com'era, e "
+"l'albero mostra le sue squadre aggiornate."
 msgstr ""
 
 msgid "Queste squadre non possono ancora giocare:"
@@ -6164,6 +6743,9 @@ msgid "REPORT TURNI DEL TORNEO"
 msgstr ""
 
 msgid "RIT"
+msgstr ""
+
+msgid "RITIRATA"
 msgstr ""
 
 msgid "RITIRATO"
@@ -6225,6 +6807,10 @@ msgid "Reset Default"
 msgstr ""
 
 #, python-brace-format
+msgid "Restano gli incontri con una squadra ritirata: {count}."
+msgstr ""
+
+#, python-brace-format
 msgid "Restano i risultati delle partite con un giocatore ritirato: {count}."
 msgstr ""
 
@@ -6276,6 +6862,10 @@ msgid "Rimuovere '{first_name} {last_name}'? (INVIO|ESCAPE): "
 msgstr ""
 
 msgid "Rimuovi regola selezionata"
+msgstr ""
+
+#, python-brace-format
+msgid "Riposa {squadra}"
 msgstr ""
 
 msgid "Riposo"
@@ -6340,6 +6930,13 @@ msgstr ""
 msgid "Risultati del turno {round}"
 msgstr ""
 
+msgid "Risultati dell'incontro"
+msgstr ""
+
+#, python-brace-format
+msgid "Risultati tolti dal turno {round}."
+msgstr ""
+
 #, python-brace-format
 msgid "Risultati tolti dal turno {round}: {count}."
 msgstr ""
@@ -6373,6 +6970,10 @@ msgstr ""
 
 #, python-brace-format
 msgid "Risultato registrato: {res}."
+msgstr ""
+
+#, python-brace-format
+msgid "Risultato registrato: {res}. {incontro}"
 msgstr ""
 
 msgid "Ritira Giocatore..."
@@ -6412,6 +7013,16 @@ msgid ""
 "di due giocatori non si abbina più nessun turno, nemmeno a mano."
 msgstr ""
 
+msgid "Ritirata dal torneo."
+msgstr ""
+
+msgid "Ritirata e fuori classifica, con meno della metà degli incontri giocati."
+msgstr ""
+
+#, python-brace-format
+msgid "Ritirate, fuori dal girone: {nomi}"
+msgstr ""
+
 #, python-brace-format
 msgid ""
 "Ritirati fuori classifica, con meno della metà delle partite giocate: "
@@ -6446,6 +7057,14 @@ msgstr ""
 msgid "Ritiri che tornerebbero: {numero}"
 msgstr ""
 
+#, python-brace-format
+msgid "Ritiri di squadra che si annullerebbero: {numero}"
+msgstr ""
+
+#, python-brace-format
+msgid "Ritiri di squadra che tornerebbero: {numero}"
+msgstr ""
+
 msgid "Ritiro Giocatore"
 msgstr ""
 
@@ -6468,6 +7087,9 @@ msgstr ""
 msgid "Ritiro dopo Forfait"
 msgstr ""
 
+msgid "Ritorno"
+msgstr ""
+
 msgid "Rosso (%):"
 msgstr ""
 
@@ -6475,6 +7097,12 @@ msgid "Round Scelti per il Gioco"
 msgstr ""
 
 msgid "S&ituazione:"
+msgstr ""
+
+msgid "S&posta giù"
+msgstr ""
+
+msgid "S&quadre e numeri:"
 msgstr ""
 
 #, python-brace-format
@@ -6516,6 +7144,11 @@ msgid "Salvataggio modifiche al torneo..."
 msgstr ""
 
 msgid ""
+"Sc | Bianco                     [ Elo] - Nero                       [ "
+"Elo] | Risultato"
+msgstr ""
+
+msgid ""
 "Sc | ID  | Bianco                   [ Elo] (Pt  ) - Nero"
 "                     [ Elo] (Pt  ) | Risultato"
 msgstr ""
@@ -6543,6 +7176,10 @@ msgid "Scacchiera {numero}: {nome}, riposo (bye)"
 msgstr ""
 
 #, python-brace-format
+msgid "Scacchiera {}"
+msgstr ""
+
+#, python-brace-format
 msgid "Scacchiera {}:\n"
 msgstr ""
 
@@ -6563,7 +7200,19 @@ msgid "Scacchiera {}: {} vs {} [{}]"
 msgstr ""
 
 #, python-brace-format
+msgid ""
+"Scacchiere che hanno già un risultato: {count}. Restano come sono, ma non"
+" contano per il punteggio dell'incontro."
+msgstr ""
+
+#, python-brace-format
 msgid "Scacchiere di ogni incontro, da {minimo} a {massimo}:"
+msgstr ""
+
+msgid "Scacchiere e &riserve:"
+msgstr ""
+
+msgid "Scacchiere occupate"
 msgstr ""
 
 msgid "Scacchiere per incontro"
@@ -6666,10 +7315,22 @@ msgstr ""
 msgid "Scrittura del database SQLite: {percent}%..."
 msgstr ""
 
+msgid "Scrivi il motivo: si legge nella classifica e nei report."
+msgstr ""
+
+#, python-brace-format
+msgid "Scrivi il turno della penalità, da 1 a {turni}."
+msgstr ""
+
 msgid ""
 "Scrivi la tua domanda al posto della prima riga del testo; sotto ci sono "
 "le informazioni su Tornello e sul tuo computer, utili a chi ti risponde, "
 "che puoi cancellare se preferisci."
+msgstr ""
+
+msgid ""
+"Scrivi quanti punti si tolgono, interi o con il mezzo punto: per esempio "
+"1, oppure 0.5."
 msgstr ""
 
 msgid "Scrivi qui la tua domanda, al posto di questa riga."
@@ -6726,6 +7387,11 @@ msgstr ""
 msgid ""
 "Se è un errore, il ritiro si annulla con CANC sul suo nome, fra gli "
 "iscritti."
+msgstr ""
+
+msgid ""
+"Se è un errore, il ritiro si annulla con CANC sul suo nome, nel ramo "
+"squadre."
 msgstr ""
 
 msgid ""
@@ -6842,6 +7508,9 @@ msgid "Settembre"
 msgstr ""
 
 msgid "Si consiglia di aggiornarlo. Vuoi scaricare la versione più recente?"
+msgstr ""
+
+msgid "Si può togliere, con CANC sull'incontro."
 msgstr ""
 
 #, python-brace-format
@@ -6998,6 +7667,16 @@ msgid ""
 "calendario di tutto il girone. Da allora non si iscrive più nessuno."
 msgstr ""
 
+msgid ""
+"Sorteggio e Calendario\n"
+"\n"
+"Fai doppio clic o premi Invio su questa voce per sorteggiare i numeri "
+"delle squadre, o scrivere quelli di un sorteggio fatto in sala, e creare "
+"il calendario di tutto il girone. Da allora non si iscrivono altre "
+"squadre, e a una squadra si aggiungono giocatori solo in fondo alla "
+"lista."
+msgstr ""
+
 msgid "Sorteggio incompleto"
 msgstr ""
 
@@ -7042,7 +7721,13 @@ msgstr ""
 msgid "Squadra non salvata"
 msgstr ""
 
+msgid "Squadra non trovata"
+msgstr ""
+
 msgid "Squadra nuova"
+msgstr ""
+
+msgid "Squadra ritirata"
 msgstr ""
 
 #, python-brace-format
@@ -7077,7 +7762,34 @@ msgid ""
 msgstr ""
 
 #, python-brace-format
+msgid "Squadre che sparirebbero: {numero}"
+msgstr ""
+
+#, python-brace-format
+msgid "Squadre che tornerebbero: {numero}"
+msgstr ""
+
+#, python-brace-format
 msgid "Squadre iscritte: {count}"
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"Squadre ritirate fuori classifica, con meno della metà degli incontri "
+"giocati: {squadre}. Gli incontri con loro non danno punti e non entrano "
+"negli spareggi; le partite giocate valgono per l'Elo."
+msgstr ""
+
+#, python-brace-format
+msgid "Squadre ritirate: {numero}"
+msgstr ""
+
+#, python-brace-format
+msgid "Squadre: {giocatori}, turni: {turni}"
+msgstr ""
+
+#, python-brace-format
+msgid "Squadre: {numero}"
 msgstr ""
 
 #, python-brace-format
@@ -7137,10 +7849,20 @@ msgstr ""
 msgid "Storico Turni e Risultati:"
 msgstr ""
 
+#, python-brace-format
+msgid ""
+"Su queste scacchiere c'è già un risultato, e il giocatore non si cambia: "
+"{scacchiere}. Per cambiarlo togli prima il risultato, con CANC sulla "
+"scacchiera."
+msgstr ""
+
 msgid "Successo"
 msgstr ""
 
 msgid "Sì"
+msgstr ""
+
+msgid "T&ogli penalità"
 msgstr ""
 
 msgid "Tabellone"
@@ -7162,6 +7884,10 @@ msgid ""
 "deve escludere prioritariamente il contributo più basso derivante da quei"
 " turni non giocati, a condizione che tale valore non sia inferiore al "
 "valore meno significativo assoluto dell'intero calcolo (Articolo 14, 16)."
+msgstr ""
+
+#, python-brace-format
+msgid "Tavolino tolto: {incontro}"
 msgstr ""
 
 #, python-brace-format
@@ -7261,6 +7987,9 @@ msgstr ""
 
 #, python-brace-format
 msgid "Titolo Femminile: {}"
+msgstr ""
+
+msgid "Togli il tavolino"
 msgstr ""
 
 msgid "Togli la squadra"
@@ -7476,6 +8205,15 @@ msgstr ""
 msgid ""
 "Torneo: {torneo}\n"
 "Turno: {turno}\n"
+"Incontro {incontro}: {squadre}\n"
+"Scacchiera: {scacchiera}\n"
+"Arbitro: {arbitro}"
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"Torneo: {torneo}\n"
+"Turno: {turno}\n"
 "Scacchiera: {scacchiera}\n"
 "Arbitro: {arbitro}"
 msgstr ""
@@ -7566,6 +8304,12 @@ msgid "Turno non trovato"
 msgstr ""
 
 #, python-brace-format
+msgid ""
+"Turno {num}: incontri conclusi {finiti} di {quanti}, scacchiere {finite} "
+"di {tutte}"
+msgstr ""
+
+#, python-brace-format
 msgid "Turno {num}: {m_count} partite ({c_count} concluse)"
 msgstr ""
 
@@ -7574,7 +8318,21 @@ msgid "Turno {round_num} generato e salvato."
 msgstr ""
 
 #, python-brace-format
+msgid "Turno {round}, incontro {numero}"
+msgstr ""
+
+#, python-brace-format
 msgid "Turno {round}, scacchiera {board}: {white} - {black}"
+msgstr ""
+
+#, python-brace-format
+msgid "Turno {round}, {incontro}"
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"Turno {turno} - Incontro {incontro} - Scacchiera {scacchiera}: {bianco} "
+"vs {nero}"
 msgstr ""
 
 #, python-brace-format
@@ -7663,6 +8421,12 @@ msgstr ""
 msgid ""
 "Una partita che non si gioca più si chiude con un forfait, a uno dei due "
 "giocatori o a tutti e due: premi INVIO sulla partita, nel suo turno."
+msgstr ""
+
+msgid ""
+"Una partita che non si gioca più si chiude con un forfait, con INVIO "
+"sulla scacchiera; un incontro intero si assegna a tavolino, con INVIO "
+"sull'incontro."
 msgstr ""
 
 msgid ""
@@ -7826,6 +8590,10 @@ msgid "Vice Arbitri: {arbiters}\n"
 msgstr ""
 
 #, python-brace-format
+msgid "Vince {squadra}"
+msgstr ""
+
+#, python-brace-format
 msgid "Vinte a forfait: {count}"
 msgstr ""
 
@@ -7886,6 +8654,12 @@ msgstr ""
 
 #, python-brace-format
 msgid ""
+"Vuoi assegnare a tavolino a {vince} l'incontro con {perde}? Vale la "
+"vittoria piena, {tavoli} a 0."
+msgstr ""
+
+#, python-brace-format
+msgid ""
 "Vuoi cancellare il risultato {result} della scacchiera {board} del turno "
 "{round}, {white} contro {black}? La partita torna fra quelle da giocare, "
 "e i punti dei due giocatori vengono ricalcolati."
@@ -7920,6 +8694,12 @@ msgid "Vuoi dare lo stesso il nome {nome} a questo torneo?"
 msgstr ""
 
 #, python-brace-format
+msgid ""
+"Vuoi dare perso a tavolino a tutte e due le squadre l'incontro "
+"{incontro}, 0 a 0 e senza punti squadra?"
+msgstr ""
+
+#, python-brace-format
 msgid "Vuoi eliminare il torneo {t_type} '{t_name}'?"
 msgstr ""
 
@@ -7940,7 +8720,23 @@ msgid ""
 msgstr ""
 
 #, python-brace-format
+msgid ""
+"Vuoi riportare il torneo {name} alla preparazione? In un girone i turni "
+"nascono tutti insieme, e non se ne toglie uno solo. Spariscono il "
+"calendario, i numeri del sorteggio, le formazioni e tutti i risultati, "
+"con le programmazioni e i PGN delle partite. Scacchiere con un risultato:"
+" {count}. Incontri a tavolino: {tavolini}. Penalità: {penalita}. Partite "
+"con il PGN: {pgn}."
+msgstr ""
+
+#, python-brace-format
 msgid "Vuoi riprendere la creazione di '{name}'?"
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"Vuoi ritirare {name} dal torneo {tournament}? Incontri giocati: {played} "
+"su {total}."
 msgstr ""
 
 #, python-brace-format
@@ -7967,9 +8763,31 @@ msgstr ""
 
 #, python-brace-format
 msgid ""
+"Vuoi togliere i risultati dell'incontro {incontro}? Scacchiere: {count}. "
+"Tornano da giocare, con la loro programmazione e il loro PGN, e le "
+"formazioni restano."
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"Vuoi togliere il tavolino all'incontro {incontro}? Le scacchiere senza un"
+" risultato vero tornano da giocare."
+msgstr ""
+
+#, python-brace-format
+msgid ""
 "Vuoi togliere la programmazione della scacchiera {board}, {white} contro "
 "{black}, per {date} alle {time}? La partita resta da giocare, senza "
 "giorno, ora, sala e arbitro."
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"Vuoi togliere tutti i risultati del turno {round} del torneo {name}? "
+"Incontri: {incontri}, scacchiere con un risultato: {count}, incontri a "
+"tavolino: {tavolini}. Tornano da giocare, con le loro formazioni, la "
+"programmazione e il PGN, e i punti vengono ricalcolati. Gli altri turni "
+"restano come sono."
 msgstr ""
 
 #, python-brace-format
@@ -8105,6 +8923,9 @@ msgstr ""
 msgid "argento"
 msgstr ""
 
+msgid "argento di squadra"
+msgstr ""
+
 msgid "assoluta"
 msgstr ""
 
@@ -8145,6 +8966,9 @@ msgid "bbpPairings.exe ha fallito con codice {}.\n"
 msgstr ""
 
 msgid "bronzo"
+msgstr ""
+
+msgid "bronzo di squadra"
 msgstr ""
 
 msgid "bye"
@@ -8336,6 +9160,9 @@ msgstr ""
 msgid "legno"
 msgstr ""
 
+msgid "legno di squadra"
+msgstr ""
+
 msgid "libero"
 msgstr ""
 
@@ -8362,6 +9189,9 @@ msgid "marzo"
 msgstr ""
 
 msgid "momento sconosciuto"
+msgstr ""
+
+msgid "n.c."
 msgstr ""
 
 msgid "n.d."
@@ -8397,10 +9227,16 @@ msgstr ""
 msgid "oro"
 msgstr ""
 
+msgid "oro di squadra"
+msgstr ""
+
 msgid "ottobre"
 msgstr ""
 
 msgid "patta"
+msgstr ""
+
+msgid "posto vuoto"
 msgstr ""
 
 #, python-brace-format
@@ -8434,6 +9270,9 @@ msgstr ""
 msgid "prima di una sostituzione in archivio"
 msgstr ""
 
+msgid "programmata"
+msgstr ""
+
 msgid "programmate"
 msgstr ""
 
@@ -8441,6 +9280,10 @@ msgid "punti partita"
 msgstr ""
 
 msgid "punti squadra"
+msgstr ""
+
+#, python-brace-format
+msgid "punti squadra {squadra}, punti partita {partita}"
 msgstr ""
 
 msgid "regole di spareggio"
@@ -8451,6 +9294,13 @@ msgstr ""
 
 #, python-brace-format
 msgid "riposo di {nome}"
+msgstr ""
+
+#, python-brace-format
+msgid "riserva: {nome}"
+msgstr ""
+
+msgid "ritirata"
 msgstr ""
 
 msgid "ritirato"
@@ -8550,6 +9400,10 @@ msgid "{mesi} mesi"
 msgstr ""
 
 #, python-brace-format
+msgid "{motivo}: il risultato non si cambia, e si può solo salvare il PGN."
+msgstr ""
+
+#, python-brace-format
 msgid ""
 "{name} (Std: {elo_std}, Rap: {elo_rap} - ID FIDE: {fide_id} - Anno: "
 "{anno} - FED: {fed})"
@@ -8575,6 +9429,10 @@ msgid "{name} risulta già ritirato dal torneo."
 msgstr ""
 
 #, python-brace-format
+msgid "{name} ritirata. Incontri chiusi dal ritiro: {count}."
+msgstr ""
+
+#, python-brace-format
 msgid "{name} ritirato, risultato registrato: {res}."
 msgstr ""
 
@@ -8596,6 +9454,10 @@ msgid ""
 " dei giocatori non ha, e nel database con l'identificativo {db_id}, con "
 "lo stesso identificativo FIDE: Elo, partite giocate, storico e medaglia "
 "sono andati alla scheda {db_id}, senza crearne un doppione."
+msgstr ""
+
+#, python-brace-format
+msgid "{name} è ritirata dal torneo {tournament}. Vuoi annullare il ritiro?"
 msgstr ""
 
 #, python-brace-format
@@ -8798,7 +9660,22 @@ msgid "{percento}%, {preso} MB su {totale} MB."
 msgstr ""
 
 #, python-brace-format
+msgid "{piazzamento} in {name} - {start} - {end}"
+msgstr ""
+
+#, python-brace-format
 msgid "{posto}. {nome} (Elo: {elo}, Naz: {fed})"
+msgstr ""
+
+#, python-brace-format
+msgid "{prima} a {seconda}"
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"{prima} e {seconda} sono ritirate, e i risultati dei loro incontri non si"
+" cambiano. Annulla prima i ritiri, con CANC sui loro nomi nel ramo "
+"squadre."
 msgstr ""
 
 #, python-brace-format
@@ -8814,11 +9691,33 @@ msgid "{punti} punti"
 msgstr ""
 
 #, python-brace-format
+msgid "{punti}, a tavolino"
+msgstr ""
+
+#, python-brace-format
+msgid "{punti}, scacchiere {finite} di {tutte}"
+msgstr ""
+
+#, python-brace-format
 msgid "{rank} su {total} in {name} - {start} - {end}"
 msgstr ""
 
 #, python-brace-format
+msgid "{rank} su {total} squadre con {team}"
+msgstr ""
+
+#, python-brace-format
 msgid "{rank}°"
+msgstr ""
+
+#, python-brace-format
+msgid "{squadra} in questo turno riposa, e non c'è niente da registrare."
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"{squadra} è ritirata, e i risultati dei suoi incontri non si cambiano. "
+"Annulla prima il ritiro, con CANC sul suo nome nel ramo squadre."
 msgstr ""
 
 #, python-brace-format
@@ -8827,6 +9726,10 @@ msgstr ""
 
 #, python-brace-format
 msgid "{squadra}: giocatori {quanti}, ne servono almeno {minimo}."
+msgstr ""
+
+#, python-brace-format
+msgid "{tavolo}, {colore}: {nome}"
 msgstr ""
 
 #, python-brace-format
@@ -8842,7 +9745,23 @@ msgid "{torneo}, {giocatori}"
 msgstr ""
 
 #, python-brace-format
+msgid "{torneo}: {squadra}, Pos. {posizione}/{totale} squadre ({data})"
+msgstr ""
+
+#, python-brace-format
 msgid "{turno}, abbinamenti manuali"
+msgstr ""
+
+#, python-brace-format
+msgid "{voce}, non conta per la classifica"
+msgstr ""
+
+#, python-brace-format
+msgid "{voce}, punti squadra {prima} a {seconda}"
+msgstr ""
+
+#, python-brace-format
+msgid "{voce}: punti squadra {squadra}, punti partita {partita}"
 msgstr ""
 
 #, python-brace-format
@@ -8894,6 +9813,11 @@ msgid "{}: Pos. {}/{} ({})"
 msgstr ""
 
 msgid ""
+"È almeno la metà: i suoi risultati restano validi in classifica, e gli "
+"incontri a tavolino danno i punti alle avversarie."
+msgstr ""
+
+msgid ""
 "È almeno la metà: i suoi risultati restano validi in classifica, e i "
 "forfait danno il punto agli avversari."
 msgstr ""
@@ -8901,6 +9825,12 @@ msgstr ""
 msgid ""
 "È il numero avuto al sorteggio, e viene prima chi ha il numero più basso "
 "(Articolo 7.8)."
+msgstr ""
+
+msgid ""
+"È meno della metà: esce dalla classifica, e i suoi incontri non danno "
+"punti a nessuna, nemmeno quelli già giocati, che restano validi per "
+"l'Elo."
 msgstr ""
 
 msgid ""

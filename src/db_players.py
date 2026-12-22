@@ -931,6 +931,12 @@ def voce_di_questo_torneo(voce, identificativo, nome, inizio):
 # La medaglia di ogni piazzamento, come la assegna la finalizzazione.
 MEDAGLIE_DEI_PIAZZAMENTI = {1: "gold", 2: "silver", 3: "bronze", 4: "wood"}
 
+# Le medaglie delle prime quattro squadre di un torneo a squadre, contate a
+# parte da quelle individuali ma nello stesso dizionario, medals (issue 92).
+# La chiave c'e' soltanto quando la medaglia c'e': le schede di chi non ne ha
+# restano come sono, e load_players_db non le aggiunge.
+MEDAGLIE_DI_SQUADRA = {posto: f"team_{medaglia}" for posto, medaglia in MEDAGLIE_DEI_PIAZZAMENTI.items()}
+
 
 def togli_torneo_dallo_storico(scheda, indice):
     """Toglie dallo storico di un giocatore la voce in posizione indice, e
@@ -938,7 +944,10 @@ def togli_torneo_dallo_storico(scheda, indice):
     Restituisce la voce tolta, oppure None se l'indice non c'e'.
     Nata nella finestra del database dei giocatori, che la usa per il tasto
     Canc sulle voci dello storico; dalla 10.10.0 la usa anche lo storno di un
-    torneo riaperto da una copia di sicurezza (issue 39)."""
+    torneo riaperto da una copia di sicurezza (issue 39).
+    La voce di un torneo a squadre non ha rank: la medaglia, se il giocatore
+    l'ha avuta, e' in team_medal, e il suo contatore a zero se ne va
+    (issue 92)."""
     storico = scheda.get("tournaments_played") or []
     if not 0 <= indice < len(storico):
         return None
@@ -954,7 +963,23 @@ def togli_torneo_dallo_storico(scheda, indice):
         )
         if medaglie.get(medaglia, 0) > 0:
             medaglie[medaglia] -= 1
+    di_squadra = voce.get("team_medal")
+    if di_squadra in MEDAGLIE_DI_SQUADRA.values():
+        medaglie = scheda.get("medals") or {}
+        if (medaglie.get(di_squadra) or 0) > 1:
+            medaglie[di_squadra] -= 1
+        else:
+            medaglie.pop(di_squadra, None)
     return voce
+
+
+def piazzamento_di_squadra(voce):
+    """Il piazzamento di una voce dello storico di un torneo a squadre, che ha
+    team, per esempio 1° su 4 squadre con Alfa. La usano il file TXT del
+    database e Players_DB.py."""
+    return _("{rank} su {total} squadre con {team}").format(
+        rank=format_rank_ordinal(voce.get("team_rank")), total=voce.get("total_teams", "?"), team=voce.get("team")
+    )
 
 
 def storico_dal_piu_recente(storico):
@@ -1095,6 +1120,14 @@ def save_players_db_txt(players_db, percorso=None):
                 medals = player.get(
                     "medals", {"gold": 0, "silver": 0, "bronze": 0, "wood": 0}
                 )
+                # Prima del medagliere individuale, che finisce annunciando
+                # lo storico, e soltanto a chi ne ha.
+                if any(medals.get(chiave) for chiave in MEDAGLIE_DI_SQUADRA.values()):
+                    f.write(
+                        _("\tMedagliere di squadra: Oro: {gold}, Argento: {silver}, Bronzo: {bronze}, Legno: {wood}\n").format(
+                            **{chiave.removeprefix("team_"): medals.get(chiave) or 0 for chiave in MEDAGLIE_DI_SQUADRA.values()}
+                        )
+                    )
                 f.write(
                     _(
                         "\tMedagliere: Oro: {gold}, Argento: {silver}, Bronzo: {bronze}, Legno: {wood} in "
@@ -1124,6 +1157,15 @@ def save_players_db_txt(players_db, percorso=None):
                         )  # Usa la nuova funzione helper
                         start_date_formatted = format_date_locale(start_date_iso)
                         end_date_formatted = format_date_locale(end_date_iso)
+                        if "team" in t:
+                            history_line = _("{piazzamento} in {name} - {start} - {end}").format(
+                                piazzamento=piazzamento_di_squadra(t),
+                                name=t_name,
+                                start=start_date_formatted,
+                                end=end_date_formatted,
+                            )
+                            f.write(f"\t{history_line}\n")
+                            continue
                         history_line = _(
                             "{rank} su {total} in {name} - {start} - {end}"
                         ).format(

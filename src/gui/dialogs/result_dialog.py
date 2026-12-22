@@ -484,11 +484,16 @@ class ResultDialog(wx.Dialog):
         disable_result_change=False,
         programmata=False,
         turno=None,
+        contesto="",
+        con_ritiro=True,
     ):
         """programmata dice se la partita ha gia' una programmazione: dalla
         10.15.0 la finestra di programmazione accende allora il pulsante
         Togli programmazione (issue 58). turno e' il turno della partita, da
-        cui la finestra di programmazione prende i giorni da proporre."""
+        cui la finestra di programmazione prende i giorni da proporre.
+        contesto e' una riga in piu' sopra i giocatori, che in un torneo a
+        squadre dice l'incontro; senza con_ritiro il pulsante Ritira
+        Giocatore non c'e', perche' li' si ritira la squadra (issue 92)."""
         title = _("Risultato Scacchiera {num}").format(num=board_num)
         super().__init__(
             parent,
@@ -508,6 +513,8 @@ class ResultDialog(wx.Dialog):
         self.disable_result_change = disable_result_change
         self.programmata = programmata
         self.turno = turno
+        self.contesto = contesto
+        self.con_ritiro = con_ritiro
 
         # None (risultato), "schedule", "unschedule" dalla 10.15.0, "withdraw"
         self.selected_action = None
@@ -541,7 +548,8 @@ class ResultDialog(wx.Dialog):
                 sched_lbl += _(" | Arbitro: {}").format(self.schedule_info["arbiter"])
 
         match_info = (
-            _("Scacchiera {}:\n").format(self.board_num)
+            (f"{self.contesto}\n" if self.contesto else "")
+            + _("Scacchiera {}:\n").format(self.board_num)
             + f"  {_('Bianco')}: {self.white_name}\n"
             f"  {_('Nero')}: {self.black_name}{sched_lbl}\n"
         )
@@ -622,6 +630,7 @@ class ResultDialog(wx.Dialog):
         self.btn_withdraw = wx.Button(panel, label=_("Ritira Giocatore..."))
         self.btn_withdraw.Bind(wx.EVT_BUTTON, self.on_withdraw)
         self.btn_withdraw.Bind(wx.EVT_SET_FOCUS, self.on_control_focus)
+        self.btn_withdraw.Show(self.con_ritiro)
 
         hbox_actions.Add(self.btn_schedule, 1, wx.EXPAND | wx.RIGHT, 10)
         hbox_actions.Add(self.btn_withdraw, 1, wx.EXPAND)

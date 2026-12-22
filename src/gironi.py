@@ -261,7 +261,7 @@ def partite_senza_risultato(torneo):
         (turno, partita)
         for turno in torneo.get("rounds", [])
         for partita in turno.get("matches", [])
-        if partita.get("result") is None and partita.get("black_player_id") is not None
+        if partita.get("result") is None and (partita.get("black_player_id") is not None or partita.get("team_match_id") is not None)
     ]
 
 

@@ -4,6 +4,7 @@ import wx
 from GBwx import STILE_ADATTABILE, adatta_finestra, pannello_scorrevole
 
 from db_players import (
+    MEDAGLIE_DI_SQUADRA,
     generate_player_id,
     load_players_db,
     save_players_db,
@@ -50,11 +51,14 @@ ELO_E_TITOLI = (
     "flag",
 )
 MEDAGLIE = ("gold", "silver", "bronze", "wood")
+# Quelle dei tornei a squadre, nello stesso dizionario della scheda: la chiave
+# c'e' soltanto quando la medaglia c'e' (issue 92).
+DI_SQUADRA = tuple(MEDAGLIE_DI_SQUADRA.values())
 ELO = ("current_elo", "elo_rapid", "elo_blitz")
 FATTORI_K = ("fide_k_factor", "fide_rapid_k", "fide_blitz_k")
 PARTITE = ("games_played", "games_played_rapid", "games_played_blitz", "fide_standard_games", "fide_rapid_games", "fide_blitz_games")
-INTERI = ELO + FATTORI_K + PARTITE + MEDAGLIE
-VALORI_CHE_MANCANO = {"current_elo": 1399, "elo_rapid": 0, "elo_blitz": 0, "federation": "ITA", **dict.fromkeys(PARTITE + MEDAGLIE, 0)}
+INTERI = ELO + FATTORI_K + PARTITE + MEDAGLIE + DI_SQUADRA
+VALORI_CHE_MANCANO = {"current_elo": 1399, "elo_rapid": 0, "elo_blitz": 0, "federation": "ITA", **dict.fromkeys(PARTITE + MEDAGLIE + DI_SQUADRA, 0)}
 
 
 def _nome_del_campo(campo):
@@ -89,6 +93,10 @@ def _nome_del_campo(campo):
         "silver": _("Argenti (Argento)"),
         "bronze": _("Bronzi (Bronzo)"),
         "wood": _("Legni (Medaglia di legno)"),
+        "team_gold": _("Ori di squadra"),
+        "team_silver": _("Argenti di squadra"),
+        "team_bronze": _("Bronzi di squadra"),
+        "team_wood": _("Legni di squadra"),
     }.get(campo, campo)
 
 
@@ -96,7 +104,7 @@ def _valore_nel_database(p, campo):
     """Il valore di un campo della scheda p com'e' nel database, le medaglie
     comprese; quando il campo manca, quello che l'albero scrive al suo
     posto."""
-    dove = (p.get("medals") or {}) if campo in MEDAGLIE else p
+    dove = (p.get("medals") or {}) if campo in MEDAGLIE + DI_SQUADRA else p
     return dove.get(campo, VALORI_CHE_MANCANO.get(campo, ""))
 
 
@@ -118,7 +126,7 @@ def _voce_del_campo(p, campo):
     elif campo == "birth_date":
         valore = valore or _("N/D")
     elif valore is None:
-        valore = 0 if campo in PARTITE + MEDAGLIE else ""
+        valore = 0 if campo in PARTITE + MEDAGLIE + DI_SQUADRA else ""
     elif campo in INTERI:
         valore = elo_da_scrivere(valore)
     modelli = {
@@ -154,6 +162,10 @@ def _voce_del_campo(p, campo):
         "silver": _("Argenti (Argento): {}"),
         "bronze": _("Bronzi (Bronzo): {}"),
         "wood": _("Legni (Medaglia di legno): {}"),
+        "team_gold": _("Ori di squadra: {}"),
+        "team_silver": _("Argenti di squadra: {}"),
+        "team_bronze": _("Bronzi di squadra: {}"),
+        "team_wood": _("Legni di squadra: {}"),
     }
     return modelli[campo].format(valore)
 
@@ -346,6 +358,15 @@ class PlayersDbDialog(wx.Dialog):
                 entry.get("total_players", _("N/D")),
                 entry.get("date_completed") or _("N/D"),
             )
+            if "team" in entry:
+                # Un torneo a squadre: la posizione e' della squadra.
+                label = _("{torneo}: {squadra}, Pos. {posizione}/{totale} squadre ({data})").format(
+                    torneo=entry.get("tournament_name", _("Torneo")),
+                    squadra=entry["team"],
+                    posizione=entry.get("team_rank") or _("N/D"),
+                    totale=entry.get("total_teams", _("N/D")),
+                    data=entry.get("date_completed") or _("N/D"),
+                )
             item_h = self.tree_ctrl.AppendItem(node_hist, label)
             self.tree_ctrl.SetItemData(
                 item_h, {"type": "history_record", "index": idx}
@@ -354,6 +375,11 @@ class PlayersDbDialog(wx.Dialog):
         # 4. Medagliere
         node_med = self.tree_ctrl.AppendItem(root_node, _("Medagliere"))
         self._aggiungi_i_campi(node_med, p, MEDAGLIE)
+
+        # 5. Medagliere di squadra, soltanto a chi ne ha
+        if any((p.get("medals") or {}).get(campo) for campo in DI_SQUADRA):
+            node_squadra = self.tree_ctrl.AppendItem(root_node, _("Medagliere di squadra"))
+            self._aggiungi_i_campi(node_squadra, p, DI_SQUADRA)
 
         self.tree_ctrl.Expand(root_node)
 
@@ -419,6 +445,13 @@ class PlayersDbDialog(wx.Dialog):
             if not p.get("medals"):
                 p["medals"] = {}
             p["medals"][campo] = nuovo
+        elif campo in DI_SQUADRA:
+            # Il ramo c'e' soltanto con una medaglia, e quindi medals c'e'. A
+            # zero la chiave se ne va, come nelle schede che non l'hanno mai
+            # avuta.
+            p["medals"][campo] = nuovo
+            if not nuovo:
+                del p["medals"][campo]
         elif campo == "sex":
             donna = nuovo.lower() in ("w", "f", "femmina")
             p["sex"], p["gender"] = ("w", "W") if donna else ("m", "M")

@@ -11,6 +11,7 @@ import wx
 
 from gironi import GIRONI, e_un_girone
 from omonimi import _chiave_del_percorso
+from report_squadre import voce_dell_incontro
 from squadre import (
     MASSIMO_SCACCHIERE,
     MINIMO_SCACCHIERE,
@@ -19,18 +20,23 @@ from squadre import (
     cambia_la_modalita,
     chi_esce_con_le_squadre,
     chiavi_delle_impostazioni,
+    conti,
     e_a_squadre,
     etichetta,
     giocatori_della_squadra,
     impostazioni,
     impostazioni_di_partenza,
+    incontri,
     media_della_squadra,
     nome_del_giocatore,
+    numero,
     problemi_di_una_squadra,
     squadra,
     squadra_del_giocatore,
     squadre,
+    squadre_fuori_classifica,
     testo_del_bye,
+    testo_della_penalita,
     togli_la_squadra,
     valore_seguente,
     valori_del_bye,
@@ -388,6 +394,10 @@ class SquadreFrame:
             self.show_teams_verbose()
         elif azione == "show_team_detail":
             self.show_team_detail_verbose(data.get("team_id"))
+        elif azione == "show_team_match":
+            self.show_team_match_verbose(data)
+        elif azione == "show_board_standings":
+            self.show_board_standings_verbose()
         elif azione == "add_team_action":
             self.main_text.Clear()
             self.append_log(_("Aggiungi Squadra\n\nFai doppio clic o premi Invio su questa voce per scrivere il nome di una squadra nuova e sceglierne i giocatori."))
@@ -401,7 +411,9 @@ class SquadreFrame:
         if azione == "add_team_action":
             self.on_aggiungi_squadra()
         elif azione == "show_team_detail":
-            self.on_modifica_squadra(data.get("team_id"))
+            self.on_squadra(data.get("team_id"))
+        elif azione == "show_team_match":
+            self.on_incontro(data)
         else:
             return False
         return True
@@ -416,6 +428,8 @@ class SquadreFrame:
         righe += [f"{posto}. {self._etichetta_della_squadra(torneo, s)}" for posto, s in enumerate(squadre(torneo), 1)]
         if not torneo.get("rounds"):
             righe.append(_("Con Invio su una squadra si aprono il suo nome, il capitano e i giocatori; con Canc si toglie dal torneo."))
+        elif not torneo.get("concluded"):
+            righe.append(_("Con Invio su una squadra si aprono i suoi dati e le penalità; con Canc si ritira, o si annulla il suo ritiro."))
         self.append_log("\n".join(righe))
 
     def show_team_detail_verbose(self, team_id):
@@ -440,7 +454,48 @@ class SquadreFrame:
         ]
         righe += [_("{numero}. {nome}, Elo {elo}").format(numero=posto, nome=nome_del_giocatore(g), elo=elo_intero_da_scrivere(g.get("initial_elo"))) for posto, g in enumerate(giocatori, 1)]
         righe += problemi_di_una_squadra(torneo, la_squadra)
+        if torneo.get("rounds"):
+            righe += self._righe_della_squadra_in_gara(torneo, la_squadra)
         return righe
+
+    @staticmethod
+    def _righe_della_squadra_in_gara(torneo, la_squadra):
+        """Quello che la scheda di una squadra ha in piu' a torneo iniziato:
+        punti, penalita' e incontri, dalla sua parte."""
+        conto = conti(torneo)[la_squadra["id"]]
+        righe = [_("Punti squadra: {punti}, punti partita: {partita}").format(punti=numero(conto.punti_squadra), partita=numero(conto.punti_partita))]
+        if la_squadra["id"] in squadre_fuori_classifica(torneo):
+            righe = [_("Ritirata e fuori classifica, con meno della metà degli incontri giocati.")]
+        elif la_squadra.get("withdrawn"):
+            righe.append(_("Ritirata dal torneo."))
+        righe += [_("Penalità: {penalita}").format(penalita=testo_della_penalita(p)) for p in la_squadra.get("penalties") or []]
+        righe.append(_("Incontri:"))
+        for turno in torneo["rounds"]:
+            for incontro in incontri(turno):
+                if la_squadra["id"] in (incontro.get("white_team_id"), incontro.get("black_team_id")):
+                    righe.append(_("Turno {round}, {incontro}").format(round=turno.get("round"), incontro=voce_dell_incontro(torneo, turno, incontro)))
+        return righe
+
+    def on_squadra(self, team_id):
+        """INVIO su una squadra: in preparazione la sua finestra; a torneo
+        iniziato si sceglie fra quella e le penalita'."""
+        torneo = self.current_tournament
+        la_squadra = squadra(torneo, team_id)
+        if la_squadra is None:
+            self._squadra_sparita()
+            return
+        if not torneo.get("rounds") or torneo.get("concluded"):
+            self.on_modifica_squadra(team_id)
+            return
+        scelta = self._scelta(
+            _("Squadra {nome}").format(nome=la_squadra["name"]),
+            _("Che cosa vuoi aprire?"),
+            [(_("Nome, capitano e giocatori"), "dati"), (_("Penalità"), "penalita")],
+        )
+        if scelta == "dati":
+            self.on_modifica_squadra(team_id)
+        elif scelta == "penalita":
+            self.on_penalita(team_id)
 
     def on_aggiungi_squadra(self):
         """La finestra di una squadra nuova, e alla conferma la squadra nel
@@ -466,10 +521,19 @@ class SquadreFrame:
         dati = self._finestra_della_squadra(la_squadra)
         if dati is None:
             return
+        nome_nuovo = la_squadra["name"] != dati["name"]
         la_squadra["name"], la_squadra["captain"] = dati["name"], dati["captain"]
         cambia_i_giocatori(torneo, la_squadra, dati["players"])
-        self._dopo_le_squadre({"action": "show_team_detail", "filepath": self.active_filename, "team_id": team_id})
-        self.set_status(_("Squadra {nome} salvata.").format(nome=la_squadra["name"]))
+        bersaglio = {"action": "show_team_detail", "filepath": self.active_filename, "team_id": team_id}
+        stato = _("Squadra {nome} salvata.").format(nome=la_squadra["name"])
+        # A torneo iniziato il nome sta anche nei file dei turni e nei PGN.
+        if torneo.get("rounds"):
+            if nome_nuovo:
+                self._nome_nuovo_nei_pgn(team_id)
+            self._dopo_un_cambio(self._turni_completi(), bersaglio, stato)
+            return
+        self._dopo_le_squadre(bersaglio)
+        self.set_status(stato)
 
     def _finestra_della_squadra(self, la_squadra):
         """I dati confermati nella finestra Squadra, o None. Come
@@ -507,8 +571,11 @@ class SquadreFrame:
         """CANC su una squadra o su uno dei suoi giocatori. Vero se la voce e'
         loro, anche quando poi non si fa niente."""
         torneo = self.current_tournament
-        if not e_a_squadre(torneo) or dati.get("action") not in ("show_team_detail", "show_player_detail"):
+        if not e_a_squadre(torneo) or dati.get("action") not in ("show_team_detail", "show_player_detail", "show_team_match"):
             return False
+        if dati["action"] == "show_team_match":
+            self._canc_sull_incontro(dati)
+            return True
         if torneo.get("concluded"):
             self._canc_sul_torneo_concluso(_("Il torneo {name} è concluso, e le sue squadre non si tolgono e non si ritirano più.").format(name=torneo.get("name", "")))
         elif dati["action"] == "show_team_detail":
@@ -521,6 +588,10 @@ class SquadreFrame:
         torneo = self.current_tournament
         la_squadra = squadra(torneo, team_id)
         if la_squadra is None:
+            self._squadra_sparita()
+            return
+        if torneo.get("rounds"):
+            self._ritiro_della_squadra(team_id)
             return
         nome = la_squadra["name"]
         quanti = len(la_squadra.get("players", []))

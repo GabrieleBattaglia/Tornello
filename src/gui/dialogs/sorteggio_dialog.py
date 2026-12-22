@@ -17,6 +17,7 @@ from GBwx import STILE_ADATTABILE, adatta_finestra, pannello_scorrevole
 from gironi import nome_della_tipologia, numeri_completi, sorteggia, tipologia, turni_del_girone
 from gui.dialogs.accessible_msg_dialog import AccessibleMsgDialog
 from gui.settings import apply_visual_settings
+from squadre import e_a_squadre
 from tournament import iscritti_al_girone
 from utils import play_sound
 
@@ -46,6 +47,8 @@ class SorteggioDialog(wx.Dialog):
         super().__init__(parent, title=_("Sorteggio del girone"), style=STILE_ADATTABILE)
         self.settings = settings
         self.torneo = torneo
+        # In un torneo a squadre i numeri sono delle squadre (issue 92).
+        self.a_squadre = e_a_squadre(torneo)
         self.numeri_confermati = None
         self.nomi = self._nomi_distinti(iscritti_al_girone(torneo))
         self.numeri = {}
@@ -62,7 +65,7 @@ class SorteggioDialog(wx.Dialog):
 
     @staticmethod
     def _nome(giocatore):
-        return f"{giocatore.get('last_name', '')} {giocatore.get('first_name', '')}".strip() or str(giocatore["id"])
+        return giocatore.get("name") or f"{giocatore.get('last_name', '')} {giocatore.get('first_name', '')}".strip() or str(giocatore["id"])
 
     def _nomi_distinti(self, giocatori):
         """I nomi per identificativo, con l'ID accanto a quelli che piu' di un
@@ -79,14 +82,14 @@ class SorteggioDialog(wx.Dialog):
         self.situazione = wx.TextCtrl(panel, style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_RICH2)
         vbox.Add(self.situazione, 0, wx.EXPAND | wx.ALL, 10)
 
-        self.lbl_lista = wx.StaticText(panel, label=_("&Giocatori e numeri:"))
+        self.lbl_lista = wx.StaticText(panel, label=_("S&quadre e numeri:") if self.a_squadre else _("&Giocatori e numeri:"))
         vbox.Add(self.lbl_lista, 0, wx.LEFT | wx.RIGHT, 10)
         self.lista = wx.ListBox(panel, style=wx.LB_SINGLE | wx.HSCROLL)
         self.lista.Bind(wx.EVT_CHAR_HOOK, self.on_tasto_lista)
         vbox.Add(self.lista, 1, wx.EXPAND | wx.ALL, 10)
 
         btn_sizer = wx.BoxSizer(wx.HORIZONTAL)
-        self.btn_numero = wx.Button(panel, label=_("&Numero del giocatore"))
+        self.btn_numero = wx.Button(panel, label=_("&Numero della squadra") if self.a_squadre else _("&Numero del giocatore"))
         self.btn_sorteggia = wx.Button(panel, label=_("&Sorteggia di nuovo"))
         self.btn_togli = wx.Button(panel, label=_("&Togli tutti i numeri"))
         self.btn_conferma = wx.Button(panel, label=_("&Conferma"))
@@ -139,15 +142,15 @@ class SorteggioDialog(wx.Dialog):
         dati = sum(numero is not None for numero in self.numeri.values())
         righe = [
             _("Tipologia: {}").format(nome_della_tipologia(tipologia(self.torneo))),
-            _("Giocatori: {giocatori}, turni: {turni}").format(giocatori=quanti, turni=turni_del_girone(quanti, tipologia(self.torneo))),
+            (_("Squadre: {giocatori}, turni: {turni}") if self.a_squadre else _("Giocatori: {giocatori}, turni: {turni}")).format(giocatori=quanti, turni=turni_del_girone(quanti, tipologia(self.torneo))),
             _("Numeri dati: {dati} su {quanti}").format(dati=dati, quanti=quanti),
         ]
         if quanti % 2:
-            righe.append(_("A ogni turno un giocatore riposa."))
-        ritirati = [self._nome(p) for p in self.torneo.get("players", []) if p.get("withdrawn")]
+            righe.append(_("A ogni turno una squadra riposa.") if self.a_squadre else _("A ogni turno un giocatore riposa."))
+        ritirati = [self._nome(p) for p in self.torneo.get("teams" if self.a_squadre else "players", []) if p.get("withdrawn")]
         if ritirati:
-            righe.append(_("Ritirati, fuori dal girone: {nomi}").format(nomi=", ".join(ritirati)))
-        righe.append(_("INVIO su un giocatore scrive il suo numero."))
+            righe.append((_("Ritirate, fuori dal girone: {nomi}") if self.a_squadre else _("Ritirati, fuori dal girone: {nomi}")).format(nomi=", ".join(ritirati)))
+        righe.append(_("INVIO su una squadra scrive il suo numero.") if self.a_squadre else _("INVIO su un giocatore scrive il suo numero."))
         return righe
 
     def _messaggio(self, titolo, testo):
@@ -245,7 +248,11 @@ class SorteggioDialog(wx.Dialog):
         if altro is not None:
             self._messaggio(
                 _("Numero già dato"),
-                _("Il numero {numero} è già di {nome}. Prima toglilo a lui, oppure usa Togli tutti i numeri per riscriverli da capo.").format(numero=numero, nome=self.nomi[altro]),
+                (
+                    _("Il numero {numero} è già della squadra {nome}. Prima toglilo a lei, oppure usa Togli tutti i numeri per riscriverli da capo.")
+                    if self.a_squadre
+                    else _("Il numero {numero} è già di {nome}. Prima toglilo a lui, oppure usa Togli tutti i numeri per riscriverli da capo.")
+                ).format(numero=numero, nome=self.nomi[altro]),
             )
             return None
         return numero
@@ -277,7 +284,7 @@ class SorteggioDialog(wx.Dialog):
             senza = [self.nomi[chi] for chi in self.righe if self.numeri.get(chi) is None]
             self._messaggio(
                 _("Sorteggio incompleto"),
-                _("Manca ancora il numero di questi giocatori:\n{nomi}").format(nomi="\n".join(senza)),
+                (_("Manca ancora il numero di queste squadre:\n{nomi}") if self.a_squadre else _("Manca ancora il numero di questi giocatori:\n{nomi}")).format(nomi="\n".join(senza)),
             )
             self._aggiorna(next(i for i, chi in enumerate(self.righe) if self.numeri.get(chi) is None))
             self.lista.SetFocus()

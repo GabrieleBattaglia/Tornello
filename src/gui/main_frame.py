@@ -8,6 +8,7 @@ import wx
 from GBwx import dentro_area_utile
 
 from gui.dialogs import AccessibleMsgDialog, VisualSettingsDialog
+from gui.incontri_frame import IncontriFrame
 from gui.settings import apply_visual_settings, salva_impostazione, save_settings
 from gui.squadre_frame import SquadreFrame
 from version import __authors__, __bbp_info__, __date__, __version__
@@ -109,6 +110,25 @@ def _nella_cartella_del_programma(percorso):
     dove l'albero cerca i tornei, anche scritto con altre maiuscole."""
     cartella = os.path.dirname(os.path.abspath(percorso))
     return os.path.normcase(cartella) == os.path.normcase(_cartella_predefinita_tornei())
+
+
+def _programmazione_e_pgn(m, info):
+    """Le righe della programmazione e del PGN di una partita, in fondo alla
+    sua scheda."""
+    if m.get("is_scheduled") and m.get("schedule_info"):
+        sched = m["schedule_info"]
+        info.append(_("Pianificazione Partita:"))
+        from utils import format_date_locale
+
+        info.append(f"  {_('Data')}: {format_date_locale(sched.get('date'))}")
+        info.append(f"  {_('Ora')}: {sched.get('time')}")
+        info.append(f"  {_('Sala/URL')}: {sched.get('channel') or _('N/D')}")
+        info.append(f"  {_('Arbitro')}: {sched.get('arbiter') or _('N/D')}")
+
+    if m.get("pgn"):
+        info.append("")
+        info.append(_("Mosse della partita (PGN):"))
+        info.append(m.get("pgn"))
 
 
 def _chiave_del_ramo(data):
@@ -220,7 +240,7 @@ def _seguito_dell_etichetta(etichetta, nome):
     return etichetta[len(nome):] if etichetta.startswith(f"{nome} (") else None
 
 
-class MainFrame(SquadreFrame, wx.Frame):
+class MainFrame(SquadreFrame, IncontriFrame, wx.Frame):
     """
     Finestra principale (MainFrame) di Tornello v9.0.
     Implementa la barra dei menu, l'area centrale dei report, l'albero di navigazione
@@ -1734,7 +1754,11 @@ class MainFrame(SquadreFrame, wx.Frame):
         active_round_data = next(
             (r for r in rounds if r.get("round") == curr_round), None
         )
-        if active_round_data:
+        if active_round_data and e_a_squadre(torneo):
+            from report_squadre import righe_degli_incontri
+
+            report += "\n".join(righe_degli_incontri(torneo, active_round_data)) + "\n"
+        elif active_round_data:
             report += _("Abbinamenti Turno {}:\n").format(curr_round)
             if active_round_data.get("manual_pairing"):
                 report += _("Abbinamenti composti a mano dall'arbitro.\n")
@@ -2292,6 +2316,9 @@ class MainFrame(SquadreFrame, wx.Frame):
             r_node,
             {"action": "show_round_report", "filepath": filepath, "round": r_num},
         )
+        if e_a_squadre(data):
+            self._ramo_del_turno_a_squadre(r_node, r, data, filepath, players_dict)
+            return
 
         giocate_parent = self.tree_ctrl.AppendItem(r_node, _("giocate"))
         self.tree_ctrl.SetItemData(
@@ -2754,16 +2781,20 @@ class MainFrame(SquadreFrame, wx.Frame):
         self.tree_ctrl.SetItemData(
             classifica_node, {"action": "show_standings", "filepath": filepath}
         )
+        if rounds and e_a_squadre(data):
+            per_scacchiera_node = self.tree_ctrl.AppendItem(t_node, _("Classifica per scacchiera"))
+            self.tree_ctrl.SetItemData(per_scacchiera_node, {"action": "show_board_standings", "filepath": filepath})
         # Il tabellone di un girone nasce col calendario (issue 92).
         if rounds and e_un_girone(data):
             tabellone_node = self.tree_ctrl.AppendItem(t_node, _("Tabellone"))
             self.tree_ctrl.SetItemData(tabellone_node, {"action": "show_crosstable", "filepath": filepath})
 
         # Sotto-nodo: regole di spareggio
-        tiebreaks_node = self.tree_ctrl.AppendItem(t_node, _("regole di spareggio"))
-        self.tree_ctrl.SetItemData(
-            tiebreaks_node, {"action": "show_tiebreaks", "filepath": filepath}
-        )
+        if not e_a_squadre(data):
+            tiebreaks_node = self.tree_ctrl.AppendItem(t_node, _("regole di spareggio"))
+            self.tree_ctrl.SetItemData(
+                tiebreaks_node, {"action": "show_tiebreaks", "filepath": filepath}
+            )
 
         # Sotto-nodo: partite
         total_pgn_matches = sum(
@@ -3132,6 +3163,10 @@ class MainFrame(SquadreFrame, wx.Frame):
             self.main_text.Clear()
             self.append_log(
                 _(
+                    "Sorteggio e Calendario\n\nFai doppio clic o premi Invio su questa voce per sorteggiare i numeri delle squadre, o scrivere quelli di un sorteggio fatto in sala, e creare il calendario di tutto il girone. Da allora non si iscrivono altre squadre, e a una squadra si aggiungono giocatori solo in fondo alla lista."
+                )
+                if e_a_squadre(self.current_tournament) and e_un_girone(self.current_tournament)
+                else _(
                     "Sorteggio e Calendario\n\nFai doppio clic o premi Invio su questa voce per sorteggiare i numeri dei giocatori, o scrivere quelli di un sorteggio fatto in sala, e creare il calendario di tutto il girone. Da allora non si iscrive più nessuno."
                 )
                 if e_un_girone(self.current_tournament)
@@ -3347,7 +3382,8 @@ class MainFrame(SquadreFrame, wx.Frame):
             status_str = _("Ritirato dal torneo e fuori classifica, con meno della metà delle partite giocate")
         else:
             status_str = _("Ritirato dal torneo") if p.get("withdrawn") else _("Attivo nel torneo")
-        info.append(_("Stato: {status}").format(status=status_str))
+        if not e_a_squadre(self.current_tournament):
+            info.append(_("Stato: {status}").format(status=status_str))
 
         history = p.get("results_history", [])
         if history:
@@ -3366,7 +3402,7 @@ class MainFrame(SquadreFrame, wx.Frame):
                     else ""
                 )
 
-                opp_name = "BYE"
+                opp_name = _("posto vuoto") if e_a_squadre(self.current_tournament) else "BYE"
                 if opp_id:
                     players_dict = self.current_tournament.get("players_dict", {})
                     opp_p = players_dict.get(opp_id)
@@ -3394,6 +3430,8 @@ class MainFrame(SquadreFrame, wx.Frame):
         rounds = t.get("rounds", [])
         if not rounds:
             info.append(_("Nessun turno disputato o generato."))
+        elif e_a_squadre(t):
+            info += self._righe_dei_turni_a_squadre(t)
         else:
             for r in rounds:
                 r_num = r.get("round")
@@ -3514,6 +3552,11 @@ class MainFrame(SquadreFrame, wx.Frame):
         self.main_text.Clear()
 
         info = []
+        if e_a_squadre(self.current_tournament):
+            info += self._righe_della_scacchiera(m, round_num)
+            _programmazione_e_pgn(m, info)
+            self.append_log("\n".join(info))
+            return
         info.append(_("DETTAGLIO PARTITA - TURNO {num}").format(num=round_num))
         info.append(_("Scacchiera Numero: {board}").format(board=board_num))
 
@@ -3549,22 +3592,7 @@ class MainFrame(SquadreFrame, wx.Frame):
 
         res_disp = res if res else _("Non ancora disputata")
         info.append(_("Risultato Registrato: {res}").format(res=res_disp))
-
-        if m.get("is_scheduled") and m.get("schedule_info"):
-            sched = m["schedule_info"]
-            info.append(_("Pianificazione Partita:"))
-            from utils import format_date_locale
-
-            info.append(f"  {_('Data')}: {format_date_locale(sched.get('date'))}")
-            info.append(f"  {_('Ora')}: {sched.get('time')}")
-            info.append(f"  {_('Sala/URL')}: {sched.get('channel') or _('N/D')}")
-            info.append(f"  {_('Arbitro')}: {sched.get('arbiter') or _('N/D')}")
-
-        if m.get("pgn"):
-            info.append("")
-            info.append(_("Mosse della partita (PGN):"))
-            info.append(m.get("pgn"))
-
+        _programmazione_e_pgn(m, info)
         self.append_log("\n".join(info))
 
     def update_menu_states(self):
@@ -6336,7 +6364,9 @@ class MainFrame(SquadreFrame, wx.Frame):
             self._canc_sul_turno(dati)
             return
         self._canc_non_lavora_qui(
-            _("CANC lavora sulle voci di tornei, giocatori, turni, partite giocate e partite programmate.")
+            _("CANC lavora sulle voci di tornei, squadre, giocatori, turni, incontri e scacchiere.")
+            if e_a_squadre(self.current_tournament)
+            else _("CANC lavora sulle voci di tornei, giocatori, turni, partite giocate e partite programmate.")
         )
 
     def _canc_non_lavora_qui(self, messaggio, titolo=None):
@@ -6433,6 +6463,9 @@ class MainFrame(SquadreFrame, wx.Frame):
         from utils import play_sound
 
         torneo = self.current_tournament
+        if e_a_squadre(torneo):
+            self._togli_i_risultati_del_turno_a_squadre(numero)
+            return
         turno = next(r for r in torneo["rounds"] if r.get("round") == numero)
         con_risultato = [m for m in turno.get("matches", []) if m.get("result") is not None and not e_un_riposo(m)]
         da_togliere = [m for m in con_risultato if motivo_per_tenere_il_risultato(torneo, numero, m) is None]
@@ -6693,6 +6726,8 @@ class MainFrame(SquadreFrame, wx.Frame):
             )
         if partita.get("pgn"):
             parti.append(_("Il PGN resta con la partita, con il risultato in sospeso, e lo ritrovi quando apri di nuovo la sua finestra del risultato."))
+        if e_a_squadre(self.current_tournament):
+            parti.append(_("L'incontro torna da finire, e i suoi punti squadra non contano finché non ha tutti i risultati."))
         parti.append(_("Il pulsante predefinito è No."))
         dlg = AccessibleMsgDialog(
             self,
@@ -6733,6 +6768,9 @@ class MainFrame(SquadreFrame, wx.Frame):
             return _("Torneo concluso"), _(
                 "Il torneo {name} è concluso, e i risultati delle sue partite non si cancellano più. Un torneo finalizzato si riapre dalla finestra Copie di sicurezza del menu File, ripristinando la sua copia di prima della finalizzazione."
             ).format(name=self.current_tournament.get("name", ""))
+        delle_squadre = self._perche_la_scacchiera_resta(motivo, partita, numero) if e_a_squadre(self.current_tournament) else None
+        if delle_squadre:
+            return delle_squadre
         if motivo == "riposo" and e_un_girone(self.current_tournament):
             return _("Riposo"), _(
                 "Il riposo di {name} nel turno {round} non è un risultato da cancellare: viene dal calendario del girone. I suoi punti ci sono quando il turno è completo."
@@ -7936,6 +7974,8 @@ class MainFrame(SquadreFrame, wx.Frame):
         from tournament import e_un_riposo
 
         torneo = self.current_tournament
+        if e_a_squadre(torneo):
+            return self._domanda_del_ritorno_a_squadre()
         risultati = sum(
             m.get("result") is not None and not e_un_riposo(m) for r in torneo.get("rounds", []) for m in r.get("matches", [])
         )
@@ -8044,6 +8084,10 @@ class MainFrame(SquadreFrame, wx.Frame):
         mancano = partite_senza_risultato(self.current_tournament)
         if not mancano:
             return False
+        if e_a_squadre(self.current_tournament):
+            play_sound("errore", self.current_tournament)
+            self._dialogo_informativo(_("Incontri da finire"), "\n".join(self._righe_degli_incontri_che_mancano()))
+            return True
         righe = [
             _("Il torneo {name} non si può ancora finalizzare. Partite senza risultato: {count}.").format(
                 name=self.current_tournament.get("name", ""), count=len(mancano)
@@ -8508,6 +8552,12 @@ class MainFrame(SquadreFrame, wx.Frame):
         if not actual_match:
             actual_match = match
 
+        a_squadre = e_a_squadre(self.current_tournament)
+        if a_squadre and self._dove_si_gioca(actual_match)[1] is None:
+            self._incontro_sparito({"filepath": self.active_filename, "round": round_num, "team_match": match.get("team_match_id")})
+            return
+        if a_squadre and self._posto_vuoto_spiegato(actual_match):
+            return
         w_id = actual_match.get("white_player_id")
         b_id = actual_match.get("black_player_id")
         if not b_id or b_id == "BYE_PLAYER_ID":
@@ -8558,6 +8608,8 @@ class MainFrame(SquadreFrame, wx.Frame):
         # il ritiro, che decide lui i forfait.
         girone = e_un_girone(torneo)
         con_un_ritirato = girone and bool(w_p.get("withdrawn") or b_p.get("withdrawn"))
+        if a_squadre:
+            con_un_ritirato = self._incontro_chiuso(round_obj, actual_match)
         disable_result_change = is_tournament_concluded or is_round_concluded or con_un_ritirato
 
         from gui.dialogs.result_dialog import ResultDialog
@@ -8578,6 +8630,8 @@ class MainFrame(SquadreFrame, wx.Frame):
                 actual_match.get("is_scheduled") and actual_match.get("schedule_info")
             ),
             turno=round_num,
+            # Di una squadra si ritira la squadra, non il giocatore.
+            **({"contesto": self._contesto_della_scacchiera(round_obj, actual_match), "con_ritiro": False} if a_squadre else {}),
         )
 
         if dlg.ShowModal() == wx.ID_OK:
@@ -8708,6 +8762,9 @@ class MainFrame(SquadreFrame, wx.Frame):
                                     elo_nero = b_p.get("initial_elo")
                                     game.headers["WhiteElo"] = "-" if elo_bianco is None else str(elo_intero_da_scrivere(elo_bianco))
                                     game.headers["BlackElo"] = "-" if elo_nero is None else str(elo_intero_da_scrivere(elo_nero))
+                                    if a_squadre:
+                                        for nome, valore in self._intestazioni_pgn_a_squadre(round_obj, actual_match).items():
+                                            game.headers[nome] = valore
 
                                     # Il testo da tournament.py, lo stesso
                                     # con python-chess 1.11 e 2 (issue 95).
@@ -8747,6 +8804,8 @@ class MainFrame(SquadreFrame, wx.Frame):
                                         res=res,
                                     )
                                 )
+                            elif a_squadre:
+                                self.set_status(self._stato_dopo_il_risultato(round_obj, actual_match, res))
                             elif not ritirato_adesso:
                                 self.set_status(
                                     _("Risultato registrato: {res}.").format(res=res)
@@ -8851,6 +8910,7 @@ class MainFrame(SquadreFrame, wx.Frame):
             "0-0F": (0.0, 0.0),
         }
         w_score, b_score = result_map.get(result_str, (0.0, 0.0))
+        senza_prima = self._squadre_gia_assenti(match) if e_a_squadre(self.current_tournament) else []
 
         curr_round = match.get("round", self.current_tournament.get("current_round", 1))
         wp_id = match.get("white_player_id")
@@ -8920,7 +8980,9 @@ class MainFrame(SquadreFrame, wx.Frame):
 
             accoda_suono(f"risultato_{result_str}", self.current_tournament)
 
-        if "F" in result_str:
+        if "F" in result_str and e_a_squadre(self.current_tournament):
+            self._dopo_un_forfait_a_squadre(match, senza_prima)
+        elif "F" in result_str:
             forfeiting_name = (
                 f"{bp['first_name']} {bp['last_name']}"
                 if result_str == "1-F"
@@ -9082,7 +9144,7 @@ class MainFrame(SquadreFrame, wx.Frame):
 
         if not self._torneo_puo_partire(self.current_tournament):
             return
-        if e_a_squadre(self.current_tournament):
+        if e_a_squadre(self.current_tournament) and not e_un_girone(self.current_tournament):
             self._le_squadre_non_partono_ancora()
             return
         if e_un_girone(self.current_tournament):
