@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tornello 8.3.0\n"
 "Report-Msgid-Bugs-To: gabriele.battaglia@gmail.com\n"
-"POT-Creation-Date: 2026-12-22 10:42+0100\n"
+"POT-Creation-Date: 2026-12-22 10:55+0100\n"
 "PO-Revision-Date: 2025-06-24 16:23+0200\n"
 "Last-Translator: Gabriele Battaglia <gabriele.battaglia@gmail.com>\n"
 "Language-Team: pt <LL@li.org>\n"
@@ -1129,6 +1129,9 @@ msgstr "1 ponto"
 
 msgid "1/2 - 1/2 (Patta)"
 msgstr "1/2 - 1/2 (Empate)"
+
+msgid "1°"
+msgstr "1º"
 
 #, python-brace-format
 msgid "A quale turno vuoi tornare? (1-{max_round}, o vuoto per annullare): "

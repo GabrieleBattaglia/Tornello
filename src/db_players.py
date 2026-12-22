@@ -1021,8 +1021,9 @@ def save_players_db_txt(players_db, percorso=None):
                 titolo_fide = str(player.get("fide_title") or "").strip().upper()
                 titolo_prefix = f"{titolo_fide} " if titolo_fide else ""
                 player_id_display = o_nd(player.get("id"))
-                first_name_display = o_nd(player.get("first_name"))
-                last_name_display = o_nd(player.get("last_name"))
+                # Un nome vuoto resta vuoto, come nella finestra.
+                first_name_display = player.get("first_name", _("N/D"))
+                last_name_display = player.get("last_name", _("N/D"))
                 # I tre Elo interi, con elo_da_scrivere, dalla 10.19.64
                 # (decisione di Gabriele del 9 novembre 2026): fino alla
                 # 10.19.63 uscivano come li tiene il database, che ha l'Elo

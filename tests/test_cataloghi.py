@@ -9,10 +9,12 @@ Babel, che e' gia' in requirements.txt.
 """
 
 import ast
+import glob
 import os
 import re
 
 import pytest
+from babel.messages.extract import extract_from_file
 from babel.messages.frontend import parse_mapping_cfg
 from babel.messages.mofile import read_mo
 from babel.messages.pofile import read_po
@@ -186,12 +188,18 @@ class TestParole:
         trovate = [(parola, testo[:90]) for testo in testi for parola in VIETATE[lingua] if parola in testo]
         assert trovate == []
 
-
     def test_il_bye_sta_nella_sua_colonna(self, tradotte, lingua):
         assert tradotte[lingua]["bye"].lower() == "bye"
 
 
 class TestFileEstratti:
+    def test_il_modello_ha_le_frasi_del_programma(self):
+        """Una frase nuova o cambiata nel codice, senza rifare il modello,
+        resterebbe in italiano in ogni lingua senza che nessuno lo dica."""
+        file = glob.glob(os.path.join(RADICE, "*.py")) + glob.glob(os.path.join(RADICE, "src", "**", "*.py"), recursive=True)
+        nel_codice = {frase for nome in file for _riga, frase, _commenti, _contesto in extract_from_file("python", nome) if frase}
+        assert nel_codice == set(_voci(_leggi("locales/messages.pot", read_po)))
+
     def test_babel_legge_il_programma_e_non_le_prove(self):
         """Con [python: **.py] entravano nei cataloghi anche le frasi delle
         prove e di scratch (issue 91)."""

@@ -5049,6 +5049,18 @@ class TestNomeEDataDiInizioDaDati:
             attesi.append((v, testo))
         assert self._voci_dell_albero(principale) == attesi
 
+    def test_da_torneo_senza_nome_a_soli_simboli_non_si_accetta(self, principale, suoni, monkeypatch):
+        """I due nomi danno lo stesso file, Torneo_Senza_Nome, e fino alla
+        10.21.1 il controllo credeva che il nome non cambiasse."""
+        percorso = self._apri(principale, "Torneo Senza Nome")
+        finestre = TestNomeDelTorneoNuovo._domande(monkeypatch)
+        suoni.clear()
+        self._campo(principale, monkeypatch, percorso, "name", "***")
+        assert [f.titolo for f in finestre] == ["Nome del torneo non valido"]
+        assert suoni == ["apertura", "errore"]
+        assert principale.current_tournament["name"] == "Torneo Senza Nome"
+        assert self._nel_file(percorso)["name"] == "Torneo Senza Nome"
+
     @pytest.mark.parametrize("ricostruito", [False, True], ids=["senza ricostruzione", "dopo una ricostruzione"])
     @pytest.mark.parametrize("scritto", ["", "   "], ids=["vuoto", "di soli spazi"])
     def test_un_nome_vuoto_non_si_accetta(self, principale, suoni, monkeypatch, capsys, scritto, ricostruito):
@@ -6848,6 +6860,64 @@ class TestTorneoCheNonSiSalva:
         principale.current_tournament["concluded"] = True
         principale.update_menu_states()
         assert principale.item_salva.IsEnabled() is False
+
+    def test_salva_e_spento_nella_procedura_guidata(self, principale, suoni, monkeypatch):
+        """Il torneo aperto e' ancora quello di prima, e salvarlo direbbe
+        Torneo salvato a chi sta scrivendo quello nuovo."""
+        percorso, _raccolta, finestre = self._aperto(principale, monkeypatch)
+        principale.current_tournament["site"] = "Roma"
+        principale.start_new_tournament_wizard()
+        assert principale.item_salva.IsEnabled() is False
+        prima = principale.last_status_msg
+        suoni.clear()
+        principale.on_save_tournament(None)
+        assert (suoni, finestre, principale.last_status_msg) == ([], [], prima)
+        assert TestNomeEDataDiInizioDaDati._nel_file(percorso).get("site") != "Roma"
+        principale.on_wizard_back()
+        assert principale.item_salva.IsEnabled() is True
+
+    def test_salva_e_spento_se_l_archiviazione_non_riesce(self, principale, suoni, monkeypatch):
+        """La cartella d'archivio non si crea: il torneo resta aperto, ma e'
+        concluso, e salvarlo ne riscriverebbe i report."""
+        import wx
+
+        import ui
+
+        monkeypatch.setattr(ui, "play_sound", lambda *a, **k: None)
+        monkeypatch.setattr(wx, "MessageBox", lambda *a, **k: pytest.fail(f"MessageBox: {a}"))
+        TestRaccoltaDellePartiteDelleEdizioni._database_dei_giocatori()
+        TestNomeDelTorneoNuovo._domande(monkeypatch)
+        TestRaccoltaDellePartiteDelleEdizioni._nuova_edizione(principale, monkeypatch, "2026-10-01", "2026-10-10")
+        TestNomeDelTorneoNuovo._gioca_il_turno(principale)
+        assert principale.item_salva.IsEnabled() is True
+        crea = os.makedirs
+
+        def non_in_archivio(percorso, *a, **k):
+            if os.path.basename(percorso) == "Primavera_2":
+                raise OSError("disco pieno")
+            return crea(percorso, *a, **k)
+
+        monkeypatch.setattr(os, "makedirs", non_in_archivio)
+        principale.on_finalize_tournament(None)
+
+        assert principale.current_tournament["concluded"] is True
+        assert principale.item_salva.IsEnabled() is False
+        assert principale.item_rollback.IsEnabled() is False
+        prima = principale.last_status_msg
+        principale.on_save_tournament(None)
+        assert principale.last_status_msg == prima
+
+    def test_l_arbitro_della_procedura_nella_lingua_in_uso(self, principale, suoni, monkeypatch):
+        import builtins
+
+        import utils
+
+        principale.start_new_tournament_wizard()
+        for modulo in (builtins, utils):
+            monkeypatch.setattr(modulo, "_", lambda testo: {"N/D": "N/A"}.get(testo, testo), raising=False)
+        for valore, detto in (("N/D", "N/A"), ("", "Non impostato"), ("Rossi", "Rossi")):
+            principale.creation_data["chief_arbiter"] = valore
+            assert principale._arbitro_della_procedura() == detto
 
     @pytest.mark.skipif(sys.platform != "win32", reason="il blocco di un altro programma e' quello di Windows")
     def test_la_raccolta_non_scritta_non_si_dice_mentre_il_torneo_non_si_salva(self, principale, suoni, monkeypatch, capsys):

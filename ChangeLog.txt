@@ -1,5 +1,14 @@
 CHANGELOG DI TORNELLO
 
+10.21.2 (2026.12.22)
+	Correzioni dalla rilettura delle due versioni di oggi.
+	+ Fix: Salva Torneo, Ctrl+S, è spento dentro la procedura guidata di un torneo nuovo: con un altro torneo aperto salvava quello, e diceva soltanto Torneo salvato, come se fosse il nuovo.
+	+ Fix: Se la finalizzazione riesce ma l'archiviazione no, il torneo resta aperto ed è concluso, e le voci del menu che non valgono più, come Salva Torneo, adesso si spengono subito.
+	+ Fix: Un nome di soli simboli non si accetta nemmeno per un torneo che si chiama Torneo Senza Nome, dove passava.
+	+ Fix: In francese il primo posto è 1er, e non 1e, e in inglese l'arbitro della procedura guidata è N/A.
+	+ Fix: Nella classifica e nel file dei giocatori un nome proprio vuoto resta vuoto: la 10.21.1 scriveva N/D.
+	+ Una prova nuova controlla che ogni frase del programma sia nel modello delle traduzioni.
+
 10.21.1 (2026.12.22)
 	Le colonne dei report, e i testi che restavano in italiano nelle altre lingue (issue 99).
 	+ Fix: Nella classifica ogni valore sta sotto il suo titolo. L'intestazione era più larga delle righe, e quelle corte degli spareggi, come BH e ARO, spostavano le altre: lo scarto arrivava a cinque caratteri. I titoli ora sono Tit, per il titolo FIDE, e Cognome, Nome, che è l'ordine in cui si scrivono.

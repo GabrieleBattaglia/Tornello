@@ -1726,9 +1726,8 @@ def get_standings_text(torneo, final=False, players_db=None):
             rank_display_str = f"{posizione:>3} {' ':<7}"
 
         fide_title = str(player.get("fide_title", "")).strip().upper()
-        player_name_str = (
-            f"{o_nd(player.get('last_name'))}, {o_nd(player.get('first_name'))}"
-        )
+        # Un nome vuoto resta vuoto, come nella finestra e nei dettagli.
+        player_name_str = f"{player.get('last_name', _('N/D'))}, {player.get('first_name', _('N/D'))}"
 
         title_display_str = f"{fide_title:<3}"
         name_display_str = f"{player_name_str:<27.27}"

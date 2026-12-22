@@ -331,14 +331,15 @@ def o_nd(valore):
 
 def format_rank_ordinal(rank):
     """Formatta il rank come numero ordinale (es. 1°, 6°) o 'RIT', nella
-    lingua in uso."""
+    lingua in uso. Il primo ha una frase sua: in francese e' 1er, e gli altri
+    2e, 3e."""
     if rank == "RIT":
         return _("RIT")
     try:
         # Prova a convertire in intero
         rank_int = int(rank)
         # Aggiunge il simbolo di grado per l'ordinale
-        return _("{rank}°").format(rank=rank_int)
+        return _("1°") if rank_int == 1 else _("{rank}°").format(rank=rank_int)
     except (ValueError, TypeError):
         # Se il rank non è 'RIT' e non è convertibile in intero, ritorna '?'
         return "?"  # Fallback per rank non validi o non numerici

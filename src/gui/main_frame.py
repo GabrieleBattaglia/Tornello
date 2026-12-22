@@ -3437,8 +3437,7 @@ class MainFrame(wx.Frame):
 
     def update_menu_states(self):
         """Abilita o disabilita le voci di menù del torneo in base allo stato corrente."""
-        # Un torneo concluso non si salva: riscriverebbe i report d'archivio.
-        self.item_salva.Enable(bool(self.current_tournament) and not self.current_tournament.get("concluded", False))
+        self.item_salva.Enable(self._il_torneo_si_salva_dal_menu())
         if not self.current_tournament:
             self.item_enroll.Enable(False)
             self.item_players.Enable(False)
@@ -3808,9 +3807,7 @@ class MainFrame(wx.Frame):
                 self.creation_data["chief_arbiter"] = dlg.GetValue().strip()
                 self.tree_ctrl.SetItemText(
                     item,
-                    _("Arbitro Capo: {}").format(
-                        self.creation_data["chief_arbiter"] or _("Non impostato")
-                    ),
+                    _("Arbitro Capo: {}").format(self._arbitro_della_procedura()),
                 )
             dlg.Destroy()
         elif field == "deputy_chief_arbiters":
@@ -3973,12 +3970,7 @@ class MainFrame(wx.Frame):
 
         if controllo is None:
             controllo = self.creation_data
-        if not nome_suo and nome_di_soli_simboli(nome):
-            play_sound("errore")
-            self._dialogo_informativo(
-                _("Nome del torneo non valido"),
-                _("Il nome del torneo deve avere almeno una lettera o una cifra."),
-            )
+        if not nome_suo and self._rifiutato_per_i_soli_simboli(nome):
             return False
         coincidenza = None if nome_suo else coincidenza_del_nome(nome, escluso, da_dati=da_dati)
         if coincidenza is None:
@@ -4001,6 +3993,20 @@ class MainFrame(wx.Frame):
             frase_del_nome_in_uso(nome, coincidenza, da_dati=da_dati),
         )
         return False
+
+    def _rifiutato_per_i_soli_simboli(self, nome):
+        """Vero se il nome non ha lettere ne' cifre: suona l'errore, e un
+        messaggio lo dice (10.21.0, issue 74)."""
+        from utils import play_sound
+
+        if not nome_di_soli_simboli(nome):
+            return False
+        play_sound("errore")
+        self._dialogo_informativo(
+            _("Nome del torneo non valido"),
+            _("Il nome del torneo deve avere almeno una lettera o una cifra."),
+        )
+        return True
 
     def _nuova_edizione_confermata(self, nome, edizione, controllo=None):
         """La domanda per un nome il cui file coincide soltanto con tornei
@@ -4173,6 +4179,10 @@ class MainFrame(wx.Frame):
                 _("Nome del torneo mancante"),
                 _("Il nome del torneo non può essere vuoto: il nome resta quello di prima."),
             )
+            return False
+        # Qui il nome cambia davvero: _nome_e_inizio_accettati guarda il nome
+        # del file, e da Torneo Senza Nome a *** lo direbbe lo stesso (10.21.2).
+        if self._rifiutato_per_i_soli_simboli(nome):
             return False
         if not self._nome_e_inizio_accettati(nome, self.current_tournament.get("start_date")):
             return False
@@ -6320,9 +6330,17 @@ class MainFrame(wx.Frame):
             "color_board1": "white1",
             "bye_value": 0.5,
         }
+        self.update_menu_states()
         # Dalla 10.13.62 un suono suo, e non piu' la campanella (issue 57).
         play_sound("nuovo_torneo")
         self.populate_new_tournament_wizard_tree()
+
+    def _arbitro_della_procedura(self):
+        """L'arbitro capo del torneo nuovo come lo dice l'albero: Non
+        impostato se il campo e' vuoto, e N/D, che e' il valore di partenza,
+        nella lingua in uso."""
+        arbitro = self.creation_data["chief_arbiter"]
+        return o_nd(arbitro) if arbitro else _("Non impostato")
 
     def populate_new_tournament_wizard_tree(self):
         self.tree_ctrl.DeleteAllItems()
@@ -6343,7 +6361,7 @@ class MainFrame(wx.Frame):
         rounds_val = str(self.creation_data["rounds"])
         tc_val = self.creation_data["time_control"] or _("Non impostato")
         path_val = self.creation_data["save_path"]
-        arb_val = self.creation_data["chief_arbiter"] or _("Non impostato")
+        arb_val = self._arbitro_della_procedura()
         dep_val = self.creation_data["deputy_chief_arbiters"] or _("Non impostate")
         fed_val = self.creation_data["federation_code"] or "ITA"
 
@@ -6997,6 +7015,14 @@ class MainFrame(wx.Frame):
         )
         self.set_status(pronta if riuscita else annullata)
 
+    def _il_torneo_si_salva_dal_menu(self):
+        """Vero se Salva Torneo ha un torneo da salvare. Un torneo concluso
+        non si salva: riscriverebbe i report d'archivio. Nella procedura
+        guidata il torneo aperto e' ancora quello di prima, e Torneo salvato
+        farebbe credere salvato quello nuovo, che nasce soltanto alla fine
+        (10.21.2)."""
+        return bool(self.current_tournament) and not self.creation_mode and not self.current_tournament.get("concluded", False)
+
     def on_save_tournament(self, event):
         """Salva Torneo, Ctrl+S (10.21.0, issue 74). Tornello salva da se'
         dopo ogni azione: serve a riprovare subito quando un altro programma
@@ -7005,7 +7031,7 @@ class MainFrame(wx.Frame):
         faceva niente."""
         from utils import play_sound
 
-        if not self.current_tournament:
+        if not self._il_torneo_si_salva_dal_menu():
             return
         self._tornei_non_salvati.discard(_chiave_del_percorso(self._file_del_torneo_aperto()))
         if self._save_state():
@@ -7579,6 +7605,11 @@ class MainFrame(wx.Frame):
                 self.populate_tree()
                 self.show_intro_message()
                 self.set_status(_("Torneo concluso e archiviato."))
+            else:
+                # Con l'archiviazione non riuscita il torneo resta aperto, ed
+                # e' gia' concluso: le voci che non valgono piu' si spengono
+                # (10.21.2).
+                self.update_menu_states()
         dlg.Destroy()
 
     def on_active_field_activated(self, item, field_active):

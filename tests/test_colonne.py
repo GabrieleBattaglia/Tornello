@@ -124,6 +124,7 @@ def test_il_ritirato_e_l_ordinale(lingua):
 
     ritirato = {"it": "RIT", "en": "WDN"}.get(lingua, "RET")
     assert format_rank_ordinal("RIT") == ritirato
+    assert format_rank_ordinal(1) == {"it": "1°", "en": "#1", "es": "1.º", "fr": "1er", "pt": "1º"}[lingua]
     assert format_rank_ordinal(3) == {"it": "3°", "en": "#3", "es": "3.º", "fr": "3e", "pt": "3º"}[lingua]
     assert format_rank_ordinal(None) == "?"
 
@@ -147,6 +148,20 @@ def test_il_calendario(lingua):
     righe = calendario.split("\r\n")
     assert f"SUMMARY:{attesi[0]}Gasperoni Claudio vs Vilone Gennaro" in righe
     assert f"DESCRIPTION:{attesi[1]}" in righe
+
+
+def test_un_nome_proprio_vuoto_resta_vuoto(tmp_path):
+    """Succede con i nomi senza virgola del database FIDE."""
+    from db_players import save_players_db_txt
+    from reports import get_standings_text
+
+    torneo = _torneo()
+    torneo["players"][0].update(first_name="", last_name="Shridhar Mitesh")
+    assert f"{'Shridhar Mitesh,':<27} [1844]" in get_standings_text(torneo)
+
+    file = tmp_path / "giocatori.txt"
+    save_players_db_txt({"A": {"id": "A", "first_name": "", "last_name": "Shridhar Mitesh"}}, str(file))
+    assert "ID: A,  Shridhar Mitesh\n" in file.read_text(encoding="utf-8-sig")
 
 
 def test_n_d_nella_lingua_in_uso(lingua):
