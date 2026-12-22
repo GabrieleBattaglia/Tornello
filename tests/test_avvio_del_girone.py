@@ -444,7 +444,8 @@ class TestAvvio:
         # Riaperto dal file e' lo stesso, e non si iscrive piu' nessuno.
         principale.load_tournament(percorso)
         assert _voci_dei_turni(principale)[0] == "Turno corrente (1/5)"
-        assert not principale.item_enroll.IsEnabled() and not principale.item_finalize.IsEnabled()
+        # Finalizza e' accesa dalla 10.26.0: dice quali partite mancano.
+        assert not principale.item_enroll.IsEnabled() and principale.item_finalize.IsEnabled()
 
     def test_i_turni_completati_stanno_da_parte(self, principale, sorteggio):  # noqa: F811
         """Il turno 3 completo prima del primo: il corrente resta l'1."""

@@ -457,7 +457,7 @@ class BackupCleanupDialog(wx.Dialog):
             from tournament import messaggio_dei_dettagli_rimasti
 
             play_sound("errore")
-            self._messaggio(*messaggio_dei_dettagli_rimasti(esito.dettagli_rimasti))
+            self._messaggio(*messaggio_dei_dettagli_rimasti(esito.dettagli_rimasti, esito.torneo))
         self.populate_list(seleziona=[copia.percorso])
         self.list_ctrl.SetFocus()
 

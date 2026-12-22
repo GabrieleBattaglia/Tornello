@@ -183,6 +183,17 @@ def turno_completo(turno):
     return all(partita.get("result") is not None for partita in turno.get("matches", []))
 
 
+def partite_senza_risultato(torneo):
+    """Le partite ancora da fare, turno per turno: coppie con il turno e la
+    partita. Il riposo non e' una partita da fare."""
+    return [
+        (turno, partita)
+        for turno in torneo.get("rounds", [])
+        for partita in turno.get("matches", [])
+        if partita.get("result") is None and partita.get("black_player_id") is not None
+    ]
+
+
 def primo_turno_da_giocare(torneo):
     """Il turno corrente di un girone: il piu' basso in cui manca ancora un
     risultato (decisione di Gabriele del 22 dicembre 2026). Una partita

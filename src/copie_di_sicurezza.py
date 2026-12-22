@@ -59,6 +59,8 @@ CONTESTI_NOTI = (
     # quando un turno si completa (issue 92).
     "calendario",
     r"turno_completo_\d+",
+    # Dalla 10.26.0, prima che CANC tolga i risultati di un turno.
+    "pre_risultati_tolti",
     "chiusura_torneo",
     "chiusura_db",
     "pre_finalize_torneo",
@@ -173,6 +175,7 @@ def momento_in_parole(contesto):
         "pre_rollback": _("prima dell'annullamento del turno"),
         "pre_timemachine": _("prima della Time Machine"),
         "pre_ritorno_preparazione": _("prima del ritorno all'iscrizione"),
+        "pre_risultati_tolti": _("prima di togliere i risultati di un turno"),
         "pre_ripristino": _("prima di un ripristino"),
         "pre_archiviazione": _("prima di una sostituzione in archivio"),
         "rifinalizzazione": _("da una finalizzazione ripetuta"),
@@ -1239,7 +1242,8 @@ class Esito:
     pre_ripristino nate, e cio' che e' andato nel cestino. Dalla 10.19.51
     dettagli_rimasti sono i file dei dettagli dei turni che il torneo
     ripristinato non ha piu', e che il cestino non ha preso: la finestra lo
-    dice con il messaggio della Time Machine."""
+    dice con il messaggio della Time Machine. torneo e' il torneo
+    ripristinato, che per un girone all'italiana cambia le parole."""
 
     riuscito: bool
     righe: list = field(default_factory=list)
@@ -1248,6 +1252,7 @@ class Esito:
     copie: list = field(default_factory=list)
     tolti: list = field(default_factory=list)
     dettagli_rimasti: list = field(default_factory=list)
+    torneo: dict | None = None
 
 
 def _problema_del_torneo(dati):
@@ -1759,6 +1764,7 @@ def ripristina(percorso_copia, percorsi, destinazione=None, cestino=nel_cestino)
         from reports import allinea_i_dettagli_dei_turni
 
         esito.dettagli_rimasti = allinea_i_dettagli_dei_turni(piano.dati, cestino)
+        esito.torneo = piano.dati
     return esito
 
 

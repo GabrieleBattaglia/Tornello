@@ -22,6 +22,7 @@ from gironi import (
     bye_predefinito,
     e_un_girone,
     nome_della_tipologia,
+    partite_senza_risultato,
     tipologia,
     tipologia_seguente,
     turni_del_girone,
@@ -3528,11 +3529,11 @@ class MainFrame(wx.Frame):
 
         # Finalizzazione abilitata solo se:
         # non è concluso, siamo all'ultimo turno, e tutte le partite dell'ultimo turno hanno un risultato.
-        # In un girone le partite di ogni turno, che si giocano in qualunque
-        # ordine.
+        # In un girone la voce e' accesa da subito: con delle partite da fare
+        # dice quali sono, turno per turno, e non finalizza.
         can_finalize = False
         if e_un_girone(self.current_tournament):
-            can_finalize = is_started and not is_concluded and all(turno_completo(r) for r in rounds)
+            can_finalize = is_started and not is_concluded
         elif is_started and not is_concluded:
             curr_round = self.current_tournament.get("current_round", 1)
             tot_rounds = self.current_tournament.get("total_rounds", 5)
@@ -6171,7 +6172,9 @@ class MainFrame(wx.Frame):
         spento, e su un turno che non e' del torneo aperto suona l'errore, e
         un messaggio dice perche'. Dalla 10.19.44 un turno del torneo aperto
         che nel torneo non c'e' piu' lo dice il messaggio Turno non trovato,
-        e l'albero si ridisegna."""
+        e l'albero si ridisegna. In un girone all'italiana la Time Machine
+        non c'entra: CANC toglie i risultati del turno, e il turno resta
+        (issue 92)."""
         numero = dati.get("round")
         turni = [r.get("round") for r in (self.current_tournament or {}).get("rounds", [])]
         if not self._e_il_torneo_aperto(dati.get("filepath")):
@@ -6201,15 +6204,110 @@ class MainFrame(wx.Frame):
                 {"action": "select_tournament", "filepath": self.active_filename},
             )
             return
+        girone = e_un_girone(self.current_tournament)
         if self.current_tournament.get("concluded"):
-            self._canc_sul_torneo_concluso(
-                _("Il torneo {name} è concluso, e la Time Machine non toglie i turni di un torneo finalizzato.").format(
-                    name=self.current_tournament.get("name", "")
-                )
+            frase = (
+                _("Il torneo {name} è concluso, e i risultati dei suoi turni non si tolgono più.")
+                if girone
+                else _("Il torneo {name} è concluso, e la Time Machine non toglie i turni di un torneo finalizzato.")
             )
+            self._canc_sul_torneo_concluso(frase.format(name=self.current_tournament.get("name", "")))
+            return
+        if girone:
+            self._togli_i_risultati_del_turno(numero)
             return
         ultimo = max(turni)
         self._time_machine(numero if numero < ultimo else ultimo - 1, cursore_sul_turno=True)
+
+    def _togli_i_risultati_del_turno(self, numero):
+        """CANC sulla voce di un turno di un girone all'italiana, dalla
+        10.26.0 (issue 92, decisione di Gabriele del 22 dicembre 2026): dopo
+        una domanda con No predefinito, e una copia di sicurezza, toglie tutti
+        i risultati del turno, come tanti CANC sulle sue partite. Il
+        calendario non cambia, e gli altri turni nemmeno. I risultati che CANC
+        non toglie, per motivo_per_tenere_il_risultato, restano, e la domanda
+        lo dice."""
+        from tournament import cancella_risultato, e_un_riposo, motivo_per_tenere_il_risultato
+        from utils import play_sound
+
+        torneo = self.current_tournament
+        turno = next(r for r in torneo["rounds"] if r.get("round") == numero)
+        con_risultato = [m for m in turno.get("matches", []) if m.get("result") is not None and not e_un_riposo(m)]
+        da_togliere = [m for m in con_risultato if motivo_per_tenere_il_risultato(torneo, numero, m) is None]
+        restano = len(con_risultato) - len(da_togliere)
+        if not da_togliere:
+            self._canc_non_lavora_qui(
+                _("I risultati del turno {round} sono soltanto di partite con un giocatore ritirato, e CANC non li toglie.").format(round=numero)
+                if restano
+                else _("Il turno {round} non ha risultati da togliere. Il calendario di un girone non si tocca: i suoi turni restano tutti.").format(
+                    round=numero
+                )
+            )
+            return
+        parti = [
+            _(
+                "Vuoi togliere tutti i risultati del turno {round} del torneo {name}? Risultati da togliere: {count}. Le partite tornano fra quelle da giocare, con la loro programmazione e il loro PGN, e i punti vengono ricalcolati. Gli altri turni restano come sono."
+            ).format(round=numero, name=torneo.get("name", _("Torneo Sconosciuto")), count=len(da_togliere))
+        ]
+        if restano:
+            parti.append(_("Restano i risultati delle partite con un giocatore ritirato: {count}.").format(count=restano))
+        parti.append(_("Prima Tornello fa una copia di sicurezza."))
+        parti.append(_("Il pulsante predefinito è No."))
+        dlg = AccessibleMsgDialog(
+            self,
+            _("Risultati del turno {round}").format(round=numero),
+            "\n\n".join(parti),
+            style=wx.YES_NO,
+            settings=self.settings,
+            no_predefinito=True,
+        )
+        conferma = dlg.ShowModal()
+        dlg.Destroy()
+        if conferma != wx.ID_YES or not self._copia_prima_di_togliere("pre_risultati_tolti"):
+            return
+
+        for partita in da_togliere:
+            cancella_risultato(torneo, numero, partita)
+        self._save_state()
+        self._tree_restore_target = {"action": "show_round_report", "filepath": self.active_filename, "round": numero}
+        self.populate_tree()
+        self.show_single_round_report_verbose(numero)
+        self.set_status(_("Risultati tolti dal turno {round}: {count}.").format(round=numero, count=len(da_togliere)))
+        play_sound("cancellato", torneo)
+        self._dettagli_dei_turni_riaperti()
+
+    def _copia_prima_di_togliere(self, momento):
+        """La copia di sicurezza del torneo aperto prima che un girone perda
+        dei risultati. Vero se e' riuscita: la domanda l'ha promessa, e senza
+        non si toglie niente."""
+        from utils import create_backup, play_sound
+
+        if create_backup(self.active_filename, momento):
+            return True
+        play_sound("errore", self.current_tournament)
+        self._dialogo_informativo(
+            _("Copia di sicurezza non riuscita"),
+            _("La copia di sicurezza del torneo {name} non è riuscita, e niente è cambiato: i risultati restano tutti. Controlla lo spazio sul disco e riprova.").format(
+                name=self.current_tournament.get("name", "")
+            ),
+        )
+        return False
+
+    def _dettagli_dei_turni_riaperti(self):
+        """I file dei dettagli di un girone dopo dei risultati tolti: quelli
+        dei turni non piu' completi vanno nel cestino, e negli altri tornano
+        giusti i punti. Un file che il cestino non prende lo si dice. In uno
+        svizzero non fa niente."""
+        if not e_un_girone(self.current_tournament):
+            return
+        from reports import allinea_i_dettagli_dei_turni
+        from tournament import messaggio_dei_dettagli_rimasti
+        from utils import play_sound
+
+        rimasti = allinea_i_dettagli_dei_turni(self.current_tournament, self._nel_cestino)
+        if rimasti:
+            play_sound("errore", self.current_tournament)
+            self._dialogo_informativo(*messaggio_dei_dettagli_rimasti(rimasti, self.current_tournament))
 
     def _partita_della_voce(self, dati):
         """La partita e il turno di una voce dell'albero, presi dal torneo
@@ -6338,7 +6436,8 @@ class MainFrame(wx.Frame):
 
     def _cancella_risultato(self, partita, turno):
         """Riporta fra quelle da giocare una partita giocata del turno
-        corrente, dalla 10.14.0 (issue 71), come [cancella] della console,
+        corrente, o di qualunque turno in un girone all'italiana, dalla
+        10.14.0 (issue 71), come [cancella] della console,
         dopo una domanda con No predefinito che nomina i due giocatori e il
         risultato. Lo fa cancella_risultato di tournament.py; qui il
         salvataggio, l'albero, l'area centrale, la barra di stato e il suono
@@ -6402,6 +6501,7 @@ class MainFrame(wx.Frame):
             _("Risultato cancellato: la scacchiera {board} del turno {round} torna fra le partite da giocare.").format(board=scacchiera, round=numero)
         )
         play_sound("cancellato", self.current_tournament)
+        self._dettagli_dei_turni_riaperti()
 
     def _perche_il_risultato_resta(self, motivo, partita, numero, scacchiera):
         """Titolo e testo del messaggio che spiega perche' CANC non riporta
@@ -6411,6 +6511,10 @@ class MainFrame(wx.Frame):
             return _("Torneo concluso"), _(
                 "Il torneo {name} è concluso, e i risultati delle sue partite non si cancellano più. Un torneo finalizzato si riapre dalla finestra Copie di sicurezza del menu File, ripristinando la sua copia di prima della finalizzazione."
             ).format(name=self.current_tournament.get("name", ""))
+        if motivo == "riposo" and e_un_girone(self.current_tournament):
+            return _("Riposo"), _(
+                "Il riposo di {name} nel turno {round} non è un risultato da cancellare: viene dal calendario del girone. I suoi punti ci sono quando il turno è completo."
+            ).format(name=self._nome_del_giocatore(partita.get("white_player_id")), round=numero)
         if motivo == "riposo":
             return _("Riposo"), _(
                 "Il riposo di {name} nel turno {round} non è un risultato da cancellare: lo ha assegnato l'abbinamento, insieme ai suoi punti, e resta finché resta il turno. La Time Machine (Ctrl+Z) toglie il turno intero, con i suoi abbinamenti."
@@ -7453,6 +7557,10 @@ class MainFrame(wx.Frame):
                 wx.ICON_ERROR,
             )
             return
+        # In un girone i turni sono nati tutti insieme, e se ne vanno insieme.
+        if e_un_girone(self.current_tournament):
+            self._time_machine(0, cursore_sul_turno=True)
+            return
         # Ctrl+Z toglie l'ultimo turno abbinato, e il cursore dell'albero
         # resta dov'era, se la sua voce c'e' ancora.
         self._time_machine(max(r.get("round", 0) for r in rounds) - 1)
@@ -7474,18 +7582,42 @@ class MainFrame(wx.Frame):
         cestino, il suono della Time Machine, l'albero, l'area centrale e la
         barra di stato. Con cursore_sul_turno il cursore dell'albero va sul
         turno che torna corrente, o sul calcolo del turno 1 se non ne resta
-        nessuno; senza, resta dov'era, come dopo Ctrl+Z."""
+        nessuno; senza, resta dov'era, come dopo Ctrl+Z.
+        Un girone all'italiana, dalla 10.26.0 (issue 92), torna sempre alla
+        preparazione, con tutti i suoi iscritti, anche i ritirati, e senza i
+        numeri del sorteggio; se la copia di sicurezza non riesce non cambia
+        niente."""
         import copy
 
-        from tournament import dettagli_dei_turni_nel_cestino, messaggio_dei_dettagli_rimasti, save_tournament, torna_al_turno
+        from tournament import (
+            dettagli_dei_turni_nel_cestino,
+            messaggio_dei_dettagli_rimasti,
+            riporta_torneo_alla_preparazione,
+            save_tournament,
+            torna_al_turno,
+        )
         from utils import create_backup, play_sound
 
         nome = self.current_tournament.get("name", _("Torneo Sconosciuto"))
         nuovo = copy.deepcopy(self.current_tournament)
-        tolti = torna_al_turno(nuovo, arrivo)
+        girone = e_un_girone(nuovo)
+        if girone:
+            tolti = sorted((r.get("round", 0) for r in nuovo.get("rounds", [])), reverse=True)
+            riporta_torneo_alla_preparazione(nuovo, tieni_i_ritirati=True)
+        else:
+            tolti = torna_al_turno(nuovo, arrivo)
         if not tolti:
             return
-        if len(tolti) == 1:
+        if girone:
+            dlg = AccessibleMsgDialog(
+                self,
+                _("Torna alla preparazione"),
+                self._domanda_del_ritorno_di_un_girone(),
+                style=wx.YES_NO,
+                settings=self.settings,
+                no_predefinito=True,
+            )
+        elif len(tolti) == 1:
             # La domanda nomina il torneo: il menu Torneo vale per il torneo
             # appena scelto nell'albero, e l'ultima parola prima di un'azione
             # irreversibile deve dire su quale torneo si agisce.
@@ -7514,7 +7646,10 @@ class MainFrame(wx.Frame):
         # La copia di sicurezza del file com'e' adesso, una sola anche per
         # piu' turni. Se non riesce si va avanti, come la Time Machine ha
         # sempre fatto.
-        if not create_backup(self.active_filename, "pre_rollback" if len(tolti) == 1 else "pre_timemachine"):
+        if girone:
+            if not self._copia_prima_di_togliere("pre_ritorno_preparazione"):
+                return
+        elif not create_backup(self.active_filename, "pre_rollback" if len(tolti) == 1 else "pre_timemachine"):
             print(_("ATTENZIONE: Impossibile creare il backup di sicurezza. Procedo ugualmente..."))
         if not save_tournament(nuovo, filepath=self.active_filename):
             play_sound("errore", self.current_tournament)
@@ -7544,7 +7679,9 @@ class MainFrame(wx.Frame):
                 self._tree_restore_target = {"action": "start_tournament_matchmaking_action", "filepath": self.active_filename}
         self.populate_tree()
         self.show_current_round_report()
-        if len(tolti) == 1:
+        if girone:
+            self.set_status(_("Time Machine attivata: il girone è tornato alla preparazione, con i suoi iscritti."))
+        elif len(tolti) == 1:
             self.set_status(_("Time Machine attivata: tornati al turno precedente."))
         else:
             self.set_status(
@@ -7553,6 +7690,26 @@ class MainFrame(wx.Frame):
         if rimasti:
             play_sound("errore", self.current_tournament)
             self._dialogo_informativo(*messaggio_dei_dettagli_rimasti(rimasti))
+
+    def _domanda_del_ritorno_di_un_girone(self):
+        """Il testo della domanda di _time_machine in un girone all'italiana:
+        perche' non toglie un turno solo, che cosa sparisce e che cosa resta."""
+        from tournament import e_un_riposo
+
+        torneo = self.current_tournament
+        risultati = sum(
+            m.get("result") is not None and not e_un_riposo(m) for r in torneo.get("rounds", []) for m in r.get("matches", [])
+        )
+        parti = [
+            _(
+                "Vuoi riportare il torneo {name} alla preparazione? In un girone i turni nascono tutti insieme, e non se ne toglie uno solo. Spariscono il calendario, i numeri del sorteggio e tutti i risultati. Risultati registrati: {count}."
+            ).format(name=torneo.get("name", _("Torneo Sconosciuto")), count=risultati),
+            _("Gli iscritti restano, compreso chi si è ritirato: potrai cambiarli, e sorteggiare di nuovo."),
+            _("Per correggere un risultato c'è invece CANC sulla sua partita, in qualunque turno."),
+            _("Prima Tornello fa una copia di sicurezza."),
+            _("Il pulsante predefinito è No."),
+        ]
+        return "\n\n".join(parti)
 
     def _domanda_del_ritorno(self, nuovo, tolti, arrivo):
         """Il testo della domanda di _time_machine quando i turni da togliere
@@ -7633,6 +7790,36 @@ class MainFrame(wx.Frame):
             )
         return _("Avvisi della finalizzazione"), "\n".join([apertura, *avvisi])
 
+    def _mancano_partite_del_girone(self):
+        """Vero se il girone aperto ha ancora partite da fare: un messaggio
+        le elenca turno per turno, una per riga, e dice come si chiudono
+        quelle che non si giocano piu' (issue 92, decisione di Gabriele del
+        22 dicembre 2026)."""
+        from reports import numeri_delle_scacchiere
+        from utils import play_sound
+
+        mancano = partite_senza_risultato(self.current_tournament)
+        if not mancano:
+            return False
+        righe = [
+            _("Il torneo {name} non si può ancora finalizzare. Partite senza risultato: {count}.").format(
+                name=self.current_tournament.get("name", ""), count=len(mancano)
+            ),
+            _("Una partita che non si gioca più si chiude con un forfait, a uno dei due giocatori o a tutti e due: premi INVIO sulla partita, nel suo turno."),
+        ]
+        for turno, partita in mancano:
+            righe.append(
+                _("Turno {round}, scacchiera {board}: {white} - {black}").format(
+                    round=turno.get("round"),
+                    board=numeri_delle_scacchiere(turno).get(partita.get("id")),
+                    white=self._nome_del_giocatore(partita.get("white_player_id")),
+                    black=self._nome_del_giocatore(partita.get("black_player_id")),
+                )
+            )
+        play_sound("errore", self.current_tournament)
+        self._dialogo_informativo(_("Partite da completare"), "\n".join(righe))
+        return True
+
     def on_finalize_tournament(self, event):
         if not self.current_tournament:
             wx.MessageBox(_("Nessun torneo attivo."), _("Errore"), wx.ICON_ERROR)
@@ -7657,8 +7844,13 @@ class MainFrame(wx.Frame):
             )
             return
 
-        curr_round_num = self.current_tournament.get("current_round", 1)
-        total_rounds = self.current_tournament.get("total_rounds", 0)
+        if e_un_girone(self.current_tournament):
+            if self._mancano_partite_del_girone():
+                return
+            curr_round_num = total_rounds = len(rounds)
+        else:
+            curr_round_num = self.current_tournament.get("current_round", 1)
+            total_rounds = self.current_tournament.get("total_rounds", 0)
 
         if curr_round_num < total_rounds:
             wx.MessageBox(

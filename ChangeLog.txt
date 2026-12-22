@@ -1,5 +1,14 @@
 CHANGELOG DI TORNELLO
 
+10.26.0 (2026.12.22)
+	I gironi all'italiana, quinta tappa: le correzioni e la finalizzazione (issue 92). Il calendario di un girone non si tocca, perché nessun turno dipende dai risultati di un altro.
+	+ Novità: CANC su una partita di un girone toglie il suo risultato, in qualunque turno. Il riposo di quel turno perde i suoi punti finché il turno non è di nuovo completo.
+	+ Novità: CANC su un turno di un girone toglie tutti i risultati del turno, dopo una domanda con No predefinito e una copia di sicurezza. Gli altri turni restano come sono.
+	+ Novità: Ctrl+Z in un girone riporta il torneo alla preparazione, con tutti gli iscritti, per cambiarli o sorteggiare di nuovo. Anche qui la domanda ha No predefinito; se la copia di sicurezza non riesce, non cambia niente.
+	+ Novità: Il file dei dettagli di un turno che perde un risultato va nel cestino, e negli altri tornano giusti i punti.
+	+ Novità: Finalizza Torneo, in un girone, è accesa da subito: finché mancano delle partite le elenca, turno per turno e una per riga, e dice come si chiude una partita che non si gioca più.
+	+ Negli svizzeri non cambia niente.
+
 10.25.0 (2026.12.22)
 	I gironi all'italiana, quarta tappa: i risultati in qualunque turno e in qualunque ordine (issue 92).
 	+ Novità: In un girone il risultato di una partita si registra in qualunque turno. Il turno corrente è il primo con partite da fare: una partita rinviata lo tiene fermo, e gli altri turni si giocano lo stesso.

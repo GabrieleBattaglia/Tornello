@@ -339,21 +339,32 @@ def dettagli_dei_turni_nel_cestino(torneo, turni, cestino=None, cartella=None):
     return rimasti
 
 
-def messaggio_dei_dettagli_rimasti(rimasti):
+def messaggio_dei_dettagli_rimasti(rimasti, torneo=None):
     """Il titolo e il testo del messaggio della finestra per i file dei
     dettagli dei turni tolti che il cestino non ha preso, rimasti, uno per
     riga: quello della Time Machine dalla 10.13.60, che dalla 10.19.51 esce
     anche dopo il ripristino di una copia con meno turni, dalla finestra
-    Copie di sicurezza. Le parole stanno in un posto solo."""
+    Copie di sicurezza. Le parole stanno in un posto solo. Con torneo, se e'
+    un girone all'italiana, dicono che il turno non e' completo: in un girone
+    un turno perde i risultati, ma non sparisce (issue 92)."""
+    girone = e_un_girone(torneo)
     if len(rimasti) == 1:
         titolo = _("File rimasto fuori dal cestino")
-        frase = _(
-            "Il file dei dettagli del turno tolto non è andato nel cestino, e resta dov'è, anche se il turno non c'è più:"
+        frase = (
+            _("Il file dei dettagli di un turno non completo non è andato nel cestino, e resta dov'è:")
+            if girone
+            else _(
+                "Il file dei dettagli del turno tolto non è andato nel cestino, e resta dov'è, anche se il turno non c'è più:"
+            )
         )
     else:
         titolo = _("File rimasti fuori dal cestino")
-        frase = _(
-            "I file dei dettagli dei turni tolti non sono andati nel cestino, e restano dove sono, anche se i turni non ci sono più:"
+        frase = (
+            _("I file dei dettagli dei turni non completi non sono andati nel cestino, e restano dove sono:")
+            if girone
+            else _(
+                "I file dei dettagli dei turni tolti non sono andati nel cestino, e restano dove sono, anche se i turni non ci sono più:"
+            )
         )
     return titolo, "\n".join([frase, *rimasti])
 
@@ -1287,7 +1298,7 @@ def controlla_iscritti_e_turni(torneo):
     return True, None, None
 
 
-def riporta_torneo_alla_preparazione(torneo):
+def riporta_torneo_alla_preparazione(torneo, tieni_i_ritirati=False):
     """Riporta un torneo iniziato alla fase in cui si iscrivono i giocatori.
     Cancella tutti i turni, toglie dall'elenco i giocatori che si erano
     ritirati e azzera lo stato di quelli rimasti, lasciando intatti i dati
@@ -1295,6 +1306,9 @@ def riporta_torneo_alla_preparazione(torneo):
     Serve al caso in cui l'arbitro si accorge di aver sbagliato la creazione:
     l'alternativa sarebbe eliminare il torneo e ricominciare da capo, e chi si
     era ritirato non tornera' comunque a giocare.
+    Con tieni_i_ritirati anche loro tornano iscritti: e' la Time Machine di
+    un girone all'italiana, che si usa anche per un sorteggio da rifare, e
+    non deve perdere nessuno (issue 92).
     Restituisce True se il torneo e' stato riportato indietro.
     """
     if not torneo or not isinstance(torneo, dict):
@@ -1304,7 +1318,7 @@ def riporta_torneo_alla_preparazione(torneo):
     torneo["next_match_id"] = 1
     pulisci_esito_abbinamento(torneo)
     torneo["concluded"] = False
-    rimasti = [p for p in torneo.get("players", []) if not p.get("withdrawn")]
+    rimasti = [p for p in torneo.get("players", []) if tieni_i_ritirati or not p.get("withdrawn")]
     torneo["players"] = rimasti
     torneo["players_dict"] = {p["id"]: p for p in rimasti}
     for giocatore in rimasti:
@@ -1617,7 +1631,10 @@ def motivo_per_tenere_il_risultato(torneo, numero_turno, partita):
     con questa partita o dopo, e la Time Machine, che lo annulla solo a chi
     ha giocato il turno che toglie, lo riconosce dallo storico: senza il
     risultato quel turno non ci sarebbe piu', e il ritiro resterebbe anche
-    togliendo il turno."""
+    togliendo il turno.
+    In un girone all'italiana, dove nessun turno dipende dai risultati di un
+    altro, turno_chiuso non c'e': un risultato si toglie in qualunque turno
+    (issue 92)."""
     if torneo.get("concluded"):
         return "torneo_concluso"
     if partita.get("result") is None:
@@ -1625,7 +1642,7 @@ def motivo_per_tenere_il_risultato(torneo, numero_turno, partita):
     if e_un_riposo(partita):
         return "riposo"
     turni = torneo.get("rounds", [])
-    if not turni or numero_turno != max(t.get("round", 0) for t in turni):
+    if not e_un_girone(torneo) and (not turni or numero_turno != max(t.get("round", 0) for t in turni)):
         return "turno_chiuso"
     giocatori = torneo.get("players_dict", {})
     for chi in (partita.get("white_player_id"), partita.get("black_player_id")):
@@ -1730,7 +1747,9 @@ def cancella_risultato(torneo, numero_turno, partita):
       partite non dice un risultato che non c'e' piu'. Quando la partita
       riceve il risultato, la finestra riscrive l'intestazione come sempre.
     Il salvataggio e i report li fa chi la chiama; i controlli sono in
-    motivo_per_tenere_il_risultato."""
+    motivo_per_tenere_il_risultato.
+    In un girone all'italiana la partita puo' essere di qualunque turno, e
+    quello che dipende dai risultati lo rifa' aggiorna_il_girone."""
     partita["result"] = None
     partita.pop("white_score", None)
     partita.pop("black_score", None)
@@ -1748,3 +1767,4 @@ def cancella_risultato(torneo, numero_turno, partita):
     if partita.get("pgn"):
         partita["pgn"] = pgn_senza_risultato(partita["pgn"])
     ricalcola_punti_tutti_giocatori(torneo)
+    aggiorna_il_girone(torneo)

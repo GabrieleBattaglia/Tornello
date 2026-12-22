@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tornello 8.3.0\n"
 "Report-Msgid-Bugs-To: gabriele.battaglia@gmail.com\n"
-"POT-Creation-Date: 2026-12-22 18:24+0100\n"
+"POT-Creation-Date: 2026-12-22 18:31+0100\n"
 "PO-Revision-Date: 2025-07-07 07:45+0200\n"
 "Last-Translator: Gabriele Battaglia <gabriele.battaglia@gmail.com>\n"
 "Language-Team: en <LL@li.org>\n"
@@ -3367,6 +3367,13 @@ msgstr "The previous Elo ratings come from the backup {file}."
 msgid "Gli abbinamenti prodotti da bbpPairings non sono leggibili."
 msgstr "The pairings produced by bbpPairings cannot be read."
 
+msgid ""
+"Gli iscritti restano, compreso chi si è ritirato: potrai cambiarli, e "
+"sorteggiare di nuovo."
+msgstr ""
+"The enrolled players stay, including anyone who withdrew: you can change "
+"them and draw again."
+
 #, python-brace-format
 msgid ""
 "Gli iscritti sono {iscritti}, e un torneo di tipologia {tipologia} ne può "
@@ -3379,6 +3386,13 @@ msgstr ""
 
 msgid "Hai gia' l'ultima versione,"
 msgstr "You already have the latest version,"
+
+msgid ""
+"I file dei dettagli dei turni non completi non sono andati nel cestino, e "
+"restano dove sono:"
+msgstr ""
+"The details files of the rounds that are not complete did not go to the "
+"Recycle Bin, and stay where they are:"
 
 msgid ""
 "I file dei dettagli dei turni tolti non sono andati nel cestino, e restano "
@@ -3400,6 +3414,14 @@ msgid ""
 msgstr ""
 "Forfeits count as games, the rest round does not count, and an opponent met "
 "twice counts twice (Article 4.4, 15.2)."
+
+#, python-brace-format
+msgid ""
+"I risultati del turno {round} sono soltanto di partite con un giocatore "
+"ritirato, e CANC non li toglie."
+msgstr ""
+"The results of round {round} are only from games with a withdrawn player, "
+"and DELETE does not remove them."
 
 msgid ""
 "I salvataggi ci riprovano, anche dopo una chiusura di Tornello, e fino alla "
@@ -3656,6 +3678,13 @@ msgid ""
 msgstr ""
 "The details file of the removed round did not go to the Recycle Bin, and "
 "stays where it is, even though the round no longer exists:"
+
+msgid ""
+"Il file dei dettagli di un turno non completo non è andato nel cestino, e "
+"resta dov'è:"
+msgstr ""
+"The details file of a round that is not complete did not go to the Recycle "
+"Bin, and stays where it is:"
 
 #, python-brace-format
 msgid ""
@@ -4077,6 +4106,15 @@ msgstr ""
 "the round stays. The Time Machine (Ctrl+Z) removes the whole round, with its"
 " pairings."
 
+#, python-brace-format
+msgid ""
+"Il riposo di {name} nel turno {round} non è un risultato da cancellare: "
+"viene dal calendario del girone. I suoi punti ci sono quando il turno è "
+"completo."
+msgstr ""
+"{name}'s rest in round {round} is not a result to delete: it comes from the "
+"round-robin schedule. Its points count when the round is complete."
+
 msgid ""
 "Il ripristino del database intero serve solo per i disastri: per riaprire un"
 " torneo concluso si ripristina la sua copia di prima della finalizzazione, "
@@ -4223,6 +4261,22 @@ msgstr ""
 "files it produced in the program folder were put in the backup folder, with "
 "rifinalizzazione in their names; those in the external working folder, if "
 "you chose one, stay where they are."
+
+#, python-brace-format
+msgid ""
+"Il torneo {name} non si può ancora finalizzare. Partite senza risultato: "
+"{count}."
+msgstr ""
+"The tournament {name} cannot be finalized yet. Games without a result: "
+"{count}."
+
+#, python-brace-format
+msgid ""
+"Il torneo {name} è concluso, e i risultati dei suoi turni non si tolgono "
+"più."
+msgstr ""
+"The tournament {name} is concluded, and the results of its rounds can no "
+"longer be removed."
 
 #, python-brace-format
 msgid ""
@@ -4433,6 +4487,14 @@ msgid ""
 msgstr ""
 "Your personal database is already perfectly synchronized with the local FIDE"
 " DB!"
+
+#, python-brace-format
+msgid ""
+"Il turno {round} non ha risultati da togliere. Il calendario di un girone "
+"non si tocca: i suoi turni restano tutti."
+msgstr ""
+"Round {round} has no results to remove. The schedule of a round robin is not"
+" touched: all its rounds stay."
 
 #, python-brace-format
 msgid ""
@@ -4804,6 +4866,14 @@ msgid ""
 msgstr ""
 "In the backup, the tournament {nome} is already concluded. To reopen it, "
 "restore one of its backups from before the finalization."
+
+#, python-brace-format
+msgid ""
+"La copia di sicurezza del torneo {name} non è riuscita, e niente è cambiato:"
+" i risultati restano tutti. Controlla lo spazio sul disco e riprova."
+msgstr ""
+"The backup of the tournament {name} failed, and nothing has changed: all the"
+" results stay. Check the free disk space and try again."
 
 #, python-brace-format
 msgid ""
@@ -6175,6 +6245,9 @@ msgstr "Games Won Over the Board"
 msgid "Partite Vinte col Nero"
 msgstr "Games Won with Black"
 
+msgid "Partite da completare"
+msgstr "Games to complete"
+
 #, python-brace-format
 msgid "Partite giocate diverse: {giocatori}"
 msgstr "Different numbers of games played: {giocatori}"
@@ -6236,6 +6309,11 @@ msgstr ""
 #, python-brace-format
 msgid "Passo 4 di 4. Spedisci la mail. {iscriviti} OK chiude questa finestra."
 msgstr "Step 4 of 4. Send the email. {iscriviti} OK closes this window."
+
+msgid ""
+"Per correggere un risultato c'è invece CANC sulla sua partita, in qualunque "
+"turno."
+msgstr "To correct a result, press DELETE on its game instead, in any round."
 
 msgid ""
 "Per eliminare il torneo posizionati sul suo nome nell'albero e premi il "
@@ -6376,6 +6454,9 @@ msgid ""
 msgstr ""
 "Rewards the number of wins obtained over the board when the participant "
 "played with the black pieces."
+
+msgid "Prima Tornello fa una copia di sicurezza."
+msgstr "Tornello makes a backup first."
 
 msgid ""
 "Prima di registrare il turno Tornello fa una copia di sicurezza del torneo. "
@@ -6633,6 +6714,10 @@ msgstr "Tornello Player Database Report - {date} {time}\n"
 msgid "Reset Default"
 msgstr "Reset Defaults"
 
+#, python-brace-format
+msgid "Restano i risultati delle partite con un giocatore ritirato: {count}."
+msgstr "The results of the games with a withdrawn player stay: {count}."
+
 msgid "Restano tutte le copie fatte:"
 msgstr "All the backups made are kept:"
 
@@ -6741,6 +6826,14 @@ msgstr "Results that would be lost: {numero}"
 #, python-brace-format
 msgid "Risultati che tornerebbero: {numero}"
 msgstr "Results that would come back: {numero}"
+
+#, python-brace-format
+msgid "Risultati del turno {round}"
+msgstr "Results of round {round}"
+
+#, python-brace-format
+msgid "Risultati tolti dal turno {round}: {count}."
+msgstr "Results removed from round {round}: {count}."
 
 msgid "Risultati: [1-0, 0-1, 1/2, 0-0F, 1-F, F-1, p per pianificare]: "
 msgstr "Results: [1-0, 0-1, 1/2, 0-0F, 1-F, F-1, p to schedule]: "
@@ -7571,6 +7664,13 @@ msgstr "Time Machine"
 msgid "Time Machine annullata o fallita. Uscita per sicurezza."
 msgstr "Time Machine cancelled or failed. Exiting for safety."
 
+msgid ""
+"Time Machine attivata: il girone è tornato alla preparazione, con i suoi "
+"iscritti."
+msgstr ""
+"Time Machine activated: the round robin is back in preparation, with its "
+"enrolled players."
+
 msgid "Time Machine attivata: tornati al turno precedente."
 msgstr "Time Machine activated: back to the previous round."
 
@@ -7639,6 +7739,9 @@ msgstr "Remove Schedule"
 #, python-brace-format
 msgid "Torna al turno {round}"
 msgstr "Back to Round {round}"
+
+msgid "Torna alla preparazione"
+msgstr "Back to preparation"
 
 #, python-brace-format
 msgid ""
@@ -7961,6 +8064,10 @@ msgid "Turno {round_num} generato e salvato."
 msgstr "Round {round_num} generated and saved."
 
 #, python-brace-format
+msgid "Turno {round}, scacchiera {board}: {white} - {black}"
+msgstr "Round {round}, board {board}: {white} - {black}"
+
+#, python-brace-format
 msgid "Turno {turno} - Scacchiera {scacchiera}: {bianco} vs {nero}"
 msgstr "Round {turno} - Board {scacchiera}: {bianco} vs {nero}"
 
@@ -8051,6 +8158,13 @@ msgstr "One Backup Only"
 
 msgid "Una coppia non ha il giocatore con il bianco."
 msgstr "A pair has no player with White."
+
+msgid ""
+"Una partita che non si gioca più si chiude con un forfait, a uno dei due "
+"giocatori o a tutti e due: premi INVIO sulla partita, nel suo turno."
+msgstr ""
+"A game that will not be played is closed with a forfeit, by one of the two "
+"players or by both: press ENTER on the game, in its round."
 
 msgid ""
 "Una vittoria a forfait conta come una partita, una sconfitta a forfait no "
@@ -8332,6 +8446,18 @@ msgstr ""
 "Recycle Bin?"
 
 #, python-brace-format
+msgid ""
+"Vuoi riportare il torneo {name} alla preparazione? In un girone i turni "
+"nascono tutti insieme, e non se ne toglie uno solo. Spariscono il "
+"calendario, i numeri del sorteggio e tutti i risultati. Risultati "
+"registrati: {count}."
+msgstr ""
+"Do you want to bring the tournament {name} back to preparation? In a round "
+"robin all the rounds are created together, and a single one cannot be "
+"removed. The schedule, the drawn numbers and all the results disappear. "
+"Results recorded: {count}."
+
+#, python-brace-format
 msgid "Vuoi riprendere la creazione di '{name}'?"
 msgstr "Do you want to resume creation of '{name}'?"
 
@@ -8361,6 +8487,18 @@ msgstr ""
 "Do you want to remove the schedule of board {board}, {white} against "
 "{black}, for {date} at {time}? The game remains to be played, with no day, "
 "time, room or arbiter."
+
+#, python-brace-format
+msgid ""
+"Vuoi togliere tutti i risultati del turno {round} del torneo {name}? "
+"Risultati da togliere: {count}. Le partite tornano fra quelle da giocare, "
+"con la loro programmazione e il loro PGN, e i punti vengono ricalcolati. Gli"
+" altri turni restano come sono."
+msgstr ""
+"Do you want to remove all the results of round {round} of the tournament "
+"{name}? Results to remove: {count}. The games go back among those to be "
+"played, with their scheduling and their PGN, and the points are "
+"recalculated. The other rounds stay as they are."
 
 #, python-brace-format
 msgid ""
@@ -8787,6 +8925,9 @@ msgstr "before the finalization"
 
 msgid "prima di sostituire una raccolta delle partite rimasta"
 msgstr "before replacing a leftover game collection"
+
+msgid "prima di togliere i risultati di un turno"
+msgstr "before removing the results of a round"
 
 msgid "prima di un ripristino"
 msgstr "before a restore"
