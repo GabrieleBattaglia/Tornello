@@ -1114,7 +1114,7 @@ def aggiorna_la_raccolta_pgn(torneo, file_del_torneo, cestino=None, rimaste=None
             with open(percorso, "wb") as f:
                 f.write(contenuto)
         except OSError as e:
-            print(f"Errore durante il salvataggio della raccolta PGN: {e}")
+            print(_("Errore durante il salvataggio della raccolta PGN: {error}").format(error=e))
             # Dalla proposta 6 del nono giro anche la frase della
             # finalizzazione dice soltanto la descrizione, perche' nomina gia'
             # il file e la cartella: fino alla proposta diceva il testo

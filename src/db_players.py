@@ -32,6 +32,7 @@ from utils import (
     enter_escape,
     format_date_locale,
     format_rank_ordinal,
+    o_nd,
     scrivi_json_atomico,
 )
 
@@ -982,15 +983,6 @@ def storico_dal_piu_recente(storico):
         return list(storico)
 
 
-def _o_nd(player, chiave):
-    """Un campo della scheda per il file txt, e N/D quando manca o e' null,
-    come i fattori K di chi non ha un Elo FIDE rapid o blitz. Uno zero resta
-    zero. Dalla correzione della issue 84: fino alla 10.20.0 un null usciva
-    None, per esempio K: None, perche' load_players_db mette sempre la
-    chiave."""
-    valore = player.get(chiave)
-    return "N/D" if valore is None else valore
-
 
 def save_players_db_txt(players_db, percorso=None):
     """Genera un file TXT leggibile con lo stato del database giocatori,
@@ -1020,20 +1012,22 @@ def save_players_db_txt(players_db, percorso=None):
                 f.write(_("Il database dei giocatori è vuoto.\n"))
                 return
             for player in sorted_players:
-                sesso = str(_o_nd(player, "sex")).upper()
-                federazione_giocatore = str(_o_nd(player, "federation")).upper()
-                fide_id_numerico = str(_o_nd(player, "fide_id_num_str"))
+                # Con o_nd dalla correzione della issue 84: fino alla 10.20.0
+                # un null usciva None, per esempio K: None, perche'
+                # load_players_db mette sempre la chiave.
+                sesso = str(o_nd(player.get("sex"))).upper()
+                federazione_giocatore = str(o_nd(player.get("federation"))).upper()
+                fide_id_numerico = str(o_nd(player.get("fide_id_num_str")))
                 titolo_fide = str(player.get("fide_title") or "").strip().upper()
                 titolo_prefix = f"{titolo_fide} " if titolo_fide else ""
-                player_id_display = player.get("id", "N/D")
-                first_name_display = player.get("first_name", "N/D")
-                last_name_display = player.get("last_name", "N/D")
+                player_id_display = o_nd(player.get("id"))
+                first_name_display = o_nd(player.get("first_name"))
+                last_name_display = o_nd(player.get("last_name"))
                 # I tre Elo interi, con elo_da_scrivere, dalla 10.19.64
                 # (decisione di Gabriele del 9 novembre 2026): fino alla
                 # 10.19.63 uscivano come li tiene il database, che ha l'Elo
                 # rapid e l'Elo blitz quasi sempre con il punto zero, per
                 # esempio Elo Rapid: 0.0.
-                elo_display = elo_da_scrivere(player.get("current_elo", "N/D"))
                 f.write(
                     f"ID: {player_id_display}, {titolo_prefix}{first_name_display} {last_name_display}\n"
                 )
@@ -1044,7 +1038,7 @@ def save_players_db_txt(players_db, percorso=None):
                     if player.get(t)
                 ]
                 extra_titles_str = (
-                    f", Titoli Extra: {', '.join(extra_titles)}" if extra_titles else ""
+                    _(", Titoli Extra: {titoli}").format(titoli=", ".join(extra_titles)) if extra_titles else ""
                 )
 
                 f.write(
@@ -1054,19 +1048,25 @@ def save_players_db_txt(players_db, percorso=None):
                         sesso=sesso,
                         federazione=federazione_giocatore,
                         fide_id=fide_id_numerico,
-                        flag=player.get("flag") or "N/D",
+                        flag=o_nd(player.get("flag")),
                         extra=extra_titles_str,
                     )
                 )
                 f.write(
-                    f"\tElo Standard: {elo_display} (Partite FIDE: {_o_nd(player, 'fide_standard_games')})\n"
+                    _("\tElo Standard: {elo} (Partite FIDE: {partite})\n").format(
+                        elo=elo_da_scrivere(player.get("current_elo", _("N/D"))),
+                        partite=o_nd(player.get("fide_standard_games")),
+                    )
                 )
-                f.write(
-                    f"\tElo Rapid: {elo_da_scrivere(player.get('elo_rapid', 'N/D'))} (Partite FIDE: {_o_nd(player, 'fide_rapid_games')}, K: {_o_nd(player, 'fide_rapid_k')})\n"
-                )
-                f.write(
-                    f"\tElo Blitz: {elo_da_scrivere(player.get('elo_blitz', 'N/D'))} (Partite FIDE: {_o_nd(player, 'fide_blitz_games')}, K: {_o_nd(player, 'fide_blitz_k')})\n"
-                )
+                for cadenza, nome_cadenza in (("rapid", _("Rapid")), ("blitz", _("Blitz"))):
+                    f.write(
+                        _("\tElo {cadenza}: {elo} (Partite FIDE: {partite}, K: {k})\n").format(
+                            cadenza=nome_cadenza,
+                            elo=elo_da_scrivere(player.get(f"elo_{cadenza}", _("N/D"))),
+                            partite=o_nd(player.get(f"fide_{cadenza}_games")),
+                            k=o_nd(player.get(f"fide_{cadenza}_k")),
+                        )
+                    )
 
                 games_played_total = player.get("games_played", 0)
                 # Dalla 10.20.3 (issue 74) la stima e' delle tre cadenze:
@@ -1086,13 +1086,9 @@ def save_players_db_txt(players_db, percorso=None):
                         reg_date=registration_date_display,
                     )
                 )
-                birth_date_val = player.get("birth_date")  # Formato YYYY-MM-DD o None
-                birth_date_display = (
-                    format_date_locale(birth_date_val) if birth_date_val else "N/D"
-                )
                 f.write(
                     _("\tData Nascita: {birth_date}\n").format(
-                        birth_date=birth_date_display
+                        birth_date=format_date_locale(player.get("birth_date"))
                     )
                 )
                 medals = player.get(

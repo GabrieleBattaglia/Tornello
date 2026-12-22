@@ -321,15 +321,24 @@ def enter_escape(prompt=""):
     )
 
 
+def o_nd(valore):
+    """Il valore da mostrare, o N/D nella lingua in uso quando manca. N/D e'
+    anche quello che il file del torneo tiene per il luogo e l'arbitro non
+    detti: nel file resta questa parola in ogni lingua, e si traduce soltanto
+    qui (issue 99). Uno zero resta zero."""
+    return _("N/D") if valore in (None, "", "N/D") else valore
+
+
 def format_rank_ordinal(rank):
-    """Formatta il rank come numero ordinale italiano (es. 1°, 6°) o 'RIT'."""
+    """Formatta il rank come numero ordinale (es. 1°, 6°) o 'RIT', nella
+    lingua in uso."""
     if rank == "RIT":
-        return "RIT"
+        return _("RIT")
     try:
         # Prova a convertire in intero
         rank_int = int(rank)
         # Aggiunge il simbolo di grado per l'ordinale
-        return f"{rank_int}°"
+        return _("{rank}°").format(rank=rank_int)
     except (ValueError, TypeError):
         # Se il rank non è 'RIT' e non è convertibile in intero, ritorna '?'
         return "?"  # Fallback per rank non validi o non numerici

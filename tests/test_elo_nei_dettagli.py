@@ -41,7 +41,7 @@ principale = turni.principale
 suoni = turni.suoni
 muto = console.muto
 
-INTESTAZIONE_DELLE_PARTITE = "\tSc | ID  | Bianco                       [Elo] (Pt) - Nero                         [Elo] (Pt) | Risultato\n"
+INTESTAZIONE_DELLE_PARTITE = "\tSc | ID  | Bianco                   [ Elo] (Pt  ) - Nero                     [ Elo] (Pt  ) | Risultato\n"
 
 # Le schede del database dei giocatori, come la finestra le iscrive: l'Elo
 # di partenza viene da get_initial_elo_for_tournament, e Player di models lo
@@ -65,14 +65,14 @@ RIGHE_DEL_TURNO_1 = [
     INTESTAZIONE_DELLE_PARTITE,
     "\t1  | 1   | Claudio Gasperoni        [1844] (1   ) - Luca Davanzo             [1399] (0   ) | 1-0\n",
     "\t2  | 2   | Erica Pezzolato          [1616] (0   ) - Gennaro Vilone           [1499] (1   ) | 0-1\n",
-    "\tbye| 3   | Filippa Tolaro           [1515] (0.5 ) - BYE                             | BYE\n",
+    "\tbye| 3   | Filippa Tolaro           [1515] (0.5 ) - BYE                                    | BYE\n",
 ]
 # Le stesse righe come le scriveva la 10.19.56: l'Elo con il punto zero.
 RIGHE_DEL_TURNO_1_FINO_ALLA_10_19_56 = [
     *RIGHE_DEL_TURNO_1[:5],
     "\t1  | 1   | Claudio Gasperoni        [1844.0] (1   ) - Luca Davanzo             [1399.0] (0   ) | 1-0\n",
     "\t2  | 2   | Erica Pezzolato          [1616.0] (0   ) - Gennaro Vilone           [1499.0] (1   ) | 0-1\n",
-    "\tbye| 3   | Filippa Tolaro           [1515.0] (0.5 ) - BYE                             | BYE\n",
+    "\tbye| 3   | Filippa Tolaro           [1515.0] (0.5 ) - BYE                                    | BYE\n",
 ]
 
 
@@ -170,7 +170,7 @@ def test_l_elo_che_manca_quello_con_i_decimali_e_quello_intero(tmp_path):
             *RIGHE_DEL_TURNO_1[:5],
             "\t1  | 1   | Claudio Gasperoni        [   ?] (1   ) - Luca Davanzo             [1844.5] (0   ) | 1-0\n",
             "\t2  | 2   | Erica Pezzolato          [1616] (0   ) - Gennaro Vilone           [1499] (1   ) | 0-1\n",
-            "\tbye| 3   | Filippa Tolaro           [1515] (0.5 ) - BYE                             | BYE\n",
+            "\tbye| 3   | Filippa Tolaro           [1515] (0.5 ) - BYE                                    | BYE\n",
         ]
     ) + _versione()
 
@@ -343,7 +343,7 @@ class TestNellaFinestra:
                 "\t1  | 9   | Anna Alfieri             [2000] (2.5 ) - Giulia Galli             [1700] (2   ) | 1-0\n",
                 "\t2  | 10  | Fabio Ferri              [1750] (1   ) - Elena Esposito           [1800] (2   ) | 0-1\n",
                 "\t3  | 11  | Bruno Barbieri           [1950] (1   ) - Dario Delfini            [1850] (1   ) | 1/2-1/2\n",
-                "\tbye| 12  | Carla Caruso             [1900] (1   ) - BYE                             | BYE\n",
+                "\tbye| 12  | Carla Caruso             [1900] (1   ) - BYE                                    | BYE\n",
             ]
         ) + _versione()
         assert cestino_finto.tentativi == []

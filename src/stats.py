@@ -1092,6 +1092,23 @@ def classify_tournament_category(minutes: int, increment: int) -> str:
     return "standard"
 
 
+def tempo_da_mostrare(torneo):
+    """Il tempo di riflessione del torneo con la sua cadenza, per esempio
+    60 min + 30 sec (Standard), nella lingua in uso, e N/D se manca. Per
+    l'albero, i dati del torneo e la classifica: gli ultimi due, fino alla
+    10.21.0, lo scrivevano ciascuno a modo suo, e in italiano (issue 99)."""
+    tempo = torneo.get("time_control")
+    if not tempo:
+        return _("N/D")
+    minuti, incremento = (tempo.get("minutes", 60), tempo.get("increment", 0)) if isinstance(tempo, dict) else (60, 0)
+    cadenza = torneo.get("tournament_category") or classify_tournament_category(minuti, incremento)
+    nomi = {"standard": _("Standard"), "rapid": _("Rapid"), "blitz": _("Blitz")}
+    cadenza = nomi.get(cadenza.lower(), cadenza.capitalize())
+    if isinstance(tempo, dict):
+        return _("{} min + {} sec ({})").format(minuti, incremento, cadenza)
+    return f"{tempo} ({cadenza})"
+
+
 def compute_sonneborn_berger(player_id, torneo):
     """Sonneborn-Berger, articoli 9.1 e 16: per ogni turno il punteggio
     dell'avversario, reale o fittizio, moltiplicato per i punti che il

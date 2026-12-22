@@ -16,6 +16,7 @@ from stats import (
     compute_sonneborn_berger,
     compute_tiebreak_value,
     elo_dello_spareggio,
+    tempo_da_mostrare,
 )
 from tiebreak_criteria import (
     get_column_header,
@@ -30,6 +31,7 @@ from utils import (
     elo_intero_da_scrivere,
     format_date_locale,
     format_points,
+    o_nd,
     sanitize_filename,
 )
 from version import VERSIONE
@@ -83,16 +85,9 @@ def get_current_round_report_text(torneo, round_num=None):
     current_round_period_info = next(
         (rd for rd in round_dates_info if rd.get("round") == round_num), None
     )
-    start_date_turn_display = (
-        format_date_locale(current_round_period_info.get("start_date"))
-        if current_round_period_info
-        else "N/D"
-    )
-    end_date_turn_display = (
-        format_date_locale(current_round_period_info.get("end_date"))
-        if current_round_period_info
-        else "N/D"
-    )
+    periodo = current_round_period_info or {}
+    start_date_turn_display = format_date_locale(periodo.get("start_date"))
+    end_date_turn_display = format_date_locale(periodo.get("end_date"))
     time_left_str = ""
     if current_round_period_info and current_round_period_info.get("end_date"):
         end_date_str = current_round_period_info.get("end_date")
@@ -157,10 +152,10 @@ def get_current_round_report_text(torneo, round_num=None):
 
         wp_name = f"{wp_obj.get('first_name', _('Bianco?'))} {wp_obj.get('last_name', '')} ({elo_intero_da_scrivere(wp_obj.get('initial_elo'))})"
         if wp_obj.get("withdrawn"):
-            wp_name += " [RIT]"
+            wp_name += f" [{_('RIT')}]"
         bp_name = f"{bp_obj.get('first_name', _('Nero?'))} {bp_obj.get('last_name', '')} ({elo_intero_da_scrivere(bp_obj.get('initial_elo'))})"
         if bp_obj.get("withdrawn"):
-            bp_name += " [RIT]"
+            bp_name += f" [{_('RIT')}]"
 
         match_id_display = match.get("id", "?")
         is_withdrawn_match = wp_obj.get("withdrawn", False) or bp_obj.get(
@@ -369,7 +364,9 @@ def save_current_tournament_round_file(torneo):
         )
     except OSError as e:
         print(
-            f"Errore durante la sovrascrittura del file stato turno corrente '{filename}': {e}"
+            _("Errore durante la sovrascrittura del file stato turno corrente '{filename}': {error}").format(
+                filename=filename, error=e
+            )
         )
     except Exception as e_general:
         print(
@@ -584,7 +581,7 @@ def _intestazione_dei_dettagli(torneo, sito=None):
     _dettagli_di_questa_edizione."""
     nome = _("Torneo: {name}\n").format(name=torneo.get("name", _("Nome Mancante")))
     sito_e_data = _("Sito: {site}, Data Inizio Torneo: {start_date}\n").format(
-        site=torneo.get("site", "N/D") if sito is None else sito,
+        site=o_nd(torneo.get("site")) if sito is None else sito,
         start_date=format_date_locale(torneo.get("start_date")),
     )
     return nome, sito_e_data
@@ -636,8 +633,9 @@ def _righe_dei_dettagli_del_turno(torneo, round_data, completed_round_number, pa
         )
     else:
         yield _("\tPeriodo del Turno: Date non trovate\n")
+    # Le colonne sono quelle delle righe qui sotto (issue 99).
     header_partite = _(
-        "Sc | ID  | Bianco                       [Elo] (Pt) - Nero                         [Elo] (Pt) | Risultato"
+        "Sc | ID  | Bianco                   [ Elo] (Pt  ) - Nero                     [ Elo] (Pt  ) | Risultato"
     )
     yield f"\t{header_partite}\n"
     for board_num, match in playable_matches:
@@ -683,7 +681,7 @@ def _righe_dei_dettagli_del_turno(torneo, round_data, completed_round_number, pa
             line = (
                 f"{_('bye'):<3}| "
                 f"{match_id:<4}| "
-                f"{w_name:<24} [{w_elo:>4}] ({w_pts:<4}) - {'BYE':<31} | BYE"
+                f"{w_name:<24} [{w_elo:>4}] ({w_pts:<4}) - {'BYE':<38} | BYE"
             )
             yield f"\t{line}\n"
         else:
@@ -908,16 +906,23 @@ CRITERI_INTERI = frozenset(
 )
 
 
+def _larghezza_di_colonna(chiave, intestazione):
+    """I caratteri di una colonna di spareggio: quelli dell'intestazione, e
+    mai meno del valore piu' lungo, 4 per i numeri interi e 5 per gli altri."""
+    return max(len(intestazione), 4 if chiave in CRITERI_INTERI else 5)
+
+
 def _valore_di_colonna(key, hdr, raw_val):
     """Il valore di una colonna di spareggio come lo scrive la classifica,
-    largo quanto la sua intestazione; n.d. se il valore manca. Separato da
-    get_column_data con la 10.13.19, per scrivere allo stesso modo i valori
-    salvati alla finalizzazione."""
+    allineato a destra sotto la sua intestazione; n.d. se il valore manca.
+    Separato da get_column_data con la 10.13.19, per scrivere allo stesso
+    modo i valori salvati alla finalizzazione."""
+    larghezza = _larghezza_di_colonna(key, hdr)
     if raw_val is None:
-        return _("n.d.").rjust(max(len(hdr), 4))
+        return _("n.d.").rjust(larghezza)
     if key in CRITERI_INTERI:
-        return f"{int(raw_val):{max(len(hdr), 4)}d}"
-    return f"{float(raw_val):{max(len(hdr), 5)}.1f}"
+        return f"{int(raw_val):{larghezza}d}"
+    return f"{float(raw_val):{larghezza}.1f}"
 
 
 def criteri_di_spareggio(torneo):
@@ -998,9 +1003,13 @@ def _valore_salvato(player, criterio):
 
 
 def _intestazione_di_colonna(criterio, torneo):
-    """L'intestazione della colonna di un criterio di spareggio."""
+    """L'intestazione della colonna di un criterio di spareggio, larga quanto
+    i suoi valori: fino alla 10.21.0 quelle corte, come BH e ARO, spostavano a
+    sinistra tutte le intestazioni che venivano dopo (issue 99)."""
     if isinstance(criterio, dict):
-        return get_column_header(criterio.get("key", ""), criterio.get("modifiers", {}))
+        chiave = criterio.get("key", "")
+        intestazione = get_column_header(chiave, criterio.get("modifiers", {}))
+        return intestazione and intestazione.rjust(_larghezza_di_colonna(chiave, intestazione))
     colonna = get_column_data(criterio, {}, torneo)
     return colonna[0] if colonna else None
 
@@ -1603,15 +1612,15 @@ def get_standings_text(torneo, final=False, players_db=None):
             # ordina_la_classifica_in_corso, che usa anche save_tournament.
             players_sorted = ordina_la_classifica_in_corso(torneo, final, tiebreak_order)
     except Exception as e:
-        print(f"Errore durante l'ordinamento dei giocatori per la classifica: {e}")
+        print(_("Errore durante l'ordinamento dei giocatori per la classifica: {error}").format(error=e))
         traceback.print_exc()
         players_sorted = players
     if not concluso:
         posizioni = {p.get("id"): p.get("display_rank", "?") for p in players}
 
     out = io.StringIO()
-    out.write(_("Nome Torneo: {name}\n").format(name=torneo.get("name", "N/D")))
-    out.write(_("Luogo: {site}\n").format(site=torneo.get("site", "N/D")))
+    out.write(_("Nome Torneo: {name}\n").format(name=o_nd(torneo.get("name"))))
+    out.write(_("Luogo: {site}\n").format(site=o_nd(torneo.get("site"))))
     out.write(
         _("Date: {start_date} - {end_date}\n").format(
             start_date=format_date_locale(torneo.get("start_date")),
@@ -1620,37 +1629,18 @@ def get_standings_text(torneo, final=False, players_db=None):
     )
     out.write(
         _("Federazione Organizzante: {fed}\n").format(
-            fed=torneo.get("federation_code", "N/D")
+            fed=o_nd(torneo.get("federation_code"))
         )
     )
     out.write(
         _("Arbitro Capo: {arbiter}\n").format(
-            arbiter=torneo.get("chief_arbiter", "N/D")
+            arbiter=o_nd(torneo.get("chief_arbiter"))
         )
     )
     deputy_arbiters_str = torneo.get("deputy_chief_arbiters", "")
     if deputy_arbiters_str and deputy_arbiters_str.strip():
         out.write(_("Vice Arbitri: {arbiters}\n").format(arbiters=deputy_arbiters_str))
-    tc = torneo.get("time_control")
-    cat = torneo.get("tournament_category")
-    if not cat and isinstance(tc, dict):
-        from stats import classify_tournament_category
-
-        cat = classify_tournament_category(
-            tc.get("minutes", 60), tc.get("increment", 0)
-        )
-    if not cat:
-        cat = "standard"
-    cat_disp = cat.capitalize()
-
-    tc_str = "N/D"
-    if isinstance(tc, dict):
-        tc_str = (
-            f"{tc.get('minutes', 0)} min + {tc.get('increment', 0)} sec ({cat_disp})"
-        )
-    elif isinstance(tc, str):
-        tc_str = f"{tc} ({cat_disp})"
-    out.write(_("Controllo Tempo: {time_control}\n").format(time_control=tc_str))
+    out.write(_("Controllo Tempo: {time_control}\n").format(time_control=tempo_da_mostrare(torneo)))
     out.write(_("Sistema di Abbinamento: Svizzero Olandese (via bbpPairings)\n"))
 
     # Lista ordinata per importanza dei criteri di spareggio attivi negli headers
@@ -1696,7 +1686,9 @@ def get_standings_text(torneo, final=False, players_db=None):
     out.write(f"{status_line}\n")
 
     # --- HEADER TABELLA DINAMICO ---
-    header_table = _("Pos. (Tab)   Titolo Nome Cognome               [EloIni] Punti")
+    # Le colonne sono quelle delle righe qui sotto: posizione in 11
+    # caratteri, titolo in 3, nome in 27, Elo in 6 e punti in 5 (issue 99).
+    header_table = _("Pos. (Tab)  Tit Cognome, Nome               [ Elo] Punti")
 
     # I criteri che hanno una colonna loro: punti, ritiro ed Elo iniziale
     # stanno gia' nella parte fissa della riga.
@@ -1730,11 +1722,12 @@ def get_standings_text(torneo, final=False, players_db=None):
             delta_str = f"({delta:+})"
             rank_display_str = f"{int(rank_to_show):>3} {delta_str:<7}"
         else:
-            rank_display_str = f"{rank_to_show!s:>3} {' ':<7}"
+            posizione = _("RIT") if rank_to_show == "RIT" else str(rank_to_show)
+            rank_display_str = f"{posizione:>3} {' ':<7}"
 
         fide_title = str(player.get("fide_title", "")).strip().upper()
         player_name_str = (
-            f"{player.get('last_name', 'N/D')}, {player.get('first_name', 'N/D')}"
+            f"{o_nd(player.get('last_name'))}, {o_nd(player.get('first_name'))}"
         )
 
         title_display_str = f"{fide_title:<3}"
@@ -1888,7 +1881,7 @@ def save_standings_text(torneo, final=False):
             ).format(filename=filename, error=e)
         )
     except Exception as general_e:
-        print(f"Errore inatteso durante save_standings_text: {general_e}")
+        print(_("Errore inatteso durante save_standings_text: {error}").format(error=general_e))
         traceback.print_exc()
 
 
@@ -2139,7 +2132,7 @@ def generate_ics_content(torneo):
                 b_name = (
                     f"{b_p.get('last_name', '')} {b_p.get('first_name', '')}".strip()
                     if b_p
-                    else "BYE"
+                    else _("BYE")
                 )
 
                 try:
@@ -2155,14 +2148,19 @@ def generate_ics_content(torneo):
 
                 board_num = numeri.get(m.get("id"), 1)
                 uid = f"Tornello_{t_id}_R{r_num}_M{m.get('id', 0)}@tornello"
-                summary = (
-                    f"Turno {r_num} - Scacchiera {board_num}: {w_name} vs {b_name}"
+                summary = _("Turno {turno} - Scacchiera {scacchiera}: {bianco} vs {nero}").format(
+                    turno=r_num, scacchiera=board_num, bianco=w_name, nero=b_name
                 )
 
-                arbiter = sched.get("arbiter") or torneo.get("chief_arbiter") or "N/D"
-                channel = sched.get("channel") or "N/D"
+                arbiter = o_nd(sched.get("arbiter") or torneo.get("chief_arbiter"))
+                channel = o_nd(sched.get("channel"))
 
-                description = f"Torneo: {name}\\nTurno: {r_num}\\nScacchiera: {board_num}\\nArbitro: {arbiter}"
+                # In un file .ics l'a capo dentro un testo si scrive \n.
+                description = (
+                    _("Torneo: {torneo}\nTurno: {turno}\nScacchiera: {scacchiera}\nArbitro: {arbitro}")
+                    .format(torneo=name, turno=r_num, scacchiera=board_num, arbitro=arbiter)
+                    .replace("\n", "\\n")
+                )
 
                 lines.extend(
                     [

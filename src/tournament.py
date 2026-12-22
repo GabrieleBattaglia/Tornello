@@ -238,7 +238,7 @@ def time_machine_torneo(torneo, percorso=None):
         )
         matches_new = generate_pairings_for_round(torneo)
     if matches_new is None:
-        print("ERRORE CRITICO: fallita rigenerazione turno post time machine.")
+        print(_("ERRORE CRITICO: fallita rigenerazione turno post time machine."))
         torneo["current_round"] = current_round
         return False
     valore_bye_torneo = torneo.get("bye_value", 0.5)

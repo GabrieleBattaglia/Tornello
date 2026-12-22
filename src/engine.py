@@ -94,7 +94,7 @@ def genera_stringa_trf_per_bbpairings(
     """
     trf_lines = []
     try:
-        valore_bye_torneo = dati_torneo.get("bye_value", 1.0)
+        valore_bye_torneo = dati_torneo.get("bye_value", 0.5)
         total_rounds_val = int(dati_torneo.get("total_rounds", 0))
         number_of_players_val = len(lista_giocatori_attivi)
         current_round_being_paired = int(dati_torneo.get("current_round", 1))

@@ -29,6 +29,19 @@ def test_parse_bbpairings_couples_output():
     assert parsed[1]["is_bye"] is True
 
 
+def test_senza_il_valore_del_bye_vale_quello_di_tutto_il_programma():
+    """Un file scritto a mano puo' non averlo: il motore usava 1.0, e il
+    resto di Tornello 0.5 (issue 99)."""
+    from engine import genera_stringa_trf_per_bbpairings
+
+    storia = [{"round": 1, "opponent_id": "BYE_PLAYER_ID", "color": None, "result": "BYE", "score": 0.5}]
+    giocatori = [{"id": "A", "first_name": "A", "last_name": "A", "initial_elo": 1500, "points": 0.5, "results_history": storia}]
+    torneo = {"name": "T", "total_rounds": 2, "current_round": 2, "players": giocatori, "players_dict": {"A": giocatori[0]}}
+    senza, mezzo, uno = (genera_stringa_trf_per_bbpairings({**torneo, **valore}, giocatori, {"A": 1}) for valore in ({}, {"bye_value": 0.5}, {"bye_value": 1.0}))
+    assert senza == mezzo
+    assert mezzo != uno
+
+
 def test_genera_stringa_trf_per_bbpairings():
     from engine import genera_stringa_trf_per_bbpairings
 

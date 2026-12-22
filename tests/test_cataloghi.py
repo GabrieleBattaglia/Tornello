@@ -3,9 +3,9 @@
 Le traduzioni vecchie venivano da un traduttore automatico, che perdeva a capo
 e spazi, traduceva i tasti da premere e metteva la stessa lettera a due voci di
 un menu. Qui si controlla quello che si puo' misurare: la forma di ogni voce,
-le lettere dei menu, i tasti che la console accetta davvero, l'intestazione
-della classifica, le parole che non devono tornare. Basta Babel, che e' gia'
-in requirements.txt.
+le lettere dei menu, i tasti che la console accetta davvero, le parole che non
+devono tornare; le colonne delle tabelle stanno in test_colonne.py. Basta
+Babel, che e' gia' in requirements.txt.
 """
 
 import ast
@@ -22,7 +22,8 @@ RADICE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LINGUE = ("en", "es", "fr", "pt")
 SEGNAPOSTO = re.compile(r"\{[^{}]*\}")
 SCELTA = re.compile(r"&(\w)")
-CLASSIFICA = "Pos. (Tab)   Titolo Nome Cognome               [EloIni] Punti"
+# L'ordinale si attacca al numero: 3e in francese, 3º in portoghese.
+ORDINALE = "{rank}°"
 
 
 def _leggi(percorso, come):
@@ -65,7 +66,7 @@ class TestFormaDelleVoci:
         def attaccati(testo):
             return len(re.findall(r"[^\W\d_]\{", testo)) + len(re.findall(r"\}[^\W\d_]", testo))
 
-        rotte = [(it[:80], tr[:80]) for it, tr in tradotte[lingua].items() if attaccati(tr) > attaccati(it)]
+        rotte = [(it[:80], tr[:80]) for it, tr in tradotte[lingua].items() if it != ORDINALE and attaccati(tr) > attaccati(it)]
         assert rotte == []
 
     def test_nessuna_voce_vuota_ne_incerta_e_babel_non_trova_errori(self, cataloghi, lingua):
@@ -185,14 +186,6 @@ class TestParole:
         trovate = [(parola, testo[:90]) for testo in testi for parola in VIETATE[lingua] if parola in testo]
         assert trovate == []
 
-    def test_l_intestazione_della_classifica_tiene_le_colonne(self, tradotte, lingua):
-        """Le colonne cominciano dove cominciano in italiano: titolo, nome,
-        Elo e punti."""
-        tradotta = tradotte[lingua][CLASSIFICA]
-        assert len(tradotta) == len(CLASSIFICA)
-        for colonna in ("Titolo", "Nome", "[EloIni]", "Punti"):
-            inizio = CLASSIFICA.index(colonna)
-            assert re.fullmatch(r" \S", tradotta[inizio - 1 : inizio + 1]), (colonna, tradotta)
 
     def test_il_bye_sta_nella_sua_colonna(self, tradotte, lingua):
         assert tradotte[lingua]["bye"].lower() == "bye"

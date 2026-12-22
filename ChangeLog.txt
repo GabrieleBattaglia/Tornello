@@ -1,5 +1,13 @@
 CHANGELOG DI TORNELLO
 
+10.21.1 (2026.12.22)
+	Le colonne dei report, e i testi che restavano in italiano nelle altre lingue (issue 99).
+	+ Fix: Nella classifica ogni valore sta sotto il suo titolo. L'intestazione era più larga delle righe, e quelle corte degli spareggi, come BH e ARO, spostavano le altre: lo scarto arrivava a cinque caratteri. I titoli ora sono Tit, per il titolo FIDE, e Cognome, Nome, che è l'ordine in cui si scrivono.
+	+ Fix: Anche nei file con i dettagli dei turni conclusi, e nella riga di chi riposa, le colonne combaciano con i titoli. I file già scritti restano come sono; il ripristino di una copia di sicurezza li riscrive con le colonne nuove.
+	+ Fix: Nelle altre lingue sono tradotti anche il calendario delle partite, N/D, la sigla dei ritirati, la posizione nello storico del file dei giocatori, i suoi Elo, il tempo di riflessione della classifica e alcuni messaggi d'errore.
+	+ Fix: La scheda del giocatore dice il colore delle sue partite a parole, Bianco o Nero, e non più white e black.
+	+ Fix: Se un file del torneo scritto a mano non ha il valore del BYE, anche il motore degli abbinamenti usa mezzo punto, come il resto del programma. Usava un punto.
+
 10.21.0 (2026.12.22)
 	Le scelte di Gabriele sulle osservazioni di novembre (issue 74, 88, 89 e 91).
 	+ Aggiunta: Nel menu File c'è Salva Torneo, con Ctrl+S. Tornello salva da sé dopo ogni azione: il comando serve a riprovare subito quando un altro programma teneva bloccato il file del torneo, e dice ogni volta com'è andata. Il benvenuto e il manuale promettevano già il tasto, che non faceva niente.

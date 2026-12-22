@@ -191,6 +191,10 @@ def test_l_elenco_la_scheda_e_la_partita(principale, suoni, monkeypatch):  # noq
 
     principale.show_player_detail(neri)
     assert "ELO Iniziale: ? | ELO Attuale: ?" in _area_centrale(principale)
+    # Il colore a parole, e non white e black, dalla 10.21.1 (issue 99).
+    scheda = "\n".join(_area_centrale(principale))
+    assert "(Bianco)" in scheda or "(Nero)" in scheda
+    assert "white" not in scheda and "black" not in scheda
     principale.show_player_detail(torneo["players_dict"]["VER"])
     assert "ELO Iniziale: 1500 | ELO Attuale: 1500" in _area_centrale(principale)
     principale.show_player_detail(torneo["players_dict"]["FER"])

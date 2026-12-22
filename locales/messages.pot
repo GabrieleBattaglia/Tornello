@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-22 10:31+0100\n"
+"POT-Creation-Date: 2026-12-22 10:42+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -22,6 +22,14 @@ msgstr ""
 
 #, python-brace-format
 msgid "\tData Nascita: {birth_date}\n"
+msgstr ""
+
+#, python-brace-format
+msgid "\tElo Standard: {elo} (Partite FIDE: {partite})\n"
+msgstr ""
+
+#, python-brace-format
+msgid "\tElo {cadenza}: {elo} (Partite FIDE: {partite}, K: {k})\n"
 msgstr ""
 
 #, python-brace-format
@@ -897,6 +905,10 @@ msgstr ""
 
 #, python-brace-format
 msgid "({count}) tornei:\n"
+msgstr ""
+
+#, python-brace-format
+msgid ", Titoli Extra: {titoli}"
 msgstr ""
 
 msgid ", concluso"
@@ -2204,6 +2216,9 @@ msgid ""
 "torneo di {rounds} turni."
 msgstr ""
 
+msgid "ERRORE CRITICO: fallita rigenerazione turno post time machine."
+msgstr ""
+
 msgid "ERRORE durante la Finalizzazione del Torneo"
 msgstr ""
 
@@ -2363,6 +2378,10 @@ msgstr ""
 msgid "Errore durante il salvataggio del torneo ({filename}): {error}"
 msgstr ""
 
+#, python-brace-format
+msgid "Errore durante il salvataggio della raccolta PGN: {error}"
+msgstr ""
+
 msgid "Errore durante l'aggiornamento del Database FIDE."
 msgstr ""
 
@@ -2392,6 +2411,12 @@ msgid ""
 msgstr ""
 
 msgid "Errore durante la generazione."
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"Errore durante la sovrascrittura del file stato turno corrente "
+"'{filename}': {error}"
 msgstr ""
 
 #, python-brace-format
@@ -2426,6 +2451,10 @@ msgstr ""
 
 #, python-brace-format
 msgid "Errore inatteso durante il salvataggio del file del turno: {error}"
+msgstr ""
+
+#, python-brace-format
+msgid "Errore inatteso durante save_standings_text: {error}"
 msgstr ""
 
 #, python-brace-format
@@ -5384,7 +5413,7 @@ msgstr ""
 msgid "Poi spediscila tu: Tornello non spedisce niente da solo. {iscriviti}"
 msgstr ""
 
-msgid "Pos. (Tab)   Titolo Nome Cognome               [EloIni] Punti"
+msgid "Pos. (Tab)  Tit Cognome, Nome               [ Elo] Punti"
 msgstr ""
 
 msgid "Premi 'c' per concludere, 's' per sospendere, Esc per annullare: "
@@ -5565,6 +5594,9 @@ msgid "REP (Turni Giocati)"
 msgstr ""
 
 msgid "REPORT TURNI DEL TORNEO"
+msgstr ""
+
+msgid "RIT"
 msgstr ""
 
 msgid "RITIRATO"
@@ -5874,8 +5906,8 @@ msgid "Salvataggio modifiche al torneo..."
 msgstr ""
 
 msgid ""
-"Sc | ID  | Bianco                       [Elo] (Pt) - Nero"
-"                         [Elo] (Pt) | Risultato"
+"Sc | ID  | Bianco                   [ Elo] (Pt  ) - Nero"
+"                     [ Elo] (Pt  ) | Risultato"
 msgstr ""
 
 #, python-brace-format
@@ -6657,6 +6689,14 @@ msgid "Torneo: {nome}"
 msgstr ""
 
 #, python-brace-format
+msgid ""
+"Torneo: {torneo}\n"
+"Turno: {turno}\n"
+"Scacchiera: {scacchiera}\n"
+"Arbitro: {arbitro}"
+msgstr ""
+
+#, python-brace-format
 msgid "Trovata partita unica (Sc. {board_num}): {white_player} vs {black_player}"
 msgstr ""
 
@@ -6747,6 +6787,10 @@ msgid "Turno {round_num} generato e salvato."
 msgstr ""
 
 #, python-brace-format
+msgid "Turno {turno} - Scacchiera {scacchiera}: {bianco} vs {nero}"
+msgstr ""
+
+#, python-brace-format
 msgid "Turno {turno} di {totale}, a mano"
 msgstr ""
 
@@ -6780,6 +6824,10 @@ msgstr ""
 
 #, python-brace-format
 msgid "T{abbinati}/{previsti}, {risultati}/{partite} ris., {giocatori} gioc."
+msgstr ""
+
+#, python-brace-format
+msgid "T{turno} ({partite})"
 msgstr ""
 
 #, python-brace-format
@@ -7737,6 +7785,10 @@ msgstr ""
 
 #, python-brace-format
 msgid "{rank} su {total} in {name} - {start} - {end}"
+msgstr ""
+
+#, python-brace-format
+msgid "{rank}°"
 msgstr ""
 
 #, python-brace-format

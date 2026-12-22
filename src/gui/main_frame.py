@@ -33,6 +33,7 @@ from omonimi import (
     nome_di_soli_simboli,
     nuova_edizione_nell_archivio,
 )
+from stats import tempo_da_mostrare
 
 # Del motivo di un errore la sola descrizione, nei messaggi che nominano gia'
 # il file, dalla 10.19.30: dalla 10.19.42 la funzione sta in utils.py, perche'
@@ -42,7 +43,7 @@ from utils import descrizione_del_motivo as _descrizione_del_motivo
 # L'Elo intero, come lo scriveva int(), e ? per un Elo null, come nei file dei
 # dettagli dei turni, dalla correzione della issue 78:
 # elo_intero_da_scrivere di utils.py.
-from utils import elo_intero_da_scrivere
+from utils import elo_intero_da_scrivere, o_nd
 
 # Ogni quanto il pie' di pagina ricalcola le sue percentuali quando non ha il
 # focus. Il valore che si muove piu' in fretta, TT, con un decimale cambia
@@ -2428,7 +2429,7 @@ class MainFrame(wx.Frame):
         )
 
         site_item = self.tree_ctrl.AppendItem(
-            dati_node, _("Luogo (Site): {}").format(data.get("site", _("N/D")))
+            dati_node, _("Luogo (Site): {}").format(o_nd(data.get("site")))
         )
         self.tree_ctrl.SetItemData(
             site_item,
@@ -2465,28 +2466,8 @@ class MainFrame(wx.Frame):
             {"action": "show_data", "filepath": filepath, "field_active": "total_rounds"},
         )
 
-        tc = data.get("time_control", "Standard")
-        cat = data.get("tournament_category")
-        if not cat and isinstance(tc, dict):
-            from stats import classify_tournament_category
-
-            cat = classify_tournament_category(
-                tc.get("minutes", 60), tc.get("increment", 0)
-            )
-        if not cat:
-            cat = "standard"
-
-        cat_map = {"standard": _("Standard"), "rapid": _("Rapid"), "blitz": _("Blitz")}
-        cat_disp = cat_map.get(cat.lower(), cat.capitalize())
-
-        if isinstance(tc, dict):
-            tc_disp = _("{} min + {} sec ({})").format(
-                tc.get("minutes", 60), tc.get("increment", 0), cat_disp
-            )
-        else:
-            tc_disp = f"{tc} ({cat_disp})"
         tc_item = self.tree_ctrl.AppendItem(
-            dati_node, _("Tempo riflessione: {}").format(tc_disp)
+            dati_node, _("Tempo riflessione: {}").format(tempo_da_mostrare(data))
         )
         self.tree_ctrl.SetItemData(
             tc_item,
@@ -2498,7 +2479,7 @@ class MainFrame(wx.Frame):
         )
 
         arb_item = self.tree_ctrl.AppendItem(
-            dati_node, _("Arbitro Capo: {}").format(data.get("chief_arbiter", _("N/D")))
+            dati_node, _("Arbitro Capo: {}").format(o_nd(data.get("chief_arbiter")))
         )
         self.tree_ctrl.SetItemData(
             arb_item,
@@ -2714,7 +2695,7 @@ class MainFrame(wx.Frame):
 
             pgn_count_in_round = sum(1 for m in round_matches_sorted if m.get("pgn"))
             r_pgn_node = self.tree_ctrl.AppendItem(
-                partite_pgn_node, f"T{r_num} ({pgn_count_in_round})"
+                partite_pgn_node, _("T{turno} ({partite})").format(turno=r_num, partite=pgn_count_in_round)
             )
             self.tree_ctrl.SetItemData(
                 r_pgn_node,
@@ -3057,33 +3038,17 @@ class MainFrame(wx.Frame):
 
         info = []
         info.append(_("INFORMAZIONI DETTAGLIATE DEL TORNEO"))
-        info.append(_("Nome Torneo: {name}").format(name=t.get("name", "N/D")))
-        info.append(_("Luogo: {site}").format(site=t.get("site", "N/D")))
+        info.append(_("Nome Torneo: {name}").format(name=o_nd(t.get("name"))))
+        info.append(_("Luogo: {site}").format(site=o_nd(t.get("site"))))
         info.append(
-            _("Data Inizio: {start_date}").format(start_date=t.get("start_date", "N/D"))
+            _("Data Inizio: {start_date}").format(start_date=o_nd(t.get("start_date")))
         )
         info.append(
-            _("Data Fine: {end_date}").format(end_date=t.get("end_date", "N/D"))
+            _("Data Fine: {end_date}").format(end_date=o_nd(t.get("end_date")))
         )
-
-        tc = t.get("time_control", {})
-        cat = t.get("tournament_category")
-        if not cat and isinstance(tc, dict):
-            from stats import classify_tournament_category
-
-            cat = classify_tournament_category(
-                tc.get("minutes", 60), tc.get("increment", 0)
-            )
-        if not cat:
-            cat = "standard"
-        cat_disp = cat.capitalize()
-        if isinstance(tc, dict):
-            tc_str = f"{tc.get('minutes', 60)} min + {tc.get('increment', 0)} sec ({cat_disp})"
-        else:
-            tc_str = f"{tc} ({cat_disp})"
-        info.append(_("Tempo di Riflessione: {tc}").format(tc=tc_str))
+        info.append(_("Tempo di Riflessione: {tc}").format(tc=tempo_da_mostrare(t)))
         info.append(
-            _("Arbitro Capo: {arbiter}").format(arbiter=t.get("chief_arbiter", "N/D"))
+            _("Arbitro Capo: {arbiter}").format(arbiter=o_nd(t.get("chief_arbiter")))
         )
         info.append(
             _("Collaboratori / Vice Arbitri: {arbiters}").format(
@@ -7682,7 +7647,7 @@ class MainFrame(wx.Frame):
                 if new_val != self.current_tournament.get("site"):
                     self.current_tournament["site"] = new_val
                     self.tree_ctrl.SetItemText(
-                        item, _("Luogo (Site): {}").format(new_val)
+                        item, _("Luogo (Site): {}").format(o_nd(new_val))
                     )
                     self._save_state()
                 play_sound("conferma")
@@ -7783,19 +7748,8 @@ class MainFrame(wx.Frame):
                                 p["initial_elo"] = get_initial_elo_for_tournament(
                                     p, cat
                                 )
-                        cat_map = {
-                            "standard": _("Standard"),
-                            "rapid": _("Rapid"),
-                            "blitz": _("Blitz"),
-                        }
-                        cat_disp = cat_map.get(cat.lower(), cat.capitalize())
-                        tc_disp = _("{} min + {} sec ({})").format(
-                            tc_parsed.get("minutes", 60),
-                            tc_parsed.get("increment", 0),
-                            cat_disp,
-                        )
                         self.tree_ctrl.SetItemText(
-                            item, _("Tempo riflessione: {}").format(tc_disp)
+                            item, _("Tempo riflessione: {}").format(tempo_da_mostrare(self.current_tournament))
                         )
                         self._save_state()
                     play_sound("conferma")
@@ -7822,7 +7776,7 @@ class MainFrame(wx.Frame):
                 if new_val != self.current_tournament.get("chief_arbiter"):
                     self.current_tournament["chief_arbiter"] = new_val
                     self.tree_ctrl.SetItemText(
-                        item, _("Arbitro Capo: {}").format(new_val)
+                        item, _("Arbitro Capo: {}").format(o_nd(new_val))
                     )
                     self._save_state()
                 play_sound("conferma")
@@ -8442,7 +8396,7 @@ class MainFrame(wx.Frame):
             ).format(
                 round=entry.get("round"),
                 opp=opp_name,
-                color=entry.get("color", "N/D"),
+                color={"white": _("Bianco"), "black": _("Nero")}.get(entry.get("color"), _("N/D")),
                 res=entry.get("result"),
                 score=entry.get("score"),
             )
