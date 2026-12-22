@@ -1,5 +1,12 @@
 CHANGELOG DI TORNELLO
 
+11.0.0 (2026.12.22)
+	I gironi all'italiana (issue 92): Tornello non gestisce più soltanto gli svizzeri. Questa versione riunisce le tappe dalla 10.22.0 alla 10.29.4, descritte qui sotto, dopo la prova di Gabriele con NVDA. I tornei svizzeri restano quelli di prima.
+	+ Nuovo: La voce Tipologia, alla creazione di un torneo: svizzero, italiana di andata, oppure italiana di andata e ritorno, con il calendario intero dalle tabelle di Berger della FIDE.
+	+ Nuovo: I numeri dei giocatori a sorteggio oppure scritti a mano, e i risultati in qualunque turno e in qualunque ordine.
+	+ Nuovo: Il ritiro con la regola del 50% della FIDE, che si può annullare, e gli spareggi per i gironi, con il Sistema Koya.
+	+ Nuovo: Il tabellone, con le statistiche del girone. Il capitolo 13 del manuale spiega tutto dall'inizio alla fine.
+
 10.29.4 (2026.12.22)
 	+ Miglioria: Confermando un risultato i suoni non si sovrappongono più: prima la conferma, la erre in Morse, poi il suono del risultato o quello di fine turno, e infine quello del ritiro, quando c'è. Vale anche per i tornei svizzeri (issue 92, richiesta di Gabriele del 22 dicembre 2026).
 
