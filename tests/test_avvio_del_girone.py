@@ -353,6 +353,14 @@ class TestProceduraGuidata:
         assert _voci_dei_turni(procedura) == ["calcola il turno 1"]
 
 
+def test_il_benvenuto_cita_i_gironi(principale):  # noqa: F811
+    principale.main_text.Clear()
+    principale.show_intro_message()
+    testo = principale.main_text.GetValue()
+    assert "con sistema svizzero/olandese e i gironi all'italiana." in testo
+    assert "Ctrl+Z: Time Machine (annulla l'ultimo turno generato; in un girone riporta alla preparazione)" in testo
+
+
 class TestRamoDati:
     def test_invio_fa_girare_la_tipologia(self, principale, suoni, finestre):  # noqa: F811
         percorso = _apri(principale, _torneo(6, SVIZZERO, total_rounds=4))

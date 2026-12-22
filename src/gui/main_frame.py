@@ -909,7 +909,7 @@ class MainFrame(wx.Frame):
         intro = _(
             "Ciao! Benvenuto, sono Tornello v{} - Sviluppato da {}\n"
             "  sono nato il 10/06/2025 alle 00:34 e oggi ho {} e sarò felicissimo di aiutarti\n"
-            "  a gestire i tuoi tornei con sistema svizzero/olandese.\n\n"
+            "  a gestire i tuoi tornei con sistema svizzero/olandese e i gironi all'italiana.\n\n"
             "La data del mio ultimo rilascio è {}\n\n"
             "Sono progettato con orgoglio per essere completamente utilizzabile con screen reader (NVDA/JAWS).\n"
             "Premi tab, shift+tab o f5, f6 e f7 per esplorare le mie 3 sezioni principali\n"
@@ -929,7 +929,7 @@ class MainFrame(wx.Frame):
             " - Ctrl+G: Mostra l'elenco dei giocatori iscritti\n"
             " - Ctrl+U: Mostra gli abbinamenti / turno corrente\n"
             " - Ctrl+L: Mostra la classifica del torneo corrente\n"
-            " - Ctrl+Z: Time Machine (annulla l'ultimo turno generato)\n"
+            " - Ctrl+Z: Time Machine (annulla l'ultimo turno generato; in un girone riporta alla preparazione)\n"
             " - Ctrl+F: Finalizza il torneo (calcola spareggi, aggiorna database ed archivia)\n"
             " - Ctrl+D: Gestione del Database locale dei giocatori\n"
             " - Ctrl+K: Cerca / consulta direttamente il Database FIDE Ratings\n"

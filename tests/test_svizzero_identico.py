@@ -77,6 +77,14 @@ def _avversari_in_fila(trovato):
     return trovato[1] + ", ".join(fila) + trovato[3]
 
 
+# Le due frasi del benvenuto che dalla 10.29.3 citano i gironi, com'erano
+# (decisione di Gabriele del 22 dicembre 2026): il resto resta identico.
+BENVENUTO = (
+    ("svizzero/olandese e i gironi all'italiana.", "svizzero/olandese."),
+    ("(annulla l'ultimo turno generato; in un girone riporta alla preparazione)", "(annulla l'ultimo turno generato)"),
+)
+
+
 def _con_i_segnaposto(testo, cartella):
     """Il testo senza cio' che cambia da un'esecuzione all'altra."""
     from version import __authors__, __date__, __version__
@@ -85,6 +93,8 @@ def _con_i_segnaposto(testo, cartella):
     for forma in (str(cartella).replace("\\", "\\\\"), str(cartella), str(cartella).replace("\\", "/"), os.path.basename(str(cartella))):
         testo = testo.replace(forma, "CARTELLA")
     testo = testo.replace(__version__, "VERSIONE").replace(__date__, "DATA_DELLA_VERSIONE").replace(__authors__, "AUTORI")
+    for adesso, prima in BENVENUTO:
+        testo = testo.replace(adesso, prima)
     testo = re.sub(r"(Data Report: ).*", r"\1ADESSO", testo)
     testo = re.sub(r"(e oggi ho ).*( e sar)", r"\1ADESSO\2", testo)
     testo = re.sub(r"(Report Database Giocatori Tornello - )[^\r\n]*", r"\1ADESSO", testo)
