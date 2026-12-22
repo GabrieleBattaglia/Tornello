@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: gabriele.battaglia@gmail.com\n"
-"POT-Creation-Date: 2026-12-22 10:55+0100\n"
+"POT-Creation-Date: 2026-12-22 17:50+0100\n"
 "PO-Revision-Date: 2025-06-27 22:45+0200\n"
 "Last-Translator: Gabriele Battaglia <gabriele.battaglia@gmail.com>\n"
 "Language-Team: es <LL@li.org>\n"
@@ -8533,6 +8533,12 @@ msgstr "en preparación, {giocatori} jug."
 msgid "iscritti"
 msgstr "inscritos"
 
+msgid "italiana di andata"
+msgstr "liga a una vuelta"
+
+msgid "italiana di andata e ritorno"
+msgstr "liga a doble vuelta"
+
 msgid "la cartella d'archivio va nel cestino;"
 msgstr "la carpeta de archivo va a la papelera;"
 
@@ -8637,6 +8643,9 @@ msgstr "descanso de {nome}"
 
 msgid "settembre"
 msgstr "septiembre"
+
+msgid "svizzero"
+msgstr "suizo"
 
 msgid "sì"
 msgstr "sí"
@@ -8772,6 +8781,16 @@ msgstr ""
 "¿Quieres registrar la victoria por incomparecencia de {opponent}, {result}? "
 "Si respondes que no, la partida queda sin resultado, y la ronda no se cierra"
 " hasta que reciba uno."
+
+#, python-brace-format
+msgid ""
+"{name} è un girone all'italiana, e la versione a riga di comando non lo "
+"gestisce: aprilo dalla finestra di Tornello, che si avvia senza --cli. Il "
+"file non è stato toccato."
+msgstr ""
+"{name} es una liga, y la versión de línea de comandos no la gestiona: ábrela"
+" desde la ventana de Tornello, que se inicia sin --cli. El archivo no se ha "
+"tocado."
 
 #, python-brace-format
 msgid "{nome} (suggerito)"

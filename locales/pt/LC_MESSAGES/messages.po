@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tornello 8.3.0\n"
 "Report-Msgid-Bugs-To: gabriele.battaglia@gmail.com\n"
-"POT-Creation-Date: 2026-12-22 10:55+0100\n"
+"POT-Creation-Date: 2026-12-22 17:50+0100\n"
 "PO-Revision-Date: 2025-06-24 16:23+0200\n"
 "Last-Translator: Gabriele Battaglia <gabriele.battaglia@gmail.com>\n"
 "Language-Team: pt <LL@li.org>\n"
@@ -8470,6 +8470,12 @@ msgstr "em preparação, {giocatori} jog."
 msgid "iscritti"
 msgstr "inscritos"
 
+msgid "italiana di andata"
+msgstr "todos contra todos a uma volta"
+
+msgid "italiana di andata e ritorno"
+msgstr "todos contra todos a duas voltas"
+
 msgid "la cartella d'archivio va nel cestino;"
 msgstr "a pasta de arquivamento vai para a lixeira;"
 
@@ -8574,6 +8580,9 @@ msgstr "descanso de {nome}"
 
 msgid "settembre"
 msgstr "setembro"
+
+msgid "svizzero"
+msgstr "suíço"
 
 msgid "sì"
 msgstr "sim"
@@ -8708,6 +8717,16 @@ msgstr ""
 "Deseja registrar a vitória por ausência de {opponent}, {result}? Se "
 "responder que não, a partida fica sem resultado, e a rodada não é fechada "
 "até receber um."
+
+#, python-brace-format
+msgid ""
+"{name} è un girone all'italiana, e la versione a riga di comando non lo "
+"gestisce: aprilo dalla finestra di Tornello, che si avvia senza --cli. Il "
+"file non è stato toccato."
+msgstr ""
+"{name} é um torneio todos contra todos, e a versão de linha de comando não o"
+" gerencia: abra-o na janela do Tornello, que se inicia sem --cli. O arquivo "
+"não foi alterado."
 
 #, python-brace-format
 msgid "{nome} (suggerito)"

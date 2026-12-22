@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-22 10:55+0100\n"
+"POT-Creation-Date: 2026-12-22 17:50+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -7423,6 +7423,12 @@ msgstr ""
 msgid "iscritti"
 msgstr ""
 
+msgid "italiana di andata"
+msgstr ""
+
+msgid "italiana di andata e ritorno"
+msgstr ""
+
 msgid "la cartella d'archivio va nel cestino;"
 msgstr ""
 
@@ -7522,6 +7528,9 @@ msgid "riposo di {nome}"
 msgstr ""
 
 msgid "settembre"
+msgstr ""
+
+msgid "svizzero"
 msgstr ""
 
 msgid "sì"
@@ -7633,6 +7642,13 @@ msgid ""
 "risultato. Vuoi registrare la vittoria a tavolino di {opponent}, "
 "{result}? Se rispondi di no la partita resta senza risultato, e il turno "
 "non si chiude finché non ne riceve uno."
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"{name} è un girone all'italiana, e la versione a riga di comando non lo "
+"gestisce: aprilo dalla finestra di Tornello, che si avvia senza --cli. Il"
+" file non è stato toccato."
 msgstr ""
 
 #, python-brace-format

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tornello 8.3.0\n"
 "Report-Msgid-Bugs-To: gabriele.battaglia@gmail.com\n"
-"POT-Creation-Date: 2026-12-22 10:55+0100\n"
+"POT-Creation-Date: 2026-12-22 17:50+0100\n"
 "PO-Revision-Date: 2025-07-07 07:45+0200\n"
 "Last-Translator: Gabriele Battaglia <gabriele.battaglia@gmail.com>\n"
 "Language-Team: en <LL@li.org>\n"
@@ -8443,6 +8443,12 @@ msgstr "in preparation, {giocatori} players"
 msgid "iscritti"
 msgstr "registered players"
 
+msgid "italiana di andata"
+msgstr "single round robin"
+
+msgid "italiana di andata e ritorno"
+msgstr "double round robin"
+
 msgid "la cartella d'archivio va nel cestino;"
 msgstr "the archive folder goes to the Recycle Bin;"
 
@@ -8547,6 +8553,9 @@ msgstr "bye for {nome}"
 
 msgid "settembre"
 msgstr "September"
+
+msgid "svizzero"
+msgstr "Swiss"
 
 msgid "sì"
 msgstr "yes"
@@ -8681,6 +8690,16 @@ msgstr ""
 "Do you want to record the win by forfeit for {opponent}, {result}? If you "
 "answer no, the game stays without a result, and the round does not close "
 "until it gets one."
+
+#, python-brace-format
+msgid ""
+"{name} è un girone all'italiana, e la versione a riga di comando non lo "
+"gestisce: aprilo dalla finestra di Tornello, che si avvia senza --cli. Il "
+"file non è stato toccato."
+msgstr ""
+"{name} is a round robin, and the command-line version does not handle it: "
+"open it from the Tornello window, which starts without --cli. The file has "
+"not been touched."
 
 #, python-brace-format
 msgid "{nome} (suggerito)"

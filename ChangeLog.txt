@@ -1,5 +1,12 @@
 CHANGELOG DI TORNELLO
 
+10.22.0 (2026.12.22)
+	I gironi all'italiana, prima tappa: le fondamenta (issue 92). Nella finestra non si vede ancora niente di nuovo.
+	+ Novità: Il calendario di un girone, di sola andata o di andata e ritorno, con le tabelle di Berger dell'Handbook FIDE, C.05, Annex 1. Nell'andata e ritorno gli ultimi due turni dell'andata si scambiano, come raccomanda la FIDE, e nessuno ha tre partite di fila con lo stesso colore.
+	+ Novità: Il file del torneo può dire la tipologia, e il numero avuto da ogni giocatore al sorteggio. I file degli svizzeri restano com'erano.
+	+ Novità: La versione a riga di comando rifiuta un girone, dice di aprirlo dalla finestra, e non ne tocca il file.
+	+ Prove nuove: le tabelle di Berger da 3 a 16 giocatori a confronto con quelle della FIDE, coppie e colori; e due svizzeri interi, giocati nella finestra, che devono restare identici alla 10.21.2 nei file, nei testi e nei suoni.
+
 10.21.2 (2026.12.22)
 	Correzioni dalla rilettura delle due versioni di oggi.
 	+ Fix: Salva Torneo, Ctrl+S, è spento dentro la procedura guidata di un torneo nuovo: con un altro torneo aperto salvava quello, e diceva soltanto Torneo salvato, come se fosse il nuovo.

@@ -2,6 +2,8 @@ import copy
 from dataclasses import dataclass, field
 from typing import Any
 
+from gironi import SVIZZERO
+
 
 @dataclass
 class ResultEntry:
@@ -87,9 +89,13 @@ class Player:
     flag: str = ""
     current_elo: float = 1399.0
     gender: str = "M"
+    # Il numero avuto al sorteggio di un girone all'italiana, da 1 (issue 92).
+    # None negli svizzeri e prima del sorteggio, e allora la chiave non si
+    # scrive: i giocatori degli svizzeri restano scritti come prima.
+    draw_number: int | None = None
 
     def to_dict(self) -> dict[str, Any]:
-        return {
+        d = {
             "id": self.id,
             "first_name": self.first_name,
             "last_name": self.last_name,
@@ -136,6 +142,9 @@ class Player:
             "flag": self.flag,
             "current_elo": self.current_elo,
         }
+        if self.draw_number is not None:
+            d["draw_number"] = self.draw_number
+        return d
 
     @classmethod
     def from_dict(cls, d: dict[str, Any]) -> "Player":
@@ -213,6 +222,7 @@ class Player:
             foa_title=d.get("foa_title", ""),
             flag=d.get("flag", ""),
             current_elo=float(d.get("current_elo") or d.get("initial_elo") or 1399.0),
+            draw_number=d.get("draw_number"),
         )
 
 
@@ -347,6 +357,12 @@ class Tournament:
     # il modello non la conosceva e la scartava: la ripresa non partiva
     # mai, e il torneo si apriva come se l'iscrizione fosse finita (issue 60).
     creation_suspended: bool = False
+    # La tipologia del torneo (issue 92): svizzero, oppure girone all'italiana
+    # di sola andata o di andata e ritorno, con i valori di gironi.py. Nel
+    # json la chiave compare solo quando il torneo non e' uno svizzero, cosi'
+    # i file degli svizzeri restano quelli di prima; un file che non la ha e'
+    # uno svizzero.
+    tournament_type: str = SVIZZERO
 
     # players_dict is a cache of player objects, not saved directly to file
     players_dict: dict[str, Player] = field(
@@ -391,6 +407,8 @@ class Tournament:
             d["tiebreaks"] = copy.deepcopy(self.tiebreaks)
         if self.creation_suspended:
             d["creation_suspended"] = True
+        if self.tournament_type != SVIZZERO:
+            d["tournament_type"] = self.tournament_type
         return d
 
     @classmethod
@@ -432,4 +450,5 @@ class Tournament:
             save_path=d.get("save_path", ""),
             tiebreaks=copy.deepcopy(d.get("tiebreaks")),
             creation_suspended=bool(d.get("creation_suspended", False)),
+            tournament_type=d.get("tournament_type") or SVIZZERO,
         )

@@ -19,6 +19,7 @@ from db_players import (
     sincronizza_db_personale,
 )
 from engine import handle_bbpairings_failure
+from gironi import e_un_girone
 from models import Match, Player, ResultEntry, Round, RoundDate, Tournament
 from omonimi import (
     FileNonTorneo,
@@ -299,7 +300,13 @@ class TournamentController:
                 ).format(name=single_tournament_name_guess)
             ).strip()
 
-            if not choice_str:
+            if not choice_str and self._rifiuta_il_girone(single_found_filepath):
+                if self.ui.confirm(_("Vuoi creare un nuovo torneo?")):
+                    deve_creare_nuovo_torneo = True
+                else:
+                    self.ui.show_message(_("Uscita dal programma."))
+                    self._exit_program(0)
+            elif not choice_str:
                 self.active_filename = single_found_filepath
                 self.ui.show_message(
                     _("Caricamento di '{name}'...").format(
@@ -368,7 +375,10 @@ class TournamentController:
                             data_temp = json.load(f_temp)
                         # Un torneo con dei turni ha l'iscrizione finita, anche
                         # se porta ancora il contrassegno: vedi piu' sotto.
-                        if data_temp.get("creation_suspended", False) and not data_temp.get("rounds"):
+                        # Un girone non si riprende qui: l'iscrizione
+                        # sospesa in console e la tipologia cambiata poi
+                        # nella finestra (issue 92).
+                        if data_temp.get("creation_suspended", False) and not data_temp.get("rounds") and not e_un_girone(data_temp):
                             suspended_tournaments.append(opt)
                     except Exception:
                         pass
@@ -426,10 +436,15 @@ class TournamentController:
                     options_list = [opt["name"] for opt in tournament_options] + [
                         _("Crea un nuovo torneo")
                     ]
-                    idx_choice = self.ui.select_option(
-                        _("Scegli un torneo da caricare o creane uno nuovo"),
-                        options_list,
-                    )
+                    # Dopo un girone, che la console rifiuta, l'elenco si
+                    # propone di nuovo (issue 92).
+                    while True:
+                        idx_choice = self.ui.select_option(
+                            _("Scegli un torneo da caricare o creane uno nuovo"),
+                            options_list,
+                        )
+                        if idx_choice >= len(tournament_options) or not self._rifiuta_il_girone(tournament_options[idx_choice]["filepath"]):
+                            break
                     if idx_choice < len(tournament_options):
                         chosen = tournament_options[idx_choice]
                         self.active_filename = chosen["filepath"]
@@ -467,6 +482,27 @@ class TournamentController:
 
         if deve_creare_nuovo_torneo or self.tournament is None:
             self._create_new_tournament(nome_nuovo_torneo_suggerito)
+
+    def _rifiuta_il_girone(self, percorso: str) -> bool:
+        """Vero, dopo averlo detto, se il file e' un girone all'italiana: la
+        versione a riga di comando lavora su un turno alla volta, e salvando
+        lo rovinerebbe. Il file si legge soltanto, e non si tocca; si
+        gestisce dalla finestra (issue 92, decisione di Gabriele del 22
+        dicembre 2026). Un file che non si legge non e' affar suo: lo dice
+        _torneo_dal_file."""
+        try:
+            with open(percorso, encoding="utf-8") as f:
+                dati = json.load(f)
+        except (OSError, ValueError, RecursionError):
+            return False
+        if not isinstance(dati, dict) or not e_un_girone(dati):
+            return False
+        self.ui.show_error(
+            _(
+                "{name} è un girone all'italiana, e la versione a riga di comando non lo gestisce: aprilo dalla finestra di Tornello, che si avvia senza --cli. Il file non è stato toccato."
+            ).format(name=dati.get("name", os.path.basename(percorso)))
+        )
+        return True
 
     def _torneo_dal_file(self, percorso: str) -> Tournament | None:
         """Il torneo scritto nel file, letto da load_tournament, come
