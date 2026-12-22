@@ -35,7 +35,6 @@ from stats import (
     compute_appo,
     compute_apro,
     compute_aro_generic,
-    compute_progressive_scores,
     compute_ptp,
     compute_rating_tiebreak,
     compute_tpr,
@@ -130,6 +129,28 @@ def _koya(giocatore, torneo, limite):
     return totale
 
 
+def _progressivo(giocatore, torneo, cut1):
+    """PS, articolo 7.5: la somma dei punteggi alla fine di ogni turno, anche
+    di quelli in cui la partita del giocatore e' ancora da giocare, fino
+    all'ultimo turno con un risultato. Con Cut-1, articolo 14.1.1, esce il
+    punteggio dopo il primo turno, e quello soltanto."""
+    ultimo = max((v.get("round") or 0 for g in torneo.get("players", []) for v in g.get("results_history", [])), default=0)
+    punti = {}
+    for voce in giocatore.get("results_history", []):
+        punti[voce.get("round")] = punti.get(voce.get("round"), 0.0) + _numero(voce.get("score"))
+    parziali = list(itertools.accumulate(punti.get(turno, 0.0) for turno in range(1, ultimo + 1)))
+    return sum(parziali[1:] if cut1 else parziali)
+
+
+def _numero_del_sorteggio(giocatore, torneo):
+    """TPN, articolo 7.8. Chi non ha un numero, in un file scritto a mano,
+    viene dopo tutti quelli che ce l'hanno."""
+    try:
+        return int(giocatore.get("draw_number"))
+    except (TypeError, ValueError):
+        return len(torneo.get("players", [])) + 1
+
+
 def _valore(giocatore, torneo, chiave, modificatori):
     """Il valore di un criterio che non dipende dal gruppo dei pari."""
     chi = giocatore.get("id")
@@ -143,7 +164,7 @@ def _valore(giocatore, torneo, chiave, modificatori):
     if chiave == "BWG":
         return sum(v.get("color") == "black" and _numero(v.get("score")) == 1 for v in _partite_del_rendimento(giocatore))
     if chiave == "PS":
-        return compute_progressive_scores(chi, torneo, cut1=cut1)
+        return _progressivo(giocatore, torneo, cut1)
     if chiave == "REP":
         # Il riposo non si toglie: non e' un turno che il giocatore ha chiesto
         # di saltare (articolo 7.6).
@@ -151,7 +172,7 @@ def _valore(giocatore, torneo, chiave, modificatori):
     if chiave == "STD":
         return _punti_standard(giocatore)
     if chiave == "TPN":
-        return giocatore.get("draw_number") or 0
+        return _numero_del_sorteggio(giocatore, torneo)
     if chiave == "SB":
         return _sonneborn_berger(giocatore, torneo, cut1)
     if chiave == "KS":

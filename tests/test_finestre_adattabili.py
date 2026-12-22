@@ -56,6 +56,8 @@ FINESTRE = (
     "scaricamento aggiornamento",
     # La composizione manuale del turno, nata con la 10.12.0 (issue 38).
     "composizione manuale",
+    # Il sorteggio di un girone all'italiana, nato con la 10.24.0 (issue 92).
+    "sorteggio",
 )
 
 # Le finestre con i riquadri, e quanti ne hanno almeno: senza, la prova sui
@@ -121,6 +123,7 @@ def ambiente(app_grafica, monkeypatch):
         manual_pairing_dialog,
         player_enrollment_dialog,
         players_db_dialog,
+        sorteggio_dialog,
         sync_database_dialog,
         tiebreak_config_dialog,
         visual_settings_dialog,
@@ -130,7 +133,7 @@ def ambiente(app_grafica, monkeypatch):
     monkeypatch.setattr(GBwx, "area_utile", lambda finestra: wx.Rect(*AREA))
     monkeypatch.setattr(utils, "play_sound", _muto)
     monkeypatch.setattr(utils, "bip_di_scelta", _muto)
-    for modulo in (backup_cleanup_dialog, manual_pairing_dialog, fide_query_dialog, player_enrollment_dialog, players_db_dialog, sync_database_dialog, tiebreak_config_dialog, visual_settings_dialog):
+    for modulo in (backup_cleanup_dialog, manual_pairing_dialog, fide_query_dialog, player_enrollment_dialog, players_db_dialog, sorteggio_dialog, sync_database_dialog, tiebreak_config_dialog, visual_settings_dialog):
         monkeypatch.setattr(modulo, "play_sound", _muto)
     monkeypatch.setattr(fide_update_dialog, "FideUpdateThread", _ThreadFinto)
     for modulo in (players_db_dialog, sync_database_dialog):
@@ -153,6 +156,7 @@ def _crea(nome, a):
     from gui.dialogs.player_enrollment_dialog import PlayerEnrollmentDialog
     from gui.dialogs.players_db_dialog import PlayersDbDialog
     from gui.dialogs.result_dialog import ResultDialog, ScheduleDialog
+    from gui.dialogs.sorteggio_dialog import SorteggioDialog
     from gui.dialogs.sync_database_dialog import SyncDatabaseDialog
     from gui.dialogs.tiebreak_config_dialog import TiebreakConfigDialog
     from gui.dialogs.update_dialog import UpdateDialog, UpdateProgressDialog
@@ -178,6 +182,7 @@ def _crea(nome, a):
         "aggiornamento": lambda: UpdateDialog(t, "10.6.5", "10.7.0", "* Riga delle note della release\n" * 40, s),
         "scaricamento aggiornamento": lambda: UpdateProgressDialog(t, s),
         "composizione manuale": lambda: ManualPairingDialog(t, _torneo_da_comporre(), 2, s),
+        "sorteggio": lambda: SorteggioDialog(t, {"tournament_type": "round_robin", "players": list(_giocatori(15).values())}, s),
     }
     return costruttori[nome]()
 

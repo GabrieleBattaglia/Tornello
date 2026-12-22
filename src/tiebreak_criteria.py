@@ -599,14 +599,15 @@ def get_default_tiebreaks(tipologia=SVIZZERO):
     ]
 
 
-def migrate_old_tiebreaks(old_list):
+def migrate_old_tiebreaks(old_list, tipologia=SVIZZERO):
     """
     Converte una lista di tiebreaks nel vecchio formato (lista di stringhe)
     al nuovo formato (lista di dizionari).
-    Le voci non riconosciute o implicite (points, withdrawn) vengono scartate.
+    Le voci non riconosciute o implicite (points, withdrawn) vengono scartate;
+    se non ne resta nessuna valgono i criteri predefiniti della tipologia.
     """
     if not old_list:
-        return get_default_tiebreaks()
+        return get_default_tiebreaks(tipologia)
 
     # Se è già nel nuovo formato (lista di dizionari), restituiscilo
     if old_list and isinstance(old_list[0], dict) and "key" in old_list[0]:
@@ -626,7 +627,7 @@ def migrate_old_tiebreaks(old_list):
                 )
         # Voci non mappate vengono ignorate silenziosamente
 
-    return new_list if new_list else get_default_tiebreaks()
+    return new_list if new_list else get_default_tiebreaks(tipologia)
 
 
 def get_all_criteria_keys(tipologia=SVIZZERO):

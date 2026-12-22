@@ -15,6 +15,8 @@ Il calendario lavora sui numeri, e non sui giocatori: cosi' lo stesso modulo
 servira' anche alle squadre.
 """
 
+import random
+
 # La tipologia, com'e' scritta nel json del torneo, nella chiave
 # tournament_type. Uno svizzero non ha la chiave: i suoi file restano quelli
 # di prima dei gironi.
@@ -29,18 +31,30 @@ GIRONI = (ANDATA, ANDATA_E_RITORNO)
 # Con due giocatori un girone sarebbe una partita sola.
 MINIMO_ISCRITTI = 3
 
+# I punti di chi non ha avversario, prima che l'arbitro li cambi: mezzo punto
+# nello svizzero, come sempre, e zero nei gironi, dove prima o poi riposano
+# tutti e l'Handbook non dice niente (decisione di Gabriele del 22 dicembre
+# 2026).
+BYE_DELLO_SVIZZERO = 0.5
+BYE_DEI_GIRONI = 0.0
+
 
 def tipologia(torneo):
     """La tipologia di un torneo, dizionario del json o Tournament. Senza la
-    chiave e' uno svizzero, come tutti i tornei nati prima dei gironi."""
-    if isinstance(torneo, dict):
-        return torneo.get("tournament_type") or SVIZZERO
-    return getattr(torneo, "tournament_type", None) or SVIZZERO
+    chiave e' uno svizzero, come tutti i tornei nati prima dei gironi, e lo
+    e' anche con un valore che questa versione non conosce."""
+    valore = torneo.get("tournament_type") if isinstance(torneo, dict) else getattr(torneo, "tournament_type", None)
+    return valore if valore in GIRONI else SVIZZERO
 
 
 def e_un_girone(torneo):
     """Vero per le due italiane."""
     return torneo is not None and tipologia(torneo) in GIRONI
+
+
+def bye_predefinito(valore):
+    """Il Valore del BYE di partenza di una tipologia."""
+    return BYE_DEI_GIRONI if valore in GIRONI else BYE_DELLO_SVIZZERO
 
 
 def nome_della_tipologia(valore):
@@ -137,6 +151,25 @@ def calendario(iscritti, valore=ANDATA):
     ]
     andata[-2], andata[-1] = andata[-1], andata[-2]
     return andata + ritorno
+
+
+# ---------------------------------------------------------------------------
+# Il sorteggio
+# ---------------------------------------------------------------------------
+
+
+def sorteggia(identificativi):
+    """Un numero a caso, da 1, per ogni identificativo (articolo 6.2)."""
+    identificativi = list(identificativi)
+    numeri = list(range(1, len(identificativi) + 1))
+    random.SystemRandom().shuffle(numeri)
+    return dict(zip(identificativi, numeri, strict=True))
+
+
+def numeri_completi(numeri):
+    """Vero se i numeri, un dizionario per identificativo, sono tutti quelli
+    da 1 in su, ognuno una volta sola."""
+    return sorted(n or 0 for n in numeri.values()) == list(range(1, len(numeri) + 1))
 
 
 # ---------------------------------------------------------------------------

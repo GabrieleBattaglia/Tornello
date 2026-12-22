@@ -961,15 +961,17 @@ def criteri_di_spareggio(torneo):
     """I criteri di spareggio del torneo, nel formato a dizionari: quelli
     scelti dall'arbitro, i nomi del formato vecchio convertiti, o quelli
     predefiniti se il torneo non ne ha. In un girone all'italiana restano
-    fuori quelli che il regolamento non ammette nei gironi, che un file
-    scritto a mano puo' avere."""
+    fuori quelli che il regolamento non ammette nei gironi e le voci senza
+    un criterio, che un file scritto a mano puo' avere; se non ne resta
+    nessuno valgono i predefiniti dei gironi."""
     raw_tiebreaks = torneo.get("tiebreaks", None)
     if raw_tiebreaks is None:
         return get_default_tiebreaks(tipologia(torneo))
     if raw_tiebreaks and isinstance(raw_tiebreaks[0], str):
-        raw_tiebreaks = migrate_old_tiebreaks(raw_tiebreaks)
-    if e_un_girone(torneo):
-        return [criterio for criterio in raw_tiebreaks if vale_per(criterio.get("key", ""), tipologia(torneo))]
+        raw_tiebreaks = migrate_old_tiebreaks(raw_tiebreaks, tipologia(torneo))
+    if raw_tiebreaks and e_un_girone(torneo):
+        ammessi = [c for c in raw_tiebreaks if isinstance(c, dict) and c.get("key") and vale_per(c["key"], tipologia(torneo))]
+        return ammessi or get_default_tiebreaks(tipologia(torneo))
     return raw_tiebreaks
 
 
@@ -1546,7 +1548,11 @@ def get_standings_text(torneo, final=False, players_db=None):
     def chiave_dai_valori_salvati(p_item):
         """Punti e colonne di spareggio salvati, nell'ordine dei criteri,
         per ordinare un torneo concluso senza final_rank; None se ne manca
-        uno."""
+        uno. Nei gironi sempre None: l'ordine di uno scontro diretto
+        riapplicato ai pari non sta in una colonna, e le posizioni si
+        calcolano con le regole di oggi."""
+        if e_un_girone(torneo):
+            return None
         try:
             chiave = [-float(p_item.get("points", 0.0))]
         except (ValueError, TypeError):

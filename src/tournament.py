@@ -1,3 +1,4 @@
+import copy
 import errno
 import glob
 import json
@@ -12,6 +13,20 @@ from engine import (
     parse_bbpairings_couples_output,
     run_bbpairings_engine,
 )
+from gironi import (
+    GIRONI,
+    MINIMO_ISCRITTI,
+    SVIZZERO,
+    bye_predefinito,
+    calendario,
+    e_un_girone,
+    massimo_iscritti,
+    nome_della_tipologia,
+    numeri_completi,
+    tipologia,
+    turni_del_girone,
+)
+from tiebreak_criteria import get_default_tiebreaks, migrate_old_tiebreaks, vale_per
 from utils import (
     _ensure_players_dict,
     create_backup,
@@ -1058,6 +1073,139 @@ def generate_pairings_for_round(torneo):
     return all_generated_matches
 
 
+# Quello che cambia fra uno svizzero e un girone: passando dall'uno all'altro
+# si tiene da parte, e tornando indietro si ritrova com'era.
+IMPOSTAZIONI_DELLA_TIPOLOGIA = ("total_rounds", "bye_value", "tiebreaks")
+# I turni di uno svizzero che non li ha ancora avuti: gli stessi che la
+# procedura guidata propone.
+TURNI_DELLO_SVIZZERO = 5
+
+
+def cambia_la_tipologia(torneo, nuova, da_parte):
+    """Passa un torneo in preparazione alla tipologia nuova (issue 92).
+
+    Fra le due italiane cambiano soltanto i turni, che li danno gli iscritti.
+    Fra uno svizzero e un girone cambiano anche il Valore del BYE e gli
+    spareggi: la prima volta prendono i valori di partenza, e di un elenco di
+    spareggi scelto dall'arbitro resta quello che vale; da_parte, un
+    dizionario che tiene chi chiama, ricorda i valori lasciati, e tornando
+    alla tipologia di prima li si ritrova. Restituisce le chiavi dei criteri
+    dell'arbitro che nella tipologia nuova non valgono e sono usciti.
+    """
+    vecchia = tipologia(torneo)
+    usciti = []
+    if (vecchia in GIRONI) != (nuova in GIRONI):
+        da_parte[vecchia in GIRONI] = {k: copy.deepcopy(torneo.get(k)) for k in IMPOSTAZIONI_DELLA_TIPOLOGIA}
+        valori = da_parte.get(nuova in GIRONI)
+        if valori is None:
+            criteri = torneo.get("tiebreaks")
+            if criteri and isinstance(criteri[0], str):
+                criteri = migrate_old_tiebreaks(criteri, vecchia)
+            if criteri == get_default_tiebreaks(vecchia):
+                criteri = None
+            rimasti = [c for c in criteri or [] if vale_per(c.get("key", ""), nuova)]
+            usciti = [c.get("key", "") for c in criteri or [] if c not in rimasti]
+            valori = {
+                "total_rounds": TURNI_DELLO_SVIZZERO,
+                "bye_value": bye_predefinito(nuova),
+                "tiebreaks": rimasti or None,
+            }
+        torneo.update(copy.deepcopy(valori))
+        # Senza una scelta dell'arbitro la chiave non si scrive, come sempre.
+        if torneo["tiebreaks"] is None:
+            del torneo["tiebreaks"]
+    if nuova == SVIZZERO:
+        torneo.pop("tournament_type", None)
+    else:
+        torneo["tournament_type"] = nuova
+    prepara_il_calendario(torneo)
+    return usciti
+
+
+def iscritti_al_girone(torneo):
+    """I giocatori che entrano nel sorteggio: tutti, tranne i ritirati."""
+    return [p for p in torneo.get("players", []) if not p.get("withdrawn")]
+
+
+def prepara_il_calendario(torneo):
+    """I turni e le date di un torneo ancora in preparazione, da rifare dopo
+    un cambio delle date, dei turni o, in un girone, degli iscritti. In un
+    girone i turni li danno gli iscritti: zero finche' sono meno di tre, e
+    allora il calendario e' vuoto, come quando sono troppi. A torneo iniziato
+    non cambia niente, perche' le date dei turni giocati entrano nei report e
+    nel PGN."""
+    if torneo.get("rounds"):
+        return
+    if e_un_girone(torneo):
+        turni = turni_del_girone(len(iscritti_al_girone(torneo)), tipologia(torneo))
+        torneo["total_rounds"] = turni
+        if not 0 < turni <= MAX_ROUNDS:
+            torneo["round_dates"] = []
+            return
+    date = calculate_dates(torneo.get("start_date"), torneo.get("end_date"), torneo.get("total_rounds"))
+    if date is not None:
+        torneo["round_dates"] = date
+
+
+def registra_il_girone(torneo, numeri):
+    """Il calendario di un girone, tutto insieme, dai numeri del sorteggio,
+    un dizionario per identificativo. Le coppie e i colori sono quelli delle
+    tabelle di Berger, e le partite di ogni turno si numerano nell'ordine
+    delle scacchiere della tabella. Chi riposa ha gia' la sua partita, BYE:
+    i punti li prende quando il suo turno e' completo."""
+    from models import Match, Round
+
+    identificativi = {p["id"] for p in iscritti_al_girone(torneo)}
+    if set(numeri) != identificativi or not numeri_completi(numeri):
+        raise ValueError("i numeri del sorteggio non corrispondono agli iscritti")
+    prepara_il_calendario(torneo)
+    for giocatore in torneo.get("players", []):
+        if giocatore.get("id") in numeri:
+            giocatore["draw_number"] = numeri[giocatore["id"]]
+    chi_ha = {numero: identificativo for identificativo, numero in numeri.items()}
+    turni = []
+    partita = torneo.get("next_match_id") or 1
+    for numero, coppie in enumerate(calendario(len(numeri), tipologia(torneo)), 1):
+        partite = []
+        for bianco, nero in coppie:
+            partite.append(
+                Match(
+                    id=partita,
+                    round=numero,
+                    white_player_id=chi_ha[bianco],
+                    black_player_id=None if nero is None else chi_ha[nero],
+                    result="BYE" if nero is None else None,
+                )
+            )
+            partita += 1
+        turni.append(Round(round=numero, matches=partite).to_dict())
+    torneo["next_match_id"] = partita
+    torneo["rounds"] = turni
+    torneo["current_round"] = 1
+    torneo.pop("creation_suspended", None)
+    pulisci_esito_abbinamento(torneo)
+    _ensure_players_dict(torneo)
+    return turni
+
+
+def _controlla_gli_iscritti_del_girone(torneo):
+    """controlla_iscritti_e_turni per un girone: da tre giocatori in su, e
+    non tanti da superare i turni che Tornello sa tenere."""
+    iscritti = len(iscritti_al_girone(torneo))
+    if iscritti < MINIMO_ISCRITTI:
+        motivo = _("Per un girone all'italiana servono almeno {minimo} giocatori, e al momento ne risultano {iscritti}.").format(
+            minimo=MINIMO_ISCRITTI, iscritti=iscritti
+        )
+        return False, motivo, None
+    massimo = massimo_iscritti(tipologia(torneo), MAX_ROUNDS)
+    if iscritti > massimo:
+        motivo = _(
+            "Gli iscritti sono {iscritti}, e un torneo di tipologia {tipologia} ne può avere al massimo {massimo}: con di più supererebbe i {turni} turni. Togli qualche giocatore, oppure cambia la tipologia."
+        ).format(iscritti=iscritti, tipologia=nome_della_tipologia(tipologia(torneo)), massimo=massimo, turni=MAX_ROUNDS)
+        return False, motivo, None
+    return True, None, None
+
+
 def controlla_iscritti_e_turni(torneo):
     """Verifica che il numero di iscritti regga i turni previsti, prima che il
     torneo parta.
@@ -1073,6 +1221,8 @@ def controlla_iscritti_e_turni(torneo):
     """
     if not torneo or not isinstance(torneo, dict):
         return False, _("Nessun torneo da controllare."), None
+    if e_un_girone(torneo):
+        return _controlla_gli_iscritti_del_girone(torneo)
 
     iscritti = len([p for p in torneo.get("players", []) if not p.get("withdrawn")])
     turni = int(torneo.get("total_rounds") or 0)
@@ -1154,7 +1304,12 @@ def riporta_torneo_alla_preparazione(torneo):
         giocatore["elo_change"] = None
         giocatore["games_this_tournament"] = 0
         giocatore["downfloat_count"] = 0
+        # Il numero del sorteggio di un girone: il prossimo si rifa'.
+        giocatore.pop("draw_number", None)
         _ricalcola_stato_giocatore_da_storico(giocatore)
+    # In un girone chi si era ritirato non conta piu', e i turni cambiano.
+    if e_un_girone(torneo):
+        prepara_il_calendario(torneo)
     return True
 
 

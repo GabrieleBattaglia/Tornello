@@ -703,6 +703,13 @@ EVENTI = {
     # di Gabriele del 4 novembre 2026 (issue 70).
     "pub_entra": "mess_pub_entra",
     "pub_aiuto": "mess_pub_aiuto",
+    # Dalla 10.24.0 la finestra del sorteggio di un girone all'italiana: il
+    # mazzo che si mescola per un sorteggio nuovo, una scivolata breve che
+    # sale per un numero scritto a mano, una spazzata per i numeri tolti
+    # tutti insieme. Preset che Tornello non usa per nient'altro (issue 92).
+    "sorteggio": "mazzo_mescolato",
+    "numero_del_sorteggio": "meteora_marker_avanti",
+    "numeri_tolti": "meditimer_pulizia",
 }
 
 

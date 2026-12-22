@@ -1,5 +1,14 @@
 CHANGELOG DI TORNELLO
 
+10.24.0 (2026.12.22)
+	I gironi all'italiana, terza tappa: la creazione, il sorteggio e il calendario (issue 92).
+	+ Novità: La voce Tipologia, nella procedura guidata e nel ramo Dati del torneo in preparazione. INVIO passa alla tipologia seguente: svizzero, italiana di andata, italiana di andata e ritorno. Turni, valore del BYE e spareggi diventano quelli della tipologia nuova; tornando indietro si ritrovano quelli di prima, e un messaggio dice quali criteri di spareggio sono usciti.
+	+ Novità: In un girone i turni li danno gli iscritti, da 3 a 100 nell'andata e da 3 a 50 nell'andata e ritorno. Le date dei turni si rifanno a ogni iscrizione. La voce del colore al giocatore più forte non c'è, perché i colori li danno le tabelle di Berger, e il BYE, cioè il riposo, parte da zero punti.
+	+ Novità: La finestra Sorteggio del girone, che si apre con la voce sorteggia i numeri e crea il calendario. Tornello propone un sorteggio, che si può rifare; per un sorteggio fatto in sala si tolgono tutti i numeri e si scrivono a mano, con INVIO su ogni giocatore. Ha tre suoni suoi.
+	+ Novità: Il calendario nasce tutto insieme, e l'albero mostra ogni turno, con quelli completati nel loro ramo.
+	+ Fix: Nei gironi i progressivi col Cut-1 tolgono soltanto il punteggio dopo il primo turno, e contano anche i turni con una partita rinviata; un file scritto a mano con criteri o numeri di sorteggio sbagliati non ferma più la classifica.
+	+ I risultati di un turno diverso da quello corrente arrivano con la prossima tappa.
+
 10.23.0 (2026.12.22)
 	I gironi all'italiana, seconda tappa: gli spareggi (issue 92). Le regole sono quelle del C.07 dell'Handbook FIDE.
 	+ Novità: Il Koya, KS, cioè i punti fatti contro chi ha almeno la metà dei punti possibili. Il suo limite si alza e si abbassa di mezzo punto per volta, dal pulsante Modificatori.

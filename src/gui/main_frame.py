@@ -15,6 +15,18 @@ _ = getattr(builtins, "_", lambda s: s)
 
 
 from config import ARCHIVED_TOURNAMENTS_DIR, MAX_ROUNDS, user_data_path
+from gironi import (
+    GIRONI,
+    MINIMO_ISCRITTI,
+    SVIZZERO,
+    bye_predefinito,
+    e_un_girone,
+    nome_della_tipologia,
+    tipologia,
+    tipologia_seguente,
+    turni_del_girone,
+    turno_completo,
+)
 
 # I controlli sui tornei con lo stesso nome e i loro aiuti stanno in
 # omonimi.py dalla 10.19.13, senza wx: la finalizzazione li usa anche in
@@ -290,6 +302,10 @@ class MainFrame(wx.Frame):
         # torneo non esce dalla memoria, quando si apre un torneo dal suo file
         # o nessun torneo resta aperto (vedi load_tournament).
         self._tornei_non_salvati = set()
+        # Turni, Valore del BYE e spareggi che un cambio di tipologia ha messo
+        # da parte, e il file del torneo a cui appartengono (issue 92).
+        self._da_parte_di = None
+        self._impostazioni_da_parte = {}
         # Il file che le frecce non hanno potuto aprire, finche' il cursore
         # resta sulle voci del suo ramo (vedi on_tree_selection_changed).
         self._file_non_aperto = None
@@ -2206,9 +2222,10 @@ class MainFrame(wx.Frame):
         r_num = r.get("round")
         tot_rounds = data.get("total_rounds", 5)
 
-        is_current = (
-            r_num == data.get("current_round", 1)
-            and len(data.get("rounds", [])) == r_num
+        # In un girone i turni ci sono tutti da subito: il corrente e' il
+        # primo con partite da fare.
+        is_current = r_num == data.get("current_round", 1) and (
+            e_un_girone(data) or len(data.get("rounds", [])) == r_num
         )
         r_label = _("Turno {}").format(r_num)
         if is_current and not is_concluded:
@@ -2428,6 +2445,16 @@ class MainFrame(wx.Frame):
             {"action": "show_data", "filepath": filepath, "field_active": "name"},
         )
 
+        # La tipologia, dalla 10.24.0 (issue 92): INVIO passa alla seguente,
+        # finche' il torneo e' in preparazione.
+        tipo_item = self.tree_ctrl.AppendItem(
+            dati_node, _("Tipologia: {}").format(nome_della_tipologia(tipologia(data)))
+        )
+        self.tree_ctrl.SetItemData(
+            tipo_item,
+            {"action": "show_data", "filepath": filepath, "field_active": "tournament_type"},
+        )
+
         site_item = self.tree_ctrl.AppendItem(
             dati_node, _("Luogo (Site): {}").format(o_nd(data.get("site")))
         )
@@ -2459,7 +2486,7 @@ class MainFrame(wx.Frame):
         # avviabile consiglia di ridurre i turni, e fino alla 10.19.79 nella
         # finestra non c'era il modo di farlo.
         rounds_item = self.tree_ctrl.AppendItem(
-            dati_node, _("Numero turni: {}").format(data.get("total_rounds", 5))
+            dati_node, self._voce_dei_turni(data)
         )
         self.tree_ctrl.SetItemData(
             rounds_item,
@@ -2518,24 +2545,26 @@ class MainFrame(wx.Frame):
             },
         )
 
-        col_raw = data.get("initial_board1_color_setting", "white1")
-        col_disp_map = {
-            "white1": _("Bianco (scelto dall'arbitro)"),
-            "black1": _("Nero (scelto dall'arbitro)"),
-            "random": _("Casuale (scelto da {app})").format(app="Tornello"),
-        }
-        col_val = col_disp_map.get(col_raw, _("Bianco (scelto dall'arbitro)"))
-        col_item = self.tree_ctrl.AppendItem(
-            dati_node, _("Colore al giocatore più forte: {}").format(col_val)
-        )
-        self.tree_ctrl.SetItemData(
-            col_item,
-            {
-                "action": "show_data",
-                "filepath": filepath,
-                "field_active": "color_board1",
-            },
-        )
+        # In un girone i colori li da' il sorteggio, e la voce non c'e'.
+        if not e_un_girone(data):
+            col_raw = data.get("initial_board1_color_setting", "white1")
+            col_disp_map = {
+                "white1": _("Bianco (scelto dall'arbitro)"),
+                "black1": _("Nero (scelto dall'arbitro)"),
+                "random": _("Casuale (scelto da {app})").format(app="Tornello"),
+            }
+            col_val = col_disp_map.get(col_raw, _("Bianco (scelto dall'arbitro)"))
+            col_item = self.tree_ctrl.AppendItem(
+                dati_node, _("Colore al giocatore più forte: {}").format(col_val)
+            )
+            self.tree_ctrl.SetItemData(
+                col_item,
+                {
+                    "action": "show_data",
+                    "filepath": filepath,
+                    "field_active": "color_board1",
+                },
+            )
 
         bye_item = self.tree_ctrl.AppendItem(
             dati_node, _("Valore del BYE: {}").format(data.get("bye_value", 0.5))
@@ -2593,7 +2622,7 @@ class MainFrame(wx.Frame):
 
         if len(rounds) > 0:
             completed_rounds = []
-            pending_round = None
+            pending_rounds = []
             for r in rounds:
                 all_done = True
                 for m in r.get("matches", []):
@@ -2603,7 +2632,11 @@ class MainFrame(wx.Frame):
                 if all_done:
                     completed_rounds.append(r)
                 else:
-                    pending_round = r
+                    pending_rounds.append(r)
+            # In uno svizzero in sospeso ce n'e' uno solo, l'ultimo; in un
+            # girone tutti quelli con partite da fare.
+            if not e_un_girone(data):
+                pending_rounds = pending_rounds[-1:]
 
             if completed_rounds:
                 completati_parent = self.tree_ctrl.AppendItem(
@@ -2617,16 +2650,16 @@ class MainFrame(wx.Frame):
                         completati_parent, r, data, filepath, players_dict, is_concluded
                     )
 
-            if pending_round:
+            for r in pending_rounds:
                 self.add_round_subnodes(
                     turni_node,
-                    pending_round,
+                    r,
                     data,
                     filepath,
                     players_dict,
                     is_concluded,
                 )
-            elif not is_concluded:
+            if not pending_rounds and not is_concluded:
                 tot_rounds = data.get("total_rounds", 5)
                 last_r_num = len(rounds)
                 if last_r_num < tot_rounds:
@@ -2648,7 +2681,8 @@ class MainFrame(wx.Frame):
         else:
             if not is_concluded:
                 node_act = self.tree_ctrl.AppendItem(
-                    turni_node, _("calcola il turno 1")
+                    turni_node,
+                    _("sorteggia i numeri e crea il calendario") if e_un_girone(data) else _("calcola il turno 1"),
                 )
                 self.tree_ctrl.SetItemData(
                     node_act,
@@ -2812,6 +2846,12 @@ class MainFrame(wx.Frame):
                         "Nome Torneo\n\nSeleziona questa voce (premi Invio o doppio clic) per impostare il nome del torneo. Questo campo è obbligatorio."
                     )
                 )
+            elif field == "tournament_type":
+                self.append_log(
+                    _(
+                        "Tipologia\n\nPremi Invio su questa voce per passare alla tipologia seguente: svizzero, italiana di andata, italiana di andata e ritorno. Nelle due italiane ognuno incontra tutti gli altri, una volta o due: il calendario nasce tutto insieme dopo il sorteggio, e i turni li danno gli iscritti."
+                    )
+                )
             elif field == "site":
                 self.append_log(
                     _(
@@ -2830,6 +2870,8 @@ class MainFrame(wx.Frame):
                         "Data fine\n\nSeleziona questa voce per impostare la data di conclusione del torneo."
                     )
                 )
+            elif field == "rounds" and self.creation_data.get("tournament_type") in GIRONI:
+                self.append_log(self._spiega_i_turni_del_girone())
             elif field == "rounds":
                 self.append_log(
                     _(
@@ -2870,6 +2912,12 @@ class MainFrame(wx.Frame):
                 self.append_log(
                     _(
                         "Colore al giocatore più forte\n\nSeleziona questa voce per definire se il primo giocatore in tabellone avrà il Bianco, il Nero, o se verrà scelto a caso al turno 1."
+                    )
+                )
+            elif field == "bye_value" and self.creation_data.get("tournament_type") in GIRONI:
+                self.append_log(
+                    _(
+                        "Valore del BYE\n\nCon un numero dispari di giocatori a ogni turno uno riposa. Seleziona questa voce per definire quanti punti vale il riposo: nei gironi il valore di partenza è zero."
                     )
                 )
             elif field == "bye_value":
@@ -3012,6 +3060,10 @@ class MainFrame(wx.Frame):
             self.main_text.Clear()
             self.append_log(
                 _(
+                    "Sorteggio e Calendario\n\nFai doppio clic o premi Invio su questa voce per sorteggiare i numeri dei giocatori, o scrivere quelli di un sorteggio fatto in sala, e creare il calendario di tutto il girone. Da allora non si iscrive più nessuno."
+                )
+                if e_un_girone(self.current_tournament)
+                else _(
                     "Genera Turno\n\nFai doppio clic o premi Invio su questa voce per avviare il torneo generando gli abbinamenti del Turno 1."
                 )
             )
@@ -3039,6 +3091,7 @@ class MainFrame(wx.Frame):
         info = []
         info.append(_("INFORMAZIONI DETTAGLIATE DEL TORNEO"))
         info.append(_("Nome Torneo: {name}").format(name=o_nd(t.get("name"))))
+        info.append(_("Tipologia: {}").format(nome_della_tipologia(tipologia(t))))
         info.append(_("Luogo: {site}").format(site=o_nd(t.get("site"))))
         info.append(
             _("Data Inizio: {start_date}").format(start_date=o_nd(t.get("start_date")))
@@ -3065,11 +3118,12 @@ class MainFrame(wx.Frame):
             "black1": _("Nero (scelto dall'arbitro)"),
             "random": _("Casuale (scelto da {app})").format(app="Tornello"),
         }
-        info.append(
-            _(
-                "Colore assegnato al giocatore più forte in scacchiera 1: {color}"
-            ).format(color=col_disp_map.get(col_raw, _("Bianco (scelto dall'arbitro)")))
-        )
+        if not e_un_girone(t):
+            info.append(
+                _(
+                    "Colore assegnato al giocatore più forte in scacchiera 1: {color}"
+                ).format(color=col_disp_map.get(col_raw, _("Bianco (scelto dall'arbitro)")))
+            )
         info.append(_("Valore del BYE: {val}").format(val=t.get("bye_value", 0.5)))
         info.append(
             _("Categoria Elo Torneo: {cat}").format(
@@ -3474,8 +3528,12 @@ class MainFrame(wx.Frame):
 
         # Finalizzazione abilitata solo se:
         # non è concluso, siamo all'ultimo turno, e tutte le partite dell'ultimo turno hanno un risultato.
+        # In un girone le partite di ogni turno, che si giocano in qualunque
+        # ordine.
         can_finalize = False
-        if is_started and not is_concluded:
+        if e_un_girone(self.current_tournament):
+            can_finalize = is_started and not is_concluded and all(turno_completo(r) for r in rounds)
+        elif is_started and not is_concluded:
             curr_round = self.current_tournament.get("current_round", 1)
             tot_rounds = self.current_tournament.get("total_rounds", 5)
             if curr_round == tot_rounds:
@@ -3641,20 +3699,108 @@ class MainFrame(wx.Frame):
         """Il calendario dei turni del torneo aperto, rifatto dopo un cambio
         dei turni o delle date dal ramo Dati, se il torneo e' ancora in
         preparazione (issue 96). A torneo iniziato resta com'e', perche' le
-        date dei turni giocati entrano nei report e nel PGN."""
-        from tournament import calculate_dates
+        date dei turni giocati entrano nei report e nel PGN. In un girone
+        rifa' anche i turni, che li danno gli iscritti."""
+        from tournament import prepara_il_calendario
 
-        t = self.current_tournament
-        if t.get("rounds"):
-            return
-        calendario = calculate_dates(t.get("start_date"), t.get("end_date"), t.get("total_rounds"))
-        if calendario is not None:
-            t["round_dates"] = calendario
+        prepara_il_calendario(self.current_tournament)
+
+    @staticmethod
+    def _voce_dei_turni(dati):
+        """La voce Numero turni del ramo Dati. In un girone ancora con meno
+        di tre iscritti i turni non si sanno."""
+        if e_un_girone(dati) and not dati.get("total_rounds"):
+            return _("Numero turni: servono almeno {minimo} iscritti").format(minimo=MINIMO_ISCRITTI)
+        return _("Numero turni: {}").format(dati.get("total_rounds", 5))
+
+    @staticmethod
+    def _spiega_i_turni_del_girone():
+        return _(
+            "Numero turni\n\nNei gironi all'italiana i turni non si scelgono: li danno gli iscritti. Con un numero pari di giocatori sono uno di meno dei giocatori, con un numero dispari sono tanti quanti i giocatori, e nell'andata e ritorno raddoppiano."
+        )
+
+    def _tipologia_nella_procedura(self, item):
+        """INVIO su Tipologia nella procedura guidata: la tipologia passa alla
+        seguente, e le voci che ne dipendono, turni, Valore del BYE e colore
+        al giocatore piu' forte, la seguono. Il Valore del BYE lasciato si
+        ritrova tornando indietro."""
+        from utils import play_sound
+
+        dati = self.creation_data
+        vecchia = dati["tournament_type"]
+        nuova = dati["tournament_type"] = tipologia_seguente(vecchia)
+        if (vecchia in GIRONI) != (nuova in GIRONI):
+            da_parte = dati.setdefault("bye_da_parte", {})
+            da_parte[vecchia in GIRONI] = dati["bye_value"]
+            dati["bye_value"] = da_parte.get(nuova in GIRONI, bye_predefinito(nuova))
+        play_sound("conferma")
+        self.tree_ctrl.SetItemText(self.tree_rounds, self._voce_dei_turni_nella_procedura())
+        self.tree_ctrl.SetItemText(self.tree_bye, _("Valore del BYE: {}").format(dati["bye_value"]))
+        if nuova in GIRONI:
+            if self.tree_col:
+                self.tree_ctrl.Delete(self.tree_col)
+                self.tree_col = None
+        elif not self.tree_col:
+            self.tree_col = self._voce_del_colore_nella_procedura()
+        self.tree_ctrl.SetItemText(item, _("Tipologia: {}").format(nome_della_tipologia(nuova)))
+
+    def _voce_dei_turni_nella_procedura(self):
+        if self.creation_data["tournament_type"] in GIRONI:
+            return _("Numero turni: li danno gli iscritti")
+        return _("Numero turni: {}").format(self.creation_data["rounds"])
+
+    def _voce_del_colore_nella_procedura(self):
+        """La voce Colore al giocatore piu' forte, dopo il codice della
+        federazione."""
+        nomi = {
+            "white1": _("Bianco (scelto dall'arbitro)"),
+            "black1": _("Nero (scelto dall'arbitro)"),
+            "random": _("Casuale (scelto da {app})").format(app="Tornello"),
+        }
+        colore = nomi.get(self.creation_data["color_board1"], _("Bianco (scelto dall'arbitro)"))
+        voce = self.tree_ctrl.InsertItem(self.tree_root, self.tree_fed, _("Colore al giocatore più forte: {}").format(colore))
+        self.tree_ctrl.SetItemData(voce, {"field": "color_board1"})
+        return voce
+
+    def _tipologia_nei_dati(self):
+        """INVIO su Tipologia nel ramo Dati di un torneo in preparazione: la
+        tipologia passa alla seguente, il torneo si salva e l'albero si
+        ridisegna, con il cursore sulla stessa voce. Dei criteri di spareggio
+        scelti dall'arbitro che nella tipologia nuova non valgono dice i nomi;
+        tornando alla tipologia di prima, finche' il programma resta aperto,
+        si ritrovano, come i turni e il Valore del BYE."""
+        from tiebreak_criteria import get_criterion_display_name
+        from tournament import cambia_la_tipologia
+        from utils import play_sound
+
+        if self._da_parte_di != self.active_filename:
+            self._da_parte_di = self.active_filename
+            self._impostazioni_da_parte = {}
+        usciti = cambia_la_tipologia(self.current_tournament, tipologia_seguente(tipologia(self.current_tournament)), self._impostazioni_da_parte)
+        self._save_state()
+        play_sound("conferma")
+        self._tree_restore_target = {"action": "show_data", "filepath": self.active_filename, "field_active": "tournament_type"}
+        self.populate_tree()
+        self.show_tournament_data_verbose()
+        if usciti:
+            self._dialogo_informativo(
+                _("Spareggi cambiati"),
+                _("Questi criteri di spareggio non valgono nella tipologia {tipologia}, e sono usciti dall'elenco del torneo:\n{criteri}").format(
+                    tipologia=nome_della_tipologia(tipologia(self.current_tournament)),
+                    criteri="\n".join(get_criterion_display_name(chiave) for chiave in usciti),
+                ),
+            )
 
     def on_wizard_field_activated(self, item, field):
         from utils import fine_proposta, format_date_locale, play_sound
 
+        if field == "tournament_type":
+            self._tipologia_nella_procedura(item)
+            return
         play_sound("apertura")
+        if field == "rounds" and self.creation_data["tournament_type"] in GIRONI:
+            self._dialogo_informativo(_("Numero Turni"), self._spiega_i_turni_del_girone())
+            return
 
         if field == "name":
             dlg = wx.TextEntryDialog(
@@ -4359,11 +4505,12 @@ class MainFrame(wx.Frame):
         # le date e i turni che calculate_dates rifiuta; se il calendario
         # manca lo stesso, il torneo nasce, e un avviso lo dice, come in
         # console dalla 10.19.74.
-        round_dates_raw = calculate_dates(
-            self.creation_data["start_date"],
-            self.creation_data["end_date"],
-            self.creation_data["rounds"],
-        )
+        # In un girone i turni li danno gli iscritti; finche' sono troppo
+        # pochi, o troppi, il calendario resta vuoto, e lo dice l'avvio.
+        tipo = self.creation_data["tournament_type"]
+        turni = turni_del_girone(len(players), tipo) if tipo in GIRONI else self.creation_data["rounds"]
+        fuori_misura = tipo in GIRONI and not 0 < turni <= MAX_ROUNDS
+        round_dates_raw = [] if fuori_misura else calculate_dates(self.creation_data["start_date"], self.creation_data["end_date"], turni)
 
         # Classificazione categoria Elo
         from stats import classify_tournament_category, parse_time_control
@@ -4388,7 +4535,8 @@ class MainFrame(wx.Frame):
             "site": self.creation_data["site"] or "N/D",
             "start_date": self.creation_data["start_date"],
             "end_date": self.creation_data["end_date"],
-            "total_rounds": self.creation_data["rounds"],
+            "total_rounds": turni,
+            "tournament_type": tipo,
             "current_round": 1,
             "time_control": tc_parsed,
             "chief_arbiter": self.creation_data["chief_arbiter"] or "N/D",
@@ -4445,7 +4593,9 @@ class MainFrame(wx.Frame):
         if salvato:
             self.load_tournament(self.active_filename)
             self.set_status(
-                _(
+                _("Girone creato. Quando gli iscritti sono al completo, avvialo con la voce sorteggia i numeri e crea il calendario.")
+                if tipo in GIRONI
+                else _(
                     "Torneo creato. Quando gli iscritti sono al completo, avvialo con la voce calcola il turno 1."
                 )
             )
@@ -5096,6 +5246,10 @@ class MainFrame(wx.Frame):
             rimosso = False
             try:
                 players.remove(to_remove)
+                if e_un_girone(t_data):
+                    from tournament import prepara_il_calendario
+
+                    prepara_il_calendario(t_data)
                 if aperto:
                     # L'iscritto esce dalla memoria, da players e da
                     # players_dict, gli unici posti in cui un torneo in
@@ -6305,6 +6459,7 @@ class MainFrame(wx.Frame):
         self.last_activated_field = None
         self.creation_data = {
             "name": "",
+            "tournament_type": SVIZZERO,
             "site": "Online",
             "start_date": oggi_str,
             "end_date": fine_proposta(oggi_str),
@@ -6348,20 +6503,11 @@ class MainFrame(wx.Frame):
         start_val = format_date_locale(self.creation_data["start_date"])
         end_val = format_date_locale(self.creation_data["end_date"])
 
-        rounds_val = str(self.creation_data["rounds"])
         tc_val = self.creation_data["time_control"] or _("Non impostato")
         path_val = self.creation_data["save_path"]
         arb_val = self._arbitro_della_procedura()
         dep_val = self.creation_data["deputy_chief_arbiters"] or _("Non impostate")
         fed_val = self.creation_data["federation_code"] or "ITA"
-
-        col_raw = self.creation_data["color_board1"]
-        col_disp_map = {
-            "white1": _("Bianco (scelto dall'arbitro)"),
-            "black1": _("Nero (scelto dall'arbitro)"),
-            "random": _("Casuale (scelto da {app})").format(app="Tornello"),
-        }
-        col_val = col_disp_map.get(col_raw, _("Bianco (scelto dall'arbitro)"))
 
         bye_val = str(self.creation_data["bye_value"])
 
@@ -6369,6 +6515,11 @@ class MainFrame(wx.Frame):
             self.tree_root, _("Nome torneo *: {}").format(name_val)
         )
         self.tree_ctrl.SetItemData(self.tree_name, {"field": "name"})
+
+        self.tree_type = self.tree_ctrl.AppendItem(
+            self.tree_root, _("Tipologia: {}").format(nome_della_tipologia(self.creation_data["tournament_type"]))
+        )
+        self.tree_ctrl.SetItemData(self.tree_type, {"field": "tournament_type"})
 
         self.tree_site = self.tree_ctrl.AppendItem(
             self.tree_root, _("Luogo (Site): {}").format(site_val)
@@ -6386,7 +6537,7 @@ class MainFrame(wx.Frame):
         self.tree_ctrl.SetItemData(self.tree_end, {"field": "end_date"})
 
         self.tree_rounds = self.tree_ctrl.AppendItem(
-            self.tree_root, _("Numero turni: {}").format(rounds_val)
+            self.tree_root, self._voce_dei_turni_nella_procedura()
         )
         self.tree_ctrl.SetItemData(self.tree_rounds, {"field": "rounds"})
 
@@ -6415,10 +6566,9 @@ class MainFrame(wx.Frame):
         )
         self.tree_ctrl.SetItemData(self.tree_fed, {"field": "federation_code"})
 
-        self.tree_col = self.tree_ctrl.AppendItem(
-            self.tree_root, _("Colore al giocatore più forte: {}").format(col_val)
-        )
-        self.tree_ctrl.SetItemData(self.tree_col, {"field": "color_board1"})
+        # In un girone i colori li da' il sorteggio, e la voce non c'e'.
+        in_un_girone = self.creation_data["tournament_type"] in GIRONI
+        self.tree_col = None if in_un_girone else self._voce_del_colore_nella_procedura()
 
         self.tree_bye = self.tree_ctrl.AppendItem(
             self.tree_root, _("Valore del BYE: {}").format(bye_val)
@@ -6447,6 +6597,7 @@ class MainFrame(wx.Frame):
     def find_tree_item_by_field(self, field_name):
         field_map = {
             "name": getattr(self, "tree_name", None),
+            "tournament_type": getattr(self, "tree_type", None),
             "site": getattr(self, "tree_site", None),
             "start_date": getattr(self, "tree_start", None),
             "end_date": getattr(self, "tree_end", None),
@@ -7252,6 +7403,8 @@ class MainFrame(wx.Frame):
             self.current_tournament["players_dict"] = {
                 p["id"]: p for p in self.current_tournament["players"]
             }
+            if e_un_girone(self.current_tournament):
+                self._calendario_della_preparazione()
             self._save_state()
             self.populate_tree()
             self.show_current_round_report()
@@ -7606,7 +7759,7 @@ class MainFrame(wx.Frame):
         from utils import format_date_locale, play_sound
 
         is_started = len(self.current_tournament.get("rounds", [])) > 0
-        if is_started and field_active in ["total_rounds", "time_control", "color_board1", "bye_value"]:
+        if is_started and field_active in ["tournament_type", "total_rounds", "time_control", "color_board1", "bye_value"]:
             play_sound("errore")
             dlg_err = AccessibleMsgDialog(
                 self,
@@ -7618,7 +7771,13 @@ class MainFrame(wx.Frame):
             dlg_err.Destroy()
             return
 
+        if field_active == "tournament_type":
+            self._tipologia_nei_dati()
+            return
         play_sound("apertura")
+        if field_active == "total_rounds" and e_un_girone(self.current_tournament):
+            self._dialogo_informativo(_("Numero Turni"), self._spiega_i_turni_del_girone())
+            return
 
         if field_active == "name":
             dlg = wx.TextEntryDialog(
@@ -8430,6 +8589,9 @@ class MainFrame(wx.Frame):
 
         if not self._torneo_puo_partire(self.current_tournament):
             return
+        if e_un_girone(self.current_tournament):
+            self._avvia_il_girone()
+            return
 
         matches = generate_pairings_for_round(self.current_tournament)
         if matches is None:
@@ -8442,6 +8604,29 @@ class MainFrame(wx.Frame):
         self._registra_nuovo_turno(
             matches, 1, _("Torneo iniziato. Generati abbinamenti per il Turno 1.")
         )
+
+    def _avvia_il_girone(self):
+        """L'avvio di un girone all'italiana (issue 92): la finestra del
+        sorteggio, e alla conferma il calendario di tutti i turni, con il
+        cursore sul turno 1. Annullando, il girone resta in preparazione."""
+        from gui.dialogs.sorteggio_dialog import SorteggioDialog
+        from tournament import registra_il_girone
+        from utils import play_sound
+
+        dlg = SorteggioDialog(self, self.current_tournament, self.settings)
+        esito = dlg.ShowModal()
+        numeri = dlg.numeri_confermati
+        dlg.Destroy()
+        if esito != wx.ID_OK or not numeri:
+            self.set_status(_("Sorteggio annullato: il girone resta in preparazione."))
+            return
+        turni = registra_il_girone(self.current_tournament, numeri)
+        self._save_state()
+        play_sound("nuovo_turno", self.current_tournament)
+        self._tree_restore_target = {"action": "show_round_report", "filepath": self.active_filename, "round": 1}
+        self.populate_tree()
+        self.show_current_round_report()
+        self.set_status(_("Girone iniziato: creato il calendario di {turni} turni.").format(turni=len(turni)))
 
     def _registra_nuovo_turno(self, matches, numero, stato, manuale=False):
         """Registra il turno appena abbinato, salva e mostra il turno nuovo.

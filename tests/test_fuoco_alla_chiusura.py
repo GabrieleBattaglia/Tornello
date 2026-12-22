@@ -253,6 +253,14 @@ def _composizione(genitore):
     return ManualPairingDialog(genitore, _torneo_da_comporre(), 2, genitore.settings)
 
 
+def _sorteggio(genitore):
+    from test_finestre_adattabili import _giocatori
+
+    from gui.dialogs.sorteggio_dialog import SorteggioDialog
+
+    return SorteggioDialog(genitore, {"tournament_type": "round_robin", "players": list(_giocatori(9).values())}, genitore.settings)
+
+
 def _messaggio(genitore):
     from gui.dialogs.accessible_msg_dialog import AccessibleMsgDialog
 
@@ -285,6 +293,7 @@ FINESTRE = {
     "iscrizione": (_iscrizione, "tree_ctrl", _per_id("ID_CANCEL"), _per_id("ID_OK"), ("ID_CANCEL", "ID_CANCEL", "ID_OK")),
     "copie di sicurezza": (_copie, "main_text", lambda f: f.btn_close, None, ("ID_CANCEL", "ID_CANCEL", None)),
     "composizione manuale": (_composizione, "tree_ctrl", lambda f: f.btn_annulla, lambda f: f.btn_conferma, ("ID_CANCEL", "ID_CANCEL", "ID_OK")),
+    "sorteggio": (_sorteggio, "tree_ctrl", lambda f: f.btn_annulla, lambda f: f.btn_conferma, ("ID_CANCEL", "ID_CANCEL", "ID_OK")),
 }
 CHIUSURE = ("esc", "annulla", "ok")
 CASI = [(nome, chiusura) for nome, voce in FINESTRE.items() for indice, chiusura in enumerate(CHIUSURE) if voce[4][indice]]

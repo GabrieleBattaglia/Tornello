@@ -52,6 +52,14 @@ def _girone(chi, partite, tipologia=gironi.ANDATA, riposi=None, riposo=0.0, riti
     }
 
 
+def _nei_turni(torneo, turni):
+    """Le partite di _girone, che sono una per turno, spostate nei turni
+    dati."""
+    for giocatore in torneo["players"]:
+        for voce in giocatore["results_history"]:
+            voce["round"] = turni[voce["round"] - 1]
+
+
 def _criteri(*chiavi):
     return [{"key": c, "modifiers": {}} if isinstance(c, str) else {"key": c[0], "modifiers": c[1]} for c in chiavi]
 
@@ -221,6 +229,30 @@ class TestGliAltriCriteri:
         torneo["players"][0]["results_history"].reverse()
         assert valore_dello_spareggio("A", torneo, "PS") == 4.0
 
+    def test_i_progressivi_col_cut_1(self):
+        """Esce il solo punteggio dopo il primo turno, articolo 14.1.1."""
+        torneo = _girone("ABCD", ["AD 1-0", "BC 1-0", "DC 0-1", "AB 0-1", "BD 0-1", "CA 1-0"])
+        _nei_turni(torneo, (1, 1, 2, 2, 3, 3))
+        assert _valori(torneo, "PS") == "A3 B5 C3 D1"
+        assert _valori(torneo, "PS", cut1=True) == "A2 B4 C3 D1"
+        assert _ordine(torneo, ("PS", {"cut1": True})) == "B C A D"
+
+    def test_i_progressivi_con_una_partita_rinviata(self):
+        """Il turno senza la partita ha il punteggio che il giocatore aveva:
+        A fa 1, 1 e 1,5, C 0,5, 1 e 1,5."""
+        torneo = _girone("ABCD", ["AD 1-0", "BC 1/2-1/2", "DC 1/2-1/2", "BD 1/2-1/2", "CA 1/2-1/2"])
+        _nei_turni(torneo, (1, 1, 2, 3, 3))
+        assert _valori(torneo, "PS") == "A3.5 B2 C3 D1.5"
+        assert _valori(torneo, "PS", cut1=True) == "A2.5 B1.5 C2.5 D1.5"
+
+    def test_il_numero_di_sorteggio_scritto_a_mano(self):
+        """Un numero scritto come testo vale come numero; chi non ce l'ha
+        viene dopo gli altri."""
+        torneo = _girone("ABCD", ["AB 1/2-1/2", "CD 1/2-1/2"])
+        for giocatore, numero in zip(torneo["players"], ("3", None, 2, "1"), strict=True):
+            giocatore["draw_number"] = numero
+        assert _ordine(torneo, "TPN") == "D C A B"
+
 
 class TestClassificaScritta:
     def test_posizioni_colonne_e_sistema(self, quattro_pari):
@@ -261,6 +293,47 @@ class TestClassificaScritta:
         quattro_pari["tiebreaks"] = _criteri("BH", "FB", "AOB", "SB")
         assert criteri_di_spareggio(quattro_pari) == _criteri("SB")
 
+    @pytest.mark.parametrize(
+        ("scritti", "attesi"),
+        [
+            ([{"key": "DE"}, "aro"], ["DE"]),
+            ([{"key": "DE"}, {"modifiers": {}}], ["DE"]),
+            (["points", "withdrawn"], ["DE", "WIN", "SB", "KS"]),
+            (["boh"], ["DE", "WIN", "SB", "KS"]),
+            ([{"key": "BH", "modifiers": {}}], ["DE", "WIN", "SB", "KS"]),
+            (["aro"], ["ARO"]),
+            ([], []),
+        ],
+        ids=str,
+    )
+    def test_i_criteri_scritti_a_mano(self, quattro_pari, scritti, attesi):
+        """La classifica esce lo stesso, coi criteri che si capiscono."""
+        from reports import criteri_di_spareggio, get_standings_text
+
+        quattro_pari["tiebreaks"] = scritti
+        assert [c["key"] for c in criteri_di_spareggio(quattro_pari)] == attesi
+        assert "CognomeA" in get_standings_text(quattro_pari, players_db={})
+
+    @pytest.mark.parametrize("criteri", [("DE", "WIN", "SB", "KS"), ("DE",), ("TPN",), ("DE", "SB", "DE")])
+    def test_un_girone_concluso_senza_posizioni(self, quattro_pari, criteri):
+        """Un file a cui manca final_rank ritrova le posizioni della
+        finalizzazione, anche col TPN, che sale, e con lo scontro diretto
+        riapplicato."""
+        from reports import get_standings_text, spareggi_del_girone
+
+        quattro_pari["tiebreaks"] = _criteri(*criteri)
+        attese, posto = {}, 1
+        for gruppo in classifica_del_girone(quattro_pari, _criteri(*criteri))[0]:
+            attese |= {g["last_name"]: str(posto) for g in gruppo}
+            posto += len(gruppo)
+        salvati = spareggi_del_girone(quattro_pari, quattro_pari["tiebreaks"])
+        for giocatore in quattro_pari["players"]:
+            giocatore["final_tiebreaks"] = salvati[giocatore["id"]]
+        quattro_pari["concluded"] = True
+        righe = get_standings_text(quattro_pari, final=True, players_db={}).splitlines()
+        trovate = {nome: r.split()[0] for r in righe for nome in attese if f" {nome}, " in r}
+        assert trovate == attese
+
     def test_cento_giocatori_in_poco_tempo(self):
         """La classifica si rifa' a ogni salvataggio."""
         import time
@@ -276,6 +349,16 @@ class TestClassificaScritta:
 
 
 class TestCriteriPerTipologia:
+    @pytest.mark.parametrize("scritta", ["boh", "Swiss", "", None, 3])
+    def test_una_tipologia_sconosciuta_e_uno_svizzero(self, scritta):
+        """Per tutto, criteri compresi."""
+        from reports import criteri_di_spareggio
+        from tiebreak_criteria import get_default_tiebreaks
+
+        torneo = {"tournament_type": scritta, "players": []}
+        assert gironi.tipologia(torneo) == gironi.SVIZZERO and not gironi.e_un_girone(torneo)
+        assert criteri_di_spareggio(torneo) == get_default_tiebreaks()
+
     def test_quali_criteri(self):
         from tiebreak_criteria import get_all_criteria_keys
 

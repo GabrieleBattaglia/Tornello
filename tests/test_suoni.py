@@ -58,6 +58,10 @@ EVENTI_NUOVI = (
     "prova_volume",
     "pub_entra",
     "pub_aiuto",
+    # La finestra del sorteggio di un girone, dalla 10.24.0 (issue 92).
+    "sorteggio",
+    "numero_del_sorteggio",
+    "numeri_tolti",
 )
 # Dove suonano i tre eventi della 10.13.62, che fino alla 10.13.61 suonavano
 # la campanella (issue 57).

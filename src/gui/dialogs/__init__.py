@@ -6,6 +6,7 @@ from .manual_pairing_dialog import ManualPairingDialog as ManualPairingDialog
 from .player_enrollment_dialog import PlayerEnrollmentDialog as PlayerEnrollmentDialog
 from .players_db_dialog import PlayersDbDialog as PlayersDbDialog
 from .result_dialog import ResultDialog as ResultDialog
+from .sorteggio_dialog import SorteggioDialog as SorteggioDialog
 from .sync_database_dialog import SyncDatabaseDialog as SyncDatabaseDialog
 from .tiebreak_config_dialog import TiebreakConfigDialog as TiebreakConfigDialog
 from .update_dialog import UpdateDialog as UpdateDialog
