@@ -84,7 +84,8 @@ def giorni_del_turno_di_un_girone(torneo, turno, oggi):
     sono trentuno al massimo, quelli del turno, con i tre dopo la sua fine, e
     poi i primi da oggi, fino a tre giorni dopo la fine del torneo. Per un
     turno lontano restano quindi due gruppi, i prossimi giorni e quelli del
-    turno. Il giorno scelto e' il primo del turno, o oggi se il turno e' gia'
+    turno; se il turno e' lungo, dieci posti sono dei giorni prima del suo
+    inizio. Il giorno scelto e' il primo del turno, o oggi se il turno e' gia'
     cominciato. None se il turno non ha date."""
     periodo = next((rd for rd in torneo.get("round_dates", []) if rd.get("round") == turno), None)
     try:
@@ -106,6 +107,8 @@ def giorni_del_turno_di_un_girone(torneo, turno, oggi):
         return [primo + datetime.timedelta(days=n) for n in range(min((ultimo - primo).days, 30) + 1)]
 
     del_turno = da(max(inizio, oggi), fine) if fine >= oggi else []
+    prima_del_turno = min(max((inizio - oggi).days, 0), 10)
+    del_turno = del_turno[: 31 - prima_del_turno]
     prossimi = [giorno for giorno in da(oggi, max(fine, fine_del_torneo)) if giorno not in del_turno]
     giorni = sorted(del_turno + prossimi[: 31 - len(del_turno)])
     return giorni, del_turno[0] if del_turno else oggi

@@ -194,6 +194,25 @@ class TestIscrittiETurni:
         assert bool(motivo) != parte
         assert len(torneo["round_dates"]) == (turni if parte else 0)
 
+    @pytest.mark.parametrize("quanti", [6, 7])
+    def test_il_ritirato_di_uno_svizzero_esce_dagli_iscritti(self, quanti):
+        """Trovato dalla rilettura: ritirato in uno svizzero riportato alla
+        preparazione, restava nel girone senza una partita, e i nomi dei
+        turni e il Koya lo contavano."""
+        from gironi import andata_o_ritorno
+        from spareggi_gironi import punti_possibili
+        from tournament import iscritti_al_girone, registra_il_girone
+
+        torneo = _torneo(quanti, ANDATA_E_RITORNO)
+        torneo["players"][0]["withdrawn"] = True
+        veri = [p["id"] for p in iscritti_al_girone(torneo)]
+        registra_il_girone(torneo, {chi: n for n, chi in enumerate(veri, 1)})
+        assert [p["id"] for p in torneo["players"]] == veri == list(torneo["players_dict"])
+        assert punti_possibili(torneo) == 2 * (quanti - 2)
+        meta = len(torneo["rounds"]) // 2
+        nomi = [andata_o_ritorno(torneo, r["round"]) for r in torneo["rounds"]]
+        assert len(set(nomi[:meta])) == len(set(nomi[meta:])) == 1 and nomi[0] != nomi[-1]
+
     def test_uno_svizzero_resta_com_era(self):
         """prepara_il_calendario rifa' le sue date, e i turni restano quelli
         dell'arbitro."""
@@ -356,6 +375,44 @@ class TestRamoDati:
         }
         assert (suoni, finestre) == (["conferma"] * 3, [])
 
+    @staticmethod
+    def _tre_voci(principale):  # noqa: F811
+        return [_testo(principale, campo) for campo in ("tournament_type", "total_rounds", "bye_value")]
+
+    def test_ogni_torneo_ritrova_le_sue_impostazioni(self, principale, suoni, finestre):  # noqa: F811
+        """Trovato dalla rilettura: cambiando tipologia a un secondo torneo,
+        quelle del primo si perdevano."""
+        def cambia():
+            principale.on_active_field_activated(_voce(principale, "tournament_type"), "tournament_type")
+
+        alfa = _apri(principale, _torneo(8, SVIZZERO, name="Alfa", total_rounds=6, bye_value=1.0))
+        cambia()
+        _apri(principale, _torneo(8, SVIZZERO, name="Beta", total_rounds=4))
+        cambia()
+        principale.load_tournament(alfa)
+        cambia()
+        cambia()
+        assert self._tre_voci(principale) == ["Tipologia: svizzero", "Numero turni: 6", "Valore del BYE: 1.0"]
+
+    def test_una_copia_ripristinata_parte_dalle_sue(self, principale, suoni, finestre):  # noqa: F811
+        """Le impostazioni messe da parte prima del ripristino non sono del
+        torneo che torna."""
+        from types import SimpleNamespace
+
+        percorso = _apri(principale, _torneo(8, SVIZZERO, total_rounds=6, bye_value=1.0))
+        principale.on_active_field_activated(_voce(principale, "tournament_type"), "tournament_type")
+        principale._dopo_il_ripristino(SimpleNamespace(riuscito=True, tipo="torneo", destinazione=percorso, tolti=[]))
+        assert principale._impostazioni_da_parte == {}
+
+    @pytest.mark.parametrize("quanti", [0, 2])
+    def test_con_meno_di_tre_iscritti_i_turni_non_si_sanno(self, principale, quanti):  # noqa: F811
+        """Trovato dalla rilettura: diceva Turno Corrente: 1 di 0."""
+        _apri(principale, _torneo(quanti))
+        assert principale.main_text.GetValue().startswith("Torneo: Girone\nNumero turni: servono almeno 3 iscritti\n")
+        principale.show_tournament_data_verbose()
+        testo = principale.main_text.GetValue()
+        assert "Numero turni: servono almeno 3 iscritti" in testo and "Numero totale di turni" not in testo
+
     def test_i_criteri_che_escono_li_dice_un_messaggio(self, principale, finestre):  # noqa: F811
         _apri(principale, _torneo(6, SVIZZERO, tiebreaks=[{"key": "BH", "modifiers": {}}, {"key": "SB", "modifiers": {}}]))
         principale.on_active_field_activated(_voce(principale, "tournament_type"), "tournament_type")
@@ -469,6 +526,37 @@ class TestAvvio:
         assert _voci_dei_turni(principale) == ["Completati (5)", "Finalizza il torneo"]
         assert principale.item_finalize.IsEnabled()
 
+    @pytest.mark.parametrize("scritti", [0, 2, 9])
+    def test_un_numero_di_turni_sbagliato_nel_file(self, principale, sorteggio, monkeypatch, scritti):  # noqa: F811
+        """Trovato dalla rilettura: con un numero piu' grande, a partite
+        finite l'albero proponeva di calcolare un altro turno, e con uno piu'
+        piccolo non proponeva la finalizzazione."""
+        import wx
+
+        import tournament
+
+        percorso = _apri(principale, {**_torneo(5), "total_rounds": scritti})
+        assert _testo(principale, "total_rounds") == "Numero turni: 5"
+        principale.start_tournament_matchmaking()
+        torneo = _nel_file(percorso)
+        for partita in (m for turno in torneo["rounds"] for m in turno["matches"]):
+            partita["result"] = partita["result"] or "1-0"
+        torneo.update(current_round=5, total_rounds=scritti)
+        _apri(principale, torneo)
+        assert _voci_dei_turni(principale) == ["Completati (5)", "Finalizza il torneo"]
+        # Anche quando il torneo aperto e' un altro.
+        _apri(principale, _torneo(4, name="Altro"))
+        voce = principale._find_matching_item(principale.tree_root, {"action": "finalize_tournament_action", "filepath": percorso})
+        assert voce and voce.IsOk()
+        # E l'abbinatore svizzero non aggiunge un turno al calendario.
+        messaggi = []
+        monkeypatch.setattr(wx, "MessageBox", lambda testo, *a, **k: messaggi.append(testo))
+        monkeypatch.setattr(tournament, "generate_pairings_for_round", lambda _t: pytest.fail("abbinatore chiamato"))
+        principale.load_tournament(percorso)
+        principale.current_tournament["total_rounds"] = 9
+        principale.generate_next_round()
+        assert messaggi == ["Il torneo ha già raggiunto il numero massimo di turni previsto."]
+
     def test_annullato_resta_in_preparazione(self, principale, suoni, sorteggio, monkeypatch):  # noqa: F811
         percorso = _apri(principale, _torneo(5))
         with open(percorso, "rb") as file:
@@ -581,6 +669,70 @@ class TestFinestraDelSorteggio:
         finestra.on_sorteggia(None)
         assert numeri_completi(finestra.numeri) and finestra.lista.GetSelection() == 0
         assert suoni == ["numeri_tolti", "sorteggio"]
+
+    @pytest.mark.parametrize("azione", ["on_sorteggia", "on_togli", "on_annulla"])
+    def test_i_numeri_a_mano_non_si_perdono_senza_domanda(self, finestra, suoni, monkeypatch, azione):  # noqa: F811
+        """Trovato dalla rilettura: un tasto rapido sbagliato cancellava i
+        numeri del sorteggio fatto in sala."""
+        import wx
+
+        from gui.dialogs import sorteggio_dialog
+
+        domande = []
+
+        class DomandaFinta:
+            risposta = wx.ID_NO
+
+            def __init__(self, _parent, titolo, testo, style=wx.OK, settings=None, no_predefinito=False):
+                domande.append((titolo, testo, bool(style & wx.YES_NO), no_predefinito))
+
+            def ShowModal(self):
+                return self.risposta
+
+            def Destroy(self):
+                pass
+
+        monkeypatch.setattr(sorteggio_dialog, "AccessibleMsgDialog", DomandaFinta)
+        finestra.on_togli(None)
+        self._scrivi(finestra, monkeypatch, 0, "3")
+        self._scrivi(finestra, monkeypatch, 1, "4")
+        self._scrivi(finestra, monkeypatch, 1, "")
+        self._scrivi(finestra, monkeypatch, 2, "1")
+        prima = dict(finestra.numeri)
+        suoni.clear()
+        getattr(finestra, azione)(None)
+        assert domande == [
+            ("Numeri scritti a mano", "I numeri che hai scritto a mano sono 2, e si perdono. Vuoi continuare?\n\nIl pulsante predefinito è No.", True, True)
+        ]
+        assert (finestra.numeri, finestra.chiusa, suoni) == (prima, [], [])
+        monkeypatch.setattr(DomandaFinta, "risposta", wx.ID_YES)
+        getattr(finestra, azione)(None)
+        assert finestra.numeri != prima or finestra.chiusa == [wx.ID_CANCEL]
+        # Persi quelli, non c'e' piu' niente da chiedere.
+        if azione != "on_annulla":
+            finestra.on_sorteggia(None)
+        assert len(domande) == 2
+
+    def test_due_giocatori_con_lo_stesso_nome(self, principale):  # noqa: F811
+        """E un ritirato, che resta fuori, detto nella situazione."""
+        from gui.dialogs.sorteggio_dialog import SorteggioDialog
+
+        torneo = _torneo(5)
+        for chi in (1, 3):
+            torneo["players"][chi].update(last_name="Rossi", first_name="Mario")
+        torneo["players"][4]["withdrawn"] = True
+        dlg = SorteggioDialog(principale, torneo, principale.settings)
+        try:
+            dlg.on_togli(None)
+            assert list(dlg.lista.GetStrings()) == [
+                "senza numero, Alfieri Nome0",
+                "senza numero, Caruso Nome2",
+                "senza numero, Rossi Mario (ID: G001)",
+                "senza numero, Rossi Mario (ID: G003)",
+            ]
+            assert "Ritirati, fuori dal girone: Esposito Nome4" in dlg.situazione.GetValue().splitlines()
+        finally:
+            dlg.Destroy()
 
     def test_annulla(self, finestra, suoni):  # noqa: F811
         import wx

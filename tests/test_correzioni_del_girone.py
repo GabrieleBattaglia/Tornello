@@ -407,6 +407,52 @@ class TestSalvataggioCheNonRiesce:
             _canc(principale, _voce_della_partita(principale, 2, _partite(torneo, 2)[0]))
         assert sorted(_dettagli(report)) == [1, 2] and cestino_finto.ricevuti == []
 
+    @pytest.mark.parametrize("azione", ["turno", "partita", "ritiro"])
+    def test_i_dettagli_si_allineano_al_primo_salvataggio_riuscito(self, principale, suoni, monkeypatch, momenti, cestino_finto, report, disco, azione):  # noqa: F811
+        """Trovato dalla rilettura delle tappe 6 e 7: i file dei turni
+        riaperti restavano, coi risultati tolti."""
+        from tournament import ritira_dal_girone
+
+        _apri(principale, _avviato(4, custom_save_path=str(report)))
+        torneo = principale.current_tournament
+        _gioca(principale, _partite(torneo, 1) + _partite(torneo, 2))
+        _domande(monkeypatch)
+        if azione == "ritiro":
+            _gioca(principale, [m for m in _partite(torneo, 3) if "G000" not in (m["white_player_id"], m["black_player_id"])])
+            ritira_dal_girone(torneo, "G000")
+            principale._save_state()
+            principale._dettagli_dei_turni_riaperti(set(), True)
+        principale.populate_tree()
+        completi = [1, 2, 3] if azione == "ritiro" else [1, 2]
+        assert sorted(_dettagli(report)) == completi
+        disco.pieno = True
+        if azione == "turno":
+            _canc(principale, _voce_del_turno(principale, 2))
+        elif azione == "partita":
+            _canc(principale, _voce_della_partita(principale, 2, _partite(torneo, 2)[0]))
+        else:
+            assert principale._annulla_il_ritiro_dal_girone(torneo["players"][0])
+        assert sorted(_dettagli(report)) == completi and cestino_finto.ricevuti == []
+        disco.pieno = False
+        principale._save_state()
+        assert sorted(_dettagli(report)) == completi[:-1]
+        assert [os.path.basename(p) for p in cestino_finto.ricevuti] == [f"Tornello - Girone - Turno {completi[-1]} Dettagli.txt"]
+        # Una volta sola.
+        principale._save_state()
+        assert len(cestino_finto.ricevuti) == 1
+
+    def test_riaperto_dal_file_di_prima_i_dettagli_restano(self, principale, suoni, monkeypatch, momenti, cestino_finto, report, disco):  # noqa: F811
+        percorso = _apri(principale, _avviato(4, custom_save_path=str(report)))
+        _gioca(principale, _partite(principale.current_tournament, 1))
+        principale.populate_tree()
+        _domande(monkeypatch)
+        disco.pieno = True
+        _canc(principale, _voce_del_turno(principale, 1))
+        disco.pieno = False
+        principale.load_tournament(percorso)
+        principale._save_state()
+        assert sorted(_dettagli(report)) == [1] and cestino_finto.ricevuti == []
+
 
 class TestDataDiInizioCorretta:
     def test_il_file_del_turno_riaperto_va_nel_cestino(self, principale, suoni, monkeypatch, momenti, cestino_finto, report):  # noqa: F811

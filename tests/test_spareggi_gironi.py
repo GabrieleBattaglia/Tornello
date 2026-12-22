@@ -144,9 +144,27 @@ class TestScontroDiretto:
         torneo["players"].pop()
         assert _valori(torneo, "DE") == "A0.75 B0.25"
 
-    def test_un_ritirato_viene_dopo_i_pari_e_non_entra_fra_loro(self):
+    def test_un_ritirato_viene_dopo_i_pari_ma_le_sue_partite_contano(self):
+        """C.05, 6.6: chi si ritira dopo la meta' delle partite resta in
+        classifica coi suoi risultati. Nel giro a tre di prima C ha perso con
+        B e ha battuto A, ritirato: B e C restano pari, e A e' dopo di loro."""
         torneo = _girone("ABCD", ["AB 1-0", "BC 1-0", "CA 1-0", "AD 1-0", "DB 0-1", "CD 1-0"], ritirati="A")
-        assert _ordine(torneo, "DE") == "B C A D"
+        assert _ordine(torneo, "DE") == "B=C A D"
+        assert _valori(torneo, "DE") == "A1 B1 C1 D0"
+
+    def test_quattro_pari_con_un_ritirato(self):
+        """Trovato dalla rilettura: A si ritira prima dell'ultima, che C vince
+        a forfait, e tutti hanno 1,5 punti in tutti i criteri. Senza le
+        partite di A lo scontro diretto metteva B, D e C in fila."""
+        torneo = _girone("ABCD", ["AD 1/2-1/2", "BC 1/2-1/2", "DC 1-0", "AB 1-0", "BD 1-0", "CA 1-F"], ritirati="A")
+        assert [g["points"] for g in torneo["players"]] == [1.5] * 4
+        assert _ordine(torneo, "DE", "WIN", "SB", "KS") == "B=C=D A"
+
+    def test_un_ritirato_primo_nello_spareggio_resta_dopo(self):
+        """A e B hanno 1,5 punti, e A, ritirato, ha battuto B."""
+        torneo = _girone("ABCD", ["AB 1-0", "AC 1/2-1/2", "AD 0-1", "BC 1/2-1/2", "BD 1-0", "CD 1-0"], ritirati="A")
+        assert _ordine(torneo, "DE") == "C B A D"
+        assert _valori(torneo, "DE") == "A1 B0 C0 D0"
 
 
 class TestGliAltriCriteri:

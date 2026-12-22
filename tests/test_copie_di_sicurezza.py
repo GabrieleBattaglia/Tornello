@@ -2055,6 +2055,9 @@ class TestDopoIlRipristino:
             _si_puo_lasciare_il_torneo=lambda: registro.append("chiesto") or si_puo_lasciare,
             _report_del_torneo_ripristinato=lambda esito: registro.append(("report", esito.destinazione)),
             _il_file_aperto_e_nel_cestino=lambda esito: False,
+            # Dalla 10.29.1, quello che un cambio di tipologia ha messo da
+            # parte per ogni file (issue 92).
+            _impostazioni_da_parte={},
         )
 
         def carica(percorso):

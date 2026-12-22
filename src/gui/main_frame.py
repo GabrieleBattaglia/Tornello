@@ -310,9 +310,13 @@ class MainFrame(wx.Frame):
         # o nessun torneo resta aperto (vedi load_tournament).
         self._tornei_non_salvati = set()
         # Turni, Valore del BYE e spareggi che un cambio di tipologia ha messo
-        # da parte, e il file del torneo a cui appartengono (issue 92).
-        self._da_parte_di = None
+        # da parte, per ogni file di torneo (issue 92). Un torneo nuovo e una
+        # copia ripristinata partono senza.
         self._impostazioni_da_parte = {}
+        # I turni riaperti di un girone i cui file dei dettagli aspettano un
+        # salvataggio riuscito, e None se non ne aspetta nessuno (vedi
+        # _dettagli_dei_turni_riaperti).
+        self._turni_riaperti = None
         # Il file che le frecce non hanno potuto aprire, finche' il cursore
         # resta sulle voci del suo ramo (vedi on_tree_selection_changed).
         self._file_non_aperto = None
@@ -1372,7 +1376,9 @@ class MainFrame(wx.Frame):
             self._torneo_non_aperto(filepath, errore, rebuild_tree, tieni_il_precedente)
             return
         try:
-            iscritti = self._conti_dell_apertura(data)
+            from tournament import allinea_i_turni_del_girone
+
+            iscritti = self._conti_dell_apertura(allinea_i_turni_del_girone(data))
         except Exception as errore:  # noqa: BLE001 - qualunque errore dei conti e' un file che non si apre
             # Dalla correzione della 10.19.29 i conti sui dati si fanno prima
             # che il torneo prenda il posto di quello aperto: con
@@ -1400,6 +1406,7 @@ class MainFrame(wx.Frame):
             # frecce su un altro torneo e risalendo, non diceva piu' che le
             # modifiche nuove non si salvavano.
             self._tornei_non_salvati.clear()
+            self._turni_riaperti = None
 
             # Ricostruisce players_dict per l'interfaccia grafica
             self.current_tournament["players_dict"] = iscritti
@@ -1654,6 +1661,7 @@ class MainFrame(wx.Frame):
         10.19.19 restava, e un torneo nuovo della procedura guidata con lo
         stesso file, che di nuovo non si salvava, non lo diceva piu'."""
         self._tornei_non_salvati.clear()
+        self._turni_riaperti = None
         self.current_tournament = None
         self.active_filename = None
         self._aggiorna_titolo()
@@ -1702,9 +1710,12 @@ class MainFrame(wx.Frame):
         curr_round = torneo.get("current_round", 1)
         tot_rounds = torneo.get("total_rounds", 5)
 
-        report = _("Torneo: {name}\nTurno Corrente: {curr} di {total}\n").format(
-            name=t_name, curr=curr_round, total=tot_rounds
-        )
+        if e_un_girone(torneo) and not tot_rounds:
+            report = _("Torneo: {name}\n").format(name=t_name) + MainFrame._voce_dei_turni(torneo) + "\n"
+        else:
+            report = _("Torneo: {name}\nTurno Corrente: {curr} di {total}\n").format(
+                name=t_name, curr=curr_round, total=tot_rounds
+            )
 
         # Mostra abbinamenti se presenti
         rounds = torneo.get("rounds", [])
@@ -2055,12 +2066,14 @@ class MainFrame(wx.Frame):
             else None
         )
 
+        from tournament import allinea_i_turni_del_girone
+
         def leggi(f):
             if chiave_dell_aperto and _chiave_del_percorso(f) == chiave_dell_aperto:
                 return self.current_tournament
             # Un JSON che non e' un torneo non ha una voce: scelta, non si
             # aprirebbe, perche' load_tournament lo rifiuta.
-            return _dati_del_file_di_un_torneo(f)
+            return allinea_i_turni_del_girone(_dati_del_file_di_un_torneo(f))
 
         for f in active_files:
             try:
@@ -3157,11 +3170,14 @@ class MainFrame(wx.Frame):
                 cat=t.get("tournament_category", "Standard")
             )
         )
-        info.append(
-            _("Numero totale di turni: {rounds}").format(
-                rounds=t.get("total_rounds", 5)
+        if e_un_girone(t) and not t.get("total_rounds"):
+            info.append(self._voce_dei_turni(t))
+        else:
+            info.append(
+                _("Numero totale di turni: {rounds}").format(
+                    rounds=t.get("total_rounds", 5)
+                )
             )
-        )
         info.append(
             _("Turno corrente: {round}").format(round=t.get("current_round", 1))
         )
@@ -3813,10 +3829,8 @@ class MainFrame(wx.Frame):
         from tournament import cambia_la_tipologia
         from utils import play_sound
 
-        if self._da_parte_di != self.active_filename:
-            self._da_parte_di = self.active_filename
-            self._impostazioni_da_parte = {}
-        usciti = cambia_la_tipologia(self.current_tournament, tipologia_seguente(tipologia(self.current_tournament)), self._impostazioni_da_parte)
+        da_parte = self._impostazioni_da_parte.setdefault(_chiave_del_percorso(self._file_del_torneo_aperto()), {})
+        usciti = cambia_la_tipologia(self.current_tournament, tipologia_seguente(tipologia(self.current_tournament)), da_parte)
         self._save_state()
         play_sound("conferma")
         self._tree_restore_target = {"action": "show_data", "filepath": self.active_filename, "field_active": "tournament_type"}
@@ -4624,6 +4638,8 @@ class MainFrame(wx.Frame):
         # messaggio Torneo non salvato lo dice, anche a un secondo tentativo
         # con lo stesso nome.
         self._tornei_non_salvati.clear()
+        self._turni_riaperti = None
+        self._impostazioni_da_parte.pop(_chiave_del_percorso(nuovo_file), None)
         salvato = self._save_state()
         self.creation_mode = False
         self._tree_restore_target = {
@@ -4673,6 +4689,8 @@ class MainFrame(wx.Frame):
         salvato = save_tournament(self.current_tournament, filepath=self.active_filename, motivi=motivi)
         self._esito_del_salvataggio(salvato, motivi)
         self._salva_i_report(torneo_salvato=salvato)
+        if salvato and self._turni_riaperti is not None:
+            self._allinea_i_turni_riaperti()
         return salvato
 
     def _file_del_torneo_aperto(self):
@@ -5649,8 +5667,7 @@ class MainFrame(wx.Frame):
         salvato = self._save_state()
         self.set_status(_("Ritiro annullato: {name} è di nuovo nel torneo.").format(name=nome))
         play_sound("cancellato", torneo)
-        if salvato:
-            self._dettagli_dei_turni_riaperti(completi)
+        self._dettagli_dei_turni_riaperti(completi, salvato)
         return True
 
     def _bivio_torneo_non_proseguibile(
@@ -6397,8 +6414,7 @@ class MainFrame(wx.Frame):
         self.show_single_round_report_verbose(numero)
         self.set_status(_("Risultati tolti dal turno {round}: {count}.").format(round=numero, count=len(da_togliere)))
         play_sound("cancellato", torneo)
-        if salvato:
-            self._dettagli_dei_turni_riaperti(completi)
+        self._dettagli_dei_turni_riaperti(completi, salvato)
 
     def _copia_prima_di_togliere(self, momento):
         """La copia di sicurezza del torneo aperto prima che un girone perda
@@ -6423,20 +6439,29 @@ class MainFrame(wx.Frame):
         """I numeri dei turni completi del torneo aperto."""
         return {r.get("round") for r in self.current_tournament.get("rounds", []) if turno_completo(r)}
 
-    def _dettagli_dei_turni_riaperti(self, completi_prima):
-        """I file dei dettagli di un girone dopo dei risultati tolti: quelli
-        dei turni non piu' completi vanno nel cestino, e negli altri tornano
-        giusti i punti. Un file che il cestino non prende lo si dice. In uno
-        svizzero non fa niente. Si chiama soltanto a torneo salvato: riaperto
-        dal file di prima, il turno sarebbe completo senza i suoi dettagli.
-        completi_prima sono i turni che lo erano prima di togliere."""
+    def _dettagli_dei_turni_riaperti(self, completi_prima, salvato):
+        """I file dei dettagli di un girone dopo dei risultati tolti. In uno
+        svizzero non fa niente. Si allineano soltanto a torneo salvato:
+        riaperto dal file di prima, il turno sarebbe completo senza i suoi
+        dettagli. Se il salvataggio non e' riuscito aspettano il primo che
+        riesce, in _save_state. completi_prima sono i turni che lo erano
+        prima di togliere."""
         if not e_un_girone(self.current_tournament):
             return
+        self._turni_riaperti = (self._turni_riaperti or set()) | (completi_prima - self._turni_completi())
+        if salvato:
+            self._allinea_i_turni_riaperti()
+
+    def _allinea_i_turni_riaperti(self):
+        """I file dei dettagli dei turni non piu' completi vanno nel cestino,
+        e negli altri tornano giusti i punti. Un file che il cestino non
+        prende lo si dice."""
         from reports import allinea_i_dettagli_dei_turni
         from tournament import messaggio_dei_dettagli_rimasti
         from utils import play_sound
 
-        riaperti = completi_prima - self._turni_completi()
+        riaperti = self._turni_riaperti - self._turni_completi()
+        self._turni_riaperti = None
         rimasti = allinea_i_dettagli_dei_turni(self.current_tournament, self._nel_cestino, riaperti)
         if rimasti:
             play_sound("errore", self.current_tournament)
@@ -6635,8 +6660,7 @@ class MainFrame(wx.Frame):
             _("Risultato cancellato: la scacchiera {board} del turno {round} torna fra le partite da giocare.").format(board=scacchiera, round=numero)
         )
         play_sound("cancellato", self.current_tournament)
-        if salvato:
-            self._dettagli_dei_turni_riaperti(completi)
+        self._dettagli_dei_turni_riaperti(completi, salvato)
 
     def _perche_il_risultato_resta(self, motivo, partita, numero, scacchiera):
         """Titolo e testo del messaggio che spiega perche' CANC non riporta
@@ -7058,6 +7082,7 @@ class MainFrame(wx.Frame):
         if not esito.riuscito or esito.tipo not in ("torneo", "finalizzato") or not esito.destinazione:
             self.populate_tree()
             return
+        self._impostazioni_da_parte.pop(_chiave_del_percorso(esito.destinazione), None)
         aperto = self.active_filename
         stesso = bool(aperto) and os.path.normcase(os.path.abspath(aperto)) == os.path.normcase(
             os.path.abspath(esito.destinazione)
@@ -9185,7 +9210,9 @@ class MainFrame(wx.Frame):
         curr_round = self.current_tournament.get("current_round", 1)
         tot_rounds = self.current_tournament.get("total_rounds", 5)
 
-        if curr_round >= tot_rounds:
+        # Un girone ha gia' tutti i suoi turni, e l'abbinatore svizzero ne
+        # aggiungerebbe uno al calendario.
+        if e_un_girone(self.current_tournament) or curr_round >= tot_rounds:
             wx.MessageBox(
                 _("Il torneo ha già raggiunto il numero massimo di turni previsto."),
                 _("Errore"),

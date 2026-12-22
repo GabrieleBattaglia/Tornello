@@ -1,4 +1,4 @@
-MANUALE GUIDA DI TORNELLO v10.29.0
+MANUALE GUIDA DI TORNELLO v10.29.1
 
 Benvenuto in Tornello, il software gestionale per tornei di scacchi con sistema svizzero e per gironi all'italiana. Questo documento unisce il manuale operativo e la documentazione tecnica del progetto in una guida unica, coerente e dettagliata, ricca di spiegazioni teoriche ed esempi pratici.
 
@@ -565,7 +565,7 @@ Un torneo a girone non va aperto con una versione di Tornello precedente alla 11
 2. In un girone il numero dei turni non si scrive: lo danno gli iscritti. Con un numero pari di giocatori i turni sono uno in meno dei giocatori, con un numero dispari sono tanti quanti i giocatori, perché a ogni turno uno riposa; nell'andata e ritorno sono il doppio. Servono almeno 3 giocatori; il massimo è 100 nell'andata e 50 nell'andata e ritorno. Il colore al giocatore più forte non c'è: i colori li dà il calendario.
 3. Il Valore del BYE è quanto vale il turno di riposo. Il regolamento FIDE non fissa un valore: nei gironi Tornello propone zero, e l'arbitro può scegliere mezzo punto o un punto. Alla fine tutti hanno riposato lo stesso numero di volte.
 4. Iscritti i giocatori, la voce che avvia il torneo è "sorteggia i numeri e crea il calendario", nel ramo "turni". Apre la finestra Sorteggio del girone.
-La finestra Sorteggio del girone dà a ogni giocatore il suo numero, e dai numeri vengono gli incontri e i colori. All'apertura Tornello ha già sorteggiato, e il fuoco è sulla lista Giocatori e numeri. Puoi accettare con Conferma, oppure sorteggiare ancora con Sorteggia di nuovo. Se il sorteggio lo hai fatto tu in sala, Togli tutti i numeri li cancella, e INVIO su un giocatore, o il pulsante Numero del giocatore, scrive il suo. Un numero già dato si rifiuta, con il nome di chi ce l'ha. Il campo Situazione dice quanti giocatori e turni ci sono e quanti numeri sono dati. Conferma vuole un numero per tutti, e crea il calendario; Annulla lascia il torneo in preparazione.
+La finestra Sorteggio del girone dà a ogni giocatore il suo numero, e dai numeri vengono gli incontri e i colori. All'apertura Tornello ha già sorteggiato, e il fuoco è sulla lista Giocatori e numeri. Puoi accettare con Conferma, oppure sorteggiare ancora con Sorteggia di nuovo. Se il sorteggio lo hai fatto tu in sala, Togli tutti i numeri li cancella, e INVIO su un giocatore, o il pulsante Numero del giocatore, scrive il suo. Un numero già dato si rifiuta, con il nome di chi ce l'ha. Il campo Situazione dice quanti giocatori e turni ci sono e quanti numeri sono dati. Conferma vuole un numero per tutti, e crea il calendario; Annulla lascia il torneo in preparazione. Se hai scritto dei numeri a mano, Sorteggia di nuovo, Togli tutti i numeri e Annulla chiedono conferma prima di perderli, con No predefinito. Due giocatori con lo stesso nome hanno accanto l'ID.
 
 13.2 I TURNI E I RISULTATI
 Il ramo "turni" ha da subito tutti i turni, e un risultato si registra in qualunque turno e in qualunque ordine, come spiega la sezione 6.2. Nell'andata e ritorno il nome di ogni turno dice di quale girone è, per esempio "Turno 7, ritorno".
@@ -585,6 +585,7 @@ Se il ritiro è un errore, CANC sul ritirato lo annulla: tornano da giocare le p
 13.4 LA CLASSIFICA E GLI SPAREGGI
 I criteri di partenza di un girone sono quattro, in quest'ordine: scontro diretto, numero di vittorie, Sonneborn-Berger e Koya. Si cambiano come spiega la sezione 4.3, e la finestra offre soltanto i criteri che valgono nei gironi: il regolamento FIDE sugli spareggi (C.07) vieta il Buchholz e i criteri che ne derivano, e il Koya vale soltanto qui. Il pannello Spiegazione regola dice, per ogni criterio, che cosa cambia nei gironi.
 - Scontro diretto: contano soltanto le partite fra i giocatori a pari punti, e decidono quando si sono incontrati tutti.
+- Un ritirato che resta in classifica sta dopo gli altri giocatori con i suoi stessi punti, ma le partite con lui contano negli spareggi di tutti.
 - Koya: i punti fatti contro chi ha almeno la metà dei punti possibili. Il limite si alza e si abbassa di mezzo punto alla volta, dal pulsante Modificatori.
 
 13.5 IL TABELLONE E LE STATISTICHE

@@ -1,0 +1,21 @@
+Collaudo dei gironi all'italiana, Tornello, ramo robin: un girone breve intero, una ventina di minuti.
+Dove: la copia in E:\git\tmp\tornello_robin, che ha un database dei giocatori e un archivio suoi. Il tuo Tornello non si tocca.
+Avvio: nel prompt dei comandi, cd /d E:\git\tmp\tornello_robin e poi python tornello.py
+Come si risponde: cancella le righe che vanno bene, e scrivi dopo i due punti di quelle che non vanno.
+Passo 1: Ctrl+N, scrivi il nome del torneo, poi sulla voce Tipologia premi INVIO tre o quattro volte e fermati su italiana di andata.
+Domanda 1, a ogni INVIO NVDA dice la tipologia nuova, una volta sola:
+Passo 2: scrivi il tempo di riflessione, iscrivi cinque giocatori presi dal database, e premi INVIO su sorteggia i numeri e crea il calendario.
+Domanda 2, nella finestra Sorteggio del girone si leggono bene la situazione, la lista e i pulsanti:
+Passo 3: premi Sorteggia di nuovo, poi Togli tutti i numeri, poi INVIO su un giocatore e scrivi il suo numero.
+Domanda 3, i tre suoni, sorteggio, numeri tolti e numero scritto, sono giusti e si distinguono:
+Passo 4: premi Sorteggia di nuovo, rispondi Sì alla domanda sui numeri scritti a mano, conferma, e registra due risultati del turno 4 e uno del turno 1.
+Domanda 4, dopo ogni risultato il cursore va su una voce sensata, e NVDA la dice:
+Passo 5: apri la finestra che programma una partita del turno 1 e scorri i giorni.
+Domanda 5, i giorni proposti ti bastano per rinviare o anticipare una partita:
+Passo 6: vai sulla voce Tabellone, dopo Classifica, e leggilo con F5 e la barra braille.
+Domanda 6, la griglia si legge comoda, e i segni ti vanno bene, in particolare la F della sconfitta a forfait e l'asterisco della partita da giocare:
+Passo 7: CANC su un giocatore fra gli iscritti, leggi la domanda del ritiro e rispondi Sì; poi CANC di nuovo su di lui, e annulla il ritiro.
+Domanda 7, le due domande dicono con chiarezza che cosa succede:
+Passo 8: registra tutti i risultati che mancano, e finalizza il torneo.
+Domanda 8, la classifica finale, con il tabellone in coda al suo file, è quella che ti aspetti:
+Esito:

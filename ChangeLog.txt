@@ -1,5 +1,17 @@
 CHANGELOG DI TORNELLO
 
+10.29.1 (2026.12.22)
+	I gironi all'italiana: le correzioni di una rilettura delle tappe 2, 3, 6 e 7 (issue 92).
+	+ Correzione: In un girone lo scontro diretto conta anche le partite con un ritirato rimasto in classifica con gli stessi punti, come vuole il regolamento FIDE. Il ritirato resta dopo gli altri con i suoi punti.
+	+ Correzione: Chi si era ritirato in uno svizzero, riportato alla preparazione e passato a girone, esce dagli iscritti quando nasce il calendario, e la finestra del sorteggio lo dice. Prima restava senza partite, e falsava i nomi dei turni di andata e ritorno e il Koya.
+	+ Correzione: Nella finestra del sorteggio, Sorteggia di nuovo, Togli tutti i numeri e Annulla chiedono conferma prima di perdere i numeri scritti a mano. Due giocatori con lo stesso nome si distinguono dall'ID.
+	+ Correzione: Il numero dei turni di un girone è sempre quello del suo calendario, anche se il file del torneo ne dice un altro: a partite finite l'albero propone la finalizzazione, e mai un turno in più.
+	+ Correzione: I turni, il Valore del BYE e gli spareggi messi da parte cambiando tipologia si ritrovano per ogni torneo, e non solo per l'ultimo cambiato.
+	+ Correzione: In un girone con turni lunghi la finestra che programma una partita propone anche i primi dieci giorni da oggi, per anticiparla.
+	+ Correzione: Se il torneo non si salva mentre si tolgono dei risultati o si annulla un ritiro, i file dei dettagli dei turni riaperti vanno nel cestino al primo salvataggio riuscito. Prima restavano, con i risultati tolti.
+	+ Correzione: Un girone con meno di tre iscritti non dice più Turno Corrente: 1 di 0, ma quanti iscritti servono.
+	+ Negli svizzeri non cambia niente.
+
 10.29.0 (2026.12.22)
 	I gironi all'italiana, ottava tappa: il tabellone, le statistiche e il manuale (issue 92).
 	+ Novità: La voce Tabellone, dopo Classifica, mostra tutti i risultati di un girone in una griglia: una riga per giocatore e una colonna per avversario, con i numeri del sorteggio. Ogni riga sta in 40 caratteri, e con più di otto giocatori le colonne continuano in un altro blocco. Prima della griglia ci sono i segni spiegati, i nomi interi, i punti e i posti.

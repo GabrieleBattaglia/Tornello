@@ -271,11 +271,26 @@ def scontro_diretto(gruppo):
     return divisi, punti
 
 
+def _coi_ritirati_in_fondo(gruppi):
+    """Gli stessi gruppi, gia' in ordine di classifica, con i ritirati dopo
+    tutti gli altri che hanno i loro stessi punti."""
+    ordinati = []
+    for _punti, pari in itertools.groupby(gruppi, key=lambda gruppo: _numero(gruppo[0].get("points"))):
+        pari = list(pari)
+        for ritirati in (False, True):
+            divisi = ([g for g in gruppo if bool(g.get("withdrawn", False)) is ritirati] for gruppo in pari)
+            ordinati += [gruppo for gruppo in divisi if gruppo]
+    return ordinati
+
+
 def classifica_del_girone(torneo, criteri):
     """La classifica: i gruppi di giocatori ancora pari dopo tutti i criteri,
     dal primo posto, e per ogni giocatore, dal suo identificativo, il valore
     di ogni criterio, nell'ordine dei criteri. Prima i punti; a pari punti i
-    ritirati vengono dopo gli altri, come nello svizzero.
+    ritirati vengono dopo gli altri, come nello svizzero, ma soltanto alla
+    fine: i risultati di chi resta in classifica valgono per tutti (C.05,
+    6.6), e uno scontro diretto fra i pari punti conta anche le partite con
+    lui.
 
     Lo scontro diretto mostra i punti contro i giocatori con cui si era ancora
     pari quando lo si e' applicato, e zero per chi non era pari con nessuno.
@@ -288,10 +303,7 @@ def classifica_del_girone(torneo, criteri):
     in_classifica = {giocatore.get("id") for giocatore in giocatori}
     fuori = [giocatore for giocatore in iscritti if giocatore.get("id") not in in_classifica]
     valori = {giocatore.get("id"): [] for giocatore in giocatori}
-    gruppi = _dividi(
-        giocatori,
-        {g.get("id"): (-_numero(g.get("points")), bool(g.get("withdrawn", False))) for g in giocatori},
-    )
+    gruppi = _dividi(giocatori, {g.get("id"): -_numero(g.get("points")) for g in giocatori})
     for criterio in criteri:
         chiave = criterio.get("key", "")
         if chiave == "DE":
@@ -312,6 +324,7 @@ def classifica_del_girone(torneo, criteri):
             gruppi = [sottogruppo for gruppo in gruppi for sottogruppo in _dividi(gruppo, da_ordinare)]
         for chi, valore in del_criterio.items():
             valori[chi].append(valore)
+    gruppi = _coi_ritirati_in_fondo(gruppi)
     if fuori:
         gruppi.append(fuori)
         valori.update({giocatore.get("id"): [0.0] * len(criteri) for giocatore in fuori})
@@ -329,6 +342,5 @@ def valore_dello_spareggio(player_id, torneo, chiave, modificatori=None):
     if chiave != "DE":
         return _valore(giocatore, torneo, chiave, modificatori or {})
     punti = _numero(giocatore.get("points"))
-    ritirato = bool(giocatore.get("withdrawn", False))
-    gruppo = [g for g in torneo.get("players", []) if _numero(g.get("points")) == punti and bool(g.get("withdrawn", False)) == ritirato]
+    gruppo = [g for g in torneo.get("players", []) if _numero(g.get("points")) == punti]
     return scontro_diretto(gruppo)[1][player_id]

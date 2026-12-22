@@ -9,6 +9,7 @@ principale.
 """
 
 import builtins
+from collections import Counter
 
 import wx
 from GBwx import STILE_ADATTABILE, adatta_finestra, pannello_scorrevole
@@ -34,6 +35,11 @@ class SorteggioDialog(wx.Dialog):
     Conferma e Annulla, che risponde anche a ESC. Dopo un sorteggio di
     Tornello la lista e' in ordine di numero; quando i numeri si scrivono a
     mano e' in ordine alfabetico, e un numero scritto non sposta le righe.
+
+    I numeri scritti a mano sono spesso quelli di un sorteggio fatto in sala:
+    prima di perderli Sorteggia di nuovo, Togli tutti i numeri e Annulla lo
+    chiedono, con No predefinito. Due giocatori con lo stesso nome si
+    distinguono dall'ID.
     """
 
     def __init__(self, parent, torneo, settings):
@@ -41,8 +47,10 @@ class SorteggioDialog(wx.Dialog):
         self.settings = settings
         self.torneo = torneo
         self.numeri_confermati = None
-        self.nomi = {p["id"]: f"{p.get('last_name', '')} {p.get('first_name', '')}".strip() or str(p["id"]) for p in iscritti_al_girone(torneo)}
+        self.nomi = self._nomi_distinti(iscritti_al_girone(torneo))
         self.numeri = {}
+        # Chi ha un numero scritto a mano.
+        self.a_mano = set()
         # Gli identificativi nell'ordine delle righe della lista.
         self.righe = []
 
@@ -51,6 +59,16 @@ class SorteggioDialog(wx.Dialog):
         adatta_finestra(self, self.pannello, (600, 480))
         self._sorteggia()
         wx.CallAfter(lambda: self and self.lista.SetFocus())
+
+    @staticmethod
+    def _nome(giocatore):
+        return f"{giocatore.get('last_name', '')} {giocatore.get('first_name', '')}".strip() or str(giocatore["id"])
+
+    def _nomi_distinti(self, giocatori):
+        """I nomi per identificativo, con l'ID accanto a quelli che piu' di un
+        giocatore ha."""
+        quanti = Counter(self._nome(g).lower() for g in giocatori)
+        return {g["id"]: self._nome(g) if quanti[self._nome(g).lower()] == 1 else f"{self._nome(g)} (ID: {g['id']})" for g in giocatori}
 
     def _init_ui(self):
         panel = self.pannello = pannello_scorrevole(self)
@@ -97,6 +115,7 @@ class SorteggioDialog(wx.Dialog):
 
     def _sorteggia(self):
         self.numeri = sorteggia(self.nomi)
+        self.a_mano.clear()
         self.righe = sorted(self.nomi, key=self.numeri.get)
         self._aggiorna(0)
 
@@ -125,6 +144,9 @@ class SorteggioDialog(wx.Dialog):
         ]
         if quanti % 2:
             righe.append(_("A ogni turno un giocatore riposa."))
+        ritirati = [self._nome(p) for p in self.torneo.get("players", []) if p.get("withdrawn")]
+        if ritirati:
+            righe.append(_("Ritirati, fuori dal girone: {nomi}").format(nomi=", ".join(ritirati)))
         righe.append(_("INVIO su un giocatore scrive il suo numero."))
         return righe
 
@@ -133,6 +155,27 @@ class SorteggioDialog(wx.Dialog):
         dlg = AccessibleMsgDialog(self, titolo, testo, settings=self.settings)
         dlg.ShowModal()
         dlg.Destroy()
+
+    def _si_possono_perdere(self):
+        """Vero se nessun numero e' scritto a mano, o se dopo la domanda, con
+        No predefinito, l'arbitro accetta di perderli."""
+        if not self.a_mano:
+            return True
+        dlg = AccessibleMsgDialog(
+            self,
+            _("Numeri scritti a mano"),
+            _("I numeri che hai scritto a mano sono {count}, e si perdono. Vuoi continuare?").format(count=len(self.a_mano))
+            + "\n\n"
+            + _("Il pulsante predefinito è No."),
+            style=wx.YES_NO,
+            settings=self.settings,
+            no_predefinito=True,
+        )
+        risposta = dlg.ShowModal()
+        dlg.Destroy()
+        if risposta != wx.ID_YES:
+            self.lista.SetFocus()
+        return risposta == wx.ID_YES
 
     # Gli eventi.
 
@@ -167,6 +210,7 @@ class SorteggioDialog(wx.Dialog):
             return
         if not testo:
             self.numeri[chi] = None
+            self.a_mano.discard(chi)
             play_sound("conferma")
             self._aggiorna(indice)
             self.lista.SetFocus()
@@ -176,6 +220,7 @@ class SorteggioDialog(wx.Dialog):
             self.lista.SetFocus()
             return
         self.numeri[chi] = numero
+        self.a_mano.add(chi)
         play_sound("numero_del_sorteggio")
         mancanti = [i for i, altro in enumerate(self.righe) if self.numeri.get(altro) is None]
         self._aggiorna(next((i for i in mancanti if i > indice), mancanti[0]) if mancanti else indice)
@@ -205,6 +250,8 @@ class SorteggioDialog(wx.Dialog):
 
     def on_sorteggia(self, event):
         """Un sorteggio nuovo, al posto dei numeri che ci sono."""
+        if not self._si_possono_perdere():
+            return
         play_sound("sorteggio")
         self._sorteggia()
         self.lista.SetFocus()
@@ -212,8 +259,11 @@ class SorteggioDialog(wx.Dialog):
     def on_togli(self, event):
         """Nessun giocatore ha piu' un numero: si scrivono a mano, con la
         lista in ordine alfabetico."""
+        if not self._si_possono_perdere():
+            return
         play_sound("numeri_tolti")
         self.numeri = dict.fromkeys(self.nomi)
+        self.a_mano.clear()
         self.righe = sorted(self.nomi, key=lambda chi: self.nomi[chi].lower())
         self._aggiorna(0)
         self.lista.SetFocus()
@@ -235,5 +285,7 @@ class SorteggioDialog(wx.Dialog):
 
     def on_annulla(self, event):
         """Chiude senza creare niente: il girone resta in preparazione."""
+        if not self._si_possono_perdere():
+            return
         play_sound("cancellato")
         self.EndModal(wx.ID_CANCEL)

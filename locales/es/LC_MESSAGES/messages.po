@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: gabriele.battaglia@gmail.com\n"
-"POT-Creation-Date: 2026-12-22 18:51+0100\n"
+"POT-Creation-Date: 2026-12-22 19:09+0100\n"
 "PO-Revision-Date: 2025-06-27 22:45+0200\n"
 "Last-Translator: Gabriele Battaglia <gabriele.battaglia@gmail.com>\n"
 "Language-Team: es <LL@li.org>\n"
@@ -3490,6 +3490,13 @@ msgstr ""
 
 #, python-brace-format
 msgid ""
+"I numeri che hai scritto a mano sono {count}, e si perdono. Vuoi continuare?"
+msgstr ""
+"Los números que has escrito a mano son {count}, y se pierden. ¿Quieres "
+"continuar?"
+
+#, python-brace-format
+msgid ""
 "I risultati del turno {round} sono soltanto di partite con un giocatore "
 "ritirato, e CANC non li toglie."
 msgstr ""
@@ -6013,6 +6020,9 @@ msgstr "Núcleos lógicos"
 msgid "Numeri dati: {dati} su {quanti}"
 msgstr "Números dados: {dati} de {quanti}"
 
+msgid "Numeri scritti a mano"
+msgstr "Números escritos a mano"
+
 #, python-brace-format
 msgid ""
 "Numero Scacchiera (del turno) '{board_num_choice}' non valido o partita non "
@@ -7094,6 +7104,10 @@ msgstr ""
 "Retirados fuera de la clasificación, con menos de la mitad de las partidas "
 "jugadas: {players}. Las partidas con ellos no dan puntos y no entran en los "
 "desempates; las jugadas valen para el Elo."
+
+#, python-brace-format
+msgid "Ritirati, fuori dal girone: {nomi}"
+msgstr "Retirados, fuera de la liga: {nomi}"
 
 #, python-brace-format
 msgid "Ritirati: {ritirati}"

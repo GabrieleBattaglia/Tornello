@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tornello 8.3.0\n"
 "Report-Msgid-Bugs-To: gabriele.battaglia@gmail.com\n"
-"POT-Creation-Date: 2026-12-22 18:51+0100\n"
+"POT-Creation-Date: 2026-12-22 19:09+0100\n"
 "PO-Revision-Date: 2025-07-07 07:45+0200\n"
 "Last-Translator: Gabriele Battaglia <gabriele.battaglia@gmail.com>\n"
 "Language-Team: en <LL@li.org>\n"
@@ -3454,6 +3454,13 @@ msgstr ""
 
 #, python-brace-format
 msgid ""
+"I numeri che hai scritto a mano sono {count}, e si perdono. Vuoi continuare?"
+msgstr ""
+"The numbers you entered by hand are {count}, and they will be lost. Do you "
+"want to continue?"
+
+#, python-brace-format
+msgid ""
 "I risultati del turno {round} sono soltanto di partite con un giocatore "
 "ritirato, e CANC non li toglie."
 msgstr ""
@@ -5960,6 +5967,9 @@ msgstr "Logical Cores"
 msgid "Numeri dati: {dati} su {quanti}"
 msgstr "Numbers given: {dati} of {quanti}"
 
+msgid "Numeri scritti a mano"
+msgstr "Numbers entered by hand"
+
 #, python-brace-format
 msgid ""
 "Numero Scacchiera (del turno) '{board_num_choice}' non valido o partita non "
@@ -7025,6 +7035,10 @@ msgstr ""
 "Withdrawn players out of the standings, with less than half of their games "
 "played: {players}. Games with them give no points and do not enter the tie-"
 "breaks; those actually played count for the Elo."
+
+#, python-brace-format
+msgid "Ritirati, fuori dal girone: {nomi}"
+msgstr "Withdrawn, not in the round robin: {nomi}"
 
 #, python-brace-format
 msgid "Ritirati: {ritirati}"

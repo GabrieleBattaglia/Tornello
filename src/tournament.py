@@ -1174,17 +1174,35 @@ def prepara_il_calendario(torneo):
         torneo["round_dates"] = date
 
 
+def allinea_i_turni_del_girone(torneo):
+    """In un girone il numero dei turni e' quello del suo calendario, o quello
+    che danno gli iscritti prima del sorteggio: un file scritto a mano puo'
+    averne un altro, e l'albero proporrebbe di calcolare un turno in piu', o
+    non proporrebbe la finalizzazione. In uno svizzero non fa niente.
+    Restituisce il torneo."""
+    if e_un_girone(torneo):
+        if torneo.get("rounds"):
+            torneo["total_rounds"] = len(torneo["rounds"])
+        elif torneo.get("total_rounds") != turni_del_girone(len(iscritti_al_girone(torneo)), tipologia(torneo)):
+            prepara_il_calendario(torneo)
+    return torneo
+
+
 def registra_il_girone(torneo, numeri):
     """Il calendario di un girone, tutto insieme, dai numeri del sorteggio,
     un dizionario per identificativo. Le coppie e i colori sono quelli delle
     tabelle di Berger, e le partite di ogni turno si numerano nell'ordine
     delle scacchiere della tabella. Chi riposa ha gia' la sua partita, BYE:
-    i punti li prende quando il suo turno e' completo."""
+    i punti li prende quando il suo turno e' completo.
+    Un ritirato, che resta fuori dal sorteggio, esce anche dagli iscritti:
+    capita con un torneo nato svizzero e riportato alla preparazione, e senza
+    una partita nel calendario falserebbe i nomi dei turni e il Koya."""
     from models import Match, Round
 
     identificativi = {p["id"] for p in iscritti_al_girone(torneo)}
     if set(numeri) != identificativi or not numeri_completi(numeri):
         raise ValueError("i numeri del sorteggio non corrispondono agli iscritti")
+    torneo["players"] = iscritti_al_girone(torneo)
     prepara_il_calendario(torneo)
     for giocatore in torneo.get("players", []):
         if giocatore.get("id") in numeri:
