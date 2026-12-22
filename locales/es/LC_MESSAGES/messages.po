@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: gabriele.battaglia@gmail.com\n"
-"POT-Creation-Date: 2026-11-14 11:33+0100\n"
+"POT-Creation-Date: 2026-12-22 09:29+0100\n"
 "PO-Revision-Date: 2025-06-27 22:45+0200\n"
 "Last-Translator: Gabriele Battaglia <gabriele.battaglia@gmail.com>\n"
 "Language-Team: es <LL@li.org>\n"
@@ -16,7 +16,7 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
-"Generated-By: Babel 2.18.0\n"
+"Generated-By: Babel 2.19.0\n"
 
 msgid "\tAbbinamenti composti a mano dall'arbitro\n"
 msgstr "\tEmparejamientos compuestos a mano por el árbitro\n"
@@ -292,16 +292,17 @@ msgstr ""
 "\n"
 "El torneo ha concluido."
 
+#, python-brace-format
 msgid ""
 "\n"
 "Il torneo è in fase di preparazione.\n"
-"Puoi iscrivere altri giocatori premendo Ctrl+I (o dal menù Torneo -> Iscrizioni).\n"
-"Quando sei pronto ad iniziare il torneo, seleziona 'Inizia torneo' dall'albero a destra.\n"
+"Puoi iscrivere altri giocatori con Ctrl+I, o con Iscrizione Giocatori del menu Torneo.\n"
+"Quando gli iscritti sono al completo, premi INVIO sulla voce Avvio torneo: {name}, in fondo all'albero di destra (F6).\n"
 msgstr ""
 "\n"
-"El torneo se encuentra en fase de preparación.\n"
-"Puedes registrar a otros jugadores presionando Ctrl+I (o desde el menú Torneo -> Registros).\n"
-"Cuando estés listo para comenzar el torneo, selecciona \"Iniciar torneo\" en el árbol de la derecha.\n"
+"El torneo está en fase de preparación.\n"
+"Puedes inscribir a otros jugadores con Ctrl+I, o con Inscripción de jugadores del menú Torneo.\n"
+"Cuando estén inscritos todos los jugadores, pulsa ENTER en la opción Iniciar torneo: {name}, al final del árbol de la derecha (F6).\n"
 
 #, python-brace-format
 msgid ""
@@ -2570,14 +2571,6 @@ msgstr "ERROR: Fallo al analizar la salida de emparejamientos de bbpPairings."
 msgid "ERRORE: Fallita generazione della stringa TRF per bbpPairings."
 msgstr "ERROR: Falló la generación de la cadena TRF para bbpPairings."
 
-#, python-brace-format
-msgid ""
-"ERRORE: La durata totale del torneo ({duration} giorni) è inferiore al "
-"numero di turni previsti ({rounds})."
-msgstr ""
-"ERROR: La duración total del torneo ({duration}días) es menor que el número "
-"de rondas esperadas ({rounds})."
-
 msgid "ERRORE: Nessun file .xml trovato nell'archivio ZIP."
 msgstr "ERROR: No se encontró ningún archivo .xml en el archivo ZIP."
 
@@ -2757,12 +2750,6 @@ msgstr ""
 msgid "Errore durante la generazione."
 msgstr "Error durante la generación."
 
-msgid ""
-"Errore fatale nel calcolo delle date dei turni. Creazione torneo annullata."
-msgstr ""
-"Error fatal en el cálculo de las fechas de las rondas. Creación del torneo "
-"cancelada."
-
 #, python-brace-format
 msgid "Errore fatale nel caricamento del torneo '{filename}'."
 msgstr "Error fatal al cargar el torneo '{filename}'."
@@ -2867,6 +2854,10 @@ msgstr "Error: El jugador seleccionado ya está en el torneo."
 
 msgid "Errore: Il numero dei turni deve essere positivo."
 msgstr "Error: El número de rondas debe ser positivo."
+
+#, python-brace-format
+msgid "Errore: Il numero dei turni non può superare {max_rounds}."
+msgstr "Error: El número de rondas no puede superar {max_rounds}."
 
 msgid "Errore: Nome del torneo non presente. Impossibile salvare."
 msgstr "Error: Nombre del torneo no presente. Imposible guardar."
@@ -3148,9 +3139,6 @@ msgstr "Formato de fecha no válido. Intentar otra vez."
 
 msgid "Formato data non valido. Usa AAAA-MM-GG o AAAAMMGG."
 msgstr "Formato de fecha no válido. Usa AAAA-MM-DD o AAAAMMDD."
-
-msgid "Formato data non valido. Usa AAAA-MM-GG."
-msgstr "Formato de fecha no válido. Usa AAAA-MM-DD."
 
 #, python-brace-format
 msgid "Formato data non valido. Usa {date_format}."
@@ -3489,6 +3477,13 @@ msgid ""
 msgstr ""
 "La Ronda {target_round} se había compuesto a mano: sus parejas vuelven a "
 "estar como estaban, sin resultados."
+
+msgid ""
+"Il calendario dei turni non si è potuto calcolare: il torneo nasce senza le "
+"date dei turni."
+msgstr ""
+"No se ha podido calcular el calendario de las rondas: el torneo se crea sin "
+"las fechas de las rondas."
 
 #, python-brace-format
 msgid "Il database FIDE locale ({}) non è presente."
@@ -3985,6 +3980,10 @@ msgstr ""
 "este nombre se llamaría como el de {numero} torneos concluidos y archivados "
 "entre los Torneos completados: {edizioni}."
 
+#, python-brace-format
+msgid "Il numero dei turni non può superare {max_rounds}."
+msgstr "El número de rondas no puede superar {max_rounds}."
+
 msgid "Il percorso non può essere vuoto."
 msgstr "El camino no puede estar vacío."
 
@@ -4471,13 +4470,6 @@ msgstr "No se puede leer el informe: {}"
 msgid ""
 "Impossibile modificare l'iscrizione dei giocatori: il torneo è già iniziato."
 msgstr "No se puede cambiar el registro del jugador: el torneo ya comenzó."
-
-msgid ""
-"Impossibile programmare i turni senza sovrapposizioni. Ampliare la finestra "
-"temporale o ridurre i turni."
-msgstr ""
-"Imposible programar turnos sin superposiciones. Ampliar la ventana de tiempo"
-" o reducir turnos."
 
 msgid "Impostazioni (Audio/Video/Lingua)"
 msgstr "Configuración (Audio/Vídeo/Idioma)"
@@ -8293,14 +8285,6 @@ msgid ""
 msgstr ""
 "Advertencia: Elo de oponente ({}) o puntuación ({}) no válidos para la "
 "partida contra {}."
-
-#, python-brace-format
-msgid ""
-"Warning: Elo iniziale non valido ({elo}) per avversario {opponent_id} in ARO"
-" di {player_id}."
-msgstr ""
-"Advertencia: Elo inicial no válido ({elo}) para el oponente {opponent_id} en"
-" ARO de {player_id}."
 
 #, python-brace-format
 msgid ""

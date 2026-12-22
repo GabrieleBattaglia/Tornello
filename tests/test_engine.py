@@ -42,7 +42,6 @@ def test_genera_stringa_trf_per_bbpairings():
         "current_round": 1,
         "chief_arbiter": "Test Arbiter",
         "time_control": {
-            "raw": "15+10",
             "minutes": 15,
             "increment": 10,
             "pgn_value": "900+10",
@@ -74,6 +73,9 @@ def test_genera_stringa_trf_per_bbpairings():
     assert trf is not None
     assert "012 Test Tournament" in trf
     assert "192 FIDE_DUTCH" in trf
+    # Il tempo vero: fino alla 10.19.79 si leggeva una chiave raw che nessuno
+    # scrive, e la riga diceva sempre Standard.
+    assert "\n122 15+10 " in trf
     assert "142 005" in trf
     assert "152 W" in trf
     assert "162  W 1.0    D 0.5    L 0.0    Z 0.0    P 1.0" in trf

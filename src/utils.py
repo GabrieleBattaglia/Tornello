@@ -660,6 +660,22 @@ def parse_flexible_date(date_input_str):
     raise ValueError(f"Formato data '{date_str}' non riconosciuto.")
 
 
+def fine_proposta(inizio):
+    """La data di fine proposta per un torneo che comincia in inizio, tutte e
+    due AAAA-MM-GG: sessanta giorni dopo, e mai oltre il 31 dicembre 9999,
+    l'ultimo giorno che datetime sa scrivere (issue 76). Dalla correzione
+    della issue 96 la usano la console e la procedura guidata: fino alla
+    10.19.79 la procedura proponeva sessanta giorni da oggi, anche dopo che si
+    era scelto un altro inizio."""
+    from datetime import date, datetime, timedelta
+
+    from config import DATE_FORMAT_ISO
+
+    dt = datetime.strptime(inizio, DATE_FORMAT_ISO)
+    giorni = min(60, (date.max - dt.date()).days)
+    return (dt + timedelta(days=giorni)).strftime(DATE_FORMAT_ISO)
+
+
 # Il volume delle impostazioni si legge una volta sola e si tiene da parte:
 # prima veniva riletto da disco a ogni singolo suono, e i suoni sono tanti.
 _volume_impostazioni = None

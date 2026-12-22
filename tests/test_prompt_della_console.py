@@ -111,6 +111,14 @@ DATE_DI_FINE = {
 MESSAGGI_DELLA_FINE = (FINE_SBAGLIATA_FINO_ALLA_10_19_60, DATA_DI_FINE_SBAGLIATA, FINE_PRIMA_DELL_INIZIO)
 
 
+def _testo_sospeso(nome):
+    """Il riepilogo che la console scrive quando l'iscrizione si sospende."""
+    import config
+
+    with open(config.user_data_path(f"Tornello - {nome}_sospeso.txt"), encoding="utf-8") as file:
+        return file.read()
+
+
 class Oggi(datetime):
     """Il datetime del controller, con oggi fisso."""
 
@@ -255,6 +263,9 @@ class TestLeDateDelTorneoNuovo:
             "time_control": {"minutes": 90, "increment": 30, "pgn_value": "5400+30"},
             "tournament_category": "standard",
         }
+        # Il riepilogo del torneo sospeso scrive il tempo come la domanda:
+        # fino alla 10.19.79 usciva il dizionario interno (issue 86).
+        assert "Tempo di riflessione: 90+30\n" in _testo_sospeso("Libero")
         assert cestino_finto.tentativi == []
 
     def test_il_controllo_del_tempo_scritto(self, monkeypatch, muto, oggi_fisso, cestino_finto):
@@ -275,6 +286,7 @@ class TestLeDateDelTorneoNuovo:
         assert adattatore.messaggi == ["Creazione Nuovo Torneo", "Formato non valido. Usa minuti+incremento o solo minuti."]
         libero = _leggi(config.user_data_path("Tornello - Libero.json"))
         assert libero["time_control"] == {"minutes": 15, "increment": 10, "pgn_value": "900+10"}
+        assert "Tempo di riflessione: 15+10\n" in _testo_sospeso("Libero")
         assert cestino_finto.tentativi == []
 
     def test_la_domanda_vuoi_caricare_con_invio(self, monkeypatch, muto, cestino_finto):

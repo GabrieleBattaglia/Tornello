@@ -2035,10 +2035,14 @@ def save_suspended_tournament_summary(torneo_obj, filename_base):
                     torneo_obj.get("total_rounds", _("N/D"))
                 )
             )
+            # Dalla correzione della issue 86 il tempo si scrive come nella
+            # domanda Controllo del Tempo, per esempio 90+30: fino alla
+            # 10.19.79 usciva il dizionario interno, con le parentesi graffe.
+            tempo = torneo_obj.get("time_control")
+            if tempo and isinstance(tempo, dict):
+                tempo = f"{tempo.get('minutes', 60)}+{tempo.get('increment', 0)}"
             f.write(
-                _("Tempo di riflessione: {}\n\n").format(
-                    torneo_obj.get("time_control", _("N/D"))
-                )
+                _("Tempo di riflessione: {}\n\n").format(tempo or _("N/D"))
             )
 
             players = torneo_obj.get("players", [])

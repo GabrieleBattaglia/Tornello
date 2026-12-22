@@ -2233,6 +2233,7 @@ class TestAlberoETorneoAttivo:
         ("site", "Luogo Torneo"),
         ("start_date", "Data Inizio"),
         ("end_date", "Data Fine"),
+        ("total_rounds", "Numero Turni"),
         ("time_control", "Tempo di riflessione"),
         ("chief_arbiter", "Arbitro Capo"),
         ("deputy_chief_arbiters", "Collaboratori / Vice Arbitri"),

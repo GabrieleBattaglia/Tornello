@@ -1694,11 +1694,14 @@ class MainFrame(wx.Frame):
         else:
             report += _("Nessun abbinamento generato per questo turno.\n")
             if not rounds:
+                # Le voci hanno il loro nome vero, quello del menu e
+                # dell'albero: fino alla 10.19.79 il testo mandava a cercare
+                # Iscrizioni e Inizia torneo, che non ci sono (issue 90).
                 report += _(
                     "\nIl torneo è in fase di preparazione.\n"
-                    "Puoi iscrivere altri giocatori premendo Ctrl+I (o dal menù Torneo -> Iscrizioni).\n"
-                    "Quando sei pronto ad iniziare il torneo, seleziona 'Inizia torneo' dall'albero a destra.\n"
-                )
+                    "Puoi iscrivere altri giocatori con Ctrl+I, o con Iscrizione Giocatori del menu Torneo.\n"
+                    "Quando gli iscritti sono al completo, premi INVIO sulla voce Avvio torneo: {name}, in fondo all'albero di destra (F6).\n"
+                ).format(name=t_name)
         return report
 
     def _get_tree_expansion_state(self, parent_node, expanded_actions):
@@ -2422,6 +2425,18 @@ class MainFrame(wx.Frame):
         self.tree_ctrl.SetItemData(
             end_item,
             {"action": "show_data", "filepath": filepath, "field_active": "end_date"},
+        )
+
+        # Dalla correzione della issue 96 anche il numero dei turni, che si
+        # cambia finche' il torneo e' in preparazione: il messaggio Torneo non
+        # avviabile consiglia di ridurre i turni, e fino alla 10.19.79 nella
+        # finestra non c'era il modo di farlo.
+        rounds_item = self.tree_ctrl.AppendItem(
+            dati_node, _("Numero turni: {}").format(data.get("total_rounds", 5))
+        )
+        self.tree_ctrl.SetItemData(
+            rounds_item,
+            {"action": "show_data", "filepath": filepath, "field_active": "total_rounds"},
         )
 
         tc = data.get("time_control", "Standard")
@@ -3569,8 +3584,79 @@ class MainFrame(wx.Frame):
         elif action == "wizard_back":
             self.on_wizard_back()
 
+    def _valore_rifiutato(self, motivo):
+        """Il suono dell'errore e il motivo, in una finestra accessibile."""
+        from utils import play_sound
+
+        play_sound("errore")
+        self._dialogo_informativo(_("Errore"), motivo)
+
+    def _data_accettata(self, testo, campo, altra=None):
+        """La data scritta nel campo start_date o end_date, nella forma
+        AAAA-MM-GG, o None dopo il messaggio. altra e' l'altra data del
+        torneo, e la fine non puo' venire prima dell'inizio; un'altra data che
+        manca o che non si legge, in un file scritto a mano, non blocca.
+        Dalla correzione della issue 77 valgono le regole della console della
+        10.19.61, nella procedura guidata e nel ramo Dati: si accetta anche
+        AAAAMMGG, e la data si scrive sempre con gli zeri. Fino alla 10.19.79
+        20261231 si rifiutava, 2026-12-5 si scriveva com'era, e cosi' passava
+        anche la guardia delle edizioni archiviate, che confronta le date come
+        testo; la fine prima dell'inizio si accettava."""
+        from config import DATE_FORMAT_ISO
+        from utils import parse_flexible_date
+
+        try:
+            data = parse_flexible_date(testo)
+        except ValueError:
+            self._valore_rifiutato(_("Formato data non valido. Usa AAAA-MM-GG o AAAAMMGG."))
+            return None
+        try:
+            altra = parse_flexible_date(altra or "")
+        except (AttributeError, ValueError):
+            altra = None
+        if altra and (altra < data if campo == "start_date" else data < altra):
+            self._valore_rifiutato(_("La data di fine non può essere precedente alla data di inizio."))
+            return None
+        return data.strftime(DATE_FORMAT_ISO)
+
+    def _turni_accettati(self, testo):
+        """Il numero dei turni scritto, da 1 a MAX_ROUNDS, o None dopo il
+        messaggio. Il tetto e' della issue 75: con meno giorni che turni il
+        calendario ha una voce per turno, e 10000000 turni bloccherebbero la
+        creazione del torneo per oltre un minuto (vedi config.py). Dalla
+        correzione della issue 96 c'e' anche il minimo, come in console: fino
+        alla 10.19.79 lo 0 si accettava, e il torneo nasceva senza calendario
+        e non partiva. int sta nel try, perche' isdigit accetta anche ² e i
+        numeri oltre le 4300 cifre, che int rifiuta."""
+        try:
+            turni = int(testo)
+        except ValueError:
+            self._valore_rifiutato(_("Inserisci un numero intero valido."))
+            return None
+        if turni < 1:
+            self._valore_rifiutato(_("Il valore deve essere almeno {min_val}.").format(min_val=1))
+            return None
+        if turni > MAX_ROUNDS:
+            self._valore_rifiutato(_("Il numero dei turni non può superare {max_rounds}.").format(max_rounds=MAX_ROUNDS))
+            return None
+        return turni
+
+    def _calendario_della_preparazione(self):
+        """Il calendario dei turni del torneo aperto, rifatto dopo un cambio
+        dei turni o delle date dal ramo Dati, se il torneo e' ancora in
+        preparazione (issue 96). A torneo iniziato resta com'e', perche' le
+        date dei turni giocati entrano nei report e nel PGN."""
+        from tournament import calculate_dates
+
+        t = self.current_tournament
+        if t.get("rounds"):
+            return
+        calendario = calculate_dates(t.get("start_date"), t.get("end_date"), t.get("total_rounds"))
+        if calendario is not None:
+            t["round_dates"] = calendario
+
     def on_wizard_field_activated(self, item, field):
-        from utils import format_date_locale, play_sound
+        from utils import fine_proposta, format_date_locale, play_sound
 
         play_sound("apertura")
 
@@ -3628,34 +3714,11 @@ class MainFrame(wx.Frame):
                 str(self.creation_data["rounds"]),
             )
             if dlg.ShowModal() == wx.ID_OK:
-                val = dlg.GetValue().strip()
-                # Dalla correzione della issue 75 un numero oltre MAX_ROUNDS,
-                # 99, si rifiuta come un numero non valido, con un messaggio
-                # che dice il tetto, e i turni restano quelli di prima: con
-                # meno giorni che turni il calendario ha una voce per turno, e
-                # 10000000 turni bloccherebbero la creazione del torneo per
-                # oltre un minuto (vedi config.py). Fino alla 10.19.73 si
-                # accettava ogni numero.
-                if val.isdigit() and int(val) > MAX_ROUNDS:
-                    wx.MessageBox(
-                        _("Il numero dei turni non può superare {max_rounds}.").format(
-                            max_rounds=MAX_ROUNDS
-                        ),
-                        _("Errore"),
-                        wx.ICON_ERROR,
-                    )
-                elif val.isdigit():
+                turni = self._turni_accettati(dlg.GetValue().strip())
+                if turni is not None:
                     play_sound("conferma")
-                    self.creation_data["rounds"] = int(val)
-                    self.tree_ctrl.SetItemText(
-                        item, _("Numero turni: {}").format(self.creation_data["rounds"])
-                    )
-                else:
-                    wx.MessageBox(
-                        _("Inserisci un numero intero valido."),
-                        _("Errore"),
-                        wx.ICON_ERROR,
-                    )
+                    self.creation_data["rounds"] = turni
+                    self.tree_ctrl.SetItemText(item, _("Numero turni: {}").format(turni))
             dlg.Destroy()
         elif field == "time_control":
             dlg = wx.TextEntryDialog(
@@ -3698,22 +3761,19 @@ class MainFrame(wx.Frame):
                 self.creation_data["start_date"],
             )
             if dlg.ShowModal() == wx.ID_OK:
-                val = dlg.GetValue().strip()
-                try:
-                    from datetime import datetime
-
-                    datetime.strptime(val, "%Y-%m-%d")
+                # Una fine che e' ancora quella proposta segue l'inizio nuovo,
+                # come in console; una scritta a mano resta, e l'inizio non
+                # puo' superarla (issue 96).
+                fine = self.creation_data["end_date"]
+                proposta = fine == fine_proposta(self.creation_data["start_date"])
+                val = self._data_accettata(dlg.GetValue(), "start_date", None if proposta else fine)
+                if val is not None:
                     play_sound("conferma")
                     self.creation_data["start_date"] = val
-                    self.tree_ctrl.SetItemText(
-                        item, _("Data inizio: {}").format(format_date_locale(val))
-                    )
-                except ValueError:
-                    wx.MessageBox(
-                        _("Formato data non valido. Usa AAAA-MM-GG."),
-                        _("Errore"),
-                        wx.ICON_ERROR,
-                    )
+                    self.tree_ctrl.SetItemText(item, _("Data inizio: {}").format(format_date_locale(val)))
+                    if proposta:
+                        fine = self.creation_data["end_date"] = fine_proposta(val)
+                        self.tree_ctrl.SetItemText(self.tree_end, _("Data fine: {}").format(format_date_locale(fine)))
             dlg.Destroy()
         elif field == "end_date":
             dlg = wx.TextEntryDialog(
@@ -3723,22 +3783,11 @@ class MainFrame(wx.Frame):
                 self.creation_data["end_date"],
             )
             if dlg.ShowModal() == wx.ID_OK:
-                val = dlg.GetValue().strip()
-                try:
-                    from datetime import datetime
-
-                    datetime.strptime(val, "%Y-%m-%d")
+                val = self._data_accettata(dlg.GetValue(), "end_date", self.creation_data["start_date"])
+                if val is not None:
                     play_sound("conferma")
                     self.creation_data["end_date"] = val
-                    self.tree_ctrl.SetItemText(
-                        item, _("Data fine: {}").format(format_date_locale(val))
-                    )
-                except ValueError:
-                    wx.MessageBox(
-                        _("Formato data non valido. Usa AAAA-MM-GG."),
-                        _("Errore"),
-                        wx.ICON_ERROR,
-                    )
+                    self.tree_ctrl.SetItemText(item, _("Data fine: {}").format(format_date_locale(val)))
             dlg.Destroy()
         elif field == "chief_arbiter":
             dlg = wx.TextEntryDialog(
@@ -4291,16 +4340,15 @@ class MainFrame(wx.Frame):
 
         # Dalla correzione della issue 75 il calendario c'e' anche con meno
         # giorni che turni, con piu' turni nello stesso giorno: fino alla
-        # 10.19.73 il torneo nasceva con il calendario dei turni vuoto. Vuoto
-        # resta con le date che calculate_dates rifiuta, come la fine prima
-        # dell'inizio, che la procedura guidata non controlla.
-        round_dates_raw = (
-            calculate_dates(
-                self.creation_data["start_date"],
-                self.creation_data["end_date"],
-                self.creation_data["rounds"],
-            )
-            or []
+        # 10.19.73 il torneo nasceva con il calendario dei turni vuoto. Dalla
+        # correzione delle issue 77 e 96 la procedura guidata non accetta piu'
+        # le date e i turni che calculate_dates rifiuta; se il calendario
+        # manca lo stesso, il torneo nasce, e un avviso lo dice, come in
+        # console dalla 10.19.74.
+        round_dates_raw = calculate_dates(
+            self.creation_data["start_date"],
+            self.creation_data["end_date"],
+            self.creation_data["rounds"],
         )
 
         # Classificazione categoria Elo
@@ -4334,7 +4382,7 @@ class MainFrame(wx.Frame):
             "federation_code": self.creation_data["federation_code"] or "ITA",
             "initial_board1_color_setting": color_setting,
             "round_dates": [
-                rd.to_dict() for rd in [RoundDate.from_dict(x) for x in round_dates_raw]
+                rd.to_dict() for rd in [RoundDate.from_dict(x) for x in round_dates_raw or []]
             ],
             "players": [p.to_dict() for p in players],
             "rounds": [],
@@ -4352,6 +4400,10 @@ class MainFrame(wx.Frame):
         # cancellava per sempre.
         if not self._raccolta_del_torneo_nuovo_in_salvo():
             return
+        if round_dates_raw is None:
+            self._valore_rifiutato(
+                _("Il calendario dei turni non si è potuto calcolare: il torneo nasce senza le date dei turni.")
+            )
 
         tournament = Tournament.from_dict(t_dict)
         tournament.update_players_dict()
@@ -6212,10 +6264,10 @@ class MainFrame(wx.Frame):
 
     def start_new_tournament_wizard(self):
         """Inizia il flusso guidato di inserimento dati nell'albero per il Nuovo Torneo."""
-        from datetime import datetime, timedelta
+        from datetime import datetime
 
         from config import DATE_FORMAT_ISO
-        from utils import play_sound
+        from utils import fine_proposta, play_sound
 
         # Il torneo nuovo prende il posto di quello aperto: dalla 10.19.21,
         # se quello ha le ultime modifiche soltanto in memoria e alla domanda
@@ -6223,10 +6275,7 @@ class MainFrame(wx.Frame):
         # non parte.
         if not self._si_puo_lasciare_il_torneo():
             return
-        oggi_dt = datetime.now()
-        oggi_str = oggi_dt.strftime(DATE_FORMAT_ISO)
-        future_dt = oggi_dt + timedelta(days=60)
-        future_str = future_dt.strftime(DATE_FORMAT_ISO)
+        oggi_str = datetime.now().strftime(DATE_FORMAT_ISO)
 
         self.creation_mode = True
         self.last_activated_field = None
@@ -6234,7 +6283,7 @@ class MainFrame(wx.Frame):
             "name": "",
             "site": "Online",
             "start_date": oggi_str,
-            "end_date": future_str,
+            "end_date": fine_proposta(oggi_str),
             "rounds": 5,
             "time_control": "60+0",
             # La cartella del programma, non quella da cui e' stato avviato:
@@ -7496,7 +7545,7 @@ class MainFrame(wx.Frame):
         from utils import format_date_locale, play_sound
 
         is_started = len(self.current_tournament.get("rounds", [])) > 0
-        if is_started and field_active in ["time_control", "color_board1", "bye_value"]:
+        if is_started and field_active in ["total_rounds", "time_control", "color_board1", "bye_value"]:
             play_sound("errore")
             dlg_err = AccessibleMsgDialog(
                 self,
@@ -7573,34 +7622,19 @@ class MainFrame(wx.Frame):
             if dlg.ShowModal() == wx.ID_OK:
                 val = dlg.GetValue().strip()
                 if val != self.current_tournament.get("start_date"):
-                    try:
-                        from datetime import datetime
-
-                        datetime.strptime(val, "%Y-%m-%d")
-                        # Dalla 10.19.7 la data nuova passa dagli stessi
-                        # controlli della procedura guidata (issue 66): la
-                        # data di inizio di un'edizione archiviata con lo
-                        # stesso nome non si accetta, e il campo resta
-                        # com'era. Un nome vuoto, come nella procedura, non
-                        # si controlla.
-                        nome = self.current_tournament.get("name", "")
-                        if not nome or self._nome_e_inizio_accettati(nome, val):
-                            self.current_tournament["start_date"] = val
-                            self.tree_ctrl.SetItemText(
-                                item, _("Data inizio: {}").format(format_date_locale(val))
-                            )
-                            self._save_state()
-                            play_sound("conferma")
-                    except ValueError:
-                        play_sound("errore")
-                        dlg_err = AccessibleMsgDialog(
-                            self,
-                            _("Errore"),
-                            _("Formato data non valido. Usa AAAA-MM-GG."),
-                            settings=self.settings,
-                        )
-                        dlg_err.ShowModal()
-                        dlg_err.Destroy()
+                    val = self._data_accettata(val, "start_date", self.current_tournament.get("end_date"))
+                    # Dalla 10.19.7 la data nuova passa dagli stessi controlli
+                    # della procedura guidata (issue 66): la data di inizio di
+                    # un'edizione archiviata con lo stesso nome non si
+                    # accetta, e il campo resta com'era. Un nome vuoto, come
+                    # nella procedura, non si controlla.
+                    nome = self.current_tournament.get("name", "")
+                    if val is not None and (not nome or self._nome_e_inizio_accettati(nome, val)):
+                        self.current_tournament["start_date"] = val
+                        self.tree_ctrl.SetItemText(item, _("Data inizio: {}").format(format_date_locale(val)))
+                        self._calendario_della_preparazione()
+                        self._save_state()
+                        play_sound("conferma")
             dlg.Destroy()
         elif field_active == "end_date":
             dlg = wx.TextEntryDialog(
@@ -7612,26 +7646,30 @@ class MainFrame(wx.Frame):
             if dlg.ShowModal() == wx.ID_OK:
                 val = dlg.GetValue().strip()
                 if val != self.current_tournament.get("end_date"):
-                    try:
-                        from datetime import datetime
-
-                        datetime.strptime(val, "%Y-%m-%d")
+                    val = self._data_accettata(val, "end_date", self.current_tournament.get("start_date"))
+                    if val is not None:
                         self.current_tournament["end_date"] = val
-                        self.tree_ctrl.SetItemText(
-                            item, _("Data fine: {}").format(format_date_locale(val))
-                        )
+                        self.tree_ctrl.SetItemText(item, _("Data fine: {}").format(format_date_locale(val)))
+                        self._calendario_della_preparazione()
                         self._save_state()
                         play_sound("conferma")
-                    except ValueError:
-                        play_sound("errore")
-                        dlg_err = AccessibleMsgDialog(
-                            self,
-                            _("Errore"),
-                            _("Formato data non valido. Usa AAAA-MM-GG."),
-                            settings=self.settings,
-                        )
-                        dlg_err.ShowModal()
-                        dlg_err.Destroy()
+            dlg.Destroy()
+        elif field_active == "total_rounds":
+            dlg = wx.TextEntryDialog(
+                self,
+                _("Inserisci il numero di turni:"),
+                _("Numero Turni"),
+                str(self.current_tournament.get("total_rounds", 5)),
+            )
+            if dlg.ShowModal() == wx.ID_OK:
+                turni = self._turni_accettati(dlg.GetValue().strip())
+                if turni is not None:
+                    if turni != self.current_tournament.get("total_rounds"):
+                        self.current_tournament["total_rounds"] = turni
+                        self.tree_ctrl.SetItemText(item, _("Numero turni: {}").format(turni))
+                        self._calendario_della_preparazione()
+                        self._save_state()
+                    play_sound("conferma")
             dlg.Destroy()
         elif field_active == "time_control":
             tc = self.current_tournament.get("time_control", {})

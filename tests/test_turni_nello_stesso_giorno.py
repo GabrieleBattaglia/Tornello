@@ -357,9 +357,8 @@ class TestNellaFinestra:
         numero non valido, con la finestra Errore che dice il tetto, e senza
         il suono della conferma: i turni restano quelli di prima, 7, anche
         nella voce dell'albero. Fino alla correzione si accettava ogni
-        numero."""
-        import wx
-
+        numero. Dalla 10.20.0 la finestra e' quella accessibile, con il suono
+        dell'errore."""
         principale.start_new_tournament_wizard()
         self._turni_scritti(principale, monkeypatch, "7")
         suoni.clear()
@@ -368,23 +367,22 @@ class TestNellaFinestra:
 
         assert principale.creation_data["rounds"] == 7
         assert principale.tree_ctrl.GetItemText(principale.tree_rounds) == "Numero turni: 7"
-        assert finestre == [("Il numero dei turni non può superare 99.", "Errore", wx.ICON_ERROR)]
-        assert suoni == ["apertura"]
+        assert finestre == [("Errore", "Il numero dei turni non può superare 99.")]
+        assert suoni == ["apertura", "errore"]
 
     def test_il_numero_non_valido_come_prima(self, principale, finestre, suoni, monkeypatch):
         """Il rifiuto di un numero non valido, tre a parole, resta quello di
         prima, e il tetto ne prende la forma: la stessa finestra Errore,
-        senza il suono della conferma, e i turni di prima."""
-        import wx
-
+        senza il suono della conferma, e i turni di prima. Dalla 10.20.0 la
+        finestra e' quella accessibile, con il suono dell'errore."""
         principale.start_new_tournament_wizard()
         suoni.clear()
 
         self._turni_scritti(principale, monkeypatch, "tre")
 
         assert principale.creation_data["rounds"] == 5
-        assert finestre == [("Inserisci un numero intero valido.", "Errore", wx.ICON_ERROR)]
-        assert suoni == ["apertura"]
+        assert finestre == [("Errore", "Inserisci un numero intero valido.")]
+        assert suoni == ["apertura", "errore"]
 
     def test_99_turni_si_accettano(self, principale, finestre, suoni, monkeypatch, tmp_path):
         """Nella procedura guidata 99 turni si accettano, con il suono della

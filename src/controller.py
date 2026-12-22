@@ -1,7 +1,7 @@
 import json
 import os
 from abc import ABC, abstractmethod
-from datetime import date, datetime, timedelta
+from datetime import datetime
 
 from config import (
     DATE_FORMAT_ISO,
@@ -58,6 +58,7 @@ from tournament import (
 )
 from utils import (
     descrizione_del_motivo,
+    fine_proposta,
     format_date_locale,
     parse_flexible_date,
     sanitize_filename,
@@ -675,10 +676,8 @@ class TournamentController:
         end_date = ""
         while not end_date:
             start_dt = datetime.strptime(start_date, DATE_FORMAT_ISO)
-            giorni_proposti = min(60, (date.max - start_dt.date()).days)
-            future_dt = start_dt + timedelta(days=giorni_proposti)
-            default_end_iso = future_dt.strftime(DATE_FORMAT_ISO)
-            default_end_locale = format_date_locale(future_dt)
+            default_end_iso = fine_proposta(start_date)
+            default_end_locale = format_date_locale(default_end_iso)
             inp_date = self.ui.input_text(
                 _(
                     "Inserisci data fine (AAAA-MM-GG) [Default: {default_date}]"

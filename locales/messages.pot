@@ -8,14 +8,14 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-14 11:33+0100\n"
+"POT-Creation-Date: 2026-12-22 09:29+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Generated-By: Babel 2.18.0\n"
+"Generated-By: Babel 2.19.0\n"
 
 msgid "\tAbbinamenti composti a mano dall'arbitro\n"
 msgstr ""
@@ -230,13 +230,14 @@ msgid ""
 "Il torneo è concluso."
 msgstr ""
 
+#, python-brace-format
 msgid ""
 "\n"
 "Il torneo è in fase di preparazione.\n"
-"Puoi iscrivere altri giocatori premendo Ctrl+I (o dal menù Torneo -> "
-"Iscrizioni).\n"
-"Quando sei pronto ad iniziare il torneo, seleziona 'Inizia torneo' "
-"dall'albero a destra.\n"
+"Puoi iscrivere altri giocatori con Ctrl+I, o con Iscrizione Giocatori del"
+" menu Torneo.\n"
+"Quando gli iscritti sono al completo, premi INVIO sulla voce Avvio "
+"torneo: {name}, in fondo all'albero di destra (F6).\n"
 msgstr ""
 
 #, python-brace-format
@@ -2243,12 +2244,6 @@ msgstr ""
 msgid "ERRORE: Fallita generazione della stringa TRF per bbpPairings."
 msgstr ""
 
-#, python-brace-format
-msgid ""
-"ERRORE: La durata totale del torneo ({duration} giorni) è inferiore al "
-"numero di turni previsti ({rounds})."
-msgstr ""
-
 msgid "ERRORE: Nessun file .xml trovato nell'archivio ZIP."
 msgstr ""
 
@@ -2418,11 +2413,6 @@ msgstr ""
 msgid "Errore durante la generazione."
 msgstr ""
 
-msgid ""
-"Errore fatale nel calcolo delle date dei turni. Creazione torneo "
-"annullata."
-msgstr ""
-
 #, python-brace-format
 msgid "Errore fatale nel caricamento del torneo '{filename}'."
 msgstr ""
@@ -2515,6 +2505,10 @@ msgid "Errore: Il giocatore selezionato è già nel torneo."
 msgstr ""
 
 msgid "Errore: Il numero dei turni deve essere positivo."
+msgstr ""
+
+#, python-brace-format
+msgid "Errore: Il numero dei turni non può superare {max_rounds}."
 msgstr ""
 
 msgid "Errore: Nome del torneo non presente. Impossibile salvare."
@@ -2770,9 +2764,6 @@ msgid "Formato data non valido. Riprova."
 msgstr ""
 
 msgid "Formato data non valido. Usa AAAA-MM-GG o AAAAMMGG."
-msgstr ""
-
-msgid "Formato data non valido. Usa AAAA-MM-GG."
 msgstr ""
 
 #, python-brace-format
@@ -3073,6 +3064,11 @@ msgstr ""
 msgid ""
 "Il Turno {target_round} era stato composto a mano: le sue coppie tornano "
 "com'erano, senza risultati."
+msgstr ""
+
+msgid ""
+"Il calendario dei turni non si è potuto calcolare: il torneo nasce senza "
+"le date dei turni."
 msgstr ""
 
 #, python-brace-format
@@ -3472,6 +3468,10 @@ msgid ""
 "fra i Tornei Conclusi: {edizioni}."
 msgstr ""
 
+#, python-brace-format
+msgid "Il numero dei turni non può superare {max_rounds}."
+msgstr ""
+
 msgid "Il percorso non può essere vuoto."
 msgstr ""
 
@@ -3843,11 +3843,6 @@ msgstr ""
 msgid ""
 "Impossibile modificare l'iscrizione dei giocatori: il torneo è già "
 "iniziato."
-msgstr ""
-
-msgid ""
-"Impossibile programmare i turni senza sovrapposizioni. Ampliare la "
-"finestra temporale o ridurre i turni."
 msgstr ""
 
 msgid "Impostazioni (Audio/Video/Lingua)"
@@ -7209,12 +7204,6 @@ msgstr ""
 msgid ""
 "Warning: Elo avversario ({}) o score ({}) non validi per partita contro "
 "{}."
-msgstr ""
-
-#, python-brace-format
-msgid ""
-"Warning: Elo iniziale non valido ({elo}) per avversario {opponent_id} in "
-"ARO di {player_id}."
 msgstr ""
 
 #, python-brace-format

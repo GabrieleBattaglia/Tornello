@@ -171,6 +171,29 @@ class TestIlFileDelTorneoSospeso:
         assert (salvato["creation_suspended"], [p["initial_elo"] for p in salvato["players"]]) == (True, [1800.0, 1700.0, 1600.0, 1500.0, 1844])
         assert cestino_finto.tentativi == []
 
+    @pytest.mark.parametrize(
+        ("torneo", "scritto"),
+        [
+            ({"time_control": {"minutes": 90, "increment": 30, "pgn_value": "5400+30"}}, "90+30"),
+            ({"time_control": {"minutes": 10, "increment": 0, "pgn_value": "600"}}, "10+0"),
+            ({"time_control": {"minutes": 60, "increment": 0}}, "60+0"),
+            ({"time_control": "Standard"}, "Standard"),
+            ({"time_control": None}, "N/D"),
+            ({"time_control": {}}, "N/D"),
+            ({}, "N/D"),
+        ],
+    )
+    def test_il_tempo_di_riflessione(self, muto, tmp_path, torneo, scritto):
+        """Dalla correzione della issue 86 il tempo si scrive come nella
+        domanda Controllo del Tempo: fino alla 10.19.79 usciva il dizionario
+        interno di Python, con le parentesi graffe."""
+        from reports import save_suspended_tournament_summary
+
+        save_suspended_tournament_summary({"name": "Alfa", **torneo}, str(tmp_path / "Alfa"))
+        testo = (tmp_path / "Alfa_sospeso.txt").read_text(encoding="utf-8")
+        assert f"Tempo di riflessione: {scritto}\n" in testo
+        assert "{" not in testo
+
 
 class TestIRisultatiDelTurno:
     """I risultati del turno corrente, dal controller: il turno 1 di

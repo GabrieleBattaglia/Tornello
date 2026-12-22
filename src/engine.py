@@ -150,7 +150,10 @@ def genera_stringa_trf_per_bbpairings(
         # Gestione time control (sia stringa che dizionario v9)
         tc_val = dati_torneo.get("time_control", "Standard")
         if isinstance(tc_val, dict):
-            time_control_str = tc_val.get("raw", "Standard")
+            # Il dizionario non ha mai avuto la chiave raw che si leggeva qui
+            # fino alla 10.19.79: la riga diceva sempre Standard. bbpPairings
+            # non legge questo campo, e gli abbinamenti non cambiano.
+            time_control_str = f"{tc_val.get('minutes', 60)}+{tc_val.get('increment', 0)}"
         else:
             time_control_str = str(tc_val)
         trf_lines.append(f"122 {time_control_str[:45]:<45}\n")  # Usa 'time_control'
