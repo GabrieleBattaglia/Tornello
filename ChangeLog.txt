@@ -1,5 +1,11 @@
 CHANGELOG DI TORNELLO
 
+11.4.0 (2026.12.22)
+	I tornei a squadre, quarta parte: il motore di abbinamento dello svizzero a squadre (issue 92, tappa 13). Nella finestra non si vede ancora niente: lo svizzero a squadre si avvia dalla prossima versione.
+	+ Novità: Tornello ha un suo motore per il sistema svizzero a squadre della FIDE, C.04.6, in vigore dal 1 febbraio 2026, che bbpPairings non fa: il bye, le squadre che salgono da un gruppo di punteggio più basso, l'ordine degli abbinamenti, le preferenze di colore di tipo A, di tipo B o nessuna, e i colori.
+	+ Il motore rifà coppie, colori, bye e tavoli dei nove turni svolti a mano da Mario Held nel documento della FIDE sul sistema, e dà gli stessi abbinamenti di una ricerca che li prova tutti.
+	+ Gli svizzeri individuali continuano a usare bbpPairings, e non cambia niente.
+
 11.3.0 (2026.12.22)
 	I tornei a squadre, terza parte: gli spareggi del regolamento FIDE C.07 in vigore dal 1 marzo 2026 (issue 92, tappa 12).
 	+ Novità: I criteri di spareggio di un torneo a squadre: lo scontro diretto e quello esteso, i punti squadra o i punti partita, il conto delle scacchiere, le prime scacchiere e l'esclusione delle ultime, il Sonneborn-Berger nelle sue quattro forme, il punteggio con la forza del calendario, e i criteri già noti, Buchholz e tagli nello svizzero, Koya nei gironi, vittorie, progressivi e quelli da Elo, che per una squadra partono dalla media Elo. Si scelgono nella finestra di sempre, e a ogni tipologia si offrono solo i suoi.
