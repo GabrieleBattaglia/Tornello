@@ -35,6 +35,7 @@ from gironi import (
 from squadre import (
     e_a_squadre,
     fissa_i_numeri,
+    incontri,
     incontro_della_partita,
     partite_fuori_classifica,
     posto_vuoto,
@@ -476,6 +477,8 @@ def _togli_l_ultimo_turno(torneo):
         torneo["current_round"] = 1
 
     torneo["concluded"] = False
+    if e_a_squadre(torneo):
+        _le_squadre_senza_il_turno(torneo, last_round_obj)
 
     # 4. Ricalcola il prossimo ID partita
     max_id = 0
@@ -1289,6 +1292,24 @@ def aggiorna_dopo_le_squadre(torneo):
     ricalcola_punti_tutti_giocatori(torneo)
 
 
+def _le_squadre_senza_il_turno(torneo, turno):
+    """La parte di _togli_l_ultimo_turno che riguarda le squadre: torna in
+    gioco chi si e' ritirato ed era nel turno tolto, come per i giocatori, e
+    se ne vanno le penalita' di quel turno. In preparazione i numeri restano,
+    e l'avvio li ripropone."""
+    numero = turno.get("round") or 0
+    in_gioco = {chi for incontro in incontri(turno) for chi in (incontro.get("white_team_id"), incontro.get("black_team_id"))}
+    for la_squadra in squadre(torneo):
+        if la_squadra.get("withdrawn") and la_squadra["id"] in in_gioco:
+            la_squadra["withdrawn"] = False
+        if la_squadra.get("penalties"):
+            la_squadra["penalties"] = [p for p in la_squadra["penalties"] if (p.get("round") or 0) < numero]
+            if not la_squadra["penalties"]:
+                del la_squadra["penalties"]
+        if not torneo["rounds"]:
+            la_squadra.pop("rating", None)
+
+
 def _controlla_le_squadre(torneo):
     """controlla_iscritti_e_turni per un torneo a squadre (issue 92): prima
     le liste, poi il numero delle squadre. Nello svizzero vale il conto dei
@@ -1490,15 +1511,16 @@ MINIMO_GIOCATORI_ATTIVI = 2
 
 def controlla_ritiro_possibile(torneo, player_id):
     """Dice se il torneo puo' ancora arrivare in fondo dopo il ritiro di questo
-    giocatore. Restituisce una tupla: si puo' ritirare, quanti resterebbero
-    attivi, quanti ne servirebbero, quanti turni restano da giocare.
+    giocatore, o di questa squadra in un torneo a squadre. Restituisce una
+    tupla: si puo' ritirare, quanti resterebbero attivi, quanti ne
+    servirebbero, quanti turni restano da giocare.
     """
     if not torneo or not isinstance(torneo, dict):
         return False, 0, 0, 0
 
     attivi = [
         p
-        for p in torneo.get("players", [])
+        for p in (squadre(torneo) if e_a_squadre(torneo) else torneo.get("players", []))
         if not p.get("withdrawn") and p.get("id") != player_id
     ]
     resterebbero = len(attivi)
@@ -1538,6 +1560,23 @@ def valuta_ritiro(torneo, player_id):
     else:
         esito = "avviso" if turni_rimanenti > 0 else "bivio"
     return esito, resterebbero, necessari, turni_rimanenti
+
+
+def registra_turno_a_squadre(torneo, coppie, round_number, manuale=False):
+    """registra_turno per uno svizzero a squadre: il turno nasce dalle coppie
+    di squadre nell'ordine dei tavoli, con le formazioni di partenza e i
+    forfait dei posti vuoti. Il bye non si scrive: lo contano i conti delle
+    squadre (issue 92)."""
+    _ensure_players_dict(torneo)
+    torneo.pop("creation_suspended", None)
+    torneo["current_round"] = round_number
+    turno = turno_a_squadre(torneo, round_number, coppie)
+    if manuale:
+        turno["manual_pairing"] = True
+    torneo.setdefault("rounds", []).append(turno)
+    pulisci_esito_abbinamento(torneo)
+    ricalcola_punti_tutti_giocatori(torneo)
+    return turno
 
 
 def registra_bye_del_turno(torneo, matches, round_number):

@@ -1,5 +1,15 @@
 CHANGELOG DI TORNELLO
 
+11.5.0 (2026.12.22)
+	I tornei a squadre, quinta parte: lo svizzero a squadre, dall'avvio all'archivio (issue 92, tappa 14). Con questa versione i tornei a squadre ci sono tutti, svizzeri e gironi.
+	+ Novità: Uno svizzero a squadre si avvia dalla voce calcola il turno 1. La finestra Numeri delle squadre propone i numeri della media Elo, e l'arbitro può spostare una squadra più su o più giù; poi Tornello abbina il turno col suo motore, il C.04.6 della FIDE. Se il colore iniziale è casuale lo sorteggia l'avvio.
+	+ Novità: calcola il turno successivo abbina le squadre rimaste, coi colori, il bye e l'ordine dei tavoli del regolamento.
+	+ Novità: Il ritiro di una squadra da uno svizzero, con CANC sul suo nome: dal turno dopo non si abbina più. Se il suo incontro del turno in corso non è cominciato, lo perde a tavolino insieme al ritiro.
+	+ Novità: Se le coppie sono finite il turno si compone a mano, nella finestra di sempre, con le squadre al posto dei giocatori.
+	+ Novità: La Time Machine toglie l'ultimo turno di uno svizzero a squadre coi suoi incontri, le formazioni, i tavolini e le penalità, e rimette in gioco chi si era ritirato dopo averlo giocato. La domanda nomina le squadre che tornano e le penalità che spariscono.
+	+ Novità: Il capitolo 14 del manuale, sui tornei a squadre.
+	+ Nei tornei individuali non cambia niente.
+
 11.4.0 (2026.12.22)
 	I tornei a squadre, quarta parte: il motore di abbinamento dello svizzero a squadre (issue 92, tappa 13). Nella finestra non si vede ancora niente: lo svizzero a squadre si avvia dalla prossima versione.
 	+ Novità: Tornello ha un suo motore per il sistema svizzero a squadre della FIDE, C.04.6, in vigore dal 1 febbraio 2026, che bbpPairings non fa: il bye, le squadre che salgono da un gruppo di punteggio più basso, l'ordine degli abbinamenti, le preferenze di colore di tipo A, di tipo B o nessuna, e i colori.

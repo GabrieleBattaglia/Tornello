@@ -5,41 +5,57 @@ valido, e l'arbitro accetta di comporre il turno a mano. Parte dalla
 proposta di Tornello, se i giocatori attivi non sono piu' di 16, e l'arbitro
 la cambia: sceglie un giocatore, poi l'avversario, o il riposo, e il colore,
 e aggiunge la coppia; toglie una coppia con CANC e ne inverte i colori. Le
-regole stanno tutte in turno_manuale.py, che non usa wx: qui ci sono i
-controlli, i suoni e le conferme. La finestra non cambia il torneo: alla
+regole stanno tutte in turno_manuale.py, e per le squadre in
+turno_manuale_squadre.py, che non usano wx: qui ci sono i controlli, i suoni e
+le conferme. La finestra non cambia il torneo: alla
 conferma lascia le coppie in coppie_confermate, e le registra la finestra
 principale.
 """
 
 import builtins
+from functools import partial
+from types import SimpleNamespace
 
 import wx
 from GBwx import STILE_ADATTABILE, adatta_finestra, pannello_scorrevole
 
+import turno_manuale
 from gui.dialogs.accessible_msg_dialog import AccessibleMsgDialog
 from gui.settings import apply_visual_settings
-from turno_manuale import (
-    MASSIMO_PER_LA_PROPOSTA,
-    avversari_possibili,
-    avvertimenti_coppia,
-    colore_suggerito,
-    giocatori_da_abbinare,
-    nome_del_giocatore,
-    ordina_coppie,
-    proposta_abbinamento,
-    righe_della_conferma,
-    righe_della_situazione,
-    valida_turno_manuale,
-    voce_avversario,
-    voce_coppia,
-    voce_giocatore,
-)
+from squadre import e_a_squadre
+from turno_manuale import MASSIMO_PER_LA_PROPOSTA
+from turno_manuale_squadre import RegoleDelleSquadre
 from utils import play_sound, suona_in_fila
 
 _ = getattr(builtins, "_", lambda s: s)
 
 TASTI_INVIO = (wx.WXK_RETURN, wx.WXK_NUMPAD_ENTER)
 TASTI_CANC = (wx.WXK_DELETE, wx.WXK_NUMPAD_DELETE)
+
+# Quello che la finestra chiede alle regole: le funzioni di turno_manuale.py,
+# e i metodi con lo stesso nome di RegoleDelleSquadre.
+DALLE_REGOLE = (
+    "avversari_possibili",
+    "avvertimenti_coppia",
+    "colore_suggerito",
+    "giocatori_da_abbinare",
+    "nome_del_giocatore",
+    "ordina_coppie",
+    "proposta_abbinamento",
+    "righe_della_conferma",
+    "righe_della_situazione",
+    "valida_turno_manuale",
+    "voce_avversario",
+    "voce_coppia",
+    "voce_giocatore",
+)
+
+
+def _regole_del_turno(torneo, turno):
+    """Le regole per comporre un turno, dei giocatori o delle squadre."""
+    if e_a_squadre(torneo):
+        return RegoleDelleSquadre(torneo, turno)
+    return SimpleNamespace(**{nome: partial(getattr(turno_manuale, nome), torneo) for nome in DALLE_REGOLE})
 
 
 class ManualPairingDialog(wx.Dialog):
@@ -61,7 +77,8 @@ class ManualPairingDialog(wx.Dialog):
     def __init__(self, parent, torneo, turno, settings):
         super().__init__(parent, title=_("Composizione manuale del turno {turno}").format(turno=turno), style=STILE_ADATTABILE)
         self.settings = settings
-        self.torneo = torneo
+        self.a_squadre = e_a_squadre(torneo)
+        self.regole = _regole_del_turno(torneo, turno)
         self.turno = turno
         self.coppie = []
         self.coppie_confermate = None
@@ -78,7 +95,7 @@ class ManualPairingDialog(wx.Dialog):
         # caratteri: cosi' le voci lunghe, con gli avvertimenti, non allargano
         # la finestra oltre lo schermo, e le liste scorrono di lato.
         adatta_finestra(self, self.pannello, (700, 600))
-        self.coppie = list(proposta_abbinamento(torneo) or [])
+        self.coppie = list(self.regole.proposta_abbinamento() or [])
         self._aggiorna()
         wx.CallAfter(lambda: self and self.situazione.SetFocus())
 
@@ -93,14 +110,14 @@ class ManualPairingDialog(wx.Dialog):
         self.situazione = wx.TextCtrl(panel, style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_RICH2)
         vbox.Add(self.situazione, 0, wx.EXPAND | wx.ALL, 10)
 
-        self.lbl_liberi = wx.StaticText(panel, label=_("&Giocatori da abbinare:"))
+        self.lbl_liberi = wx.StaticText(panel, label=_("S&quadre da abbinare:") if self.a_squadre else _("&Giocatori da abbinare:"))
         vbox.Add(self.lbl_liberi, 0, wx.LEFT | wx.RIGHT, 10)
         self.lista_liberi = wx.ListBox(panel, style=wx.LB_SINGLE | wx.HSCROLL)
         self.lista_liberi.Bind(wx.EVT_LISTBOX, self.on_giocatore_scelto)
         self.lista_liberi.Bind(wx.EVT_CHAR_HOOK, self.on_tasto_liberi)
         vbox.Add(self.lista_liberi, 1, wx.EXPAND | wx.ALL, 10)
 
-        self.lbl_avversari = wx.StaticText(panel, label=_("A&vversario:"))
+        self.lbl_avversari = wx.StaticText(panel, label=_("A&vversaria:") if self.a_squadre else _("A&vversario:"))
         vbox.Add(self.lbl_avversari, 0, wx.LEFT | wx.RIGHT, 10)
         self.lista_avversari = wx.ListBox(panel, style=wx.LB_SINGLE | wx.HSCROLL)
         self.lista_avversari.Bind(wx.EVT_LISTBOX, self.on_avversario_scelto)
@@ -194,24 +211,24 @@ class ManualPairingDialog(wx.Dialog):
         """Riempie liste, scelta e situazione dalle coppie composte, e
         accende i pulsanti che servono. Le coppie restano nell'ordine delle
         scacchiere, che e' anche quello della lista."""
-        self._liberi = giocatori_da_abbinare(self.torneo, self.coppie)
+        self._liberi = self.regole.giocatori_da_abbinare(self.coppie)
         self._riempi(
             self.lista_liberi,
-            [voce_giocatore(self.torneo, player_id) for player_id in self._liberi],
-            _("Nessun giocatore da abbinare"),
+            [self.regole.voce_giocatore(player_id) for player_id in self._liberi],
+            _("Nessuna squadra da abbinare") if self.a_squadre else _("Nessun giocatore da abbinare"),
         )
         self._seleziona(self.lista_liberi, indice_libero)
-        self.coppie = ordina_coppie(self.torneo, self.coppie)
+        self.coppie = self.regole.ordina_coppie(self.coppie)
         self._riempi(
             self.lista_coppie,
-            [voce_coppia(self.torneo, numero, bianco, nero) for numero, (bianco, nero) in enumerate(self.coppie, 1)],
+            [self.regole.voce_coppia(numero, bianco, nero) for numero, (bianco, nero) in enumerate(self.coppie, 1)],
             _("Nessuna coppia composta"),
         )
         self._seleziona(self.lista_coppie, indice_coppia)
         self._aggiorna_avversari()
-        self.situazione.SetValue("\n".join(righe_della_situazione(self.torneo, self.coppie, self.turno)))
+        self.situazione.SetValue("\n".join(self.regole.righe_della_situazione(self.coppie, self.turno)))
         self.situazione.SetInsertionPoint(0)
-        errori, _avvertimenti = valida_turno_manuale(self.torneo, self.coppie)
+        errori, _avvertimenti = self.regole.valida_turno_manuale(self.coppie)
         self.btn_conferma.Enable(not errori)
         self.btn_togli.Enable(bool(self.coppie))
         self._aggiorna_inverti()
@@ -224,13 +241,16 @@ class ManualPairingDialog(wx.Dialog):
         if indice == wx.NOT_FOUND or indice >= len(self._liberi):
             self._avversari = []
         else:
-            self._avversari = avversari_possibili(self.torneo, self.coppie, self._liberi[indice])
-        voci = [voce_avversario(self.torneo, self._liberi[indice], avversario) for avversario in self._avversari]
-        vuota = (
-            _("Nessun avversario possibile per questo giocatore")
-            if self._liberi
-            else _("Nessun avversario, non ci sono giocatori da abbinare")
-        )
+            self._avversari = self.regole.avversari_possibili(self.coppie, self._liberi[indice])
+        voci = [self.regole.voce_avversario(self._liberi[indice], avversario) for avversario in self._avversari]
+        if self.a_squadre:
+            vuota = _("Nessuna avversaria possibile per questa squadra") if self._liberi else _("Nessuna avversaria, non ci sono squadre da abbinare")
+        else:
+            vuota = (
+                _("Nessun avversario possibile per questo giocatore")
+                if self._liberi
+                else _("Nessun avversario, non ci sono giocatori da abbinare")
+            )
         self._riempi(self.lista_avversari, voci, vuota)
         self._seleziona(self.lista_avversari, 0)
         self._aggiorna_bianco()
@@ -255,11 +275,11 @@ class ManualPairingDialog(wx.Dialog):
             self.scelta_bianco.Enable(False)
             return
         scelto, avversario = scelta
-        suggerito, _nero = colore_suggerito(self.torneo, scelto, avversario)
+        suggerito, _nero = self.regole.colore_suggerito(scelto, avversario)
         self._candidati_bianco = [scelto, avversario]
         nomi = []
         for player_id in self._candidati_bianco:
-            nome = nome_del_giocatore(self.torneo, player_id)
+            nome = self.regole.nome_del_giocatore(player_id)
             if player_id == suggerito:
                 nome = _("{nome} (suggerito)").format(nome=nome)
             nomi.append(nome)
@@ -282,7 +302,7 @@ class ManualPairingDialog(wx.Dialog):
         Gabriele dopo l'ascolto: fino alla 10.13.41 l'evento con suonava da
         solo, e per l'aggiunta era una nota sola al posto dei due tic."""
         self._ferma_avvertimento()
-        if any(avvertimenti_coppia(self.torneo, bianco, nero) for bianco, nero in coppie):
+        if any(self.regole.avvertimenti_coppia(bianco, nero) for bianco, nero in coppie):
             self._in_attesa = list(suona_in_fila([con, "avvertimento"]) or [])
         else:
             play_sound(senza)
@@ -367,12 +387,12 @@ class ManualPairingDialog(wx.Dialog):
             coppia = (scelto, None)
         else:
             indice = self.scelta_bianco.GetSelection()
-            bianco = self._candidati_bianco[indice] if indice != wx.NOT_FOUND else colore_suggerito(self.torneo, scelto, avversario)[0]
+            bianco = self._candidati_bianco[indice] if indice != wx.NOT_FOUND else self.regole.colore_suggerito(scelto, avversario)[0]
             coppia = (bianco, avversario if bianco == scelto else scelto)
         indice_libero = self.lista_liberi.GetSelection()
         self.coppie.append(coppia)
         self._suona_coppie([coppia], "coppia_aggiunta", "coppia_aggiunta")
-        self._aggiorna(indice_libero=indice_libero, indice_coppia=ordina_coppie(self.torneo, self.coppie).index(coppia))
+        self._aggiorna(indice_libero=indice_libero, indice_coppia=self.regole.ordina_coppie(self.coppie).index(coppia))
         if self._liberi:
             self.lista_liberi.SetFocus()
         elif self.btn_conferma.IsEnabled():
@@ -409,12 +429,16 @@ class ManualPairingDialog(wx.Dialog):
     def on_proposta(self, event):
         """Rimette le coppie della proposta di Tornello, dopo una conferma se
         ce ne sono altre gia' composte."""
-        proposta = proposta_abbinamento(self.torneo)
+        proposta = self.regole.proposta_abbinamento()
         if proposta is None:
             self._suona("errore")
             self._messaggio(
                 _("Proposta non disponibile"),
-                _("Con più di {numero} giocatori attivi Tornello non propone le coppie: componile a mano, giocatore per giocatore.").format(numero=MASSIMO_PER_LA_PROPOSTA),
+                (
+                    _("Con più di {numero} squadre in gioco Tornello non propone le coppie: componile a mano, squadra per squadra.")
+                    if self.a_squadre
+                    else _("Con più di {numero} giocatori attivi Tornello non propone le coppie: componile a mano, giocatore per giocatore.")
+                ).format(numero=MASSIMO_PER_LA_PROPOSTA),
             )
             return
         if self.coppie and self.coppie != proposta:
@@ -430,12 +454,12 @@ class ManualPairingDialog(wx.Dialog):
         """Controlla il turno, mostra il riepilogo degli avvertimenti e, con
         un Si', chiude la finestra lasciando le coppie in
         coppie_confermate."""
-        errori, _avvertimenti = valida_turno_manuale(self.torneo, self.coppie)
+        errori, _avvertimenti = self.regole.valida_turno_manuale(self.coppie)
         if errori:
             self._suona("errore")
             self._messaggio(_("Turno incompleto"), "\n".join(errori))
             return
-        righe = righe_della_conferma(self.torneo, self.coppie, self.turno)
+        righe = self.regole.righe_della_conferma(self.coppie, self.turno)
         if not self._domanda(_("Conferma del turno composto a mano"), "\n".join(righe)):
             return
         self.coppie_confermate = list(self.coppie)

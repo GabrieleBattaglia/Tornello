@@ -5,6 +5,7 @@ from datetime import datetime
 
 from config import DATE_FORMAT_ISO, DEFAULT_ELO, DEFAULT_K_FACTOR
 from gironi import e_un_girone
+from squadre import e_a_squadre, scacchiere, squadre_in_gioco
 from utils import elo_nei_conti, format_points, get_player_by_id
 
 
@@ -2045,6 +2046,9 @@ def partite_previste(torneo):
     partite = sum(len(r.get("matches", [])) for r in abbinati)
     in_gara = sum(1 for p in torneo.get("players", []) if not p.get("withdrawn", False))
     mancanti = max(torneo.get("total_rounds", 5) - len(abbinati), 0)
+    if e_a_squadre(torneo):
+        # Un incontro ha una partita per scacchiera, e il riposo nessuna.
+        return partite + mancanti * (len(squadre_in_gioco(torneo)) // 2) * scacchiere(torneo)
     return partite + mancanti * ((in_gara + 1) // 2)
 
 

@@ -110,8 +110,8 @@ def banco(monkeypatch):
 
     monkeypatch.setattr(ui, "play_sound", lambda *a, **k: None)
 
-    def prepara(**opzioni):
-        torneo = girone_giocato(**opzioni)
+    def prepara(torneo=None, **opzioni):
+        torneo = torneo or girone_giocato(**opzioni)
         schede = {g["id"]: _scheda(g) for g in torneo["players"] if g["id"] != CHI_MANCA}
         schede["BET01"]["medals"].update(gold=2, team_silver=1)
         assert save_players_db(schede)

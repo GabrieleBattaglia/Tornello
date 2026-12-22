@@ -337,11 +337,6 @@ class SquadreFrame:
         voci = [etichetta(chiave, valori) for chiave in chiavi_delle_impostazioni(e_un_girone(torneo))]
         return [self._voce_squadre(torneo), *voci, _("Squadre iscritte: {count}").format(count=len(squadre(torneo)))]
 
-    def _le_squadre_non_partono_ancora(self):
-        """I tornei a squadre si avviano con le tappe che seguono la 10 della
-        issue 92."""
-        self._dialogo_informativo(_("Torneo a squadre"), _("Le squadre sono a posto, ma questa versione di Tornello non avvia ancora un torneo a squadre di questa tipologia."))
-
     def _righe_della_squadra_del_giocatore(self, giocatore):
         """Le righe in piu' della scheda di un giocatore: la squadra, e il suo
         posto nella lista."""
@@ -429,7 +424,11 @@ class SquadreFrame:
         if not torneo.get("rounds"):
             righe.append(_("Con Invio su una squadra si aprono il suo nome, il capitano e i giocatori; con Canc si toglie dal torneo."))
         elif not torneo.get("concluded"):
-            righe.append(_("Con Invio su una squadra si aprono i suoi dati e le penalità; con Canc si ritira, o si annulla il suo ritiro."))
+            righe.append(
+                _("Con Invio su una squadra si aprono i suoi dati e le penalità; con Canc si ritira, o si annulla il suo ritiro.")
+                if e_un_girone(torneo)
+                else _("Con Invio su una squadra si aprono i suoi dati e le penalità; con Canc si ritira.")
+            )
         self.append_log("\n".join(righe))
 
     def show_team_detail_verbose(self, team_id):

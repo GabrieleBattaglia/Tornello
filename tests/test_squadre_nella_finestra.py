@@ -376,18 +376,7 @@ class TestRamoSquadre:
 
 
 class TestAvvioFermo:
-    """I tornei a squadre si avviano con le tappe seguenti."""
-
-    @pytest.mark.parametrize("tipo", [SVIZZERO])
-    def test_non_parte_e_il_file_resta_com_era(self, principale, finestre, tipo):  # noqa: F811
-        percorso = _aperto(principale, 6, 2, tipo=tipo)
-        with open(percorso, "rb") as file:
-            prima = file.read()
-        finestre.clear()
-        _invio(principale, _cerca(principale, action="start_tournament_matchmaking_action"))
-        assert [titolo for titolo, _testo_ in finestre] == ["Torneo a squadre"]
-        with open(percorso, "rb") as file:
-            assert file.read() == prima
+    """I tornei a squadre che non possono partire."""
 
     def test_una_lista_corta_lo_dice_prima(self, principale, finestre):  # noqa: F811
         _aperto(principale, 4, 3, 2)

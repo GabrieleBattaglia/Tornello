@@ -277,6 +277,14 @@ def _formazione(genitore):
     return FormazioneDialog(genitore, *_incontro_grande(), "S1", genitore.settings)
 
 
+def _numeri_delle_squadre(genitore):
+    from test_finestre_adattabili import _incontro_grande
+
+    from gui.dialogs.numeri_squadre_dialog import NumeriSquadreDialog
+
+    return NumeriSquadreDialog(genitore, _incontro_grande()[0], genitore.settings)
+
+
 def _penalita(genitore):
     from test_finestre_adattabili import _incontro_grande
 
@@ -321,6 +329,7 @@ FINESTRE = {
     "sorteggio": (_sorteggio, "tree_ctrl", lambda f: f.btn_annulla, lambda f: f.btn_conferma, ("ID_CANCEL", "ID_CANCEL", "ID_OK")),
     "squadra": (_squadra, "tree_ctrl", lambda f: f.btn_annulla, lambda f: f.btn_conferma, ("ID_CANCEL", "ID_CANCEL", "ID_OK")),
     "formazione": (_formazione, "tree_ctrl", lambda f: f.btn_annulla, lambda f: f.btn_conferma, ("ID_CANCEL", "ID_CANCEL", "ID_OK")),
+    "numeri delle squadre": (_numeri_delle_squadre, "tree_ctrl", lambda f: f.btn_annulla, lambda f: f.btn_conferma, ("ID_CANCEL", "ID_CANCEL", "ID_OK")),
     "penalita": (_penalita, "tree_ctrl", lambda f: f.btn_annulla, lambda f: f.btn_conferma, ("ID_CANCEL", "ID_CANCEL", "ID_OK")),
 }
 CHIUSURE = ("esc", "annulla", "ok")

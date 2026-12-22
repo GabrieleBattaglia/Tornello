@@ -4,6 +4,7 @@ from .donation_dialog import DonationDialog as DonationDialog
 from .fide_query_dialog import FideQueryDialog as FideQueryDialog
 from .formazione_dialog import FormazioneDialog as FormazioneDialog
 from .manual_pairing_dialog import ManualPairingDialog as ManualPairingDialog
+from .numeri_squadre_dialog import NumeriSquadreDialog as NumeriSquadreDialog
 from .penalita_dialog import PenalitaDialog as PenalitaDialog
 from .player_enrollment_dialog import PlayerEnrollmentDialog as PlayerEnrollmentDialog
 from .players_db_dialog import PlayersDbDialog as PlayersDbDialog

@@ -24,6 +24,7 @@ from squadre import (
     annulla_il_ritiro_della_squadra,
     assegna_a_tavolino,
     e_il_riposo,
+    fissa_i_numeri,
     giocati_e_previsti,
     incontri,
     incontri_della_squadra,
@@ -45,7 +46,9 @@ from squadre import (
     squadre_fuori_classifica,
     squadre_senza_giocatori,
     testo_del_bye,
+    testo_della_penalita,
     togli_il_tavolino,
+    togli_la_squadra,
     valore_del_bye,
 )
 from utils import elo_intero_da_scrivere
@@ -526,10 +529,121 @@ class IncontriFrame:
     def _ritiro_della_squadra(self, team_id):
         """CANC su una squadra a torneo iniziato: il ritiro, dopo la sua
         domanda, o in un girone il suo annullamento."""
-        if squadra(self.current_tournament, team_id).get("withdrawn"):
+        if not e_un_girone(self.current_tournament):
+            self._ritiro_dallo_svizzero(team_id)
+        elif squadra(self.current_tournament, team_id).get("withdrawn"):
             self._annulla_il_ritiro_a_squadre(team_id)
         elif self._si_o_no(_("Ritiro dal torneo"), self._domanda_del_ritiro_a_squadre(team_id)):
             self._ritira_a_squadre(team_id)
+
+    # -----------------------------------------------------------------------
+    # Lo svizzero
+    # -----------------------------------------------------------------------
+
+    def _avvia_lo_svizzero_a_squadre(self):
+        """L'avvio di uno svizzero a squadre: la finestra dei numeri, e alla
+        conferma il colore iniziale, se e' a sorteggio, e il turno 1.
+        Annullando, il torneo resta in preparazione."""
+        from abbinamento_squadre import sorteggia_il_colore
+        from gui.dialogs.numeri_squadre_dialog import NumeriSquadreDialog
+
+        torneo = self.current_tournament
+        dlg = NumeriSquadreDialog(self, torneo, self.settings)
+        esito, numeri = dlg.ShowModal(), dlg.numeri_confermati
+        dlg.Destroy()
+        if esito != wx.ID_OK or not numeri:
+            self.set_status(_("Avvio annullato: il torneo resta in preparazione."))
+            return
+        for ritirata in ritirate(torneo):
+            togli_la_squadra(torneo, ritirata)
+        fissa_i_numeri(torneo, numeri)
+        sorteggia_il_colore(torneo)
+        self._abbina_le_squadre(1, _("Torneo iniziato. Generati abbinamenti per il Turno 1."))
+
+    def _abbina_le_squadre(self, numero, stato):
+        """Il turno numero di uno svizzero a squadre, col motore di Tornello;
+        se nessun abbinamento rispetta le regole, la composizione a mano."""
+        from abbinamento_squadre import abbina_il_turno
+
+        coppie = abbina_il_turno(self.current_tournament, numero)
+        if coppie is None:
+            self._proponi_abbinamento_manuale(numero)
+        else:
+            self._registra_nuovo_turno(coppie, numero, stato)
+
+    @staticmethod
+    def _domanda_della_composizione_a_squadre(numero):
+        return _(
+            "Nessun abbinamento del turno {turno} rispetta le regole dello svizzero a squadre: con le squadre rimaste, ogni combinazione ripeterebbe un incontro già giocato, o darebbe il bye a una squadra che ne ha già avuto uno o ha vinto a tavolino.\n\n"
+            "In questo caso il regolamento FIDE (C.04.6, articolo 3.3.3) lascia la decisione all'arbitro capo. Puoi comporre a mano gli incontri del turno {turno}: con non più di 16 squadre in gioco Tornello propone le coppie da cui partire, e segnala sempre gli incontri ripetuti e i bye fuori regola, che restano avvertimenti e non divieti. Prima di registrare il turno viene creata una copia di sicurezza, e nell'albero il turno si chiamerà Turno {turno}, abbinamenti manuali.\n\n"
+            "Vuoi comporre a mano il turno {turno}? Se rispondi No il torneo resta com'è."
+        ).format(turno=numero)
+
+    def _ritiro_dallo_svizzero(self, team_id):
+        """CANC su una squadra di uno svizzero iniziato: dal turno dopo non si
+        abbina piu'. Il suo incontro del turno in corso si finisce prima, o,
+        se nessuno ha ancora giocato, si da' perso a tavolino insieme al
+        ritiro. Il ritiro si annulla soltanto con la Time Machine, come per i
+        giocatori."""
+        from tournament import valuta_ritiro
+        from utils import play_sound
+
+        torneo = self.current_tournament
+        nome = nome_della_squadra(torneo, team_id)
+        if squadra(torneo, team_id).get("withdrawn"):
+            play_sound("errore", torneo)
+            self._dialogo_informativo(_("Squadra già ritirata"), _("{name} è già ritirata dal torneo. Il ritiro si annulla soltanto con la Time Machine, se la squadra era nel turno che si toglie.").format(name=nome))
+            return
+        turno = torneo["rounds"][-1]
+        suo = next((i for i in incontri(turno) if team_id in (i.get("white_team_id"), i.get("black_team_id"))), None)
+        aperto = suo is not None and not incontro_finito(turno, suo)
+        if aperto and risultati_dell_arbitro(turno, suo):
+            play_sound("errore", torneo)
+            self._dialogo_informativo(
+                _("Incontro ancora aperto"),
+                _("{name} non ha finito il suo incontro del turno {round}. Registra prima i risultati che mancano, col forfait dove un giocatore non c'è, oppure assegna l'incontro a tavolino, con INVIO sull'incontro; poi ripeti CANC.").format(
+                    name=nome, round=turno.get("round")
+                ),
+            )
+            return
+        esito, resterebbero, necessari, turni = valuta_ritiro(torneo, team_id)
+        if esito == "bivio":
+            self._bivio_torneo_non_proseguibile(self.active_filename, nome, resterebbero, necessari, turni)
+            return
+        parti = [_("Vuoi ritirare {name} dal torneo {tournament}? Dal prossimo turno non si abbina più, e i suoi risultati restano validi.").format(name=nome, tournament=torneo.get("name", _("Torneo Sconosciuto")))]
+        if aperto:
+            parti.append(_("Il suo incontro del turno {round} non è cominciato: insieme al ritiro lo perde a tavolino.").format(round=turno.get("round")))
+        if esito == "avviso":
+            parti.append(
+                _(
+                    "Resterebbero {resterebbero} squadre in gioco per i {turni} turni che mancano, e per non ripetere un incontro ne servirebbero almeno {necessari}: uno dei prossimi turni potrebbe non avere un abbinamento valido, e allora lo comporresti a mano."
+                ).format(resterebbero=resterebbero, turni=turni, necessari=necessari)
+            )
+        parti.append(_("Il ritiro si annulla soltanto con la Time Machine."))
+        parti.append(_("Il pulsante predefinito è No."))
+        if not self._si_o_no(_("Ritiro dal torneo"), "\n\n".join(parti)):
+            return
+        completi = self._turni_completi()
+        if aperto:
+            assegna_a_tavolino(torneo, turno, suo, TAVOLINO[1] if suo["white_team_id"] == team_id else TAVOLINO[0])
+        ritira_la_squadra(torneo, team_id)
+        self._dopo_un_cambio(completi, {"action": "show_team_detail", "filepath": self.active_filename, "team_id": team_id}, _("{name} ritirata: dal prossimo turno non si abbina più.").format(name=nome), "ritiro_giocatore")
+
+    def _che_cosa_perdono_le_squadre(self, nuovo):
+        """Per la domanda della Time Machine di uno svizzero a squadre: le
+        ritirate che tornano in gioco e le penalita' che se ne vanno coi loro
+        turni. nuovo e' il torneo come sara' dopo; per gli altri tornei
+        niente."""
+        prima = squadre(self.current_tournament)
+        dopo = {s["id"]: s for s in squadre(nuovo)}
+        parti = []
+        tornano = [s["name"] for s in prima if s.get("withdrawn") and not dopo.get(s["id"], s).get("withdrawn")]
+        if tornano:
+            parti.append(_("Tornano in gioco le squadre ritirate: {squadre}.").format(squadre=", ".join(tornano)))
+        tolte = [f"{s['name']}: {testo_della_penalita(p)}" for s in prima for p in s.get("penalties") or [] if p not in (dopo.get(s["id"], s).get("penalties") or [])]
+        if tolte:
+            parti.append("\n".join([_("Spariscono le penalità date nei turni che si tolgono:"), *tolte]))
+        return parti
 
     def _domanda_del_ritiro_a_squadre(self, team_id):
         """Che cosa succede ritirando una squadra da un girone, prima di farlo

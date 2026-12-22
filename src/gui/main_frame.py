@@ -3170,6 +3170,10 @@ class MainFrame(SquadreFrame, IncontriFrame, wx.Frame):
                 )
                 if e_un_girone(self.current_tournament)
                 else _(
+                    "Numeri e Turno 1\n\nFai doppio clic o premi Invio su questa voce per controllare i numeri delle squadre, che vengono dalla media Elo, e avviare il torneo con gli incontri del Turno 1. Da allora non si iscrivono altre squadre, e a una squadra si aggiungono giocatori solo in fondo alla lista."
+                )
+                if e_a_squadre(self.current_tournament)
+                else _(
                     "Genera Turno\n\nFai doppio clic o premi Invio su questa voce per avviare il torneo generando gli abbinamenti del Turno 1."
                 )
             )
@@ -5778,10 +5782,17 @@ class MainFrame(SquadreFrame, IncontriFrame, wx.Frame):
         from tournament import riporta_torneo_alla_preparazione
         from utils import create_backup, play_sound
 
+        a_squadre = e_a_squadre(self.current_tournament)
         play_sound("errore")
         # Con un giocatore solo che resterebbe, la prima frase va al
         # singolare: fino alla 10.13.5 diceva resterebbero 1 giocatori.
-        if resterebbero == 1:
+        if a_squadre:
+            premessa = (
+                _("Ritirando {name} resterebbe una sola squadra in gioco: con meno di due squadre non si abbina più nessun turno, nemmeno a mano.")
+                if resterebbero == 1
+                else _("Ritirando {name} non resterebbe nessuna squadra in gioco: con meno di due squadre non si abbina più nessun turno, nemmeno a mano.")
+            ).format(name=nome_giocatore)
+        elif resterebbero == 1:
             premessa = _(
                 "Ritirando {name} resterebbe un solo giocatore attivo: con meno di due giocatori non si abbina più nessun turno, nemmeno a mano."
             ).format(name=nome_giocatore)
@@ -5790,6 +5801,9 @@ class MainFrame(SquadreFrame, IncontriFrame, wx.Frame):
                 "Ritirando {name} resterebbero {resterebbero} giocatori attivi: con meno di due giocatori non si abbina più nessun turno, nemmeno a mano."
             ).format(name=nome_giocatore, resterebbero=resterebbero)
         messaggio = premessa + "\n\n" + _(
+            "Il ritiro non viene registrato, perché il torneo si fermerebbe a metà senza possibilità di rimediare. Restano due strade: riportare il torneo alla fase di iscrizione, dove i turni giocati vengono cancellati, le squadre già ritirate tolte dall'elenco e tutto torna modificabile, oppure eliminare il torneo.\n\n"
+            "Vuoi riportare il torneo alla fase di iscrizione? Prima dell'operazione viene creata una copia di sicurezza."
+        ) if a_squadre else premessa + "\n\n" + _(
             "Il ritiro non viene registrato, perché il torneo si fermerebbe a metà senza possibilità di rimediare. Restano due strade: riportare il torneo alla fase di iscrizione, dove i turni giocati vengono cancellati, i giocatori già ritirati tolti dall'elenco e tutto torna modificabile, oppure eliminare il torneo.\n\n"
             "Vuoi riportare il torneo alla fase di iscrizione? Prima dell'operazione viene creata una copia di sicurezza."
         )
@@ -5819,9 +5833,12 @@ class MainFrame(SquadreFrame, IncontriFrame, wx.Frame):
             return
 
         self._save_state()
-        self._tree_restore_target = {"action": "show_players", "filepath": filepath}
+        self._tree_restore_target = {"action": "show_teams" if a_squadre else "show_players", "filepath": filepath}
         self.populate_tree()
-        self.show_players_list_verbose()
+        if a_squadre:
+            self.show_teams_verbose()
+        else:
+            self.show_players_list_verbose()
         self.set_status(
             _(
                 "Torneo riportato alla fase di iscrizione. I turni sono stati cancellati."
@@ -7907,9 +7924,14 @@ class MainFrame(SquadreFrame, IncontriFrame, wx.Frame):
             dlg = AccessibleMsgDialog(
                 self,
                 _("Annulla Turno"),
-                _(
-                    "Sei sicuro di voler annullare l'ultimo turno del torneo {name} e tornare indietro? Questa azione è irreversibile."
-                ).format(name=nome),
+                "\n\n".join(
+                    [
+                        _(
+                            "Sei sicuro di voler annullare l'ultimo turno del torneo {name} e tornare indietro? Questa azione è irreversibile."
+                        ).format(name=nome),
+                        *self._che_cosa_perdono_le_squadre(nuovo),
+                    ]
+                ),
                 style=wx.YES_NO,
             )
         else:
@@ -8025,6 +8047,7 @@ class MainFrame(SquadreFrame, IncontriFrame, wx.Frame):
             )
         elif tornano:
             parti.append("\n".join([_("Tornano in gioco i giocatori ritirati che hanno un risultato in uno dei turni che spariscono:"), *tornano]))
+        parti += self._che_cosa_perdono_le_squadre(nuovo)
         parti.append(_("Il pulsante predefinito è No."))
         return "\n\n".join(parti)
 
@@ -9150,11 +9173,11 @@ class MainFrame(SquadreFrame, IncontriFrame, wx.Frame):
 
         if not self._torneo_puo_partire(self.current_tournament):
             return
-        if e_a_squadre(self.current_tournament) and not e_un_girone(self.current_tournament):
-            self._le_squadre_non_partono_ancora()
-            return
         if e_un_girone(self.current_tournament):
             self._avvia_il_girone()
+            return
+        if e_a_squadre(self.current_tournament):
+            self._avvia_lo_svizzero_a_squadre()
             return
 
         matches = generate_pairings_for_round(self.current_tournament)
@@ -9199,7 +9222,7 @@ class MainFrame(SquadreFrame, IncontriFrame, wx.Frame):
         composto a mano (issue 38), e il lavoro sui dati lo fa registra_turno,
         senza wx: il turno del motore resta registrato come prima. stato e' la
         frase della barra di stato."""
-        from tournament import registra_turno
+        from tournament import registra_turno, registra_turno_a_squadre
         from utils import play_sound
 
         # Il giocatore senza avversario prende i punti previsti dal torneo:
@@ -9212,7 +9235,9 @@ class MainFrame(SquadreFrame, IncontriFrame, wx.Frame):
         # for player N does not match the game results", bloccando la
         # generazione del turno successivo. Ci pensa gia' engine.py, che per i
         # ritirati riempie con il codice Z i turni non giocati.
-        registra_turno(self.current_tournament, matches, numero, manuale=manuale)
+        # In un torneo a squadre matches sono le coppie di squadre.
+        registra = registra_turno_a_squadre if e_a_squadre(self.current_tournament) else registra_turno
+        registra(self.current_tournament, matches, numero, manuale=manuale)
         self._save_state()
 
         play_sound("nuovo_turno", self.current_tournament)
@@ -9243,6 +9268,8 @@ class MainFrame(SquadreFrame, IncontriFrame, wx.Frame):
             "In questo caso il regolamento FIDE (C.04.3, articolo 1.9.3) lascia la decisione all'arbitro capo. Puoi comporre a mano gli abbinamenti del turno {turno}: con non più di 16 giocatori attivi Tornello propone le coppie da cui partire, e segnala sempre gli incontri ripetuti, i bye e i colori fuori regola, che restano avvertimenti e non divieti. Prima di registrare il turno viene creata una copia di sicurezza, e nell'albero il turno si chiamerà Turno {turno}, abbinamenti manuali.\n\n"
             "Vuoi comporre a mano il turno {turno}? Se rispondi No il torneo resta com'è."
         ).format(turno=numero)
+        if e_a_squadre(self.current_tournament):
+            messaggio = self._domanda_della_composizione_a_squadre(numero)
         dlg = AccessibleMsgDialog(
             self,
             _("Nessun abbinamento valido"),
@@ -9280,9 +9307,11 @@ class MainFrame(SquadreFrame, IncontriFrame, wx.Frame):
         fa la copia di sicurezza pre_turno_manuale; se non riesce, chiede se
         registrare lo stesso, con il No predefinito."""
         from turno_manuale import crea_partite_turno_manuale, valida_turno_manuale
+        from turno_manuale_squadre import RegoleDelleSquadre
         from utils import create_backup, play_sound
 
-        errori, _avvertimenti = valida_turno_manuale(self.current_tournament, coppie)
+        regole = RegoleDelleSquadre(self.current_tournament, numero) if e_a_squadre(self.current_tournament) else None
+        errori, _avvertimenti = regole.valida_turno_manuale(coppie) if regole else valida_turno_manuale(self.current_tournament, coppie)
         if errori:
             play_sound("errore", self.current_tournament)
             self._dialogo_informativo(_("Turno non registrato"), "\n".join(errori))
@@ -9302,7 +9331,7 @@ class MainFrame(SquadreFrame, IncontriFrame, wx.Frame):
             dlg.Destroy()
             if risposta != wx.ID_YES:
                 return
-        partite = crea_partite_turno_manuale(self.current_tournament, coppie, numero)
+        partite = regole.ordina_coppie(coppie) if regole else crea_partite_turno_manuale(self.current_tournament, coppie, numero)
         self._registra_nuovo_turno(
             partite,
             numero,
@@ -9372,11 +9401,10 @@ class MainFrame(SquadreFrame, IncontriFrame, wx.Frame):
                     )
                     return
 
-        if e_a_squadre(self.current_tournament):
-            self._le_squadre_non_partono_ancora()
-            return
-
         next_round_num = curr_round + 1
+        if e_a_squadre(self.current_tournament):
+            self._abbina_le_squadre(next_round_num, _("Generati abbinamenti per il Turno {num}.").format(num=next_round_num))
+            return
 
         from tournament import abbinamento_esaurito, generate_pairings_for_round
 

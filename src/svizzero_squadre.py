@@ -283,12 +283,12 @@ def abbina(squadre, turno, turni, colore_iniziale=BIANCO, tipo=TIPO_A):
         coppie += _abbina_il_gruppo(gruppo, saliti, preferenze, conta_i_floater)
         abbinate = {s.numero for s in gruppo + saliti}
         restano = [s for s in restano if s.numero not in abbinate]
-    coppie.sort(key=lambda coppia: _ordine_del_tavolo(*coppia))
+    coppie.sort(key=lambda coppia: ordine_del_tavolo(*coppia))
     colorate = [colori_della_coppia(una, altra, colore_iniziale, tipo, ultimo) for una, altra in coppie]
     return Abbinamento([(bianca.numero, nera.numero) for bianca, nera in colorate], bye and bye.numero)
 
 
-def _ordine_del_tavolo(una, altra):
+def ordine_del_tavolo(una, altra):
     """L'ordine dei tavoli (C.04.2, 3.6): il punteggio della migliore della
     coppia, la somma dei due, e il numero della migliore. Il punteggio
     secondario qui non conta."""

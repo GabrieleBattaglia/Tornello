@@ -186,6 +186,26 @@ def citazioni(righe):
     return [c for riga in righe for c in re.findall(r'"([^"]+)"', riga)]
 
 
+# Dove il programma scrive i testi citati dal capitolo 14, sui tornei a
+# squadre.
+SORGENTI_DELLE_SQUADRE = (
+    "squadre.py",
+    "report_squadre.py",
+    os.path.join("gui", "main_frame.py"),
+    os.path.join("gui", "squadre_frame.py"),
+    os.path.join("gui", "incontri_frame.py"),
+)
+# I nomi delle finestre, dei pulsanti e dei report che il capitolo 14 scrive
+# senza virgolette, e il loro sorgente.
+NOMI_DELLE_SQUADRE = {
+    os.path.join("gui", "dialogs", "squadra_dialog.py"): ("&Aggiungi giocatori", "Sposta s&u", "Sposta &giù", "&Ordina per Elo"),
+    os.path.join("gui", "dialogs", "numeri_squadre_dialog.py"): ("Numeri delle squadre", "Sposta s&u", "Sposta &giù", "Numeri dalla &media Elo"),
+    os.path.join("gui", "dialogs", "tiebreak_config_dialog.py"): ("Modificatori",),
+    os.path.join("gui", "dialogs", "players_db_dialog.py"): ("Medagliere di squadra",),
+    "report_squadre.py": ("PSq", "PPar"),
+}
+
+
 def successore_ammesso(prima, dopo):
     """Dopo la 6.2 possono venire la 6.2.1, la 6.3 o il capitolo 7: il primo
     figlio, il fratello seguente o il seguente di un livello superiore."""
@@ -531,6 +551,25 @@ class TestCitazioniDelManuale:
         for citazione in trovate:
             assert any(m.fullmatch(citazione) for m in modelli), citazione
         assert not any(m.fullmatch("Scacchiera 1: Rossi Mario - Verdi Anna") for m in modelli)
+
+    def test_le_citazioni_del_capitolo_delle_squadre_sono_scritte_dal_programma(self):
+        """Il capitolo 14 (issue 92): le regole con il loro valore, le voci
+        dell'albero, un incontro, e i nomi delle finestre e dei pulsanti."""
+        righe = capitolo(leggi("MANUALE.txt"), 14)
+        trovate = citazioni(righe)
+        assert len(trovate) >= 12
+        modelli = []
+        for relativo in SORGENTI_DELLE_SQUADRE:
+            for stringa in stringhe_del_sorgente(relativo):
+                if any(c.isalpha() for c in SEGNAPOSTO.sub("", stringa)):
+                    modelli.append(re.compile(".+".join(re.escape(p) for p in SEGNAPOSTO.split(stringa))))
+        for citazione in trovate:
+            assert any(m.fullmatch(citazione) for m in modelli), citazione
+        testo = " ".join(righe)
+        for relativo, nomi in NOMI_DELLE_SQUADRE.items():
+            for nome in nomi:
+                assert nome.replace("&", "") in testo, nome
+                assert any(nome.replace("&", "") in s.replace("&", "") for s in stringhe_del_sorgente(relativo)), nome
 
     def test_la_prova_riconosce_una_citazione_sbagliata(self):
         """Le etichette di prima non passano: la prova le avrebbe fermate."""

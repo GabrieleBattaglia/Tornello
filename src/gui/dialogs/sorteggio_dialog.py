@@ -44,7 +44,7 @@ class SorteggioDialog(wx.Dialog):
     """
 
     def __init__(self, parent, torneo, settings):
-        super().__init__(parent, title=_("Sorteggio del girone"), style=STILE_ADATTABILE)
+        super().__init__(parent, title=self._titolo(), style=STILE_ADATTABILE)
         self.settings = settings
         self.torneo = torneo
         # In un torneo a squadre i numeri sono delle squadre (issue 92).
@@ -62,6 +62,9 @@ class SorteggioDialog(wx.Dialog):
         adatta_finestra(self, self.pannello, (600, 480))
         self._sorteggia()
         wx.CallAfter(lambda: self and self.lista.SetFocus())
+
+    def _titolo(self):
+        return _("Sorteggio del girone")
 
     @staticmethod
     def _nome(giocatore):
@@ -89,14 +92,9 @@ class SorteggioDialog(wx.Dialog):
         vbox.Add(self.lista, 1, wx.EXPAND | wx.ALL, 10)
 
         btn_sizer = wx.BoxSizer(wx.HORIZONTAL)
-        self.btn_numero = wx.Button(panel, label=_("&Numero della squadra") if self.a_squadre else _("&Numero del giocatore"))
-        self.btn_sorteggia = wx.Button(panel, label=_("&Sorteggia di nuovo"))
-        self.btn_togli = wx.Button(panel, label=_("&Togli tutti i numeri"))
+        self.pulsanti_propri = self._pulsanti_propri(panel)
         self.btn_conferma = wx.Button(panel, label=_("&Conferma"))
         self.btn_annulla = wx.Button(panel, wx.ID_CANCEL, label=_("Annulla"))
-        self.btn_numero.Bind(wx.EVT_BUTTON, self.on_numero)
-        self.btn_sorteggia.Bind(wx.EVT_BUTTON, self.on_sorteggia)
-        self.btn_togli.Bind(wx.EVT_BUTTON, self.on_togli)
         self.btn_conferma.Bind(wx.EVT_BUTTON, self.on_conferma)
         self.btn_annulla.Bind(wx.EVT_BUTTON, self.on_annulla)
         for pulsante in self._pulsanti():
@@ -104,8 +102,18 @@ class SorteggioDialog(wx.Dialog):
         vbox.Add(btn_sizer, 0, wx.ALL, 10)
         panel.SetSizer(vbox)
 
+    def _pulsanti_propri(self, panel):
+        """I pulsanti che danno i numeri, prima di Conferma e Annulla."""
+        self.btn_numero = wx.Button(panel, label=_("&Numero della squadra") if self.a_squadre else _("&Numero del giocatore"))
+        self.btn_sorteggia = wx.Button(panel, label=_("&Sorteggia di nuovo"))
+        self.btn_togli = wx.Button(panel, label=_("&Togli tutti i numeri"))
+        self.btn_numero.Bind(wx.EVT_BUTTON, self.on_numero)
+        self.btn_sorteggia.Bind(wx.EVT_BUTTON, self.on_sorteggia)
+        self.btn_togli.Bind(wx.EVT_BUTTON, self.on_togli)
+        return self.btn_numero, self.btn_sorteggia, self.btn_togli
+
     def _pulsanti(self):
-        return (self.btn_numero, self.btn_sorteggia, self.btn_togli, self.btn_conferma, self.btn_annulla)
+        return (*self.pulsanti_propri, self.btn_conferma, self.btn_annulla)
 
     def apply_theme(self):
         """Colori e caratteri del tema, poi le misure in righe e caratteri."""

@@ -505,23 +505,36 @@ def costo_coppia(torneo, bianco, nero=None):
 def proposta_abbinamento(torneo):
     """Le coppie da cui l'arbitro parte, con i colori suggeriti e
     nell'ordine delle scacchiere; None con piu' di MASSIMO_PER_LA_PROPOSTA
-    giocatori attivi. E' la ricerca esaustiva dell'abbinamento dal costo piu'
-    basso, sommando i costi di costo_coppia e confrontandoli nel loro ordine.
-    Il primo giocatore rimasto si abbina a turno con ciascuno degli altri, e
-    ogni gruppo di giocatori ancora da abbinare si risolve una volta sola:
-    con 16 giocatori i gruppi sono 1596, contro i due milioni di abbinamenti
-    possibili, e la proposta arriva in un centesimo di secondo. A parita' di
-    costo vince il primo trovato, nell'ordine dei punti e dello start rank."""
+    giocatori attivi. Il costo di ogni coppia e' quello di costo_coppia, e a
+    parita' vince il primo trovato, nell'ordine dei punti e dello start
+    rank."""
     attivi = [p["id"] for p in giocatori_attivi(torneo)]
     if len(attivi) > MASSIMO_PER_LA_PROPOSTA:
         return None
+
+    def costo(uno, altro):
+        coppia = colore_suggerito(torneo, uno, altro)
+        return costo_coppia(torneo, *coppia), coppia
+
+    return ordina_coppie(torneo, abbinamento_meno_costoso(attivi, costo))
+
+
+def abbinamento_meno_costoso(attivi, costo):
+    """Le coppie che dividono tutti gli attivi al costo piu' basso; se sono
+    dispari uno sta con None, il riposo. costo da', per due di loro, il costo
+    della coppia, una tupla di quattro numeri, e la coppia coi suoi colori.
+    E' la ricerca esaustiva, sommando i costi e confrontandoli nel loro
+    ordine. Il primo giocatore rimasto si abbina a turno con ciascuno degli altri, e
+    ogni gruppo di giocatori ancora da abbinare si risolve una volta sola:
+    con 16 giocatori i gruppi sono 1596, contro i due milioni di abbinamenti
+    possibili, e la proposta arriva in un centesimo di secondo. A parita' di
+    costo vince il primo trovato, nell'ordine degli attivi."""
     nodi = attivi + ([None] if len(attivi) % 2 else [])
     quanti = len(nodi)
     archi = {}
     for i in range(quanti):
         for j in range(i + 1, quanti):
-            coppia = colore_suggerito(torneo, nodi[i], nodi[j])
-            archi[i, j] = (costo_coppia(torneo, *coppia), coppia)
+            archi[i, j] = costo(nodi[i], nodi[j])
     risolti = {}
 
     def migliore(resto):
@@ -543,7 +556,7 @@ def proposta_abbinamento(torneo):
         return scelta
 
     _costo, coppie = migliore((1 << quanti) - 1)
-    return ordina_coppie(torneo, list(coppie))
+    return list(coppie)
 
 
 def numero_avvertimenti(torneo, coppie):

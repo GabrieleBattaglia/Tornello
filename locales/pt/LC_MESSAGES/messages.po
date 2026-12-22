@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tornello 8.3.0\n"
 "Report-Msgid-Bugs-To: gabriele.battaglia@gmail.com\n"
-"POT-Creation-Date: 2026-12-22 22:36+0100\n"
+"POT-Creation-Date: 2026-12-22 22:50+0100\n"
 "PO-Revision-Date: 2025-06-24 16:23+0200\n"
 "Last-Translator: Gabriele Battaglia <gabriele.battaglia@gmail.com>\n"
 "Language-Team: pt <LL@li.org>\n"
@@ -1198,6 +1198,10 @@ msgid ", partite {da} a {a}"
 msgstr ", partidas de {da} para {a}"
 
 #, python-brace-format
+msgid ", preferenza {colore}"
+msgstr ", preferência {colore}"
+
+#, python-brace-format
 msgid ", preferenza {colore} {forza}"
 msgstr ", preferência {colore} {forza}"
 
@@ -1294,6 +1298,9 @@ msgstr "&Baixar o divisor em um, agora {numero}"
 
 msgid "A&bbassa il limite di mezzo punto"
 msgstr "&Baixar o limite em meio ponto"
+
+msgid "A&vversaria:"
+msgstr "A&dversária:"
 
 msgid "A&vversario:"
 msgstr "A&dversário:"
@@ -1690,10 +1697,17 @@ msgstr "Avisos: {numero}, em um tabuleiro."
 msgid "Avvertimenti: {numero}, su {scacchiere} scacchiere."
 msgstr "Avisos: {numero}, em {scacchiere} tabuleiros."
 
+#, python-brace-format
+msgid "Avvertimenti: {numero}."
+msgstr "Avisos: {numero}."
+
 msgid "Avvio Sincronizzazione Database Personale con Database FIDE Locale"
 msgstr ""
 "Iniciando Sincronização do Banco de Dados Pessoal com o Banco de Dados FIDE "
 "Local"
+
+msgid "Avvio annullato: il torneo resta in preparazione."
+msgstr "Início cancelado: o torneio continua em preparação."
 
 #, python-brace-format
 msgid "Avvio torneo: {name}"
@@ -2266,6 +2280,13 @@ msgstr ""
 "Delete, ela é retirada, ou a sua retirada é anulada."
 
 msgid ""
+"Con Invio su una squadra si aprono i suoi dati e le penalità; con Canc si "
+"ritira."
+msgstr ""
+"Com Enter sobre uma equipe, abrem-se os dados dela e as penalidades; com "
+"Delete, ela é retirada."
+
+msgid ""
 "Con Invio su una squadra si aprono il suo nome, il capitano e i giocatori; "
 "con Canc si toglie dal torneo."
 msgstr ""
@@ -2279,6 +2300,14 @@ msgid ""
 msgstr ""
 "Com mais de {numero} jogadores ativos, o Tornello não propõe os pares: "
 "monte-os manualmente, jogador por jogador."
+
+#, python-brace-format
+msgid ""
+"Con più di {numero} squadre in gioco Tornello non propone le coppie: "
+"componile a mano, squadra per squadra."
+msgstr ""
+"Com mais de {numero} equipes em jogo, o Tornello não propõe os pares: monte-"
+"os manualmente, equipe por equipe."
 
 #, python-brace-format
 msgid ""
@@ -2629,6 +2658,9 @@ msgid ""
 msgstr ""
 "Das rodadas do torneio descontam-se as derrotas por ausência; a rodada de "
 "folga não se desconta (Artigo 7.6, 15.2)."
+
+msgid "Dal turno 1 non cambiano più."
+msgstr "A partir da rodada 1 não mudam mais."
 
 msgid "Data"
 msgstr "Data"
@@ -4837,6 +4869,18 @@ msgstr ""
 "Deseja devolver o torneio à fase de inscrição? Antes da operação é criada uma cópia de segurança."
 
 msgid ""
+"Il ritiro non viene registrato, perché il torneo si fermerebbe a metà senza possibilità di rimediare. Restano due strade: riportare il torneo alla fase di iscrizione, dove i turni giocati vengono cancellati, le squadre già ritirate tolte dall'elenco e tutto torna modificabile, oppure eliminare il torneo.\n"
+"\n"
+"Vuoi riportare il torneo alla fase di iscrizione? Prima dell'operazione viene creata una copia di sicurezza."
+msgstr ""
+"A retirada não é registrada, porque o torneio pararia no meio sem possibilidade de remediar. Restam dois caminhos: devolver o torneio à fase de inscrição, onde as rodadas jogadas são apagadas, as equipes já retiradas saem da lista e tudo volta a ser editável, ou excluir o torneio.\n"
+"\n"
+"Deseja devolver o torneio à fase de inscrição? Antes da operação é criada uma cópia de segurança."
+
+msgid "Il ritiro si annulla soltanto con la Time Machine."
+msgstr "A retirada só se anula com a Time Machine."
+
+msgid ""
 "Il sito FIDE non ha risposto entro il tempo previsto. Riprova più tardi."
 msgstr "O site da FIDE não respondeu a tempo. Tente mais tarde."
 
@@ -4846,6 +4890,14 @@ msgid ""
 msgstr ""
 "O seu arquivo ainda não existe: se você o excluir, o torneio e os seus "
 "inscritos se perdem, e não podem ser recuperados da lixeira."
+
+#, python-brace-format
+msgid ""
+"Il suo incontro del turno {round} non è cominciato: insieme al ritiro lo "
+"perde a tavolino."
+msgstr ""
+"O match dela na rodada {round} não começou: junto com a retirada, ela o "
+"perde por decisão do árbitro."
 
 msgid ""
 "Il termine di ricerca non può essere vuoto. Inserisci un nuovo termine."
@@ -5436,6 +5488,10 @@ msgstr "Matches vencidos com as Pretas"
 msgid "Incontri vinti giocando"
 msgstr "Matches jogados e vencidos"
 
+#, python-brace-format
+msgid "Incontri {incontri}, bye {bye} di {atteso}"
+msgstr "Matches {incontri}, bye {bye} de {atteso}"
+
 msgid "Incontri:"
 msgstr "Matches:"
 
@@ -5444,6 +5500,9 @@ msgstr "Confronto Direto"
 
 msgid "Incontro a tavolino"
 msgstr "Match por decisão do árbitro"
+
+msgid "Incontro ancora aperto"
+msgstr "Match ainda aberto"
 
 msgid "Incontro non cambiato"
 msgstr "Match não alterado"
@@ -5461,6 +5520,14 @@ msgstr "Match {numero}, Brancas {white}, Pretas {black}"
 #, python-brace-format
 msgid "Incontro {numero}, turno {round}"
 msgstr "Match {numero}, rodada {round}"
+
+#, python-brace-format
+msgid "Incontro {numero}, {coppia}: {avvertimenti}."
+msgstr "Match {numero}, {coppia}: {avvertimenti}."
+
+#, python-brace-format
+msgid "Incontro {numero}: {coppia}"
+msgstr "Match {numero}: {coppia}"
 
 #, python-brace-format
 msgid "Incontro {numero}: {squadre}, {punteggio}"
@@ -5997,6 +6064,9 @@ msgstr ""
 msgid "Lasciare il campo vuoto per mantenere il valore attuale."
 msgstr "Deixe o campo em branco para manter o valor atual."
 
+msgid "Le altre squadre scalano."
+msgstr "As outras equipes se deslocam."
+
 msgid ""
 "Le coppie composte fin qui lasciano il posto a quelle proposte da Tornello. "
 "Continuare? Il pulsante predefinito è No."
@@ -6041,13 +6111,6 @@ msgid ""
 msgstr ""
 "As equipes ficam, incluindo as retiradas: você poderá alterá-las e sortear "
 "de novo."
-
-msgid ""
-"Le squadre sono a posto, ma questa versione di Tornello non avvia ancora un "
-"torneo a squadre di questa tipologia."
-msgstr ""
-"As equipes estão em ordem, mas esta versão do Tornello ainda não inicia um "
-"torneio por equipes deste tipo."
 
 #, python-brace-format
 msgid ""
@@ -6559,6 +6622,23 @@ msgstr "Pretas?"
 msgid "Nessun PGN disponibile per questa partita."
 msgstr "Nenhum PGN disponível para esta partida."
 
+#, python-brace-format
+msgid ""
+"Nessun abbinamento del turno {turno} rispetta le regole dello svizzero a squadre: con le squadre rimaste, ogni combinazione ripeterebbe un incontro già giocato, o darebbe il bye a una squadra che ne ha già avuto uno o ha vinto a tavolino.\n"
+"\n"
+"In questo caso il regolamento FIDE (C.04.6, articolo 3.3.3) lascia la decisione all'arbitro capo. Puoi comporre a mano gli incontri del turno {turno}: con non più di 16 squadre in gioco Tornello propone le coppie da cui partire, e segnala sempre gli incontri ripetuti e i bye fuori regola, che restano avvertimenti e non divieti. Prima di registrare il turno viene creata una copia di sicurezza, e nell'albero il turno si chiamerà Turno {turno}, abbinamenti manuali.\n"
+"\n"
+"Vuoi comporre a mano il turno {turno}? Se rispondi No il torneo resta com'è."
+msgstr ""
+"Nenhum emparceiramento da rodada {turno} respeita as regras do suíço por equipes: com as equipes restantes, cada combinação repetiria um match já jogado, ou daria o bye a uma equipe que já teve um ou venceu por ausência.\n"
+"\n"
+"Nesse caso, o regulamento da FIDE (C.04.6, artigo 3.3.3) deixa a decisão ao árbitro chefe. Você pode montar manualmente os matches da rodada {turno}: com no máximo 16 equipes em jogo, o Tornello propõe pares como ponto de partida, e sempre indica os matches repetidos e os byes fora da regra, que continuam sendo avisos e não proibições. Antes de registrar a rodada é criada uma cópia de segurança, e na árvore a rodada vai se chamar Rodada {turno}, emparceiramentos manuais.\n"
+"\n"
+"Deseja montar manualmente a rodada {turno}? Se responder Não, o torneio fica como está."
+
+msgid "Nessun abbinamento delle squadre rispetta le regole dello svizzero."
+msgstr "Nenhum emparceiramento das equipes respeita as regras do suíço."
+
 msgid "Nessun abbinamento generato per questo turno.\n"
 msgstr "Nenhum emparceiramento gerado para esta rodada.\n"
 
@@ -6649,6 +6729,12 @@ msgstr "Nenhuma"
 msgid "Nessuna Selezione"
 msgstr "Nenhuma Seleção"
 
+msgid "Nessuna avversaria possibile per questa squadra"
+msgstr "Nenhuma adversária possível para esta equipe"
+
+msgid "Nessuna avversaria, non ci sono squadre da abbinare"
+msgstr "Nenhuma adversária, não há equipes a emparceirar"
+
 msgid "Nessuna copia da mandare nel cestino."
 msgstr "Nenhuma cópia para mandar para a lixeira."
 
@@ -6699,6 +6785,9 @@ msgstr "Nenhuma penalidade"
 
 msgid "Nessuna risposta."
 msgstr "Nenhuma resposta."
+
+msgid "Nessuna squadra da abbinare"
+msgstr "Nenhuma equipe a emparceirar"
 
 msgid "Nessuno"
 msgstr "Nenhum"
@@ -6974,9 +7063,30 @@ msgstr "Núm Equipe                   PMat  PPar"
 msgid "Num Squadra                  [ Elo] Gioc"
 msgstr "Núm Equipe                   [ Elo] Jog."
 
+msgid "Numeri cambiati a mano."
+msgstr "Números alterados manualmente."
+
+msgid "Numeri dalla &media Elo"
+msgstr "Números pelo Elo mé&dio"
+
+msgid "Numeri dalla media Elo."
+msgstr "Números pelo Elo médio."
+
 #, python-brace-format
 msgid "Numeri dati: {dati} su {quanti}"
 msgstr "Números dados: {dati} de {quanti}"
+
+msgid "Numeri delle squadre"
+msgstr "Números das equipes"
+
+msgid ""
+"Numeri e Turno 1\n"
+"\n"
+"Fai doppio clic o premi Invio su questa voce per controllare i numeri delle squadre, che vengono dalla media Elo, e avviare il torneo con gli incontri del Turno 1. Da allora non si iscrivono altre squadre, e a una squadra si aggiungono giocatori solo in fondo alla lista."
+msgstr ""
+"Números e Rodada 1\n"
+"\n"
+"Clique duas vezes ou pressione Enter neste item para conferir os números das equipes, que vêm do Elo médio, e iniciar o torneio com os matches da Rodada 1. A partir daí não se inscrevem outras equipes, e a uma equipe só se adicionam jogadores no fim da lista."
 
 msgid "Numeri scritti a mano"
 msgstr "Números escritos à mão"
@@ -7040,6 +7150,10 @@ msgstr ""
 
 msgid "Numero di turno non valido."
 msgstr "Número de rodada inválido."
+
+#, python-brace-format
+msgid "Numero di {nome}, da 1 a {quanti}. Le altre squadre scalano:"
+msgstr "Número de {nome}, de 1 a {quanti}. As outras equipes se deslocam:"
 
 #, python-brace-format
 msgid "Numero di {nome}, da 1 a {quanti}. Vuoto, lo toglie:"
@@ -7941,6 +8055,10 @@ msgstr "Proposta não disponível"
 msgid "Proposta solo fino a {numero} attivi"
 msgstr "Proposta só até {numero} ativos"
 
+#, python-brace-format
+msgid "Proposta solo fino a {numero} squadre"
+msgstr "Proposta só até {numero} equipes"
+
 msgid "Pulizia Backup Consigliata"
 msgstr "Limpeza de backup recomendada"
 
@@ -8210,6 +8328,10 @@ msgstr ""
 "Registrar a rodada {turno} montada manualmente, com {partite} partidas?"
 
 #, python-brace-format
+msgid "Registrare il turno {turno} composto a mano? Incontri: {incontri}."
+msgstr "Registrar a rodada {turno} montada manualmente? Matches: {incontri}."
+
+#, python-brace-format
 msgid "Registrati gli abbinamenti composti a mano del Turno {num}."
 msgstr "Registrados os emparceiramentos montados manualmente da Rodada {num}."
 
@@ -8243,6 +8365,18 @@ msgstr "Ficam os resultados das partidas com um jogador retirado: {count}."
 
 msgid "Restano tutte le copie fatte:"
 msgstr "Ficam todas as cópias feitas:"
+
+#, python-brace-format
+msgid ""
+"Resterebbero {resterebbero} squadre in gioco per i {turni} turni che "
+"mancano, e per non ripetere un incontro ne servirebbero almeno {necessari}: "
+"uno dei prossimi turni potrebbe non avere un abbinamento valido, e allora lo"
+" comporresti a mano."
+msgstr ""
+"Ficariam {resterebbero} equipes em jogo para as {turni} rodadas que faltam, "
+"e para não repetir um match seriam necessárias pelo menos {necessari}: uma "
+"das próximas rodadas pode não ter um emparceiramento válido, e então você a "
+"montaria manualmente."
 
 msgid "Riavvio Richiesto"
 msgstr "Reinicialização necessária"
@@ -8414,10 +8548,26 @@ msgstr "Retirar jogador..."
 
 #, python-brace-format
 msgid ""
+"Ritirando {name} non resterebbe nessuna squadra in gioco: con meno di due "
+"squadre non si abbina più nessun turno, nemmeno a mano."
+msgstr ""
+"Retirando {name}, não ficaria nenhuma equipe em jogo: com menos de duas "
+"equipes não se emparceira mais nenhuma rodada, nem manualmente."
+
+#, python-brace-format
+msgid ""
 "Ritirando {name} resterebbe un solo giocatore attivo: con meno di due "
 "giocatori non si abbina più nessun turno, nemmeno a mano."
 msgstr ""
 "Retirando {name}, ficaria um só jogador ativo: com menos de dois jogadores "
+"não se emparceira mais nenhuma rodada, nem manualmente."
+
+#, python-brace-format
+msgid ""
+"Ritirando {name} resterebbe una sola squadra in gioco: con meno di due "
+"squadre non si abbina più nessun turno, nemmeno a mano."
+msgstr ""
+"Retirando {name}, ficaria uma só equipe em jogo: com menos de duas equipes "
 "não se emparceira mais nenhuma rodada, nem manualmente."
 
 #, python-brace-format
@@ -8472,6 +8622,10 @@ msgstr ""
 
 #, python-brace-format
 msgid "Ritirate, fuori dal girone: {nomi}"
+msgstr "Retiradas, fora do torneio: {nomi}"
+
+#, python-brace-format
+msgid "Ritirate, fuori dal torneo: {nomi}"
 msgstr "Retiradas, fora do torneio: {nomi}"
 
 #, python-brace-format
@@ -8557,6 +8711,9 @@ msgstr "S&ituação:"
 
 msgid "S&posta giù"
 msgstr "Mover para &baixo"
+
+msgid "S&quadre da abbinare:"
+msgstr "&Equipes a emparceirar:"
 
 msgid "S&quadre e numeri:"
 msgstr "&Equipes e números:"
@@ -9333,6 +9490,9 @@ msgstr "Sorteio incompleto"
 msgid "Spareggi cambiati"
 msgstr "Desempates alterados"
 
+msgid "Spariscono le penalità date nei turni che si tolgono:"
+msgstr "Desaparecem as penalidades aplicadas nas rodadas removidas:"
+
 #, python-brace-format
 msgid "Spazio occupato: {mb:.1f} MB"
 msgstr "Espaço ocupado: {mb:.1f} MB"
@@ -9370,6 +9530,9 @@ msgstr "Mover para ci&ma"
 #, python-brace-format
 msgid "Spostati/Archiviati {count} file del torneo in: '{path}'"
 msgstr "{count} arquivos do torneio movidos/arquivados em: '{path}'"
+
+msgid "Squadra già ritirata"
+msgstr "Equipe já retirada"
 
 msgid "Squadra non salvata"
 msgstr "Equipe não salva"
@@ -9424,6 +9587,22 @@ msgid "Squadre che tornerebbero: {numero}"
 msgstr "Equipes que voltariam: {numero}"
 
 #, python-brace-format
+msgid ""
+"Squadre in gioco {attive}, un numero dispari: ne riposa una sola, e le "
+"coppie hanno {bye} bye."
+msgstr ""
+"Equipes em jogo {attive}, um número ímpar: descansa uma só, e os pares têm "
+"{bye} bye."
+
+#, python-brace-format
+msgid ""
+"Squadre in gioco {attive}, un numero pari: non ne riposa nessuna, e le "
+"coppie hanno {bye} bye."
+msgstr ""
+"Equipes em jogo {attive}, um número par: não descansa nenhuma, e os pares "
+"têm {bye} bye."
+
+#, python-brace-format
 msgid "Squadre iscritte: {count}"
 msgstr "Equipes inscritas: {count}"
 
@@ -9440,6 +9619,10 @@ msgstr ""
 #, python-brace-format
 msgid "Squadre ritirate: {numero}"
 msgstr "Equipes retiradas: {numero}"
+
+#, python-brace-format
+msgid "Squadre {attive}, da abbinare {resto}"
+msgstr "Equipes {attive}, a emparceirar {resto}"
 
 #, python-brace-format
 msgid "Squadre: {giocatori}, turni: {turni}"
@@ -9745,6 +9928,10 @@ msgstr ""
 "Voltam ao jogo os jogadores retirados que têm um resultado em uma das "
 "rodadas que desaparecem:"
 
+#, python-brace-format
+msgid "Tornano in gioco le squadre ritirate: {squadre}."
+msgstr "Voltam ao jogo as equipes retiradas: {squadre}."
+
 msgid "Tornei Conclusi"
 msgstr "Torneios concluídos"
 
@@ -9867,9 +10054,6 @@ msgstr "Torneio concluído: {}\n"
 
 msgid "Torneo Sconosciuto"
 msgstr "Torneio Desconhecido"
-
-msgid "Torneo a squadre"
-msgstr "Torneio por equipes"
 
 msgid ""
 "Torneo a squadre creato. Aggiungi le squadre con la voce aggiungi squadra."
@@ -10616,6 +10800,14 @@ msgstr "Deseja retomar a criação de '{name}'?"
 
 #, python-brace-format
 msgid ""
+"Vuoi ritirare {name} dal torneo {tournament}? Dal prossimo turno non si "
+"abbina più, e i suoi risultati restano validi."
+msgstr ""
+"Deseja retirar {name} do torneio {tournament}? A partir da próxima rodada "
+"não é mais emparceirada, e os seus resultados continuam válidos."
+
+#, python-brace-format
+msgid ""
 "Vuoi ritirare {name} dal torneo {tournament}? Incontri giocati: {played} su "
 "{total}."
 msgstr ""
@@ -11022,6 +11214,14 @@ msgid "giugno"
 msgstr "junho"
 
 #, python-brace-format
+msgid "già incontrate ai turni {turno}"
+msgstr "já se enfrentaram nas rodadas {turno}"
+
+#, python-brace-format
+msgid "già incontrate al turno {turno}"
+msgstr "já se enfrentaram na rodada {turno}"
+
+#, python-brace-format
 msgid "già incontrati ai turni {turni}"
 msgstr "já se enfrentaram nas rodadas {turni}"
 
@@ -11391,12 +11591,27 @@ msgstr ""
 "depois o programa vai propor a retirada."
 
 #, python-brace-format
+msgid ""
+"{name} non ha finito il suo incontro del turno {round}. Registra prima i "
+"risultati che mancano, col forfait dove un giocatore non c'è, oppure assegna"
+" l'incontro a tavolino, con INVIO sull'incontro; poi ripeti CANC."
+msgstr ""
+"{name} não terminou o seu match da rodada {round}. Registre primeiro os "
+"resultados que faltam, com a ausência onde um jogador não está, ou atribua o"
+" match, com ENTER no match; depois repita DELETE."
+
+#, python-brace-format
 msgid "{name} risulta già ritirato dal torneo."
 msgstr "{name} já consta como retirado do torneio."
 
 #, python-brace-format
 msgid "{name} ritirata. Incontri chiusi dal ritiro: {count}."
 msgstr "{name} retirada. Matches encerrados pela retirada: {count}."
+
+#, python-brace-format
+msgid "{name} ritirata: dal prossimo turno non si abbina più."
+msgstr ""
+"{name}: equipe retirada, a partir da próxima rodada não é mais emparceirada."
 
 #, python-brace-format
 msgid "{name} ritirato, risultato registrato: {res}."
@@ -11413,6 +11628,14 @@ msgstr "{name} {rank} em vez de {history_rank}"
 #, python-brace-format
 msgid "{name} è già iscritto al torneo."
 msgstr "{name} já está inscrito no torneio."
+
+#, python-brace-format
+msgid ""
+"{name} è già ritirata dal torneo. Il ritiro si annulla soltanto con la Time "
+"Machine, se la squadra era nel turno che si toglie."
+msgstr ""
+"{name} já está fora do torneio. A retirada só se anula com a Time Machine, "
+"se a equipe estava na rodada removida."
 
 #, python-brace-format
 msgid ""
@@ -11532,6 +11755,10 @@ msgid "{nome} non può giocare contro se stesso."
 msgstr "{nome} não pode jogar contra si mesmo."
 
 #, python-brace-format
+msgid "{nome} non è fra le squadre da abbinare."
+msgstr "{nome} não está entre as equipes a emparceirar."
+
+#, python-brace-format
 msgid "{nome} non è più nella squadra {squadra}."
 msgstr "{nome} não está mais na equipe {squadra}."
 
@@ -11646,6 +11873,10 @@ msgid "{numero}. {nome}, Elo {elo}"
 msgstr "{numero}. {nome}, Elo {elo}"
 
 #, python-brace-format
+msgid "{numero}. {nome}, media Elo {media}"
+msgstr "{numero}. {nome}, Elo médio {media}"
+
+#, python-brace-format
 msgid "{num}. {last} {first} (Elo: {elo}, Naz: {fed}){withdrawn}"
 msgstr "{num}. {last} {first} (Elo: {elo}, Fed: {fed}){withdrawn}"
 
@@ -11683,8 +11914,16 @@ msgstr ""
 "grupo equipes."
 
 #, python-brace-format
+msgid "{punti} in punti partita"
+msgstr "{punti} em pontos de partida"
+
+#, python-brace-format
 msgid "{punti} in punti partita, turno {turno}: {motivo}"
 msgstr "{punti} em pontos de partida, rodada {turno}: {motivo}"
+
+#, python-brace-format
+msgid "{punti} in punti squadra"
+msgstr "{punti} em pontos de match"
 
 #, python-brace-format
 msgid "{punti} in punti squadra, turno {turno}: {motivo}"

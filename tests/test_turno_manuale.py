@@ -1247,9 +1247,9 @@ class TestLeListeVuote:
     def test_un_giocatore_senza_avversari_possibili(self, finestra, monkeypatch):
         """Con le regole di oggi non capita: un giocatore da abbinare ha
         sempre un avversario o il riposo. Se capitasse, la lista lo dice."""
-        from gui.dialogs import manual_pairing_dialog
+        import turno_manuale
 
-        monkeypatch.setattr(manual_pairing_dialog, "avversari_possibili", lambda *a: [])
+        monkeypatch.setattr(turno_manuale, "avversari_possibili", lambda *a: [])
         dlg = finestra.crea(_torneo([_giocatore(f"G{i:02d}", f"C{i:02d}", 2000 - i) for i in range(17)]), turno=1)
 
         assert _voci(dlg.lista_avversari) == ["Nessun avversario possibile per questo giocatore"]
