@@ -30,6 +30,7 @@ from gironi import (
     turni_del_girone,
     turno_completo,
 )
+from squadre import e_a_squadre, problemi_delle_squadre, squadre, squadre_in_gioco, togli_la_squadra
 from tiebreak_criteria import get_default_tiebreaks, migrate_old_tiebreaks, vale_per
 from utils import (
     _ensure_players_dict,
@@ -1010,6 +1011,9 @@ def generate_pairings_for_round(torneo):
     NON modifica più lo stato dei giocatori (punti/storico) per i BYE.
     Restituisce solo la lista delle partite generate.
     """
+    if e_a_squadre(torneo):
+        # bbpPairings abbina i giocatori, e le squadre hanno un motore loro.
+        raise ValueError("bbpPairings non abbina le squadre")
     round_number = torneo.get("current_round")
     if round_number is None:
         raise ValueError(_("Numero turno corrente non definito nel torneo."))
@@ -1150,7 +1154,10 @@ def cambia_la_tipologia(torneo, nuova, da_parte):
 
 
 def iscritti_al_girone(torneo):
-    """I giocatori che entrano nel sorteggio: tutti, tranne i ritirati."""
+    """Chi entra nel sorteggio: tutti i giocatori tranne i ritirati, e in un
+    torneo a squadre tutte le squadre."""
+    if e_a_squadre(torneo):
+        return squadre_in_gioco(torneo)
     return [p for p in torneo.get("players", []) if not p.get("withdrawn")]
 
 
@@ -1199,6 +1206,8 @@ def registra_il_girone(torneo, numeri):
     una partita nel calendario falserebbe i nomi dei turni e il Koya."""
     from models import Match, Round
 
+    if e_a_squadre(torneo):
+        raise ValueError("un girone a squadre ha un calendario di incontri")
     identificativi = {p["id"] for p in iscritti_al_girone(torneo)}
     if set(numeri) != identificativi or not numeri_completi(numeri):
         raise ValueError("i numeri del sorteggio non corrispondono agli iscritti")
@@ -1231,6 +1240,46 @@ def registra_il_girone(torneo, numeri):
     pulisci_esito_abbinamento(torneo)
     _ensure_players_dict(torneo)
     return turni
+
+
+def _controlla_le_squadre(torneo):
+    """controlla_iscritti_e_turni per un torneo a squadre (issue 92): prima
+    le liste, poi il numero delle squadre. Nello svizzero vale il conto dei
+    giocatori: fra N squadre ci sono N-1 avversarie a testa, e i turni
+    consigliati sono quelli del logaritmo."""
+    storte = problemi_delle_squadre(torneo)
+    if storte:
+        return False, "\n".join([_("Queste squadre non possono ancora giocare:"), *storte]), None
+    iscritte = len(squadre_in_gioco(torneo))
+    if e_un_girone(torneo):
+        massimo = massimo_iscritti(tipologia(torneo), MAX_ROUNDS)
+        if iscritte < MINIMO_ISCRITTI:
+            motivo = _("Per un girone all'italiana servono almeno {minimo} squadre, e al momento ne risultano {iscritte}.").format(
+                minimo=MINIMO_ISCRITTI, iscritte=iscritte
+            )
+            return False, motivo, None
+        if iscritte > massimo:
+            motivo = _(
+                "Le squadre sono {iscritte}, e un torneo di tipologia {tipologia} ne può avere al massimo {massimo}: con di più supererebbe i {turni} turni. Togli qualche squadra, oppure cambia la tipologia."
+            ).format(iscritte=iscritte, tipologia=nome_della_tipologia(tipologia(torneo)), massimo=massimo, turni=MAX_ROUNDS)
+            return False, motivo, None
+        return True, None, None
+    turni = int(torneo.get("total_rounds") or 0)
+    if turni < 1:
+        return False, _("Il torneo non ha turni previsti."), None
+    minimo = turni + 1
+    if iscritte < minimo:
+        motivo = _(
+            "Per un torneo di {turni} turni servono almeno {minimo} squadre, e al momento ne risultano {iscritte}: due squadre non si incontrano due volte. Iscrivi altre squadre oppure riduci il numero dei turni."
+        ).format(turni=turni, minimo=minimo, iscritte=iscritte)
+        return False, motivo, None
+    consigliati = math.ceil(math.log2(iscritte))
+    if turni < consigliati:
+        avviso = _(
+            "Con {iscritte} squadre i turni consigliati sono almeno {consigliati}, mentre il torneo ne prevede {turni}: la classifica finale rischia di lasciare troppe squadre a pari punti. Puoi procedere lo stesso."
+        ).format(iscritte=iscritte, consigliati=consigliati, turni=turni)
+        return True, None, avviso
+    return True, None, None
 
 
 def _controlla_gli_iscritti_del_girone(torneo):
@@ -1266,6 +1315,8 @@ def controlla_iscritti_e_turni(torneo):
     """
     if not torneo or not isinstance(torneo, dict):
         return False, _("Nessun torneo da controllare."), None
+    if e_a_squadre(torneo):
+        return _controlla_le_squadre(torneo)
     if e_un_girone(torneo):
         return _controlla_gli_iscritti_del_girone(torneo)
 
@@ -1338,7 +1389,11 @@ def riporta_torneo_alla_preparazione(torneo, tieni_i_ritirati=False):
     torneo["next_match_id"] = 1
     pulisci_esito_abbinamento(torneo)
     torneo["concluded"] = False
-    rimasti = [p for p in torneo.get("players", []) if tieni_i_ritirati or not p.get("withdrawn")]
+    if e_a_squadre(torneo):
+        _riporta_le_squadre_alla_preparazione(torneo, tieni_i_ritirati)
+    # In un torneo a squadre il ritiro e' della squadra, e le ritirate sono
+    # gia' uscite.
+    rimasti = [p for p in torneo.get("players", []) if tieni_i_ritirati or e_a_squadre(torneo) or not p.get("withdrawn")]
     torneo["players"] = rimasti
     torneo["players_dict"] = {p["id"]: p for p in rimasti}
     for giocatore in rimasti:
@@ -1359,6 +1414,19 @@ def riporta_torneo_alla_preparazione(torneo, tieni_i_ritirati=False):
     if e_un_girone(torneo):
         prepara_il_calendario(torneo)
     return True
+
+
+def _riporta_le_squadre_alla_preparazione(torneo, tieni_i_ritirati):
+    """La parte di riporta_torneo_alla_preparazione che riguarda le squadre:
+    le ritirate escono coi loro giocatori, o tornano in gioco, e delle altre
+    se ne vanno il numero, le penalita' e la posizione."""
+    for la_squadra in list(squadre(torneo)):
+        if la_squadra.get("withdrawn") and not tieni_i_ritirati:
+            togli_la_squadra(torneo, la_squadra["id"])
+            continue
+        la_squadra["withdrawn"] = False
+        for chiave in ("draw_number", "penalties", "final_rank", "final_tiebreaks"):
+            la_squadra.pop(chiave, None)
 
 
 # Margine di sicurezza sul numero minimo di giocatori necessari per portare a

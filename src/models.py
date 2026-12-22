@@ -241,6 +241,13 @@ class Match:
     # Vero per una partita di un girone chiusa dal ritiro di un giocatore, che
     # torna da giocare se il ritiro si annulla (issue 92).
     forfeit_by_withdrawal: bool = False
+    # Nei soli tornei a squadre (issue 92, seconda parte): di quale incontro
+    # del turno e' la partita, su quale scacchiera si gioca, e se e' stata
+    # chiusa assegnando l'incontro a tavolino. In quei tornei il Bianco, il
+    # Nero o tutti e due possono mancare, None, e il risultato e' un forfait.
+    team_match_id: int | None = None
+    board: int | None = None
+    forfeit_by_award: bool = False
 
     def to_dict(self) -> dict[str, Any]:
         d = {
@@ -257,6 +264,11 @@ class Match:
             d["pgn"] = self.pgn
         if self.forfeit_by_withdrawal:
             d["forfeit_by_withdrawal"] = True
+        if self.team_match_id is not None:
+            d["team_match_id"] = self.team_match_id
+            d["board"] = self.board
+        if self.forfeit_by_award:
+            d["forfeit_by_award"] = True
         return d
 
     @classmethod
@@ -271,6 +283,9 @@ class Match:
             schedule_info=d.get("schedule_info"),
             pgn=d.get("pgn"),
             forfeit_by_withdrawal=bool(d.get("forfeit_by_withdrawal", False)),
+            team_match_id=d.get("team_match_id"),
+            board=d.get("board"),
+            forfeit_by_award=bool(d.get("forfeit_by_award", False)),
         )
 
 
@@ -305,11 +320,17 @@ class Round:
     # chiave compare solo quando e' vera, e un file che non la ha vale falso:
     # i turni del motore restano scritti come prima.
     manual_pairing: bool = False
+    # Gli incontri di un turno a squadre, nell'ordine dei tavoli, con la forma
+    # che da' squadre.nuovo_incontro; None negli altri tornei, dove la chiave
+    # non si scrive (issue 92, seconda parte).
+    team_matches: list[dict[str, Any]] | None = None
 
     def to_dict(self) -> dict[str, Any]:
         d = {"round": self.round, "matches": [m.to_dict() for m in self.matches]}
         if self.manual_pairing:
             d["manual_pairing"] = True
+        if self.team_matches is not None:
+            d["team_matches"] = copy.deepcopy(self.team_matches)
         return d
 
     @classmethod
@@ -320,6 +341,7 @@ class Round:
             round=d.get("round", 0),
             matches=matches,
             manual_pairing=bool(d.get("manual_pairing", False)),
+            team_matches=copy.deepcopy(d.get("team_matches")),
         )
 
 
@@ -369,6 +391,11 @@ class Tournament:
     # i file degli svizzeri restano quelli di prima; un file che non la ha e'
     # uno svizzero.
     tournament_type: str = SVIZZERO
+    # Le impostazioni e le squadre di un torneo a squadre, con la forma che
+    # hanno in squadre.py; None negli altri tornei, e allora le chiavi non si
+    # scrivono (issue 92, seconda parte).
+    team_settings: dict[str, Any] | None = None
+    teams: list[dict[str, Any]] | None = None
 
     # players_dict is a cache of player objects, not saved directly to file
     players_dict: dict[str, Player] = field(
@@ -415,6 +442,10 @@ class Tournament:
             d["creation_suspended"] = True
         if self.tournament_type != SVIZZERO:
             d["tournament_type"] = self.tournament_type
+        if self.team_settings is not None:
+            d["team_settings"] = copy.deepcopy(self.team_settings)
+        if self.teams is not None:
+            d["teams"] = copy.deepcopy(self.teams)
         return d
 
     @classmethod
@@ -457,4 +488,6 @@ class Tournament:
             tiebreaks=copy.deepcopy(d.get("tiebreaks")),
             creation_suspended=bool(d.get("creation_suspended", False)),
             tournament_type=d.get("tournament_type") or SVIZZERO,
+            team_settings=copy.deepcopy(d.get("team_settings")),
+            teams=copy.deepcopy(d.get("teams")),
         )

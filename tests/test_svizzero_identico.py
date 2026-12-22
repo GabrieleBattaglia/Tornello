@@ -17,7 +17,8 @@ degli svizzeri e' voluto, lanciando la prova con la variabile d'ambiente
 TORNELLO_SCRIVI_ATTESI, e il confronto con git dice che cosa e' cambiato.
 Delle date e delle ore del momento, delle cartelle temporanee e della
 versione si tiene un segnaposto. La voce Tipologia dell'albero, che la
-10.21.2 non aveva, resta fuori dal confronto.
+10.21.2 non aveva, resta fuori dal confronto; lo stesso la voce Squadre,
+arrivata coi tornei a squadre.
 """
 
 import json
@@ -130,7 +131,7 @@ def _voci_dell_albero(principale, genitore=None, livello=0):
     voce, cookie = albero.GetFirstChild(genitore)
     while voce.IsOk():
         testo = albero.GetItemText(voce)
-        if not testo.startswith("Tipologia: "):
+        if not testo.startswith(("Tipologia: ", "Squadre: ")):
             righe.append(f"{livello} {testo}")
         righe += _voci_dell_albero(principale, voce, livello + 1)
         voce, cookie = albero.GetNextChild(genitore, cookie)

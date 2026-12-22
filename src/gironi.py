@@ -155,10 +155,11 @@ def calendario(iscritti, valore=ANDATA):
 
 def andata_o_ritorno(torneo, numero):
     """Di quale girone e' un turno, nell'andata e ritorno; niente negli altri
-    tornei."""
+    tornei. In un torneo a squadre a incontrarsi sono le squadre."""
     if tipologia(torneo) != ANDATA_E_RITORNO or not isinstance(numero, int):
         return ""
-    return _("andata") if numero <= turni_del_ciclo(len(torneo.get("players", []))) else _("ritorno")
+    iscritti = torneo.get("teams" if isinstance(torneo.get("team_settings"), dict) else "players") or []
+    return _("andata") if numero <= turni_del_ciclo(len(iscritti)) else _("ritorno")
 
 
 def numero_del_turno(torneo, numero):

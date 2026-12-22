@@ -261,6 +261,14 @@ def _sorteggio(genitore):
     return SorteggioDialog(genitore, {"tournament_type": "round_robin", "players": list(_giocatori(9).values())}, genitore.settings)
 
 
+def _squadra(genitore):
+    from test_finestre_adattabili import _squadra_grande
+
+    from gui.dialogs.squadra_dialog import SquadraDialog
+
+    return SquadraDialog(genitore, *_squadra_grande(), {}, genitore.settings)
+
+
 def _messaggio(genitore):
     from gui.dialogs.accessible_msg_dialog import AccessibleMsgDialog
 
@@ -294,6 +302,7 @@ FINESTRE = {
     "copie di sicurezza": (_copie, "main_text", lambda f: f.btn_close, None, ("ID_CANCEL", "ID_CANCEL", None)),
     "composizione manuale": (_composizione, "tree_ctrl", lambda f: f.btn_annulla, lambda f: f.btn_conferma, ("ID_CANCEL", "ID_CANCEL", "ID_OK")),
     "sorteggio": (_sorteggio, "tree_ctrl", lambda f: f.btn_annulla, lambda f: f.btn_conferma, ("ID_CANCEL", "ID_CANCEL", "ID_OK")),
+    "squadra": (_squadra, "tree_ctrl", lambda f: f.btn_annulla, lambda f: f.btn_conferma, ("ID_CANCEL", "ID_CANCEL", "ID_OK")),
 }
 CHIUSURE = ("esc", "annulla", "ok")
 CASI = [(nome, chiusura) for nome, voce in FINESTRE.items() for indice, chiusura in enumerate(CHIUSURE) if voce[4][indice]]

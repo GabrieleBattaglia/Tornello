@@ -253,18 +253,31 @@ def _modello_della_fstring(nodo):
     return re.compile("".join(pezzi), re.DOTALL) if lettere else None
 
 
+def _e_una_frase(nodo):
+    return isinstance(nodo, ast.Call) and isinstance(nodo.func, ast.Name) and nodo.func.id == "_"
+
+
 @cache
 def modelli_della_finestra_principale():
-    """Le voci dell'albero e dei menu che scrive main_frame.py, come
-    espressioni regolari: le stringhe senza la & della lettera di scelta
+    """Le voci dell'albero e dei menu che scrivono main_frame.py e, per i
+    tornei a squadre, squadre_frame.py e squadre.py, come espressioni
+    regolari: le stringhe senza la & della lettera di scelta
     rapida e senza la scorciatoia dopo la tabulazione, cosi'
     "&Apri Torneo...\\tCtrl+O" vale "Apri Torneo...", con un testo qualsiasi
     al posto dei segnaposto di format, e le f-string con cui l'albero scrive
     i conteggi, come f"{_('turni')} ({len(rounds)})", che vale "turni (3)"."""
-    with open(os.path.join(CARTELLA_SRC, "gui", "main_frame.py"), encoding="utf-8") as f:
-        albero = ast.parse(f.read())
+    nodi = []
+    for file in (("gui", "main_frame.py"), ("gui", "squadre_frame.py"), ("squadre.py",)):
+        with open(os.path.join(CARTELLA_SRC, *file), encoding="utf-8") as f:
+            suoi = list(ast.walk(ast.parse(f.read())))
+        if file[-1] != "main_frame.py":
+            # Dei file delle squadre soltanto le frasi: una stringa di
+            # servizio, come f"S{posto}", varrebbe per qualunque voce che
+            # comincia per S.
+            suoi = [n for n in suoi if isinstance(n, ast.JoinedStr) and any(_e_una_frase(d) for d in ast.walk(n))] + [a for n in suoi if _e_una_frase(n) for a in n.args]
+        nodi += suoi
     modelli = []
-    for nodo in ast.walk(albero):
+    for nodo in nodi:
         if isinstance(nodo, ast.JoinedStr):
             modello = _modello_della_fstring(nodo)
             if modello:

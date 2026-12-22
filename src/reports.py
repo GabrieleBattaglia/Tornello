@@ -13,6 +13,7 @@ from gironi import (
     punti_in_classifica,
     tipologia,
 )
+from squadre import e_a_squadre
 from stats import (
     compute_aro,
     compute_buchholz,
@@ -1386,8 +1387,9 @@ def aggiorna_i_numeri_in_corso(torneo, players_db=None):
         p_id = p.get("id")
         if not p_id:
             continue
-        if e_un_girone(torneo):
-            # Il regolamento non lo ammette nei gironi (C.07, articolo 8).
+        if e_un_girone(torneo) or e_a_squadre(torneo):
+            # Il regolamento non lo ammette nei gironi (C.07, articolo 8), e
+            # in un torneo a squadre e' delle squadre.
             p["buchholz"], p["buchholz_cut1"] = 0.0, None
         else:
             p["buchholz"] = compute_buchholz(p_id, torneo)
@@ -1478,8 +1480,45 @@ def aggiorna_la_classifica_in_corso(torneo, players_db=None):
     if torneo.get("concluded", False) or not torneo.get("players"):
         return False
     aggiorna_i_numeri_in_corso(torneo, players_db)
-    ordina_la_classifica_in_corso(torneo)
+    # In un torneo a squadre la classifica e' delle squadre, e un giocatore
+    # non ha una posizione.
+    if not e_a_squadre(torneo):
+        ordina_la_classifica_in_corso(torneo)
     return True
+
+
+def testata_della_classifica(torneo):
+    """Le prime righe della classifica, uguali per ogni torneo: dal nome al
+    controllo del tempo."""
+    out = [_("Nome Torneo: {name}\n").format(name=o_nd(torneo.get("name")))]
+    out.append(_("Luogo: {site}\n").format(site=o_nd(torneo.get("site"))))
+    out.append(
+        _("Date: {start_date} - {end_date}\n").format(
+            start_date=format_date_locale(torneo.get("start_date")),
+            end_date=format_date_locale(torneo.get("end_date")),
+        )
+    )
+    out.append(
+        _("Federazione Organizzante: {fed}\n").format(
+            fed=o_nd(torneo.get("federation_code"))
+        )
+    )
+    out.append(
+        _("Arbitro Capo: {arbiter}\n").format(
+            arbiter=o_nd(torneo.get("chief_arbiter"))
+        )
+    )
+    deputy_arbiters_str = torneo.get("deputy_chief_arbiters", "")
+    if deputy_arbiters_str and deputy_arbiters_str.strip():
+        out.append(_("Vice Arbitri: {arbiters}\n").format(arbiters=deputy_arbiters_str))
+    out.append(_("Controllo Tempo: {time_control}\n").format(time_control=tempo_da_mostrare(torneo)))
+    return "".join(out)
+
+
+def data_del_report():
+    """La riga con il momento in cui si scrive la classifica."""
+    adesso = datetime.now()
+    return _("Data Report: {date} {time}\n").format(date=format_date_locale(adesso.date()), time=adesso.strftime("%H:%M:%S"))
 
 
 def get_standings_text(torneo, final=False, players_db=None, con_tabellone=False):
@@ -1518,9 +1557,11 @@ def get_standings_text(torneo, final=False, players_db=None, con_tabellone=False
     """
     import copy
     import io
-    from datetime import datetime
 
-    from utils import format_date_locale
+    if e_a_squadre(torneo):
+        from report_squadre import testo_della_classifica
+
+        return testo_della_classifica(torneo, final, players_db, con_tabellone)
 
     concluso = bool(torneo.get("concluded", False))
     if concluso:
@@ -1722,28 +1763,7 @@ def get_standings_text(torneo, final=False, players_db=None, con_tabellone=False
         posizioni = {p.get("id"): p.get("display_rank", "?") for p in players}
 
     out = io.StringIO()
-    out.write(_("Nome Torneo: {name}\n").format(name=o_nd(torneo.get("name"))))
-    out.write(_("Luogo: {site}\n").format(site=o_nd(torneo.get("site"))))
-    out.write(
-        _("Date: {start_date} - {end_date}\n").format(
-            start_date=format_date_locale(torneo.get("start_date")),
-            end_date=format_date_locale(torneo.get("end_date")),
-        )
-    )
-    out.write(
-        _("Federazione Organizzante: {fed}\n").format(
-            fed=o_nd(torneo.get("federation_code"))
-        )
-    )
-    out.write(
-        _("Arbitro Capo: {arbiter}\n").format(
-            arbiter=o_nd(torneo.get("chief_arbiter"))
-        )
-    )
-    deputy_arbiters_str = torneo.get("deputy_chief_arbiters", "")
-    if deputy_arbiters_str and deputy_arbiters_str.strip():
-        out.write(_("Vice Arbitri: {arbiters}\n").format(arbiters=deputy_arbiters_str))
-    out.write(_("Controllo Tempo: {time_control}\n").format(time_control=tempo_da_mostrare(torneo)))
+    out.write(testata_della_classifica(torneo))
     girone = e_un_girone(torneo)
     if girone:
         out.write(_("Sistema di Abbinamento: {tipologia}, con le tabelle di Berger\n").format(tipologia=nome_della_tipologia(tipologia(torneo))))
@@ -1783,12 +1803,7 @@ def get_standings_text(torneo, final=False, players_db=None, con_tabellone=False
         )
     )
 
-    out.write(
-        _("Data Report: {date} {time}\n").format(
-            date=format_date_locale(datetime.now().date()),
-            time=datetime.now().strftime("%H:%M:%S"),
-        )
-    )
+    out.write(data_del_report())
 
     out.write(f"{status_line}\n")
 

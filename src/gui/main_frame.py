@@ -9,6 +9,7 @@ from GBwx import dentro_area_utile
 
 from gui.dialogs import AccessibleMsgDialog, VisualSettingsDialog
 from gui.settings import apply_visual_settings, salva_impostazione, save_settings
+from gui.squadre_frame import SquadreFrame
 from version import __authors__, __bbp_info__, __date__, __version__
 
 _ = getattr(builtins, "_", lambda s: s)
@@ -52,6 +53,7 @@ from omonimi import (
     nome_di_soli_simboli,
     nuova_edizione_nell_archivio,
 )
+from squadre import controlla_la_forma, e_a_squadre
 from stats import tempo_da_mostrare
 
 # Del motivo di un errore la sola descrizione, nei messaggi che nominano gia'
@@ -109,6 +111,12 @@ def _nella_cartella_del_programma(percorso):
     return os.path.normcase(cartella) == os.path.normcase(_cartella_predefinita_tornei())
 
 
+def _chiave_del_ramo(data):
+    """Che cosa distingue un ramo aperto dell'albero dagli altri. Le squadre e
+    gli incontri di un turno hanno un ramo ciascuno (issue 92)."""
+    return tuple(data.get(k) for k in ("action", "filepath", "round", "team_id", "team_match"))
+
+
 def _dati_del_file_di_un_torneo(percorso):
     """I dati scritti nel file di un torneo, letti come li legge l'albero.
     Un JSON che non ha la forma di un torneo, per esempio una lista, solleva
@@ -121,6 +129,9 @@ def _dati_del_file_di_un_torneo(percorso):
         dati = json.load(f)
     if not _ha_la_forma_di_un_torneo(dati):
         raise FileNonTorneo(_("non ha la forma di un torneo di Tornello"))
+    # Quello che un torneo a squadre ha in piu': storto, fermerebbe l'albero
+    # a meta', per tutti i tornei.
+    controlla_la_forma(dati)
     return dati
 
 
@@ -209,7 +220,7 @@ def _seguito_dell_etichetta(etichetta, nome):
     return etichetta[len(nome):] if etichetta.startswith(f"{nome} (") else None
 
 
-class MainFrame(wx.Frame):
+class MainFrame(SquadreFrame, wx.Frame):
     """
     Finestra principale (MainFrame) di Tornello v9.0.
     Implementa la barra dei menu, l'area centrale dei report, l'albero di navigazione
@@ -1517,6 +1528,7 @@ class MainFrame(wx.Frame):
         for turno in data.get("rounds", []):
             for partita in turno.get("matches", []):
                 partita.get("result")
+        controlla_la_forma(data)
         return iscritti
 
     def _torneo_non_aperto(self, filepath, errore, rebuild_tree, tieni_il_precedente):
@@ -1754,7 +1766,13 @@ class MainFrame(wx.Frame):
                     )
         else:
             report += _("Nessun abbinamento generato per questo turno.\n")
-            if not rounds:
+            if not rounds and e_a_squadre(torneo):
+                report += _(
+                    "\nIl torneo è in fase di preparazione.\n"
+                    "Aggiungi le squadre con la voce aggiungi squadra, nel ramo squadre dell'albero di destra (F6), o con Ctrl+I.\n"
+                    "Quando le squadre sono al completo, premi INVIO sulla voce Avvio torneo: {name}, in fondo all'albero.\n"
+                ).format(name=t_name)
+            elif not rounds:
                 # Le voci hanno il loro nome vero, quello del menu e
                 # dell'albero: fino alla 10.19.79 il testo mandava a cercare
                 # Iscrizioni e Inizia torneo, che non ci sono (issue 90).
@@ -1777,7 +1795,7 @@ class MainFrame(wx.Frame):
             if self.tree_ctrl.IsExpanded(child):
                 data = self.tree_ctrl.GetItemData(child)
                 if data and isinstance(data, dict) and "action" in data:
-                    key = (data.get("action"), data.get("filepath"), data.get("round"))
+                    key = _chiave_del_ramo(data)
                     expanded_actions.add(key)
             self._get_tree_expansion_state(child, expanded_actions)
             child, cookie = self.tree_ctrl.GetNextChild(parent_node, cookie)
@@ -1789,7 +1807,7 @@ class MainFrame(wx.Frame):
         while child.IsOk():
             data = self.tree_ctrl.GetItemData(child)
             if data and isinstance(data, dict) and "action" in data:
-                key = (data.get("action"), data.get("filepath"), data.get("round"))
+                key = _chiave_del_ramo(data)
                 if key in expanded_actions:
                     self.tree_ctrl.Expand(child)
             self._restore_tree_expansion_state(child, expanded_actions)
@@ -1808,7 +1826,7 @@ class MainFrame(wx.Frame):
                 and isinstance(saved_data, dict)
             ):
                 match = True
-                for k in ["action", "field_active", "round", "board_num"]:
+                for k in ["action", "field_active", "round", "board_num", "team_id", "team_match"]:
                     if saved_data.get(k) != child_data.get(k):
                         match = False
                         break
@@ -2445,6 +2463,46 @@ class MainFrame(wx.Frame):
                     },
                 )
 
+    def _ramo_degli_iscritti(self, t_node, players, filepath):
+        """Il ramo iscritti di un torneo individuale, con la voce che ne
+        aggiunge."""
+        iscritti_node = self.tree_ctrl.AppendItem(
+            t_node, f"{_('iscritti')} ({len(players)})"
+        )
+        self.tree_ctrl.SetItemData(
+            iscritti_node, {"action": "show_players", "filepath": filepath}
+        )
+
+        for p in players:
+            # Dalla correzione della issue 78 l'Elo lo scrive
+            # elo_intero_da_scrivere, intero come prima, anche con i decimali,
+            # e un Elo null, che un file del torneo scritto a mano puo' avere,
+            # e' ?, come nei file dei dettagli dalla 10.19.65. Fino alla
+            # 10.19.73, e gia' nella 10.0.0, int() si fermava con un
+            # TypeError: il torneo non si apriva, e l'albero restava a meta' a
+            # ogni ridisegno, finche' il file era nella cartella.
+            p_label = _("{last} {first} (Elo: {elo}, Naz: {fed})").format(
+                last=p.get("last_name", ""),
+                first=p.get("first_name", ""),
+                elo=elo_intero_da_scrivere(p.get("initial_elo")),
+                fed=p.get("federation", "ITA"),
+            )
+            if p.get("withdrawn"):
+                # Parola intera e non la sigla: allo screen reader "RIT" non
+                # dice nulla, ed e' l'unico modo per sapere dall'albero che il
+                # giocatore ha lasciato il torneo.
+                p_label += _(", ritirato")
+            p_node = self.tree_ctrl.AppendItem(iscritti_node, p_label)
+            self.tree_ctrl.SetItemData(
+                p_node,
+                {"action": "show_player_detail", "filepath": filepath, "player": p},
+            )
+
+        add_p_node = self.tree_ctrl.AppendItem(iscritti_node, _("aggiungi giocatore"))
+        self.tree_ctrl.SetItemData(
+            add_p_node, {"action": "add_player_action", "filepath": filepath}
+        )
+
     def add_tournament_node(self, parent, filepath, data, label_suffix="", dopo=None):
         """La voce del torneo, con i suoi rami, in fondo a parent; con dopo,
         subito dopo quella voce, come per il torneo lasciato che si rifa' dal
@@ -2484,6 +2542,7 @@ class MainFrame(wx.Frame):
             tipo_item,
             {"action": "show_data", "filepath": filepath, "field_active": "tournament_type"},
         )
+        self._voci_delle_squadre_nei_dati(dati_node, data, filepath)
 
         site_item = self.tree_ctrl.AppendItem(
             dati_node, _("Luogo (Site): {}").format(o_nd(data.get("site")))
@@ -2585,7 +2644,7 @@ class MainFrame(wx.Frame):
             }
             col_val = col_disp_map.get(col_raw, _("Bianco (scelto dall'arbitro)"))
             col_item = self.tree_ctrl.AppendItem(
-                dati_node, _("Colore al giocatore più forte: {}").format(col_val)
+                dati_node, self._voce_del_colore(data, col_val)
             )
             self.tree_ctrl.SetItemData(
                 col_item,
@@ -2597,49 +2656,17 @@ class MainFrame(wx.Frame):
             )
 
         bye_item = self.tree_ctrl.AppendItem(
-            dati_node, _("Valore del BYE: {}").format(data.get("bye_value", 0.5))
+            dati_node, self._voce_del_bye(data)
         )
         self.tree_ctrl.SetItemData(
             bye_item,
             {"action": "show_data", "filepath": filepath, "field_active": "bye_value"},
         )
         players = data.get("players", [])
-        iscritti_node = self.tree_ctrl.AppendItem(
-            t_node, f"{_('iscritti')} ({len(players)})"
-        )
-        self.tree_ctrl.SetItemData(
-            iscritti_node, {"action": "show_players", "filepath": filepath}
-        )
-
-        for p in players:
-            # Dalla correzione della issue 78 l'Elo lo scrive
-            # elo_intero_da_scrivere, intero come prima, anche con i decimali,
-            # e un Elo null, che un file del torneo scritto a mano puo' avere,
-            # e' ?, come nei file dei dettagli dalla 10.19.65. Fino alla
-            # 10.19.73, e gia' nella 10.0.0, int() si fermava con un
-            # TypeError: il torneo non si apriva, e l'albero restava a meta' a
-            # ogni ridisegno, finche' il file era nella cartella.
-            p_label = _("{last} {first} (Elo: {elo}, Naz: {fed})").format(
-                last=p.get("last_name", ""),
-                first=p.get("first_name", ""),
-                elo=elo_intero_da_scrivere(p.get("initial_elo")),
-                fed=p.get("federation", "ITA"),
-            )
-            if p.get("withdrawn"):
-                # Parola intera e non la sigla: allo screen reader "RIT" non
-                # dice nulla, ed e' l'unico modo per sapere dall'albero che il
-                # giocatore ha lasciato il torneo.
-                p_label += _(", ritirato")
-            p_node = self.tree_ctrl.AppendItem(iscritti_node, p_label)
-            self.tree_ctrl.SetItemData(
-                p_node,
-                {"action": "show_player_detail", "filepath": filepath, "player": p},
-            )
-
-        add_p_node = self.tree_ctrl.AppendItem(iscritti_node, _("aggiungi giocatore"))
-        self.tree_ctrl.SetItemData(
-            add_p_node, {"action": "add_player_action", "filepath": filepath}
-        )
+        if e_a_squadre(data):
+            self._ramo_delle_squadre(t_node, data, filepath)
+        else:
+            self._ramo_degli_iscritti(t_node, players, filepath)
 
         rounds = data.get("rounds", [])
         turni_node = self.tree_ctrl.AppendItem(t_node, f"{_('turni')} ({len(rounds)})")
@@ -2874,7 +2901,10 @@ class MainFrame(wx.Frame):
             field = data.get("field")
             action = data.get("action")
             self.main_text.Clear()
-            if field == "name":
+            delle_squadre = SquadreFrame._spiegazione_del_campo(field or action, self.creation_data)
+            if delle_squadre:
+                self.append_log(delle_squadre)
+            elif field == "name":
                 self.append_log(
                     _(
                         "Nome Torneo\n\nSeleziona questa voce (premi Invio o doppio clic) per impostare il nome del torneo. Questo campo è obbligatorio."
@@ -3013,6 +3043,8 @@ class MainFrame(wx.Frame):
                 return
 
         action = data.get("action")
+        if e_a_squadre(self.current_tournament) and self._mostra_la_voce_delle_squadre(data):
+            return
         if action == "select_tournament":
             self.show_tournament_data_verbose()
         elif action == "show_data":
@@ -3132,6 +3164,8 @@ class MainFrame(wx.Frame):
         info.append(_("INFORMAZIONI DETTAGLIATE DEL TORNEO"))
         info.append(_("Nome Torneo: {name}").format(name=o_nd(t.get("name"))))
         info.append(_("Tipologia: {}").format(nome_della_tipologia(tipologia(t))))
+        if e_a_squadre(t):
+            info += self._righe_delle_squadre_nei_dati(t)
         info.append(_("Luogo: {site}").format(site=o_nd(t.get("site"))))
         info.append(
             _("Data Inizio: {start_date}").format(start_date=o_nd(t.get("start_date")))
@@ -3158,13 +3192,15 @@ class MainFrame(wx.Frame):
             "black1": _("Nero (scelto dall'arbitro)"),
             "random": _("Casuale (scelto da {app})").format(app="Tornello"),
         }
-        if not e_un_girone(t):
+        if e_a_squadre(t) and not e_un_girone(t):
+            info.append(self._voce_del_colore(t, self._nome_del_colore(col_raw)))
+        elif not e_un_girone(t):
             info.append(
                 _(
                     "Colore assegnato al giocatore più forte in scacchiera 1: {color}"
                 ).format(color=col_disp_map.get(col_raw, _("Bianco (scelto dall'arbitro)")))
             )
-        info.append(_("Valore del BYE: {val}").format(val=t.get("bye_value", 0.5)))
+        info.append(self._voce_del_bye(t) if e_a_squadre(t) else _("Valore del BYE: {val}").format(val=t.get("bye_value", 0.5)))
         info.append(
             _("Categoria Elo Torneo: {cat}").format(
                 cat=t.get("tournament_category", "Standard")
@@ -3248,6 +3284,9 @@ class MainFrame(wx.Frame):
     def show_players_list_verbose(self):
         if not self.current_tournament:
             return
+        if e_a_squadre(self.current_tournament):
+            self.show_teams_verbose()
+            return
         t = self.current_tournament
         self.main_text.Clear()
 
@@ -3300,6 +3339,8 @@ class MainFrame(wx.Frame):
         info.append(
             _("Titolo FIDE: {title}").format(title=p.get("fide_title") or _("Nessuno"))
         )
+        if e_a_squadre(self.current_tournament):
+            info += self._righe_della_squadra_del_giocatore(p)
         info.append(_("Punti correnti: {pts}").format(pts=p.get("points", 0.0)))
 
         if p.get("id") in fuori_classifica(self.current_tournament):
@@ -3529,6 +3570,7 @@ class MainFrame(wx.Frame):
     def update_menu_states(self):
         """Abilita o disabilita le voci di menù del torneo in base allo stato corrente."""
         self.item_salva.Enable(self._il_torneo_si_salva_dal_menu())
+        self.item_enroll.SetItemLabel(_("&Iscrizione Squadra...\tCtrl+I") if e_a_squadre(self.current_tournament) else _("&Iscrizione Giocatori...\tCtrl+I"))
         if not self.current_tournament:
             self.item_enroll.Enable(False)
             self.item_players.Enable(False)
@@ -3674,6 +3716,8 @@ class MainFrame(wx.Frame):
         if field_active:
             self.on_active_field_activated(item, field_active)
             return
+        if e_a_squadre(self.current_tournament) and self._invio_sulla_voce_delle_squadre(data):
+            return
 
         if action == "add_player_action":
             self.on_enroll_players(None)
@@ -3765,6 +3809,8 @@ class MainFrame(wx.Frame):
     def _voce_dei_turni(dati):
         """La voce Numero turni del ramo Dati. In un girone ancora con meno
         di tre iscritti i turni non si sanno."""
+        if e_un_girone(dati) and e_a_squadre(dati) and not dati.get("total_rounds"):
+            return _("Numero turni: servono almeno {minimo} squadre").format(minimo=MINIMO_ISCRITTI)
         if e_un_girone(dati) and not dati.get("total_rounds"):
             return _("Numero turni: servono almeno {minimo} iscritti").format(minimo=MINIMO_ISCRITTI)
         return _("Numero turni: {}").format(dati.get("total_rounds", 5))
@@ -3790,17 +3836,21 @@ class MainFrame(wx.Frame):
             da_parte[vecchia in GIRONI] = dati["bye_value"]
             dati["bye_value"] = da_parte.get(nuova in GIRONI, bye_predefinito(nuova))
         play_sound("conferma")
-        self.tree_ctrl.SetItemText(self.tree_rounds, self._voce_dei_turni_nella_procedura())
-        self.tree_ctrl.SetItemText(self.tree_bye, _("Valore del BYE: {}").format(dati["bye_value"]))
+        if e_a_squadre(dati):
+            dati["bye_value"] = self._bye_ammesso(dati, dati["bye_value"])
         if nuova in GIRONI:
             if self.tree_col:
                 self.tree_ctrl.Delete(self.tree_col)
                 self.tree_col = None
         elif not self.tree_col:
             self.tree_col = self._voce_del_colore_nella_procedura()
+        self._impostazioni_nella_procedura()
+        self._altre_voci_nella_procedura()
         self.tree_ctrl.SetItemText(item, _("Tipologia: {}").format(nome_della_tipologia(nuova)))
 
     def _voce_dei_turni_nella_procedura(self):
+        if self.creation_data["tournament_type"] in GIRONI and e_a_squadre(self.creation_data):
+            return _("Numero turni: li danno le squadre")
         if self.creation_data["tournament_type"] in GIRONI:
             return _("Numero turni: li danno gli iscritti")
         return _("Numero turni: {}").format(self.creation_data["rounds"])
@@ -3814,7 +3864,7 @@ class MainFrame(wx.Frame):
             "random": _("Casuale (scelto da {app})").format(app="Tornello"),
         }
         colore = nomi.get(self.creation_data["color_board1"], _("Bianco (scelto dall'arbitro)"))
-        voce = self.tree_ctrl.InsertItem(self.tree_root, self.tree_fed, _("Colore al giocatore più forte: {}").format(colore))
+        voce = self.tree_ctrl.InsertItem(self.tree_root, self.tree_fed, self._voce_del_colore(self.creation_data, colore))
         self.tree_ctrl.SetItemData(voce, {"field": "color_board1"})
         return voce
 
@@ -3851,9 +3901,11 @@ class MainFrame(wx.Frame):
         if field == "tournament_type":
             self._tipologia_nella_procedura(item)
             return
+        if self._campo_delle_squadre_nella_procedura(item, field):
+            return
         play_sound("apertura")
         if field == "rounds" and self.creation_data["tournament_type"] in GIRONI:
-            self._dialogo_informativo(_("Numero Turni"), self._spiega_i_turni_del_girone())
+            self._dialogo_informativo(_("Numero Turni"), self._spiegazione_del_campo(field, self.creation_data) or self._spiega_i_turni_del_girone())
             return
 
         if field == "name":
@@ -4041,14 +4093,7 @@ class MainFrame(wx.Frame):
                 _("Nero (scelto dall'arbitro)"),
                 _("Casuale (scelto da {app})").format(app="Tornello"),
             ]
-            dlg = wx.SingleChoiceDialog(
-                self,
-                _(
-                    "Seleziona il colore per il giocatore più forte (scacchiera 1, turno 1):"
-                ),
-                _("Colore al giocatore più forte"),
-                choices,
-            )
+            dlg = wx.SingleChoiceDialog(self, *self._domanda_del_colore(self.creation_data), choices)
             curr_raw = self.creation_data["color_board1"]
             curr_idx = 0
             if curr_raw == "black1":
@@ -4067,7 +4112,7 @@ class MainFrame(wx.Frame):
                 self.creation_data["color_board1"] = val_raw
                 col_disp = choices[sel]
                 self.tree_ctrl.SetItemText(
-                    item, _("Colore al giocatore più forte: {}").format(col_disp)
+                    item, self._voce_del_colore(self.creation_data, col_disp)
                 )
             dlg.Destroy()
         elif field == "bye_value":
@@ -4102,7 +4147,7 @@ class MainFrame(wx.Frame):
 
             if not has_next:
                 next_item = self.tree_ctrl.AppendItem(
-                    self.tree_root, _("Iscrizione Giocatori")
+                    self.tree_root, self._voce_dell_iscrizione(self.creation_data)
                 )
                 self.tree_ctrl.SetItemData(next_item, {"action": "wizard_next"})
                 if not (self.tree_ctrl.GetWindowStyleFlag() & wx.TR_HIDE_ROOT):
@@ -4446,6 +4491,13 @@ class MainFrame(wx.Frame):
         if not self._nome_del_torneo_libero(self.creation_data.get("name", "")):
             return
 
+        # Un torneo a squadre nasce senza iscritti: le squadre si aggiungono
+        # dopo, dal loro ramo dell'albero (issue 92).
+        if e_a_squadre(self.creation_data):
+            play_sound("conferma")
+            self.create_tournament_from_wizard([])
+            return
+
         # Un database che non si legge non apre la finestra di iscrizione:
         # un giocatore aggiunto dalla ricerca FIDE o da zero non si potrebbe
         # salvare (10.13.15).
@@ -4607,6 +4659,8 @@ class MainFrame(wx.Frame):
             "bye_value": self.creation_data["bye_value"],
             "tournament_category": tournament_category,
         }
+        if e_a_squadre(self.creation_data):
+            t_dict.update(team_settings=self.creation_data["team_settings"], teams=[])
 
         # Il primo salvataggio scrive la raccolta delle partite, o la toglie
         # se non ci sono partite in PGN: una raccolta che c'e' gia' e' di un
@@ -4643,13 +4697,15 @@ class MainFrame(wx.Frame):
         salvato = self._save_state()
         self.creation_mode = False
         self._tree_restore_target = {
-            "action": "start_tournament_matchmaking_action",
+            "action": "add_team_action" if e_a_squadre(t_dict) else "start_tournament_matchmaking_action",
             "filepath": self.active_filename,
         }
         if salvato:
             self.load_tournament(self.active_filename)
             self.set_status(
-                _("Girone creato. Quando gli iscritti sono al completo, avvialo con la voce sorteggia i numeri e crea il calendario.")
+                _("Torneo a squadre creato. Aggiungi le squadre con la voce aggiungi squadra.")
+                if e_a_squadre(t_dict)
+                else _("Girone creato. Quando gli iscritti sono al completo, avvialo con la voce sorteggia i numeri e crea il calendario.")
                 if tipo in GIRONI
                 else _(
                     "Torneo creato. Quando gli iscritti sono al completo, avvialo con la voce calcola il turno 1."
@@ -5237,6 +5293,11 @@ class MainFrame(wx.Frame):
                     name=t_data.get("name", "")
                 )
             )
+            return
+        # Qui si arriva da un torneo a squadre che non e' quello aperto: la
+        # lista della squadra si cambia soltanto nel torneo aperto.
+        if e_a_squadre(t_data):
+            self._canc_non_lavora_qui(_("{name} è un torneo a squadre: aprilo, con INVIO sul suo nome, per togliere un giocatore da una squadra.").format(name=t_data.get("name", "")), _("Giocatore non rimosso"))
             return
 
         if len(t_data.get("rounds", [])) > 0:
@@ -6260,6 +6321,8 @@ class MainFrame(wx.Frame):
         c'entrava con quello che si voleva fare."""
         dati = data if isinstance(data, dict) else {}
         azione = dati.get("action")
+        if self._canc_sulla_voce_delle_squadre(dati):
+            return
         if azione == "show_player_detail":
             self.delete_player_from_tournament(item, dati.get("player"))
             return
@@ -6732,6 +6795,7 @@ class MainFrame(wx.Frame):
         self.creation_data = {
             "name": "",
             "tournament_type": SVIZZERO,
+            "team_settings": None,
             "site": "Online",
             "start_date": oggi_str,
             "end_date": fine_proposta(oggi_str),
@@ -6781,8 +6845,6 @@ class MainFrame(wx.Frame):
         dep_val = self.creation_data["deputy_chief_arbiters"] or _("Non impostate")
         fed_val = self.creation_data["federation_code"] or "ITA"
 
-        bye_val = str(self.creation_data["bye_value"])
-
         self.tree_name = self.tree_ctrl.AppendItem(
             self.tree_root, _("Nome torneo *: {}").format(name_val)
         )
@@ -6792,6 +6854,7 @@ class MainFrame(wx.Frame):
             self.tree_root, _("Tipologia: {}").format(nome_della_tipologia(self.creation_data["tournament_type"]))
         )
         self.tree_ctrl.SetItemData(self.tree_type, {"field": "tournament_type"})
+        self._metti_le_voci_delle_squadre()
 
         self.tree_site = self.tree_ctrl.AppendItem(
             self.tree_root, _("Luogo (Site): {}").format(site_val)
@@ -6843,14 +6906,14 @@ class MainFrame(wx.Frame):
         self.tree_col = None if in_un_girone else self._voce_del_colore_nella_procedura()
 
         self.tree_bye = self.tree_ctrl.AppendItem(
-            self.tree_root, _("Valore del BYE: {}").format(bye_val)
+            self.tree_root, self._voce_del_bye(self.creation_data)
         )
         self.tree_ctrl.SetItemData(self.tree_bye, {"field": "bye_value"})
 
         # Verifica se i campi obbligatori sono validati per mostrare "Iscrizione Giocatori"
         if self.creation_data["name"] and self.creation_data["time_control"]:
             next_item = self.tree_ctrl.AppendItem(
-                self.tree_root, _("Iscrizione Giocatori")
+                self.tree_root, self._voce_dell_iscrizione(self.creation_data)
             )
             self.tree_ctrl.SetItemData(next_item, {"action": "wizard_next"})
 
@@ -6882,7 +6945,7 @@ class MainFrame(wx.Frame):
             "color_board1": getattr(self, "tree_col", None),
             "bye_value": getattr(self, "tree_bye", None),
         }
-        return field_map.get(field_name)
+        return field_map.get(field_name) or self._voce_di_un_campo_delle_squadre(field_name)
 
     def _restore_tree_focus(self, item):
         """Il cursore della procedura guidata torna sulla voce item, e
@@ -7641,6 +7704,9 @@ class MainFrame(wx.Frame):
                 wx.ICON_ERROR,
             )
             return
+        if e_a_squadre(self.current_tournament):
+            self.on_aggiungi_squadra()
+            return
         players_db = self._database_dei_giocatori()
         if players_db is None:
             return
@@ -7686,6 +7752,10 @@ class MainFrame(wx.Frame):
     def on_view_players(self, event):
         if not self.current_tournament:
             wx.MessageBox(_("Nessun torneo attivo."), _("Errore"), wx.ICON_ERROR)
+            return
+        if e_a_squadre(self.current_tournament):
+            self.show_teams_verbose()
+            self.main_text.SetFocus()
             return
         self.main_text.Clear()
         report = _("Elenco Giocatori Iscritti:\n\n")
@@ -8124,7 +8194,8 @@ class MainFrame(wx.Frame):
         from utils import format_date_locale, play_sound
 
         is_started = len(self.current_tournament.get("rounds", [])) > 0
-        if is_started and field_active in ["tournament_type", "total_rounds", "time_control", "color_board1", "bye_value"]:
+        fermi = ["tournament_type", "total_rounds", "time_control", "color_board1", "bye_value"]
+        if is_started and (field_active in fermi or self._campo_fermo_a_torneo_iniziato(field_active)):
             play_sound("errore")
             dlg_err = AccessibleMsgDialog(
                 self,
@@ -8139,9 +8210,12 @@ class MainFrame(wx.Frame):
         if field_active == "tournament_type":
             self._tipologia_nei_dati()
             return
+        if self._campo_delle_squadre_nei_dati(field_active):
+            return
         play_sound("apertura")
         if field_active == "total_rounds" and e_un_girone(self.current_tournament):
-            self._dialogo_informativo(_("Numero Turni"), self._spiega_i_turni_del_girone())
+            testo = self._spiegazione_del_campo("rounds", self.current_tournament)
+            self._dialogo_informativo(_("Numero Turni"), testo or self._spiega_i_turni_del_girone())
             return
 
         if field_active == "name":
@@ -8366,14 +8440,7 @@ class MainFrame(wx.Frame):
                 _("Nero (scelto dall'arbitro)"),
                 _("Casuale (scelto da {app})").format(app="Tornello"),
             ]
-            dlg = wx.SingleChoiceDialog(
-                self,
-                _(
-                    "Seleziona il colore per il giocatore più forte (scacchiera 1, turno 1):"
-                ),
-                _("Colore al giocatore più forte"),
-                choices,
-            )
+            dlg = wx.SingleChoiceDialog(self, *self._domanda_del_colore(self.current_tournament), choices)
             curr_raw = self.current_tournament.get(
                 "initial_board1_color_setting", "white1"
             )
@@ -8396,7 +8463,7 @@ class MainFrame(wx.Frame):
                     self.current_tournament["initial_board1_color_setting"] = val_raw
                     col_disp = choices[sel]
                     self.tree_ctrl.SetItemText(
-                        item, _("Colore al giocatore più forte: {}").format(col_disp)
+                        item, self._voce_del_colore(self.current_tournament, col_disp)
                     )
                     self._save_state()
                 play_sound("conferma")
@@ -9015,6 +9082,9 @@ class MainFrame(wx.Frame):
 
         if not self._torneo_puo_partire(self.current_tournament):
             return
+        if e_a_squadre(self.current_tournament):
+            self._le_squadre_non_partono_ancora()
+            return
         if e_un_girone(self.current_tournament):
             self._avvia_il_girone()
             return
@@ -9233,6 +9303,10 @@ class MainFrame(wx.Frame):
                         wx.ICON_ERROR,
                     )
                     return
+
+        if e_a_squadre(self.current_tournament):
+            self._le_squadre_non_partono_ancora()
+            return
 
         next_round_num = curr_round + 1
 

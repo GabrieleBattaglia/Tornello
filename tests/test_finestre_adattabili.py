@@ -58,6 +58,8 @@ FINESTRE = (
     "composizione manuale",
     # Il sorteggio di un girone all'italiana, nato con la 10.24.0 (issue 92).
     "sorteggio",
+    # La squadra di un torneo a squadre, nata con la 11.1.0 (issue 92).
+    "squadra",
 )
 
 # Le finestre con i riquadri, e quanti ne hanno almeno: senza, la prova sui
@@ -124,6 +126,7 @@ def ambiente(app_grafica, monkeypatch):
         player_enrollment_dialog,
         players_db_dialog,
         sorteggio_dialog,
+        squadra_dialog,
         sync_database_dialog,
         tiebreak_config_dialog,
         visual_settings_dialog,
@@ -133,7 +136,7 @@ def ambiente(app_grafica, monkeypatch):
     monkeypatch.setattr(GBwx, "area_utile", lambda finestra: wx.Rect(*AREA))
     monkeypatch.setattr(utils, "play_sound", _muto)
     monkeypatch.setattr(utils, "bip_di_scelta", _muto)
-    for modulo in (backup_cleanup_dialog, manual_pairing_dialog, fide_query_dialog, player_enrollment_dialog, players_db_dialog, sorteggio_dialog, sync_database_dialog, tiebreak_config_dialog, visual_settings_dialog):
+    for modulo in (backup_cleanup_dialog, manual_pairing_dialog, fide_query_dialog, player_enrollment_dialog, players_db_dialog, sorteggio_dialog, squadra_dialog, sync_database_dialog, tiebreak_config_dialog, visual_settings_dialog):
         monkeypatch.setattr(modulo, "play_sound", _muto)
     monkeypatch.setattr(fide_update_dialog, "FideUpdateThread", _ThreadFinto)
     for modulo in (players_db_dialog, sync_database_dialog):
@@ -144,6 +147,14 @@ def ambiente(app_grafica, monkeypatch):
     telaio.settings = impostazioni
     yield SimpleNamespace(wx=wx, telaio=telaio, impostazioni=impostazioni)
     telaio.Destroy()
+
+
+def _squadra_grande():
+    """Un torneo con dieci scacchiere e una squadra di venti giocatori, il
+    massimo."""
+    giocatori = _giocatori(20)
+    la_squadra = {"id": "S1", "name": "Circolo Scacchistico di Prova", "captain": "Neri Nora", "players": list(giocatori), "withdrawn": False}
+    return {"team_settings": {"boards": 10}, "teams": [la_squadra], "players": list(giocatori.values()), "rounds": []}, la_squadra
 
 
 def _crea(nome, a):
@@ -157,6 +168,7 @@ def _crea(nome, a):
     from gui.dialogs.players_db_dialog import PlayersDbDialog
     from gui.dialogs.result_dialog import ResultDialog, ScheduleDialog
     from gui.dialogs.sorteggio_dialog import SorteggioDialog
+    from gui.dialogs.squadra_dialog import SquadraDialog
     from gui.dialogs.sync_database_dialog import SyncDatabaseDialog
     from gui.dialogs.tiebreak_config_dialog import TiebreakConfigDialog
     from gui.dialogs.update_dialog import UpdateDialog, UpdateProgressDialog
@@ -183,6 +195,7 @@ def _crea(nome, a):
         "scaricamento aggiornamento": lambda: UpdateProgressDialog(t, s),
         "composizione manuale": lambda: ManualPairingDialog(t, _torneo_da_comporre(), 2, s),
         "sorteggio": lambda: SorteggioDialog(t, {"tournament_type": "round_robin", "players": list(_giocatori(15).values())}, s),
+        "squadra": lambda: SquadraDialog(t, *_squadra_grande(), {}, s),
     }
     return costruttori[nome]()
 

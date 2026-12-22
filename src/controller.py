@@ -34,6 +34,7 @@ from reports import (
     save_current_tournament_round_file,
     save_standings_text,
 )
+from squadre import e_a_squadre
 from stats import (
     calculate_elo_change,
     calculate_performance_rating,
@@ -378,7 +379,7 @@ class TournamentController:
                         # Un girone non si riprende qui: l'iscrizione
                         # sospesa in console e la tipologia cambiata poi
                         # nella finestra (issue 92).
-                        if data_temp.get("creation_suspended", False) and not data_temp.get("rounds") and not e_un_girone(data_temp):
+                        if data_temp.get("creation_suspended", False) and not data_temp.get("rounds") and not e_un_girone(data_temp) and not e_a_squadre(data_temp):
                             suspended_tournaments.append(opt)
                     except Exception:
                         pass
@@ -488,20 +489,26 @@ class TournamentController:
         versione a riga di comando lavora su un turno alla volta, e salvando
         lo rovinerebbe. Il file si legge soltanto, e non si tocca; si
         gestisce dalla finestra (issue 92, decisione di Gabriele del 22
-        dicembre 2026). Un file che non si legge non e' affar suo: lo dice
+        dicembre 2026). Allo stesso modo rifiuta i tornei a squadre, svizzeri
+        o gironi. Un file che non si legge non e' affar suo: lo dice
         _torneo_dal_file."""
         try:
             with open(percorso, encoding="utf-8") as f:
                 dati = json.load(f)
         except (OSError, ValueError, RecursionError):
             return False
-        if not isinstance(dati, dict) or not e_un_girone(dati):
+        if not isinstance(dati, dict) or not (e_un_girone(dati) or e_a_squadre(dati)):
             return False
-        self.ui.show_error(
+        frase = (
             _(
+                "{name} è un torneo a squadre, e la versione a riga di comando non lo gestisce: aprilo dalla finestra di Tornello, che si avvia senza --cli. Il file non è stato toccato."
+            )
+            if e_a_squadre(dati)
+            else _(
                 "{name} è un girone all'italiana, e la versione a riga di comando non lo gestisce: aprilo dalla finestra di Tornello, che si avvia senza --cli. Il file non è stato toccato."
-            ).format(name=dati.get("name", os.path.basename(percorso)))
+            )
         )
+        self.ui.show_error(frase.format(name=dati.get("name", os.path.basename(percorso))))
         return True
 
     def _torneo_dal_file(self, percorso: str) -> Tournament | None:

@@ -19,9 +19,12 @@ class PlayerEnrollmentDialog(wx.Dialog):
     """
 
     def __init__(
-        self, parent, players_db, enrolled_players, settings, category="standard"
+        self, parent, players_db, enrolled_players, settings, category="standard", esclusi=(), nome_della_squadra=None
     ):
-        title = _("Iscrizione Giocatori")
+        """esclusi sono i giocatori che non si possono scegliere, e
+        nome_della_squadra la squadra a cui vanno quelli scelti: li passa la
+        finestra di una squadra (issue 92)."""
+        title = _("Giocatori di {squadra}").format(squadra=nome_della_squadra) if nome_della_squadra else _("Iscrizione Giocatori")
         super().__init__(
             parent,
             title=title,
@@ -31,6 +34,8 @@ class PlayerEnrollmentDialog(wx.Dialog):
         self.settings = settings
         self.players_db = players_db
         self.category = category
+        self.esclusi = list(esclusi)
+        self.nome_della_squadra = nome_della_squadra
         # Facciamo una copia dei giocatori iscritti per gestire l'annullamento
         self.enrolled_players = list(enrolled_players)
 
@@ -164,7 +169,7 @@ class PlayerEnrollmentDialog(wx.Dialog):
         # --- COLONNA DESTRA: ISCRITTI ---
         right_vbox = wx.BoxSizer(wx.VERTICAL)
 
-        self.sb_enrolled = wx.StaticBox(panel, label=_("Giocatori Iscritti al Torneo"))
+        self.sb_enrolled = wx.StaticBox(panel, label=self._titolo_degli_iscritti())
         sbs_enrolled = wx.StaticBoxSizer(self.sb_enrolled, wx.VERTICAL)
 
         self.list_enrolled = wx.ListBox(
@@ -208,6 +213,14 @@ class PlayerEnrollmentDialog(wx.Dialog):
         apply_visual_settings(self.btn_enroll, self.settings)
         apply_visual_settings(self.btn_new_player, self.settings)
 
+    def _titolo_degli_iscritti(self, quanti=None):
+        if self.nome_della_squadra:
+            testo = _("Giocatori di {squadra}").format(squadra=self.nome_della_squadra)
+            return testo if quanti is None else f"{testo} ({quanti})"
+        if quanti is None:
+            return _("Giocatori Iscritti al Torneo")
+        return _("Giocatori Iscritti al Torneo ({total})").format(total=quanti)
+
     def update_enrolled_list(self):
         """Aggiorna il contenuto della lista dei giocatori iscritti, ordinati per ELO decrescente."""
         from stats import get_initial_elo_for_tournament
@@ -234,9 +247,7 @@ class PlayerEnrollmentDialog(wx.Dialog):
             self.enrolled_data_map.append(p)
 
         total_enrolled = len(self.enrolled_players)
-        self.sb_enrolled.SetLabel(
-            _("Giocatori Iscritti al Torneo ({total})").format(total=total_enrolled)
-        )
+        self.sb_enrolled.SetLabel(self._titolo_degli_iscritti(total_enrolled))
         self._nome_iscritti.nome = self.sb_enrolled.GetLabel()
 
     def on_search_local_changed(self, event):
@@ -247,7 +258,7 @@ class PlayerEnrollmentDialog(wx.Dialog):
         self.local_results_map = []
 
         # Mappa per escludere omonimi già iscritti
-        enrolled_ids = {p.get("id") for p in self.enrolled_players if p.get("id")}
+        enrolled_ids = {p.get("id") for p in [*self.enrolled_players, *self.esclusi] if p.get("id")}
 
         matching_with_scores = []
         for p_id, p in self.players_db.items():
@@ -329,7 +340,7 @@ class PlayerEnrollmentDialog(wx.Dialog):
         from db_players import id_fide_vero
 
         enrolled_fide_ids = {
-            id_fide_vero(p.get("fide_id_num_str")) for p in self.enrolled_players
+            id_fide_vero(p.get("fide_id_num_str")) for p in [*self.enrolled_players, *self.esclusi]
         } - {""}
 
         self.all_fide_matches = search_players(
@@ -487,7 +498,7 @@ class PlayerEnrollmentDialog(wx.Dialog):
         # La ricerca FIDE esclude gli iscritti per identificativo FIDE: una
         # scheda locale gia' iscritta non si iscrive una seconda volta, e un
         # messaggio lo dice, come negli altri errori di questa funzione.
-        if any(p.get("id") == new_player.get("id") for p in self.enrolled_players):
+        if any(p.get("id") == new_player.get("id") for p in [*self.enrolled_players, *self.esclusi]):
             from gui.dialogs.accessible_msg_dialog import AccessibleMsgDialog
 
             play_sound("errore")

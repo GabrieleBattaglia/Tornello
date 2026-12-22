@@ -1,0 +1,3731 @@
+{
+ "turni": "[{\"round\": 1, \"matches\": [{\"id\": 1, \"round\": 1, \"white_player_id\": \"DEL\", \"black_player_id\": \"CAR\", \"result\": \"1-0\", \"is_scheduled\": false}, {\"id\": 2, \"round\": 1, \"white_player_id\": \"ALF\", \"black_player_id\": \"ESP\", \"result\": \"1/2-1/2\", \"is_scheduled\": false}, {\"id\": 3, \"round\": 1, \"white_player_id\": \"BAR\", \"black_player_id\": null, \"result\": \"BYE\", \"is_scheduled\": false}]}, {\"round\": 2, \"matches\": [{\"id\": 4, \"round\": 2, \"white_player_id\": \"CAR\", \"black_player_id\": \"ALF\", \"result\": \"0-1\", \"is_scheduled\": false}, {\"id\": 5, \"round\": 2, \"white_player_id\": \"BAR\", \"black_player_id\": \"DEL\", \"result\": \"1-F\", \"is_scheduled\": false, \"forfeit_by_withdrawal\": true}, {\"id\": 6, \"round\": 2, \"white_player_id\": \"ESP\", \"black_player_id\": null, \"result\": \"BYE\", \"is_scheduled\": false}]}, {\"round\": 3, \"matches\": [{\"id\": 7, \"round\": 3, \"white_player_id\": \"ALF\", \"black_player_id\": \"BAR\", \"result\": \"1/2-1/2\", \"is_scheduled\": false}, {\"id\": 8, \"round\": 3, \"white_player_id\": \"ESP\", \"black_player_id\": \"CAR\", \"result\": \"1-0\", \"is_scheduled\": false}, {\"id\": 9, \"round\": 3, \"white_player_id\": \"DEL\", \"black_player_id\": null, \"result\": \"BYE\", \"is_scheduled\": false}]}, {\"round\": 4, \"matches\": [{\"id\": 10, \"round\": 4, \"white_player_id\": \"BAR\", \"black_player_id\": \"ESP\", \"result\": \"1/2-1/2\", \"is_scheduled\": false}, {\"id\": 11, \"round\": 4, \"white_player_id\": \"DEL\", \"black_player_id\": \"ALF\", \"result\": \"F-1\", \"is_scheduled\": false, \"forfeit_by_withdrawal\": true}, {\"id\": 12, \"round\": 4, \"white_player_id\": \"CAR\", \"black_player_id\": null, \"result\": \"BYE\", \"is_scheduled\": false}]}, {\"round\": 5, \"matches\": [{\"id\": 13, \"round\": 5, \"white_player_id\": \"ESP\", \"black_player_id\": \"DEL\", \"result\": \"1-F\", \"is_scheduled\": false, \"forfeit_by_withdrawal\": true}, {\"id\": 14, \"round\": 5, \"white_player_id\": \"CAR\", \"black_player_id\": \"BAR\", \"result\": \"1-F\", \"is_scheduled\": false}, {\"id\": 15, \"round\": 5, \"white_player_id\": \"ALF\", \"black_player_id\": null, \"result\": \"BYE\", \"is_scheduled\": false}]}]",
+ "file a torneo aperto": {
+  "Tornello - Girone_uno - Classifica.txt": "﻿Nome Torneo: Girone uno\r\nLuogo: Online\r\nDate: Domenica 1 novembre 2026 - Sabato 28 novembre 2026\r\nFederazione Organizzante: ITA\r\nArbitro Capo: Gabry\r\nControllo Tempo: 60 min + 0 sec (Standard)\r\nSistema di Abbinamento: italiana di andata, con le tabelle di Berger\r\nCriteri di Spareggio: Incontro Diretto, Numero di Vittorie, Sonneborn-Berger, Sistema Koya\r\nData Report: ADESSO\nClassifica Parziale - Dopo Turno 5\r\nPos. (Tab)  Tit Cognome, Nome               [ Elo] Punti    DE  WIN      SB    KS Perf Elo Var.\r\n  1 (+0)        Alfieri, Anna               [2010]   2.5  0.50    1    3.50   0.5 2010   +0\r\n  1 (+4)        Esposito, Elena             [1799]   2.5  0.50    1    3.50   0.5 2081  +22\r\n  3 (+0)        Caruso, Carla               [1902]   1.5  1.00    1    1.50   0.0 1086  -31\r\n  4 (-2)        Barbieri, Bruno             [1955]   1.5  0.00    0    2.50   1.0 1904   -3\r\nRIT             Delfini, Dario              [1848]   0.0  n.d. n.d.    n.d.  n.d. n.d.  +12 [RITIRATO]\r\n\r\nRitirati fuori classifica, con meno della metà delle partite giocate: Delfini Dario. Le partite con loro non danno punti e non entrano negli spareggi; quelle giocate valgono per l'Elo.\r\n\r\nTabellone, italiana di andata\r\nOgni riga ha i risultati di un giocatore contro i numeri scritti in alto, che sono quelli del sorteggio.\r\nSegni: 1 vinta, = patta, 0 persa, + vinta a forfait, F persa a forfait, * da giocare, X il giocatore stesso.\r\n 1 Barbieri Bruno, 1.5 punti, posto 4\r\n 2 Delfini Dario, ritirato, fuori classifica\r\n 3 Alfieri Anna, 2.5 punti, posto 1\r\n 4 Esposito Elena, 2.5 punti, posto 1\r\n 5 Caruso Carla, 1.5 punti, posto 3\r\n                  1  2  3  4  5\r\n 1 Barbieri       X  +  =  =  F\r\n 2 Delfini        F  X  F  F  1\r\n 3 Alfieri        =  +  X  =  1\r\n 4 Esposito       =  +  =  X  1\r\n 5 Caruso         +  0  0  0  X\r\nStatistiche del girone\r\nPartite in calendario: 10\r\nConcluse: 10 (100.0%)\r\nDa giocare: 0 (0.0%)\r\nVittorie del Bianco: 2 (20.0%)\r\nVittorie del Nero: 1 (10.0%)\r\nPatte: 3 (30.0%)\r\nVinte a forfait: 4 (40.0%)\r\nDoppi forfait: 0 (0.0%)\r\n\r\n\r\nTornello (VERSIONE, DATA_DELLA_VERSIONE by AUTORI\r\n\tusing BBP Pairings (v6.0.0), a Swiss-system chess tournament engine created by Bierema Boyz Programming.)\r\n",
+  "Tornello - Girone_uno - Turno 1 Dettagli.txt": "﻿Torneo: Girone uno\r\nSito: Online, Data Inizio Torneo: Domenica 1 novembre 2026\r\nDettaglio del turno 1 concluso\r\n\tPeriodo del Turno: Domenica 1 novembre 2026 - Venerdì 6 novembre 2026\r\n\tSc | ID  | Bianco                   [ Elo] (Pt  ) - Nero                     [ Elo] (Pt  ) | Risultato\r\n\t1  | 1   | Dario Delfini            [1848] (0   ) - Carla Caruso             [1902] (0   ) | 1-0\r\n\t2  | 2   | Anna Alfieri             [2010] (0.5 ) - Elena Esposito           [1799] (0.5 ) | 1/2-1/2\r\n\tbye| 3   | Bruno Barbieri           [1955] (0.5 ) - BYE                                    | BYE\r\n\r\n\r\nTornello (VERSIONE, DATA_DELLA_VERSIONE by AUTORI\r\n\tusing BBP Pairings (v6.0.0), a Swiss-system chess tournament engine created by Bierema Boyz Programming.)\r\n",
+  "Tornello - Girone_uno - Turno 2 Dettagli.txt": "﻿Torneo: Girone uno\r\nSito: Online, Data Inizio Torneo: Domenica 1 novembre 2026\r\nDettaglio del turno 2 concluso\r\n\tPeriodo del Turno: Sabato 7 novembre 2026 - Mercoledì 11 novembre 2026\r\n\tSc | ID  | Bianco                   [ Elo] (Pt  ) - Nero                     [ Elo] (Pt  ) | Risultato\r\n\t1  | 4   | Carla Caruso             [1902] (0   ) - Anna Alfieri             [2010] (1.5 ) | 0-1\r\n\t2  | 5   | Bruno Barbieri           [1955] (0.5 ) - Dario Delfini            [1848] (0   ) | 1-F\r\n\tbye| 6   | Elena Esposito           [1799] (1   ) - BYE                                    | BYE\r\n\r\n\r\nTornello (VERSIONE, DATA_DELLA_VERSIONE by AUTORI\r\n\tusing BBP Pairings (v6.0.0), a Swiss-system chess tournament engine created by Bierema Boyz Programming.)\r\n",
+  "Tornello - Girone_uno - Turno 3 Dettagli.txt": "﻿Torneo: Girone uno\r\nSito: Online, Data Inizio Torneo: Domenica 1 novembre 2026\r\nDettaglio del turno 3 concluso\r\n\tPeriodo del Turno: Giovedì 12 novembre 2026 - Martedì 17 novembre 2026\r\n\tSc | ID  | Bianco                   [ Elo] (Pt  ) - Nero                     [ Elo] (Pt  ) | Risultato\r\n\t1  | 7   | Anna Alfieri             [2010] (2   ) - Bruno Barbieri           [1955] (1   ) | 1/2-1/2\r\n\t2  | 8   | Elena Esposito           [1799] (2   ) - Carla Caruso             [1902] (0   ) | 1-0\r\n\tbye| 9   | Dario Delfini            [1848] (0   ) - BYE                                    | BYE\r\n\r\n\r\nTornello (VERSIONE, DATA_DELLA_VERSIONE by AUTORI\r\n\tusing BBP Pairings (v6.0.0), a Swiss-system chess tournament engine created by Bierema Boyz Programming.)\r\n",
+  "Tornello - Girone_uno - Turno 4 Dettagli.txt": "﻿Torneo: Girone uno\r\nSito: Online, Data Inizio Torneo: Domenica 1 novembre 2026\r\nDettaglio del turno 4 concluso\r\n\tPeriodo del Turno: Mercoledì 18 novembre 2026 - Domenica 22 novembre 2026\r\n\tSc | ID  | Bianco                   [ Elo] (Pt  ) - Nero                     [ Elo] (Pt  ) | Risultato\r\n\t1  | 10  | Bruno Barbieri           [1955] (1.5 ) - Elena Esposito           [1799] (2.5 ) | 1/2-1/2\r\n\t2  | 11  | Dario Delfini            [1848] (0   ) - Anna Alfieri             [2010] (2   ) | F-1\r\n\tbye| 12  | Carla Caruso             [1902] (0.5 ) - BYE                                    | BYE\r\n\r\n\r\nTornello (VERSIONE, DATA_DELLA_VERSIONE by AUTORI\r\n\tusing BBP Pairings (v6.0.0), a Swiss-system chess tournament engine created by Bierema Boyz Programming.)\r\n",
+  "Tornello - Girone_uno - Turno 5 Dettagli.txt": "﻿Torneo: Girone uno\r\nSito: Online, Data Inizio Torneo: Domenica 1 novembre 2026\r\nDettaglio del turno 5 concluso\r\n\tPeriodo del Turno: Lunedì 23 novembre 2026 - Sabato 28 novembre 2026\r\n\tSc | ID  | Bianco                   [ Elo] (Pt  ) - Nero                     [ Elo] (Pt  ) | Risultato\r\n\t1  | 13  | Elena Esposito           [1799] (2.5 ) - Dario Delfini            [1848] (0   ) | 1-F\r\n\t2  | 14  | Carla Caruso             [1902] (1.5 ) - Bruno Barbieri           [1955] (1.5 ) | 1-F\r\n\tbye| 15  | Anna Alfieri             [2010] (2.5 ) - BYE                                    | BYE\r\n\r\n\r\nTornello (VERSIONE, DATA_DELLA_VERSIONE by AUTORI\r\n\tusing BBP Pairings (v6.0.0), a Swiss-system chess tournament engine created by Bierema Boyz Programming.)\r\n",
+  "Tornello - Girone_uno - Turno corrente.txt": "﻿Nome Torneo: Girone uno - Turno: 5\r\n Periodo Turno: Lunedì 23 novembre 2026 - Sabato 28 novembre 2026\r\n\r\n\r\n  Partite già giocate o con risultato convalidato (1):\r\n  IDG:14 Carla Caruso (1902) - Bruno Barbieri (1955)  1-F\r\n  -- Partite giocate con giocatori ritirati --\r\n  IDG:13 Elena Esposito (1799) - Dario Delfini (1848) [RIT]  1-F\r\n\r\n Anna Alfieri (2010) ha il BYE\r\n\r\n\r\nTornello (VERSIONE, DATA_DELLA_VERSIONE by AUTORI\r\n\tusing BBP Pairings (v6.0.0), a Swiss-system chess tournament engine created by Bierema Boyz Programming.)\r\n",
+  "Tornello - Girone_uno.json": "{\r\n \"launch_count\": 0,\r\n \"name\": \"Girone uno\",\r\n \"tournament_id\": \"GIRONE_UNO\",\r\n \"start_date\": \"2026-11-01\",\r\n \"end_date\": \"2026-11-28\",\r\n \"total_rounds\": 5,\r\n \"site\": \"Online\",\r\n \"federation_code\": \"ITA\",\r\n \"chief_arbiter\": \"Gabry\",\r\n \"deputy_chief_arbiters\": \"\",\r\n \"time_control\": {\r\n  \"minutes\": 60,\r\n  \"increment\": 0,\r\n  \"pgn_value\": \"3600+0\"\r\n },\r\n \"initial_board1_color_setting\": \"white1\",\r\n \"round_dates\": [\r\n  {\r\n   \"round\": 1,\r\n   \"start_date\": \"2026-11-01\",\r\n   \"end_date\": \"2026-11-06\"\r\n  },\r\n  {\r\n   \"round\": 2,\r\n   \"start_date\": \"2026-11-07\",\r\n   \"end_date\": \"2026-11-11\"\r\n  },\r\n  {\r\n   \"round\": 3,\r\n   \"start_date\": \"2026-11-12\",\r\n   \"end_date\": \"2026-11-17\"\r\n  },\r\n  {\r\n   \"round\": 4,\r\n   \"start_date\": \"2026-11-18\",\r\n   \"end_date\": \"2026-11-22\"\r\n  },\r\n  {\r\n   \"round\": 5,\r\n   \"start_date\": \"2026-11-23\",\r\n   \"end_date\": \"2026-11-28\"\r\n  }\r\n ],\r\n \"players\": [\r\n  {\r\n   \"id\": \"ALF\",\r\n   \"first_name\": \"Anna\",\r\n   \"last_name\": \"Alfieri\",\r\n   \"initial_elo\": 2010.0,\r\n   \"fide_title\": \"\",\r\n   \"sex\": \"m\",\r\n   \"gender\": \"M\",\r\n   \"federation\": \"ITA\",\r\n   \"fide_id_num_str\": \"0\",\r\n   \"birth_date\": \"1900-01-01\",\r\n   \"points\": 2.5,\r\n   \"results_history\": [\r\n    {\r\n     \"round\": 1,\r\n     \"opponent_id\": \"ESP\",\r\n     \"color\": \"white\",\r\n     \"result\": \"1/2-1/2\",\r\n     \"score\": 0.5\r\n    },\r\n    {\r\n     \"round\": 2,\r\n     \"opponent_id\": \"CAR\",\r\n     \"color\": \"black\",\r\n     \"result\": \"0-1\",\r\n     \"score\": 1.0\r\n    },\r\n    {\r\n     \"round\": 3,\r\n     \"opponent_id\": \"BAR\",\r\n     \"color\": \"white\",\r\n     \"result\": \"1/2-1/2\",\r\n     \"score\": 0.5\r\n    },\r\n    {\r\n     \"round\": 4,\r\n     \"opponent_id\": \"DEL\",\r\n     \"color\": \"black\",\r\n     \"result\": \"F-1\",\r\n     \"score\": 1.0\r\n    },\r\n    {\r\n     \"round\": 5,\r\n     \"opponent_id\": \"BYE_PLAYER_ID\",\r\n     \"color\": null,\r\n     \"result\": \"BYE\",\r\n     \"score\": 0.5\r\n    }\r\n   ],\r\n   \"opponents\": [],\r\n   \"white_games\": 0,\r\n   \"black_games\": 0,\r\n   \"last_color\": null,\r\n   \"consecutive_white\": 0,\r\n   \"consecutive_black\": 0,\r\n   \"received_bye_count\": 1,\r\n   \"received_bye_in_round\": [\r\n    5\r\n   ],\r\n   \"buchholz\": 0.0,\r\n   \"buchholz_cut1\": null,\r\n   \"aro\": 1885,\r\n   \"performance_rating\": 2010,\r\n   \"elo_change\": 0,\r\n   \"k_factor\": 20,\r\n   \"games_this_tournament\": 0,\r\n   \"downfloat_count\": 0,\r\n   \"final_rank\": null,\r\n   \"withdrawn\": false,\r\n   \"display_rank\": 1,\r\n   \"elo_club\": null,\r\n   \"elo_rapid\": null,\r\n   \"elo_blitz\": null,\r\n   \"fide_k_factor\": null,\r\n   \"fide_rapid_k\": null,\r\n   \"fide_blitz_k\": null,\r\n   \"fide_standard_games\": 0,\r\n   \"fide_rapid_games\": 0,\r\n   \"fide_blitz_games\": 0,\r\n   \"w_title\": \"\",\r\n   \"o_title\": \"\",\r\n   \"foa_title\": \"\",\r\n   \"flag\": \"\",\r\n   \"current_elo\": 2010.0,\r\n   \"draw_number\": 3\r\n  },\r\n  {\r\n   \"id\": \"BAR\",\r\n   \"first_name\": \"Bruno\",\r\n   \"last_name\": \"Barbieri\",\r\n   \"initial_elo\": 1955.0,\r\n   \"fide_title\": \"\",\r\n   \"sex\": \"m\",\r\n   \"gender\": \"M\",\r\n   \"federation\": \"ITA\",\r\n   \"fide_id_num_str\": \"0\",\r\n   \"birth_date\": \"1900-01-01\",\r\n   \"points\": 1.5,\r\n   \"results_history\": [\r\n    {\r\n     \"round\": 1,\r\n     \"opponent_id\": \"BYE_PLAYER_ID\",\r\n     \"color\": null,\r\n     \"result\": \"BYE\",\r\n     \"score\": 0.5\r\n    },\r\n    {\r\n     \"round\": 2,\r\n     \"opponent_id\": \"DEL\",\r\n     \"color\": \"white\",\r\n     \"result\": \"1-F\",\r\n     \"score\": 1.0\r\n    },\r\n    {\r\n     \"round\": 3,\r\n     \"opponent_id\": \"ALF\",\r\n     \"color\": \"black\",\r\n     \"result\": \"1/2-1/2\",\r\n     \"score\": 0.5\r\n    },\r\n    {\r\n     \"round\": 4,\r\n     \"opponent_id\": \"ESP\",\r\n     \"color\": \"white\",\r\n     \"result\": \"1/2-1/2\",\r\n     \"score\": 0.5\r\n    },\r\n    {\r\n     \"round\": 5,\r\n     \"opponent_id\": \"CAR\",\r\n     \"color\": \"black\",\r\n     \"result\": \"1-F\",\r\n     \"score\": 0.0\r\n    }\r\n   ],\r\n   \"opponents\": [],\r\n   \"white_games\": 0,\r\n   \"black_games\": 0,\r\n   \"last_color\": null,\r\n   \"consecutive_white\": 0,\r\n   \"consecutive_black\": 0,\r\n   \"received_bye_count\": 1,\r\n   \"received_bye_in_round\": [\r\n    1\r\n   ],\r\n   \"buchholz\": 0.0,\r\n   \"buchholz_cut1\": null,\r\n   \"aro\": 1904,\r\n   \"performance_rating\": 1904,\r\n   \"elo_change\": -3,\r\n   \"k_factor\": 20,\r\n   \"games_this_tournament\": 0,\r\n   \"downfloat_count\": 0,\r\n   \"final_rank\": null,\r\n   \"withdrawn\": false,\r\n   \"display_rank\": 4,\r\n   \"elo_club\": null,\r\n   \"elo_rapid\": null,\r\n   \"elo_blitz\": null,\r\n   \"fide_k_factor\": null,\r\n   \"fide_rapid_k\": null,\r\n   \"fide_blitz_k\": null,\r\n   \"fide_standard_games\": 0,\r\n   \"fide_rapid_games\": 0,\r\n   \"fide_blitz_games\": 0,\r\n   \"w_title\": \"\",\r\n   \"o_title\": \"\",\r\n   \"foa_title\": \"\",\r\n   \"flag\": \"\",\r\n   \"current_elo\": 1955.0,\r\n   \"draw_number\": 1\r\n  },\r\n  {\r\n   \"id\": \"CAR\",\r\n   \"first_name\": \"Carla\",\r\n   \"last_name\": \"Caruso\",\r\n   \"initial_elo\": 1902.0,\r\n   \"fide_title\": \"\",\r\n   \"sex\": \"m\",\r\n   \"gender\": \"M\",\r\n   \"federation\": \"ITA\",\r\n   \"fide_id_num_str\": \"0\",\r\n   \"birth_date\": \"1900-01-01\",\r\n   \"points\": 1.5,\r\n   \"results_history\": [\r\n    {\r\n     \"round\": 1,\r\n     \"opponent_id\": \"DEL\",\r\n     \"color\": \"black\",\r\n     \"result\": \"1-0\",\r\n     \"score\": 0.0\r\n    },\r\n    {\r\n     \"round\": 2,\r\n     \"opponent_id\": \"ALF\",\r\n     \"color\": \"white\",\r\n     \"result\": \"0-1\",\r\n     \"score\": 0.0\r\n    },\r\n    {\r\n     \"round\": 3,\r\n     \"opponent_id\": \"ESP\",\r\n     \"color\": \"black\",\r\n     \"result\": \"1-0\",\r\n     \"score\": 0.0\r\n    },\r\n    {\r\n     \"round\": 4,\r\n     \"opponent_id\": \"BYE_PLAYER_ID\",\r\n     \"color\": null,\r\n     \"result\": \"BYE\",\r\n     \"score\": 0.5\r\n    },\r\n    {\r\n     \"round\": 5,\r\n     \"opponent_id\": \"BAR\",\r\n     \"color\": \"white\",\r\n     \"result\": \"1-F\",\r\n     \"score\": 1.0\r\n    }\r\n   ],\r\n   \"opponents\": [],\r\n   \"white_games\": 0,\r\n   \"black_games\": 0,\r\n   \"last_color\": null,\r\n   \"consecutive_white\": 0,\r\n   \"consecutive_black\": 0,\r\n   \"received_bye_count\": 1,\r\n   \"received_bye_in_round\": [\r\n    4\r\n   ],\r\n   \"buchholz\": 0.0,\r\n   \"buchholz_cut1\": null,\r\n   \"aro\": 1886,\r\n   \"performance_rating\": 1086,\r\n   \"elo_change\": -31,\r\n   \"k_factor\": 20,\r\n   \"games_this_tournament\": 0,\r\n   \"downfloat_count\": 0,\r\n   \"final_rank\": null,\r\n   \"withdrawn\": false,\r\n   \"display_rank\": 3,\r\n   \"elo_club\": null,\r\n   \"elo_rapid\": null,\r\n   \"elo_blitz\": null,\r\n   \"fide_k_factor\": null,\r\n   \"fide_rapid_k\": null,\r\n   \"fide_blitz_k\": null,\r\n   \"fide_standard_games\": 0,\r\n   \"fide_rapid_games\": 0,\r\n   \"fide_blitz_games\": 0,\r\n   \"w_title\": \"\",\r\n   \"o_title\": \"\",\r\n   \"foa_title\": \"\",\r\n   \"flag\": \"\",\r\n   \"current_elo\": 1902.0,\r\n   \"draw_number\": 5\r\n  },\r\n  {\r\n   \"id\": \"DEL\",\r\n   \"first_name\": \"Dario\",\r\n   \"last_name\": \"Delfini\",\r\n   \"initial_elo\": 1848.0,\r\n   \"fide_title\": \"\",\r\n   \"sex\": \"m\",\r\n   \"gender\": \"M\",\r\n   \"federation\": \"ITA\",\r\n   \"fide_id_num_str\": \"0\",\r\n   \"birth_date\": \"1900-01-01\",\r\n   \"points\": 0.0,\r\n   \"results_history\": [\r\n    {\r\n     \"round\": 1,\r\n     \"opponent_id\": \"CAR\",\r\n     \"color\": \"white\",\r\n     \"result\": \"1-0\",\r\n     \"score\": 1.0\r\n    },\r\n    {\r\n     \"round\": 2,\r\n     \"opponent_id\": \"BAR\",\r\n     \"color\": \"black\",\r\n     \"result\": \"1-F\",\r\n     \"score\": 0.0\r\n    },\r\n    {\r\n     \"round\": 3,\r\n     \"opponent_id\": \"BYE_PLAYER_ID\",\r\n     \"color\": null,\r\n     \"result\": \"BYE\",\r\n     \"score\": 0.5\r\n    },\r\n    {\r\n     \"round\": 4,\r\n     \"opponent_id\": \"ALF\",\r\n     \"color\": \"white\",\r\n     \"result\": \"F-1\",\r\n     \"score\": 0.0\r\n    },\r\n    {\r\n     \"round\": 5,\r\n     \"opponent_id\": \"ESP\",\r\n     \"color\": \"black\",\r\n     \"result\": \"1-F\",\r\n     \"score\": 0.0\r\n    }\r\n   ],\r\n   \"opponents\": [],\r\n   \"white_games\": 0,\r\n   \"black_games\": 0,\r\n   \"last_color\": null,\r\n   \"consecutive_white\": 0,\r\n   \"consecutive_black\": 0,\r\n   \"received_bye_count\": 1,\r\n   \"received_bye_in_round\": [\r\n    3\r\n   ],\r\n   \"buchholz\": 0.0,\r\n   \"buchholz_cut1\": null,\r\n   \"aro\": 1902,\r\n   \"performance_rating\": null,\r\n   \"elo_change\": 12,\r\n   \"k_factor\": 20,\r\n   \"games_this_tournament\": 0,\r\n   \"downfloat_count\": 0,\r\n   \"final_rank\": \"RIT\",\r\n   \"withdrawn\": true,\r\n   \"display_rank\": \"RIT\",\r\n   \"elo_club\": null,\r\n   \"elo_rapid\": null,\r\n   \"elo_blitz\": null,\r\n   \"fide_k_factor\": null,\r\n   \"fide_rapid_k\": null,\r\n   \"fide_blitz_k\": null,\r\n   \"fide_standard_games\": 0,\r\n   \"fide_rapid_games\": 0,\r\n   \"fide_blitz_games\": 0,\r\n   \"w_title\": \"\",\r\n   \"o_title\": \"\",\r\n   \"foa_title\": \"\",\r\n   \"flag\": \"\",\r\n   \"current_elo\": 1848.0,\r\n   \"draw_number\": 2\r\n  },\r\n  {\r\n   \"id\": \"ESP\",\r\n   \"first_name\": \"Elena\",\r\n   \"last_name\": \"Esposito\",\r\n   \"initial_elo\": 1799.0,\r\n   \"fide_title\": \"\",\r\n   \"sex\": \"m\",\r\n   \"gender\": \"M\",\r\n   \"federation\": \"ITA\",\r\n   \"fide_id_num_str\": \"0\",\r\n   \"birth_date\": \"1900-01-01\",\r\n   \"points\": 2.5,\r\n   \"results_history\": [\r\n    {\r\n     \"round\": 1,\r\n     \"opponent_id\": \"ALF\",\r\n     \"color\": \"black\",\r\n     \"result\": \"1/2-1/2\",\r\n     \"score\": 0.5\r\n    },\r\n    {\r\n     \"round\": 2,\r\n     \"opponent_id\": \"BYE_PLAYER_ID\",\r\n     \"color\": null,\r\n     \"result\": \"BYE\",\r\n     \"score\": 0.5\r\n    },\r\n    {\r\n     \"round\": 3,\r\n     \"opponent_id\": \"CAR\",\r\n     \"color\": \"white\",\r\n     \"result\": \"1-0\",\r\n     \"score\": 1.0\r\n    },\r\n    {\r\n     \"round\": 4,\r\n     \"opponent_id\": \"BAR\",\r\n     \"color\": \"black\",\r\n     \"result\": \"1/2-1/2\",\r\n     \"score\": 0.5\r\n    },\r\n    {\r\n     \"round\": 5,\r\n     \"opponent_id\": \"DEL\",\r\n     \"color\": \"white\",\r\n     \"result\": \"1-F\",\r\n     \"score\": 1.0\r\n    }\r\n   ],\r\n   \"opponents\": [],\r\n   \"white_games\": 0,\r\n   \"black_games\": 0,\r\n   \"last_color\": null,\r\n   \"consecutive_white\": 0,\r\n   \"consecutive_black\": 0,\r\n   \"received_bye_count\": 1,\r\n   \"received_bye_in_round\": [\r\n    2\r\n   ],\r\n   \"buchholz\": 0.0,\r\n   \"buchholz_cut1\": null,\r\n   \"aro\": 1956,\r\n   \"performance_rating\": 2081,\r\n   \"elo_change\": 22,\r\n   \"k_factor\": 20,\r\n   \"games_this_tournament\": 0,\r\n   \"downfloat_count\": 0,\r\n   \"final_rank\": null,\r\n   \"withdrawn\": false,\r\n   \"display_rank\": 1,\r\n   \"elo_club\": null,\r\n   \"elo_rapid\": null,\r\n   \"elo_blitz\": null,\r\n   \"fide_k_factor\": null,\r\n   \"fide_rapid_k\": null,\r\n   \"fide_blitz_k\": null,\r\n   \"fide_standard_games\": 0,\r\n   \"fide_rapid_games\": 0,\r\n   \"fide_blitz_games\": 0,\r\n   \"w_title\": \"\",\r\n   \"o_title\": \"\",\r\n   \"foa_title\": \"\",\r\n   \"flag\": \"\",\r\n   \"current_elo\": 1799.0,\r\n   \"draw_number\": 4\r\n  }\r\n ],\r\n \"rounds\": [\r\n  {\r\n   \"round\": 1,\r\n   \"matches\": [\r\n    {\r\n     \"id\": 1,\r\n     \"round\": 1,\r\n     \"white_player_id\": \"DEL\",\r\n     \"black_player_id\": \"CAR\",\r\n     \"result\": \"1-0\",\r\n     \"is_scheduled\": false\r\n    },\r\n    {\r\n     \"id\": 2,\r\n     \"round\": 1,\r\n     \"white_player_id\": \"ALF\",\r\n     \"black_player_id\": \"ESP\",\r\n     \"result\": \"1/2-1/2\",\r\n     \"is_scheduled\": false\r\n    },\r\n    {\r\n     \"id\": 3,\r\n     \"round\": 1,\r\n     \"white_player_id\": \"BAR\",\r\n     \"black_player_id\": null,\r\n     \"result\": \"BYE\",\r\n     \"is_scheduled\": false\r\n    }\r\n   ]\r\n  },\r\n  {\r\n   \"round\": 2,\r\n   \"matches\": [\r\n    {\r\n     \"id\": 4,\r\n     \"round\": 2,\r\n     \"white_player_id\": \"CAR\",\r\n     \"black_player_id\": \"ALF\",\r\n     \"result\": \"0-1\",\r\n     \"is_scheduled\": false\r\n    },\r\n    {\r\n     \"id\": 5,\r\n     \"round\": 2,\r\n     \"white_player_id\": \"BAR\",\r\n     \"black_player_id\": \"DEL\",\r\n     \"result\": \"1-F\",\r\n     \"is_scheduled\": false,\r\n     \"forfeit_by_withdrawal\": true\r\n    },\r\n    {\r\n     \"id\": 6,\r\n     \"round\": 2,\r\n     \"white_player_id\": \"ESP\",\r\n     \"black_player_id\": null,\r\n     \"result\": \"BYE\",\r\n     \"is_scheduled\": false\r\n    }\r\n   ]\r\n  },\r\n  {\r\n   \"round\": 3,\r\n   \"matches\": [\r\n    {\r\n     \"id\": 7,\r\n     \"round\": 3,\r\n     \"white_player_id\": \"ALF\",\r\n     \"black_player_id\": \"BAR\",\r\n     \"result\": \"1/2-1/2\",\r\n     \"is_scheduled\": false\r\n    },\r\n    {\r\n     \"id\": 8,\r\n     \"round\": 3,\r\n     \"white_player_id\": \"ESP\",\r\n     \"black_player_id\": \"CAR\",\r\n     \"result\": \"1-0\",\r\n     \"is_scheduled\": false\r\n    },\r\n    {\r\n     \"id\": 9,\r\n     \"round\": 3,\r\n     \"white_player_id\": \"DEL\",\r\n     \"black_player_id\": null,\r\n     \"result\": \"BYE\",\r\n     \"is_scheduled\": false\r\n    }\r\n   ]\r\n  },\r\n  {\r\n   \"round\": 4,\r\n   \"matches\": [\r\n    {\r\n     \"id\": 10,\r\n     \"round\": 4,\r\n     \"white_player_id\": \"BAR\",\r\n     \"black_player_id\": \"ESP\",\r\n     \"result\": \"1/2-1/2\",\r\n     \"is_scheduled\": false\r\n    },\r\n    {\r\n     \"id\": 11,\r\n     \"round\": 4,\r\n     \"white_player_id\": \"DEL\",\r\n     \"black_player_id\": \"ALF\",\r\n     \"result\": \"F-1\",\r\n     \"is_scheduled\": false,\r\n     \"forfeit_by_withdrawal\": true\r\n    },\r\n    {\r\n     \"id\": 12,\r\n     \"round\": 4,\r\n     \"white_player_id\": \"CAR\",\r\n     \"black_player_id\": null,\r\n     \"result\": \"BYE\",\r\n     \"is_scheduled\": false\r\n    }\r\n   ]\r\n  },\r\n  {\r\n   \"round\": 5,\r\n   \"matches\": [\r\n    {\r\n     \"id\": 13,\r\n     \"round\": 5,\r\n     \"white_player_id\": \"ESP\",\r\n     \"black_player_id\": \"DEL\",\r\n     \"result\": \"1-F\",\r\n     \"is_scheduled\": false,\r\n     \"forfeit_by_withdrawal\": true\r\n    },\r\n    {\r\n     \"id\": 14,\r\n     \"round\": 5,\r\n     \"white_player_id\": \"CAR\",\r\n     \"black_player_id\": \"BAR\",\r\n     \"result\": \"1-F\",\r\n     \"is_scheduled\": false\r\n    },\r\n    {\r\n     \"id\": 15,\r\n     \"round\": 5,\r\n     \"white_player_id\": \"ALF\",\r\n     \"black_player_id\": null,\r\n     \"result\": \"BYE\",\r\n     \"is_scheduled\": false\r\n    }\r\n   ]\r\n  }\r\n ],\r\n \"next_match_id\": 16,\r\n \"bye_value\": 0.5,\r\n \"schema_version\": 1,\r\n \"tournament_category\": \"standard\",\r\n \"current_round\": 5,\r\n \"concluded\": false,\r\n \"custom_save_path\": \"CARTELLA\",\r\n \"save_path\": \"CARTELLA\",\r\n \"tournament_type\": \"round_robin\"\r\n}",
+  "Tornello - Players_db.json": "{\"schema_version\": 2, \"players\": [{\"id\": \"ALF\", \"first_name\": \"Anna\", \"last_name\": \"Alfieri\", \"current_elo\": 2010.0, \"initial_elo\": 2010.0, \"games_played\": 40, \"medals\": {\"gold\": 0, \"silver\": 0, \"bronze\": 0, \"wood\": 0}, \"tournaments_played\": []}, {\"id\": \"BAR\", \"first_name\": \"Bruno\", \"last_name\": \"Barbieri\", \"current_elo\": 1955.0, \"initial_elo\": 1955.0, \"games_played\": 40, \"medals\": {\"gold\": 0, \"silver\": 0, \"bronze\": 0, \"wood\": 0}, \"tournaments_played\": []}, {\"id\": \"CAR\", \"first_name\": \"Carla\", \"last_name\": \"Caruso\", \"current_elo\": 1902.0, \"initial_elo\": 1902.0, \"games_played\": 40, \"medals\": {\"gold\": 0, \"silver\": 0, \"bronze\": 0, \"wood\": 0}, \"tournaments_played\": []}, {\"id\": \"DEL\", \"first_name\": \"Dario\", \"last_name\": \"Delfini\", \"current_elo\": 1848.0, \"initial_elo\": 1848.0, \"games_played\": 40, \"medals\": {\"gold\": 0, \"silver\": 0, \"bronze\": 0, \"wood\": 0}, \"tournaments_played\": []}, {\"id\": \"ESP\", \"first_name\": \"Elena\", \"last_name\": \"Esposito\", \"current_elo\": 1799.0, \"initial_elo\": 1799.0, \"games_played\": 40, \"medals\": {\"gold\": 0, \"silver\": 0, \"bronze\": 0, \"wood\": 0}, \"tournaments_played\": []}]}",
+  "backup": [
+   "backup/MESE/Tornello - Girone_uno_calendario_ADESSO.json",
+   "backup/MESE/Tornello - Girone_uno_creazione_ADESSO.json",
+   "backup/MESE/Tornello - Girone_uno_pre_risultati_tolti_ADESSO.json",
+   "backup/MESE/Tornello - Girone_uno_turno_completo_1_ADESSO.json",
+   "backup/MESE/Tornello - Girone_uno_turno_completo_1_ADESSO.json",
+   "backup/MESE/Tornello - Girone_uno_turno_completo_2_ADESSO.json",
+   "backup/MESE/Tornello - Girone_uno_turno_completo_3_ADESSO.json",
+   "backup/MESE/Tornello - Girone_uno_turno_completo_3_ADESSO.json",
+   "backup/MESE/Tornello - Girone_uno_turno_completo_5_ADESSO.json"
+  ],
+  "cestino/0_Tornello - Girone_uno - Turno 3 Dettagli.txt": "﻿Torneo: Girone uno\r\nSito: Online, Data Inizio Torneo: Domenica 1 novembre 2026\r\nDettaglio del turno 3 concluso\r\n\tPeriodo del Turno: Giovedì 12 novembre 2026 - Martedì 17 novembre 2026\r\n\tSc | ID  | Bianco                   [ Elo] (Pt  ) - Nero                     [ Elo] (Pt  ) | Risultato\r\n\t1  | 7   | Anna Alfieri             [2010] (0.5 ) - Bruno Barbieri           [1955] (1   ) | 1/2-1/2\r\n\t2  | 8   | Elena Esposito           [1799] (2   ) - Carla Caruso             [1902] (0   ) | 1-0\r\n\tbye| 9   | Dario Delfini            [1848] (1.5 ) - BYE                                    | BYE\r\n\r\n\r\nTornello (VERSIONE, DATA_DELLA_VERSIONE by AUTORI\r\n\tusing BBP Pairings (v6.0.0), a Swiss-system chess tournament engine created by Bierema Boyz Programming.)\r\n",
+  "cestino/1_Tornello - Girone_uno - Turno 1 Dettagli.txt": "﻿Torneo: Girone uno\r\nSito: Online, Data Inizio Torneo: Domenica 1 novembre 2026\r\nDettaglio del turno 1 concluso\r\n\tPeriodo del Turno: Domenica 1 novembre 2026 - Venerdì 6 novembre 2026\r\n\tSc | ID  | Bianco                   [ Elo] (Pt  ) - Nero                     [ Elo] (Pt  ) | Risultato\r\n\t1  | 1   | Dario Delfini            [1848] (1   ) - Carla Caruso             [1902] (0   ) | 1-0\r\n\t2  | 2   | Anna Alfieri             [2010] (0   ) - Elena Esposito           [1799] (1   ) | 0-1\r\n\tbye| 3   | Bruno Barbieri           [1955] (0.5 ) - BYE                                    | BYE\r\n\r\n\r\nTornello (VERSIONE, DATA_DELLA_VERSIONE by AUTORI\r\n\tusing BBP Pairings (v6.0.0), a Swiss-system chess tournament engine created by Bierema Boyz Programming.)\r\n"
+ },
+ "file a torneo finalizzato": {
+  "Tornello - Players_db.json": "{\r\n \"schema_version\": 2,\r\n \"players\": [\r\n  {\r\n   \"id\": \"ALF\",\r\n   \"first_name\": \"Anna\",\r\n   \"last_name\": \"Alfieri\",\r\n   \"current_elo\": 2010,\r\n   \"initial_elo\": 2010.0,\r\n   \"games_played\": 43,\r\n   \"medals\": {\r\n    \"gold\": 1,\r\n    \"silver\": 0,\r\n    \"bronze\": 0,\r\n    \"wood\": 0\r\n   },\r\n   \"tournaments_played\": [\r\n    {\r\n     \"tournament_name\": \"Girone uno\",\r\n     \"tournament_id\": \"GIRONE_UNO\",\r\n     \"rank\": 1,\r\n     \"total_players\": 5,\r\n     \"date_started\": \"2026-11-01\",\r\n     \"date_completed\": \"2026-11-28\",\r\n     \"elo_field\": \"current_elo\",\r\n     \"elo_before\": 2010.0,\r\n     \"elo_after\": 2010\r\n    }\r\n   ],\r\n   \"fide_k_factor\": null,\r\n   \"elo_club\": 0.0,\r\n   \"elo_rapid\": 0.0,\r\n   \"elo_blitz\": 0.0,\r\n   \"fide_rapid_k\": null,\r\n   \"fide_blitz_k\": null,\r\n   \"fide_standard_games\": 0,\r\n   \"fide_rapid_games\": 0,\r\n   \"fide_blitz_games\": 0,\r\n   \"w_title\": \"\",\r\n   \"o_title\": \"\",\r\n   \"foa_title\": \"\",\r\n   \"flag\": \"\"\r\n  },\r\n  {\r\n   \"id\": \"BAR\",\r\n   \"first_name\": \"Bruno\",\r\n   \"last_name\": \"Barbieri\",\r\n   \"current_elo\": 1952,\r\n   \"initial_elo\": 1955.0,\r\n   \"games_played\": 42,\r\n   \"medals\": {\r\n    \"gold\": 0,\r\n    \"silver\": 0,\r\n    \"bronze\": 0,\r\n    \"wood\": 1\r\n   },\r\n   \"tournaments_played\": [\r\n    {\r\n     \"tournament_name\": \"Girone uno\",\r\n     \"tournament_id\": \"GIRONE_UNO\",\r\n     \"rank\": 4,\r\n     \"total_players\": 5,\r\n     \"date_started\": \"2026-11-01\",\r\n     \"date_completed\": \"2026-11-28\",\r\n     \"elo_field\": \"current_elo\",\r\n     \"elo_before\": 1955.0,\r\n     \"elo_after\": 1952\r\n    }\r\n   ],\r\n   \"fide_k_factor\": null,\r\n   \"elo_club\": 0.0,\r\n   \"elo_rapid\": 0.0,\r\n   \"elo_blitz\": 0.0,\r\n   \"fide_rapid_k\": null,\r\n   \"fide_blitz_k\": null,\r\n   \"fide_standard_games\": 0,\r\n   \"fide_rapid_games\": 0,\r\n   \"fide_blitz_games\": 0,\r\n   \"w_title\": \"\",\r\n   \"o_title\": \"\",\r\n   \"foa_title\": \"\",\r\n   \"flag\": \"\"\r\n  },\r\n  {\r\n   \"id\": \"CAR\",\r\n   \"first_name\": \"Carla\",\r\n   \"last_name\": \"Caruso\",\r\n   \"current_elo\": 1871,\r\n   \"initial_elo\": 1902.0,\r\n   \"games_played\": 43,\r\n   \"medals\": {\r\n    \"gold\": 0,\r\n    \"silver\": 0,\r\n    \"bronze\": 1,\r\n    \"wood\": 0\r\n   },\r\n   \"tournaments_played\": [\r\n    {\r\n     \"tournament_name\": \"Girone uno\",\r\n     \"tournament_id\": \"GIRONE_UNO\",\r\n     \"rank\": 3,\r\n     \"total_players\": 5,\r\n     \"date_started\": \"2026-11-01\",\r\n     \"date_completed\": \"2026-11-28\",\r\n     \"elo_field\": \"current_elo\",\r\n     \"elo_before\": 1902.0,\r\n     \"elo_after\": 1871\r\n    }\r\n   ],\r\n   \"fide_k_factor\": null,\r\n   \"elo_club\": 0.0,\r\n   \"elo_rapid\": 0.0,\r\n   \"elo_blitz\": 0.0,\r\n   \"fide_rapid_k\": null,\r\n   \"fide_blitz_k\": null,\r\n   \"fide_standard_games\": 0,\r\n   \"fide_rapid_games\": 0,\r\n   \"fide_blitz_games\": 0,\r\n   \"w_title\": \"\",\r\n   \"o_title\": \"\",\r\n   \"foa_title\": \"\",\r\n   \"flag\": \"\"\r\n  },\r\n  {\r\n   \"id\": \"DEL\",\r\n   \"first_name\": \"Dario\",\r\n   \"last_name\": \"Delfini\",\r\n   \"current_elo\": 1860,\r\n   \"initial_elo\": 1848.0,\r\n   \"games_played\": 41,\r\n   \"medals\": {\r\n    \"gold\": 0,\r\n    \"silver\": 0,\r\n    \"bronze\": 0,\r\n    \"wood\": 0\r\n   },\r\n   \"tournaments_played\": [\r\n    {\r\n     \"tournament_name\": \"Girone uno\",\r\n     \"tournament_id\": \"GIRONE_UNO\",\r\n     \"rank\": \"RIT\",\r\n     \"total_players\": 5,\r\n     \"date_started\": \"2026-11-01\",\r\n     \"date_completed\": \"2026-11-28\",\r\n     \"elo_field\": \"current_elo\",\r\n     \"elo_before\": 1848.0,\r\n     \"elo_after\": 1860\r\n    }\r\n   ],\r\n   \"fide_k_factor\": null,\r\n   \"elo_club\": 0.0,\r\n   \"elo_rapid\": 0.0,\r\n   \"elo_blitz\": 0.0,\r\n   \"fide_rapid_k\": null,\r\n   \"fide_blitz_k\": null,\r\n   \"fide_standard_games\": 0,\r\n   \"fide_rapid_games\": 0,\r\n   \"fide_blitz_games\": 0,\r\n   \"w_title\": \"\",\r\n   \"o_title\": \"\",\r\n   \"foa_title\": \"\",\r\n   \"flag\": \"\"\r\n  },\r\n  {\r\n   \"id\": \"ESP\",\r\n   \"first_name\": \"Elena\",\r\n   \"last_name\": \"Esposito\",\r\n   \"current_elo\": 1821,\r\n   \"initial_elo\": 1799.0,\r\n   \"games_played\": 43,\r\n   \"medals\": {\r\n    \"gold\": 1,\r\n    \"silver\": 0,\r\n    \"bronze\": 0,\r\n    \"wood\": 0\r\n   },\r\n   \"tournaments_played\": [\r\n    {\r\n     \"tournament_name\": \"Girone uno\",\r\n     \"tournament_id\": \"GIRONE_UNO\",\r\n     \"rank\": 1,\r\n     \"total_players\": 5,\r\n     \"date_started\": \"2026-11-01\",\r\n     \"date_completed\": \"2026-11-28\",\r\n     \"elo_field\": \"current_elo\",\r\n     \"elo_before\": 1799.0,\r\n     \"elo_after\": 1821\r\n    }\r\n   ],\r\n   \"fide_k_factor\": null,\r\n   \"elo_club\": 0.0,\r\n   \"elo_rapid\": 0.0,\r\n   \"elo_blitz\": 0.0,\r\n   \"fide_rapid_k\": null,\r\n   \"fide_blitz_k\": null,\r\n   \"fide_standard_games\": 0,\r\n   \"fide_rapid_games\": 0,\r\n   \"fide_blitz_games\": 0,\r\n   \"w_title\": \"\",\r\n   \"o_title\": \"\",\r\n   \"foa_title\": \"\",\r\n   \"flag\": \"\"\r\n  }\r\n ]\r\n}",
+  "Tornello - Players_db.txt": "﻿Report Database Giocatori Tornello - ADESSO\r\nID: ALF, Anna Alfieri\r\n\tSesso: N/D, Federazione: N/D, ID FIDE: N/D, Flag: N/D\r\n\tElo Standard: 2010 (Partite FIDE: 0)\r\n\tElo Rapid: 0 (Partite FIDE: 0, K: N/D)\r\n\tElo Blitz: 0 (Partite FIDE: 0, K: N/D)\r\n\tPartite Valutate Totali: 43, K-Factor Stimato: 20 (Rapid 40, Blitz 40), Data Iscrizione DB: N/D\r\n\tData Nascita: N/D\r\n\tMedagliere: Oro: 1, Argento: 0, Bronzo: 0, Legno: 0 in (1) tornei:\r\n\t1° su 5 in Girone uno - Domenica 1 novembre 2026 - Sabato 28 novembre 2026\r\nID: BAR, Bruno Barbieri\r\n\tSesso: N/D, Federazione: N/D, ID FIDE: N/D, Flag: N/D\r\n\tElo Standard: 1952 (Partite FIDE: 0)\r\n\tElo Rapid: 0 (Partite FIDE: 0, K: N/D)\r\n\tElo Blitz: 0 (Partite FIDE: 0, K: N/D)\r\n\tPartite Valutate Totali: 42, K-Factor Stimato: 20 (Rapid 40, Blitz 40), Data Iscrizione DB: N/D\r\n\tData Nascita: N/D\r\n\tMedagliere: Oro: 0, Argento: 0, Bronzo: 0, Legno: 1 in (1) tornei:\r\n\t4° su 5 in Girone uno - Domenica 1 novembre 2026 - Sabato 28 novembre 2026\r\nID: CAR, Carla Caruso\r\n\tSesso: N/D, Federazione: N/D, ID FIDE: N/D, Flag: N/D\r\n\tElo Standard: 1871 (Partite FIDE: 0)\r\n\tElo Rapid: 0 (Partite FIDE: 0, K: N/D)\r\n\tElo Blitz: 0 (Partite FIDE: 0, K: N/D)\r\n\tPartite Valutate Totali: 43, K-Factor Stimato: 20 (Rapid 40, Blitz 40), Data Iscrizione DB: N/D\r\n\tData Nascita: N/D\r\n\tMedagliere: Oro: 0, Argento: 0, Bronzo: 1, Legno: 0 in (1) tornei:\r\n\t3° su 5 in Girone uno - Domenica 1 novembre 2026 - Sabato 28 novembre 2026\r\nID: DEL, Dario Delfini\r\n\tSesso: N/D, Federazione: N/D, ID FIDE: N/D, Flag: N/D\r\n\tElo Standard: 1860 (Partite FIDE: 0)\r\n\tElo Rapid: 0 (Partite FIDE: 0, K: N/D)\r\n\tElo Blitz: 0 (Partite FIDE: 0, K: N/D)\r\n\tPartite Valutate Totali: 41, K-Factor Stimato: 20 (Rapid 40, Blitz 40), Data Iscrizione DB: N/D\r\n\tData Nascita: N/D\r\n\tMedagliere: Oro: 0, Argento: 0, Bronzo: 0, Legno: 0 in (1) tornei:\r\n\tRIT su 5 in Girone uno - Domenica 1 novembre 2026 - Sabato 28 novembre 2026\r\nID: ESP, Elena Esposito\r\n\tSesso: N/D, Federazione: N/D, ID FIDE: N/D, Flag: N/D\r\n\tElo Standard: 1821 (Partite FIDE: 0)\r\n\tElo Rapid: 0 (Partite FIDE: 0, K: N/D)\r\n\tElo Blitz: 0 (Partite FIDE: 0, K: N/D)\r\n\tPartite Valutate Totali: 43, K-Factor Stimato: 20 (Rapid 40, Blitz 40), Data Iscrizione DB: N/D\r\n\tData Nascita: N/D\r\n\tMedagliere: Oro: 1, Argento: 0, Bronzo: 0, Legno: 0 in (1) tornei:\r\n\t1° su 5 in Girone uno - Domenica 1 novembre 2026 - Sabato 28 novembre 2026\r\n",
+  "backup": [
+   "backup/MESE/Tornello - Girone_uno_calendario_ADESSO.json",
+   "backup/MESE/Tornello - Girone_uno_creazione_ADESSO.json",
+   "backup/MESE/Tornello - Girone_uno_pre_finalize_torneo_ADESSO.json",
+   "backup/MESE/Tornello - Girone_uno_pre_risultati_tolti_ADESSO.json",
+   "backup/MESE/Tornello - Girone_uno_turno_completo_1_ADESSO.json",
+   "backup/MESE/Tornello - Girone_uno_turno_completo_1_ADESSO.json",
+   "backup/MESE/Tornello - Girone_uno_turno_completo_2_ADESSO.json",
+   "backup/MESE/Tornello - Girone_uno_turno_completo_3_ADESSO.json",
+   "backup/MESE/Tornello - Girone_uno_turno_completo_3_ADESSO.json",
+   "backup/MESE/Tornello - Girone_uno_turno_completo_5_ADESSO.json",
+   "backup/MESE/Tornello - Players_db_pre_finalize_db_ADESSO.json"
+  ],
+  "cestino/0_Tornello - Girone_uno - Turno 3 Dettagli.txt": "﻿Torneo: Girone uno\r\nSito: Online, Data Inizio Torneo: Domenica 1 novembre 2026\r\nDettaglio del turno 3 concluso\r\n\tPeriodo del Turno: Giovedì 12 novembre 2026 - Martedì 17 novembre 2026\r\n\tSc | ID  | Bianco                   [ Elo] (Pt  ) - Nero                     [ Elo] (Pt  ) | Risultato\r\n\t1  | 7   | Anna Alfieri             [2010] (0.5 ) - Bruno Barbieri           [1955] (1   ) | 1/2-1/2\r\n\t2  | 8   | Elena Esposito           [1799] (2   ) - Carla Caruso             [1902] (0   ) | 1-0\r\n\tbye| 9   | Dario Delfini            [1848] (1.5 ) - BYE                                    | BYE\r\n\r\n\r\nTornello (VERSIONE, DATA_DELLA_VERSIONE by AUTORI\r\n\tusing BBP Pairings (v6.0.0), a Swiss-system chess tournament engine created by Bierema Boyz Programming.)\r\n",
+  "cestino/1_Tornello - Girone_uno - Turno 1 Dettagli.txt": "﻿Torneo: Girone uno\r\nSito: Online, Data Inizio Torneo: Domenica 1 novembre 2026\r\nDettaglio del turno 1 concluso\r\n\tPeriodo del Turno: Domenica 1 novembre 2026 - Venerdì 6 novembre 2026\r\n\tSc | ID  | Bianco                   [ Elo] (Pt  ) - Nero                     [ Elo] (Pt  ) | Risultato\r\n\t1  | 1   | Dario Delfini            [1848] (1   ) - Carla Caruso             [1902] (0   ) | 1-0\r\n\t2  | 2   | Anna Alfieri             [2010] (0   ) - Elena Esposito           [1799] (1   ) | 0-1\r\n\tbye| 3   | Bruno Barbieri           [1955] (0.5 ) - BYE                                    | BYE\r\n\r\n\r\nTornello (VERSIONE, DATA_DELLA_VERSIONE by AUTORI\r\n\tusing BBP Pairings (v6.0.0), a Swiss-system chess tournament engine created by Bierema Boyz Programming.)\r\n",
+  "Closed Tournaments/2026/11 Novembre/Girone_uno/Tornello - Girone_uno - Classifica.txt": "﻿Nome Torneo: Girone uno\r\nLuogo: Online\r\nDate: Domenica 1 novembre 2026 - Sabato 28 novembre 2026\r\nFederazione Organizzante: ITA\r\nArbitro Capo: Gabry\r\nControllo Tempo: 60 min + 0 sec (Standard)\r\nSistema di Abbinamento: italiana di andata, con le tabelle di Berger\r\nCriteri di Spareggio: Incontro Diretto, Numero di Vittorie, Sonneborn-Berger, Sistema Koya\r\nData Report: ADESSO\nCLASSIFICA FINALE\r\nPos. (Tab)  Tit Cognome, Nome               [ Elo] Punti    DE  WIN      SB    KS Perf Elo Var.\r\n  1 (+0)        Alfieri, Anna               [2010]   2.5  0.50    1    3.50   0.5 2010   +0\r\n  1 (+4)        Esposito, Elena             [1799]   2.5  0.50    1    3.50   0.5 2081  +22\r\n  3 (+0)        Caruso, Carla               [1902]   1.5  1.00    1    1.50   0.0 1086  -31\r\n  4 (-2)        Barbieri, Bruno             [1955]   1.5  0.00    0    2.50   1.0 1904   -3\r\nRIT             Delfini, Dario              [1848]   0.0  n.d. n.d.    n.d.  n.d. n.d.  +12 [RITIRATO]\r\n\r\nRitirati fuori classifica, con meno della metà delle partite giocate: Delfini Dario. Le partite con loro non danno punti e non entrano negli spareggi; quelle giocate valgono per l'Elo.\r\n\r\nTabellone, italiana di andata\r\nOgni riga ha i risultati di un giocatore contro i numeri scritti in alto, che sono quelli del sorteggio.\r\nSegni: 1 vinta, = patta, 0 persa, + vinta a forfait, F persa a forfait, * da giocare, X il giocatore stesso.\r\n 1 Barbieri Bruno, 1.5 punti, posto 4\r\n 2 Delfini Dario, ritirato, fuori classifica\r\n 3 Alfieri Anna, 2.5 punti, posto 1\r\n 4 Esposito Elena, 2.5 punti, posto 1\r\n 5 Caruso Carla, 1.5 punti, posto 3\r\n                  1  2  3  4  5\r\n 1 Barbieri       X  +  =  =  F\r\n 2 Delfini        F  X  F  F  1\r\n 3 Alfieri        =  +  X  =  1\r\n 4 Esposito       =  +  =  X  1\r\n 5 Caruso         +  0  0  0  X\r\nStatistiche del girone\r\nPartite in calendario: 10\r\nConcluse: 10 (100.0%)\r\nDa giocare: 0 (0.0%)\r\nVittorie del Bianco: 2 (20.0%)\r\nVittorie del Nero: 1 (10.0%)\r\nPatte: 3 (30.0%)\r\nVinte a forfait: 4 (40.0%)\r\nDoppi forfait: 0 (0.0%)\r\n\r\n\r\nTornello (VERSIONE, DATA_DELLA_VERSIONE by AUTORI\r\n\tusing BBP Pairings (v6.0.0), a Swiss-system chess tournament engine created by Bierema Boyz Programming.)\r\n",
+  "Closed Tournaments/2026/11 Novembre/Girone_uno/Tornello - Girone_uno - Turno 1 Dettagli.txt": "﻿Torneo: Girone uno\r\nSito: Online, Data Inizio Torneo: Domenica 1 novembre 2026\r\nDettaglio del turno 1 concluso\r\n\tPeriodo del Turno: Domenica 1 novembre 2026 - Venerdì 6 novembre 2026\r\n\tSc | ID  | Bianco                   [ Elo] (Pt  ) - Nero                     [ Elo] (Pt  ) | Risultato\r\n\t1  | 1   | Dario Delfini            [1848] (0   ) - Carla Caruso             [1902] (0   ) | 1-0\r\n\t2  | 2   | Anna Alfieri             [2010] (0.5 ) - Elena Esposito           [1799] (0.5 ) | 1/2-1/2\r\n\tbye| 3   | Bruno Barbieri           [1955] (0.5 ) - BYE                                    | BYE\r\n\r\n\r\nTornello (VERSIONE, DATA_DELLA_VERSIONE by AUTORI\r\n\tusing BBP Pairings (v6.0.0), a Swiss-system chess tournament engine created by Bierema Boyz Programming.)\r\n",
+  "Closed Tournaments/2026/11 Novembre/Girone_uno/Tornello - Girone_uno - Turno 2 Dettagli.txt": "﻿Torneo: Girone uno\r\nSito: Online, Data Inizio Torneo: Domenica 1 novembre 2026\r\nDettaglio del turno 2 concluso\r\n\tPeriodo del Turno: Sabato 7 novembre 2026 - Mercoledì 11 novembre 2026\r\n\tSc | ID  | Bianco                   [ Elo] (Pt  ) - Nero                     [ Elo] (Pt  ) | Risultato\r\n\t1  | 4   | Carla Caruso             [1902] (0   ) - Anna Alfieri             [2010] (1.5 ) | 0-1\r\n\t2  | 5   | Bruno Barbieri           [1955] (0.5 ) - Dario Delfini            [1848] (0   ) | 1-F\r\n\tbye| 6   | Elena Esposito           [1799] (1   ) - BYE                                    | BYE\r\n\r\n\r\nTornello (VERSIONE, DATA_DELLA_VERSIONE by AUTORI\r\n\tusing BBP Pairings (v6.0.0), a Swiss-system chess tournament engine created by Bierema Boyz Programming.)\r\n",
+  "Closed Tournaments/2026/11 Novembre/Girone_uno/Tornello - Girone_uno - Turno 3 Dettagli.txt": "﻿Torneo: Girone uno\r\nSito: Online, Data Inizio Torneo: Domenica 1 novembre 2026\r\nDettaglio del turno 3 concluso\r\n\tPeriodo del Turno: Giovedì 12 novembre 2026 - Martedì 17 novembre 2026\r\n\tSc | ID  | Bianco                   [ Elo] (Pt  ) - Nero                     [ Elo] (Pt  ) | Risultato\r\n\t1  | 7   | Anna Alfieri             [2010] (2   ) - Bruno Barbieri           [1955] (1   ) | 1/2-1/2\r\n\t2  | 8   | Elena Esposito           [1799] (2   ) - Carla Caruso             [1902] (0   ) | 1-0\r\n\tbye| 9   | Dario Delfini            [1848] (0   ) - BYE                                    | BYE\r\n\r\n\r\nTornello (VERSIONE, DATA_DELLA_VERSIONE by AUTORI\r\n\tusing BBP Pairings (v6.0.0), a Swiss-system chess tournament engine created by Bierema Boyz Programming.)\r\n",
+  "Closed Tournaments/2026/11 Novembre/Girone_uno/Tornello - Girone_uno - Turno 4 Dettagli.txt": "﻿Torneo: Girone uno\r\nSito: Online, Data Inizio Torneo: Domenica 1 novembre 2026\r\nDettaglio del turno 4 concluso\r\n\tPeriodo del Turno: Mercoledì 18 novembre 2026 - Domenica 22 novembre 2026\r\n\tSc | ID  | Bianco                   [ Elo] (Pt  ) - Nero                     [ Elo] (Pt  ) | Risultato\r\n\t1  | 10  | Bruno Barbieri           [1955] (1.5 ) - Elena Esposito           [1799] (2.5 ) | 1/2-1/2\r\n\t2  | 11  | Dario Delfini            [1848] (0   ) - Anna Alfieri             [2010] (2   ) | F-1\r\n\tbye| 12  | Carla Caruso             [1902] (0.5 ) - BYE                                    | BYE\r\n\r\n\r\nTornello (VERSIONE, DATA_DELLA_VERSIONE by AUTORI\r\n\tusing BBP Pairings (v6.0.0), a Swiss-system chess tournament engine created by Bierema Boyz Programming.)\r\n",
+  "Closed Tournaments/2026/11 Novembre/Girone_uno/Tornello - Girone_uno - Turno 5 Dettagli.txt": "﻿Torneo: Girone uno\r\nSito: Online, Data Inizio Torneo: Domenica 1 novembre 2026\r\nDettaglio del turno 5 concluso\r\n\tPeriodo del Turno: Lunedì 23 novembre 2026 - Sabato 28 novembre 2026\r\n\tSc | ID  | Bianco                   [ Elo] (Pt  ) - Nero                     [ Elo] (Pt  ) | Risultato\r\n\t1  | 13  | Elena Esposito           [1799] (2.5 ) - Dario Delfini            [1848] (0   ) | 1-F\r\n\t2  | 14  | Carla Caruso             [1902] (1.5 ) - Bruno Barbieri           [1955] (1.5 ) | 1-F\r\n\tbye| 15  | Anna Alfieri             [2010] (2.5 ) - BYE                                    | BYE\r\n\r\n\r\nTornello (VERSIONE, DATA_DELLA_VERSIONE by AUTORI\r\n\tusing BBP Pairings (v6.0.0), a Swiss-system chess tournament engine created by Bierema Boyz Programming.)\r\n",
+  "Closed Tournaments/2026/11 Novembre/Girone_uno/Tornello - Girone_uno - Turno corrente.txt": "﻿Nome Torneo: Girone uno - Turno: 5\r\n Periodo Turno: Lunedì 23 novembre 2026 - Sabato 28 novembre 2026\r\n\r\n\r\n  Partite già giocate o con risultato convalidato (1):\r\n  IDG:14 Carla Caruso (1902) - Bruno Barbieri (1955)  1-F\r\n  -- Partite giocate con giocatori ritirati --\r\n  IDG:13 Elena Esposito (1799) - Dario Delfini (1848) [RIT]  1-F\r\n\r\n Anna Alfieri (2010) ha il BYE\r\n\r\n\r\nTornello (VERSIONE, DATA_DELLA_VERSIONE by AUTORI\r\n\tusing BBP Pairings (v6.0.0), a Swiss-system chess tournament engine created by Bierema Boyz Programming.)\r\n",
+  "Closed Tournaments/2026/11 Novembre/Girone_uno/Tornello - Girone_uno.json": "{\r\n \"launch_count\": 0,\r\n \"name\": \"Girone uno\",\r\n \"tournament_id\": \"GIRONE_UNO\",\r\n \"start_date\": \"2026-11-01\",\r\n \"end_date\": \"2026-11-28\",\r\n \"total_rounds\": 5,\r\n \"site\": \"Online\",\r\n \"federation_code\": \"ITA\",\r\n \"chief_arbiter\": \"Gabry\",\r\n \"deputy_chief_arbiters\": \"\",\r\n \"time_control\": {\r\n  \"minutes\": 60,\r\n  \"increment\": 0,\r\n  \"pgn_value\": \"3600+0\"\r\n },\r\n \"initial_board1_color_setting\": \"white1\",\r\n \"round_dates\": [\r\n  {\r\n   \"round\": 1,\r\n   \"start_date\": \"2026-11-01\",\r\n   \"end_date\": \"2026-11-06\"\r\n  },\r\n  {\r\n   \"round\": 2,\r\n   \"start_date\": \"2026-11-07\",\r\n   \"end_date\": \"2026-11-11\"\r\n  },\r\n  {\r\n   \"round\": 3,\r\n   \"start_date\": \"2026-11-12\",\r\n   \"end_date\": \"2026-11-17\"\r\n  },\r\n  {\r\n   \"round\": 4,\r\n   \"start_date\": \"2026-11-18\",\r\n   \"end_date\": \"2026-11-22\"\r\n  },\r\n  {\r\n   \"round\": 5,\r\n   \"start_date\": \"2026-11-23\",\r\n   \"end_date\": \"2026-11-28\"\r\n  }\r\n ],\r\n \"players\": [\r\n  {\r\n   \"id\": \"ALF\",\r\n   \"first_name\": \"Anna\",\r\n   \"last_name\": \"Alfieri\",\r\n   \"initial_elo\": 2010.0,\r\n   \"fide_title\": \"\",\r\n   \"sex\": \"m\",\r\n   \"gender\": \"M\",\r\n   \"federation\": \"ITA\",\r\n   \"fide_id_num_str\": \"0\",\r\n   \"birth_date\": \"1900-01-01\",\r\n   \"points\": 2.5,\r\n   \"results_history\": [\r\n    {\r\n     \"round\": 1,\r\n     \"opponent_id\": \"ESP\",\r\n     \"color\": \"white\",\r\n     \"result\": \"1/2-1/2\",\r\n     \"score\": 0.5\r\n    },\r\n    {\r\n     \"round\": 2,\r\n     \"opponent_id\": \"CAR\",\r\n     \"color\": \"black\",\r\n     \"result\": \"0-1\",\r\n     \"score\": 1.0\r\n    },\r\n    {\r\n     \"round\": 3,\r\n     \"opponent_id\": \"BAR\",\r\n     \"color\": \"white\",\r\n     \"result\": \"1/2-1/2\",\r\n     \"score\": 0.5\r\n    },\r\n    {\r\n     \"round\": 4,\r\n     \"opponent_id\": \"DEL\",\r\n     \"color\": \"black\",\r\n     \"result\": \"F-1\",\r\n     \"score\": 1.0\r\n    },\r\n    {\r\n     \"round\": 5,\r\n     \"opponent_id\": \"BYE_PLAYER_ID\",\r\n     \"color\": null,\r\n     \"result\": \"BYE\",\r\n     \"score\": 0.5\r\n    }\r\n   ],\r\n   \"opponents\": [],\r\n   \"white_games\": 0,\r\n   \"black_games\": 0,\r\n   \"last_color\": null,\r\n   \"consecutive_white\": 0,\r\n   \"consecutive_black\": 0,\r\n   \"received_bye_count\": 1,\r\n   \"received_bye_in_round\": [\r\n    5\r\n   ],\r\n   \"buchholz\": 0.0,\r\n   \"buchholz_cut1\": null,\r\n   \"aro\": 1885,\r\n   \"performance_rating\": 2010,\r\n   \"elo_change\": 0,\r\n   \"k_factor\": 20,\r\n   \"games_this_tournament\": 3,\r\n   \"downfloat_count\": 0,\r\n   \"final_rank\": 1,\r\n   \"withdrawn\": false,\r\n   \"display_rank\": 1,\r\n   \"elo_club\": null,\r\n   \"elo_rapid\": null,\r\n   \"elo_blitz\": null,\r\n   \"fide_k_factor\": null,\r\n   \"fide_rapid_k\": null,\r\n   \"fide_blitz_k\": null,\r\n   \"fide_standard_games\": 0,\r\n   \"fide_rapid_games\": 0,\r\n   \"fide_blitz_games\": 0,\r\n   \"w_title\": \"\",\r\n   \"o_title\": \"\",\r\n   \"foa_title\": \"\",\r\n   \"flag\": \"\",\r\n   \"current_elo\": 2010.0,\r\n   \"draw_number\": 3,\r\n   \"final_tiebreaks\": {\r\n    \"DE\": 0.5,\r\n    \"WIN\": 1,\r\n    \"SB\": 3.5,\r\n    \"KS\": 0.5\r\n   }\r\n  },\r\n  {\r\n   \"id\": \"ESP\",\r\n   \"first_name\": \"Elena\",\r\n   \"last_name\": \"Esposito\",\r\n   \"initial_elo\": 1799.0,\r\n   \"fide_title\": \"\",\r\n   \"sex\": \"m\",\r\n   \"gender\": \"M\",\r\n   \"federation\": \"ITA\",\r\n   \"fide_id_num_str\": \"0\",\r\n   \"birth_date\": \"1900-01-01\",\r\n   \"points\": 2.5,\r\n   \"results_history\": [\r\n    {\r\n     \"round\": 1,\r\n     \"opponent_id\": \"ALF\",\r\n     \"color\": \"black\",\r\n     \"result\": \"1/2-1/2\",\r\n     \"score\": 0.5\r\n    },\r\n    {\r\n     \"round\": 2,\r\n     \"opponent_id\": \"BYE_PLAYER_ID\",\r\n     \"color\": null,\r\n     \"result\": \"BYE\",\r\n     \"score\": 0.5\r\n    },\r\n    {\r\n     \"round\": 3,\r\n     \"opponent_id\": \"CAR\",\r\n     \"color\": \"white\",\r\n     \"result\": \"1-0\",\r\n     \"score\": 1.0\r\n    },\r\n    {\r\n     \"round\": 4,\r\n     \"opponent_id\": \"BAR\",\r\n     \"color\": \"black\",\r\n     \"result\": \"1/2-1/2\",\r\n     \"score\": 0.5\r\n    },\r\n    {\r\n     \"round\": 5,\r\n     \"opponent_id\": \"DEL\",\r\n     \"color\": \"white\",\r\n     \"result\": \"1-F\",\r\n     \"score\": 1.0\r\n    }\r\n   ],\r\n   \"opponents\": [],\r\n   \"white_games\": 0,\r\n   \"black_games\": 0,\r\n   \"last_color\": null,\r\n   \"consecutive_white\": 0,\r\n   \"consecutive_black\": 0,\r\n   \"received_bye_count\": 1,\r\n   \"received_bye_in_round\": [\r\n    2\r\n   ],\r\n   \"buchholz\": 0.0,\r\n   \"buchholz_cut1\": null,\r\n   \"aro\": 1956,\r\n   \"performance_rating\": 2081,\r\n   \"elo_change\": 22,\r\n   \"k_factor\": 20,\r\n   \"games_this_tournament\": 3,\r\n   \"downfloat_count\": 0,\r\n   \"final_rank\": 1,\r\n   \"withdrawn\": false,\r\n   \"display_rank\": 1,\r\n   \"elo_club\": null,\r\n   \"elo_rapid\": null,\r\n   \"elo_blitz\": null,\r\n   \"fide_k_factor\": null,\r\n   \"fide_rapid_k\": null,\r\n   \"fide_blitz_k\": null,\r\n   \"fide_standard_games\": 0,\r\n   \"fide_rapid_games\": 0,\r\n   \"fide_blitz_games\": 0,\r\n   \"w_title\": \"\",\r\n   \"o_title\": \"\",\r\n   \"foa_title\": \"\",\r\n   \"flag\": \"\",\r\n   \"current_elo\": 1799.0,\r\n   \"draw_number\": 4,\r\n   \"final_tiebreaks\": {\r\n    \"DE\": 0.5,\r\n    \"WIN\": 1,\r\n    \"SB\": 3.5,\r\n    \"KS\": 0.5\r\n   }\r\n  },\r\n  {\r\n   \"id\": \"CAR\",\r\n   \"first_name\": \"Carla\",\r\n   \"last_name\": \"Caruso\",\r\n   \"initial_elo\": 1902.0,\r\n   \"fide_title\": \"\",\r\n   \"sex\": \"m\",\r\n   \"gender\": \"M\",\r\n   \"federation\": \"ITA\",\r\n   \"fide_id_num_str\": \"0\",\r\n   \"birth_date\": \"1900-01-01\",\r\n   \"points\": 1.5,\r\n   \"results_history\": [\r\n    {\r\n     \"round\": 1,\r\n     \"opponent_id\": \"DEL\",\r\n     \"color\": \"black\",\r\n     \"result\": \"1-0\",\r\n     \"score\": 0.0\r\n    },\r\n    {\r\n     \"round\": 2,\r\n     \"opponent_id\": \"ALF\",\r\n     \"color\": \"white\",\r\n     \"result\": \"0-1\",\r\n     \"score\": 0.0\r\n    },\r\n    {\r\n     \"round\": 3,\r\n     \"opponent_id\": \"ESP\",\r\n     \"color\": \"black\",\r\n     \"result\": \"1-0\",\r\n     \"score\": 0.0\r\n    },\r\n    {\r\n     \"round\": 4,\r\n     \"opponent_id\": \"BYE_PLAYER_ID\",\r\n     \"color\": null,\r\n     \"result\": \"BYE\",\r\n     \"score\": 0.5\r\n    },\r\n    {\r\n     \"round\": 5,\r\n     \"opponent_id\": \"BAR\",\r\n     \"color\": \"white\",\r\n     \"result\": \"1-F\",\r\n     \"score\": 1.0\r\n    }\r\n   ],\r\n   \"opponents\": [],\r\n   \"white_games\": 0,\r\n   \"black_games\": 0,\r\n   \"last_color\": null,\r\n   \"consecutive_white\": 0,\r\n   \"consecutive_black\": 0,\r\n   \"received_bye_count\": 1,\r\n   \"received_bye_in_round\": [\r\n    4\r\n   ],\r\n   \"buchholz\": 0.0,\r\n   \"buchholz_cut1\": null,\r\n   \"aro\": 1886,\r\n   \"performance_rating\": 1086,\r\n   \"elo_change\": -31,\r\n   \"k_factor\": 20,\r\n   \"games_this_tournament\": 3,\r\n   \"downfloat_count\": 0,\r\n   \"final_rank\": 3,\r\n   \"withdrawn\": false,\r\n   \"display_rank\": 3,\r\n   \"elo_club\": null,\r\n   \"elo_rapid\": null,\r\n   \"elo_blitz\": null,\r\n   \"fide_k_factor\": null,\r\n   \"fide_rapid_k\": null,\r\n   \"fide_blitz_k\": null,\r\n   \"fide_standard_games\": 0,\r\n   \"fide_rapid_games\": 0,\r\n   \"fide_blitz_games\": 0,\r\n   \"w_title\": \"\",\r\n   \"o_title\": \"\",\r\n   \"foa_title\": \"\",\r\n   \"flag\": \"\",\r\n   \"current_elo\": 1902.0,\r\n   \"draw_number\": 5,\r\n   \"final_tiebreaks\": {\r\n    \"DE\": 1.0,\r\n    \"WIN\": 1,\r\n    \"SB\": 1.5,\r\n    \"KS\": 0.0\r\n   }\r\n  },\r\n  {\r\n   \"id\": \"BAR\",\r\n   \"first_name\": \"Bruno\",\r\n   \"last_name\": \"Barbieri\",\r\n   \"initial_elo\": 1955.0,\r\n   \"fide_title\": \"\",\r\n   \"sex\": \"m\",\r\n   \"gender\": \"M\",\r\n   \"federation\": \"ITA\",\r\n   \"fide_id_num_str\": \"0\",\r\n   \"birth_date\": \"1900-01-01\",\r\n   \"points\": 1.5,\r\n   \"results_history\": [\r\n    {\r\n     \"round\": 1,\r\n     \"opponent_id\": \"BYE_PLAYER_ID\",\r\n     \"color\": null,\r\n     \"result\": \"BYE\",\r\n     \"score\": 0.5\r\n    },\r\n    {\r\n     \"round\": 2,\r\n     \"opponent_id\": \"DEL\",\r\n     \"color\": \"white\",\r\n     \"result\": \"1-F\",\r\n     \"score\": 1.0\r\n    },\r\n    {\r\n     \"round\": 3,\r\n     \"opponent_id\": \"ALF\",\r\n     \"color\": \"black\",\r\n     \"result\": \"1/2-1/2\",\r\n     \"score\": 0.5\r\n    },\r\n    {\r\n     \"round\": 4,\r\n     \"opponent_id\": \"ESP\",\r\n     \"color\": \"white\",\r\n     \"result\": \"1/2-1/2\",\r\n     \"score\": 0.5\r\n    },\r\n    {\r\n     \"round\": 5,\r\n     \"opponent_id\": \"CAR\",\r\n     \"color\": \"black\",\r\n     \"result\": \"1-F\",\r\n     \"score\": 0.0\r\n    }\r\n   ],\r\n   \"opponents\": [],\r\n   \"white_games\": 0,\r\n   \"black_games\": 0,\r\n   \"last_color\": null,\r\n   \"consecutive_white\": 0,\r\n   \"consecutive_black\": 0,\r\n   \"received_bye_count\": 1,\r\n   \"received_bye_in_round\": [\r\n    1\r\n   ],\r\n   \"buchholz\": 0.0,\r\n   \"buchholz_cut1\": null,\r\n   \"aro\": 1904,\r\n   \"performance_rating\": 1904,\r\n   \"elo_change\": -3,\r\n   \"k_factor\": 20,\r\n   \"games_this_tournament\": 2,\r\n   \"downfloat_count\": 0,\r\n   \"final_rank\": 4,\r\n   \"withdrawn\": false,\r\n   \"display_rank\": 4,\r\n   \"elo_club\": null,\r\n   \"elo_rapid\": null,\r\n   \"elo_blitz\": null,\r\n   \"fide_k_factor\": null,\r\n   \"fide_rapid_k\": null,\r\n   \"fide_blitz_k\": null,\r\n   \"fide_standard_games\": 0,\r\n   \"fide_rapid_games\": 0,\r\n   \"fide_blitz_games\": 0,\r\n   \"w_title\": \"\",\r\n   \"o_title\": \"\",\r\n   \"foa_title\": \"\",\r\n   \"flag\": \"\",\r\n   \"current_elo\": 1955.0,\r\n   \"draw_number\": 1,\r\n   \"final_tiebreaks\": {\r\n    \"DE\": 0.0,\r\n    \"WIN\": 0,\r\n    \"SB\": 2.5,\r\n    \"KS\": 1.0\r\n   }\r\n  },\r\n  {\r\n   \"id\": \"DEL\",\r\n   \"first_name\": \"Dario\",\r\n   \"last_name\": \"Delfini\",\r\n   \"initial_elo\": 1848.0,\r\n   \"fide_title\": \"\",\r\n   \"sex\": \"m\",\r\n   \"gender\": \"M\",\r\n   \"federation\": \"ITA\",\r\n   \"fide_id_num_str\": \"0\",\r\n   \"birth_date\": \"1900-01-01\",\r\n   \"points\": 0.0,\r\n   \"results_history\": [\r\n    {\r\n     \"round\": 1,\r\n     \"opponent_id\": \"CAR\",\r\n     \"color\": \"white\",\r\n     \"result\": \"1-0\",\r\n     \"score\": 1.0\r\n    },\r\n    {\r\n     \"round\": 2,\r\n     \"opponent_id\": \"BAR\",\r\n     \"color\": \"black\",\r\n     \"result\": \"1-F\",\r\n     \"score\": 0.0\r\n    },\r\n    {\r\n     \"round\": 3,\r\n     \"opponent_id\": \"BYE_PLAYER_ID\",\r\n     \"color\": null,\r\n     \"result\": \"BYE\",\r\n     \"score\": 0.5\r\n    },\r\n    {\r\n     \"round\": 4,\r\n     \"opponent_id\": \"ALF\",\r\n     \"color\": \"white\",\r\n     \"result\": \"F-1\",\r\n     \"score\": 0.0\r\n    },\r\n    {\r\n     \"round\": 5,\r\n     \"opponent_id\": \"ESP\",\r\n     \"color\": \"black\",\r\n     \"result\": \"1-F\",\r\n     \"score\": 0.0\r\n    }\r\n   ],\r\n   \"opponents\": [],\r\n   \"white_games\": 0,\r\n   \"black_games\": 0,\r\n   \"last_color\": null,\r\n   \"consecutive_white\": 0,\r\n   \"consecutive_black\": 0,\r\n   \"received_bye_count\": 1,\r\n   \"received_bye_in_round\": [\r\n    3\r\n   ],\r\n   \"buchholz\": 0.0,\r\n   \"buchholz_cut1\": null,\r\n   \"aro\": null,\r\n   \"performance_rating\": null,\r\n   \"elo_change\": 12,\r\n   \"k_factor\": 20,\r\n   \"games_this_tournament\": 1,\r\n   \"downfloat_count\": 0,\r\n   \"final_rank\": \"RIT\",\r\n   \"withdrawn\": true,\r\n   \"display_rank\": \"RIT\",\r\n   \"elo_club\": null,\r\n   \"elo_rapid\": null,\r\n   \"elo_blitz\": null,\r\n   \"fide_k_factor\": null,\r\n   \"fide_rapid_k\": null,\r\n   \"fide_blitz_k\": null,\r\n   \"fide_standard_games\": 0,\r\n   \"fide_rapid_games\": 0,\r\n   \"fide_blitz_games\": 0,\r\n   \"w_title\": \"\",\r\n   \"o_title\": \"\",\r\n   \"foa_title\": \"\",\r\n   \"flag\": \"\",\r\n   \"current_elo\": 1848.0,\r\n   \"draw_number\": 2\r\n  }\r\n ],\r\n \"rounds\": [\r\n  {\r\n   \"round\": 1,\r\n   \"matches\": [\r\n    {\r\n     \"id\": 1,\r\n     \"round\": 1,\r\n     \"white_player_id\": \"DEL\",\r\n     \"black_player_id\": \"CAR\",\r\n     \"result\": \"1-0\",\r\n     \"is_scheduled\": false\r\n    },\r\n    {\r\n     \"id\": 2,\r\n     \"round\": 1,\r\n     \"white_player_id\": \"ALF\",\r\n     \"black_player_id\": \"ESP\",\r\n     \"result\": \"1/2-1/2\",\r\n     \"is_scheduled\": false\r\n    },\r\n    {\r\n     \"id\": 3,\r\n     \"round\": 1,\r\n     \"white_player_id\": \"BAR\",\r\n     \"black_player_id\": null,\r\n     \"result\": \"BYE\",\r\n     \"is_scheduled\": false\r\n    }\r\n   ]\r\n  },\r\n  {\r\n   \"round\": 2,\r\n   \"matches\": [\r\n    {\r\n     \"id\": 4,\r\n     \"round\": 2,\r\n     \"white_player_id\": \"CAR\",\r\n     \"black_player_id\": \"ALF\",\r\n     \"result\": \"0-1\",\r\n     \"is_scheduled\": false\r\n    },\r\n    {\r\n     \"id\": 5,\r\n     \"round\": 2,\r\n     \"white_player_id\": \"BAR\",\r\n     \"black_player_id\": \"DEL\",\r\n     \"result\": \"1-F\",\r\n     \"is_scheduled\": false,\r\n     \"forfeit_by_withdrawal\": true\r\n    },\r\n    {\r\n     \"id\": 6,\r\n     \"round\": 2,\r\n     \"white_player_id\": \"ESP\",\r\n     \"black_player_id\": null,\r\n     \"result\": \"BYE\",\r\n     \"is_scheduled\": false\r\n    }\r\n   ]\r\n  },\r\n  {\r\n   \"round\": 3,\r\n   \"matches\": [\r\n    {\r\n     \"id\": 7,\r\n     \"round\": 3,\r\n     \"white_player_id\": \"ALF\",\r\n     \"black_player_id\": \"BAR\",\r\n     \"result\": \"1/2-1/2\",\r\n     \"is_scheduled\": false\r\n    },\r\n    {\r\n     \"id\": 8,\r\n     \"round\": 3,\r\n     \"white_player_id\": \"ESP\",\r\n     \"black_player_id\": \"CAR\",\r\n     \"result\": \"1-0\",\r\n     \"is_scheduled\": false\r\n    },\r\n    {\r\n     \"id\": 9,\r\n     \"round\": 3,\r\n     \"white_player_id\": \"DEL\",\r\n     \"black_player_id\": null,\r\n     \"result\": \"BYE\",\r\n     \"is_scheduled\": false\r\n    }\r\n   ]\r\n  },\r\n  {\r\n   \"round\": 4,\r\n   \"matches\": [\r\n    {\r\n     \"id\": 10,\r\n     \"round\": 4,\r\n     \"white_player_id\": \"BAR\",\r\n     \"black_player_id\": \"ESP\",\r\n     \"result\": \"1/2-1/2\",\r\n     \"is_scheduled\": false\r\n    },\r\n    {\r\n     \"id\": 11,\r\n     \"round\": 4,\r\n     \"white_player_id\": \"DEL\",\r\n     \"black_player_id\": \"ALF\",\r\n     \"result\": \"F-1\",\r\n     \"is_scheduled\": false,\r\n     \"forfeit_by_withdrawal\": true\r\n    },\r\n    {\r\n     \"id\": 12,\r\n     \"round\": 4,\r\n     \"white_player_id\": \"CAR\",\r\n     \"black_player_id\": null,\r\n     \"result\": \"BYE\",\r\n     \"is_scheduled\": false\r\n    }\r\n   ]\r\n  },\r\n  {\r\n   \"round\": 5,\r\n   \"matches\": [\r\n    {\r\n     \"id\": 13,\r\n     \"round\": 5,\r\n     \"white_player_id\": \"ESP\",\r\n     \"black_player_id\": \"DEL\",\r\n     \"result\": \"1-F\",\r\n     \"is_scheduled\": false,\r\n     \"forfeit_by_withdrawal\": true\r\n    },\r\n    {\r\n     \"id\": 14,\r\n     \"round\": 5,\r\n     \"white_player_id\": \"CAR\",\r\n     \"black_player_id\": \"BAR\",\r\n     \"result\": \"1-F\",\r\n     \"is_scheduled\": false\r\n    },\r\n    {\r\n     \"id\": 15,\r\n     \"round\": 5,\r\n     \"white_player_id\": \"ALF\",\r\n     \"black_player_id\": null,\r\n     \"result\": \"BYE\",\r\n     \"is_scheduled\": false\r\n    }\r\n   ]\r\n  }\r\n ],\r\n \"next_match_id\": 16,\r\n \"bye_value\": 0.5,\r\n \"schema_version\": 1,\r\n \"tournament_category\": \"standard\",\r\n \"current_round\": 5,\r\n \"concluded\": true,\r\n \"custom_save_path\": \"CARTELLA\",\r\n \"save_path\": \"CARTELLA\",\r\n \"tournament_type\": \"round_robin\"\r\n}"
+ },
+ "passi": [
+  {
+   "passo": "procedura guidata",
+   "stato": "Pronto. Nessun torneo caricato.",
+   "testo": [
+    "Tipologia",
+    "",
+    "Premi Invio su questa voce per passare alla tipologia seguente: svizzero, italiana di andata, italiana di andata e ritorno. Nelle due italiane ognuno incontra tutti gli altri, una volta o due: il calendario nasce tutto insieme dopo il sorteggio, e i turni li danno gli iscritti."
+   ],
+   "suoni": [
+    "avvio",
+    "nuovo_torneo",
+    "conferma"
+   ],
+   "finestre": [],
+   "voce scelta": "Tipologia: italiana di andata",
+   "menu accesi": [
+    "item_canc"
+   ],
+   "finestre del risultato": [],
+   "albero": [
+    "0 Indietro",
+    "0 Nome torneo *: Girone uno",
+    "0 Tipologia: italiana di andata",
+    "0 Luogo (Site): Online",
+    "0 Data inizio: Domenica 1 novembre 2026",
+    "0 Data fine: Sabato 28 novembre 2026",
+    "0 Numero turni: li danno gli iscritti",
+    "0 Tempo riflessione: 60+0",
+    "0 Cartella di salvataggio: CARTELLA",
+    "0 Arbitro Capo: Gabry",
+    "0 Collaboratori / Vice Arbitri: Non impostate",
+    "0 Codice Federazione: ITA",
+    "0 Valore del BYE: 0.0",
+    "0 Iscrizione Giocatori"
+   ]
+  },
+  {
+   "passo": "giro della procedura guidata",
+   "stato": "Pronto. Nessun torneo caricato.",
+   "testo": [
+    "Procedi",
+    "",
+    "Seleziona questa voce per concludere la configurazione dei parametri e passare all'iscrizione dei giocatori."
+   ],
+   "suoni": [],
+   "finestre": [],
+   "voce scelta": "Iscrizione Giocatori",
+   "menu accesi": [
+    "item_canc"
+   ],
+   "finestre del risultato": [],
+   "giro": [
+    [
+     "0 Indietro",
+     [
+      "Indietro",
+      "",
+      "Seleziona questa voce per annullare la creazione del torneo e tornare al torneo aperto, o, senza un torneo aperto, alla schermata iniziale."
+     ]
+    ],
+    [
+     "0 Nome torneo *: Girone uno",
+     [
+      "Nome Torneo",
+      "",
+      "Seleziona questa voce (premi Invio o doppio clic) per impostare il nome del torneo. Questo campo è obbligatorio."
+     ]
+    ],
+    [
+     "0 Tipologia: italiana di andata",
+     [
+      "Tipologia",
+      "",
+      "Premi Invio su questa voce per passare alla tipologia seguente: svizzero, italiana di andata, italiana di andata e ritorno. Nelle due italiane ognuno incontra tutti gli altri, una volta o due: il calendario nasce tutto insieme dopo il sorteggio, e i turni li danno gli iscritti."
+     ]
+    ],
+    [
+     "0 Luogo (Site): Online",
+     [
+      "Luogo (Site)",
+      "",
+      "Seleziona questa voce per impostare il luogo del torneo (es. città o 'Online')."
+     ]
+    ],
+    [
+     "0 Data inizio: Domenica 1 novembre 2026",
+     [
+      "Data inizio",
+      "",
+      "Seleziona questa voce per impostare la data di inizio del torneo."
+     ]
+    ],
+    [
+     "0 Data fine: Sabato 28 novembre 2026",
+     [
+      "Data fine",
+      "",
+      "Seleziona questa voce per impostare la data di conclusione del torneo."
+     ]
+    ],
+    [
+     "0 Numero turni: li danno gli iscritti",
+     [
+      "Numero turni",
+      "",
+      "Nei gironi all'italiana i turni non si scelgono: li danno gli iscritti. Con un numero pari di giocatori sono uno di meno dei giocatori, con un numero dispari sono tanti quanti i giocatori, e nell'andata e ritorno raddoppiano."
+     ]
+    ],
+    [
+     "0 Tempo riflessione: 60+0",
+     [
+      "Tempo riflessione",
+      "",
+      "Seleziona questa voce per impostare la cadenza di gioco (es. '60+0' o '15+10'). Questo campo è obbligatorio."
+     ]
+    ],
+    [
+     "0 Cartella di salvataggio: CARTELLA",
+     [
+      "Cartella di salvataggio",
+      "",
+      "Seleziona questa voce per modificare la directory in cui verrà salvato il file del torneo."
+     ]
+    ],
+    [
+     "0 Arbitro Capo: Gabry",
+     [
+      "Arbitro Capo",
+      "",
+      "Seleziona questa voce per indicare il nome dell'Arbitro Capo."
+     ]
+    ],
+    [
+     "0 Collaboratori / Vice Arbitri: Non impostate",
+     [
+      "Collaboratori / Vice Arbitri",
+      "",
+      "Seleziona questa voce per elencare eventuali collaboratori o vice arbitri."
+     ]
+    ],
+    [
+     "0 Codice Federazione: ITA",
+     [
+      "Codice Federazione",
+      "",
+      "Seleziona questa voce per impostare il codice federazione (es. ITA)."
+     ]
+    ],
+    [
+     "0 Valore del BYE: 0.0",
+     [
+      "Valore del BYE",
+      "",
+      "Con un numero dispari di giocatori a ogni turno uno riposa. Seleziona questa voce per definire quanti punti vale il riposo: nei gironi il valore di partenza è zero."
+     ]
+    ],
+    [
+     "0 Iscrizione Giocatori",
+     [
+      "Procedi",
+      "",
+      "Seleziona questa voce per concludere la configurazione dei parametri e passare all'iscrizione dei giocatori."
+     ]
+    ]
+   ]
+  },
+  {
+   "passo": "creato",
+   "stato": "Girone creato. Quando gli iscritti sono al completo, avvialo con la voce sorteggia i numeri e crea il calendario.\nGT 100.0% TT 100.0% TC   0.0% PG   0.0% RT     -- PR     -- AR     -- PN     -- \nVB     -- PA     -- VN     -- FB     -- FN     -- PB     -- BK   0.0% FD     -- ",
+   "testo": [
+    "Sorteggio e Calendario",
+    "",
+    "Fai doppio clic o premi Invio su questa voce per sorteggiare i numeri dei giocatori, o scrivere quelli di un sorteggio fatto in sala, e creare il calendario di tutto il girone. Da allora non si iscrive più nessuno."
+   ],
+   "suoni": [],
+   "finestre": [],
+   "pie": "{'gt': '26.8%', 'tt': '100.0%', 'tc': '0.0%', 'pg': '0.0%', 'rt': '--', 'pr': '--', 'ar': '--', 'pn': '--', 'vb': '--', 'pa': '--', 'vn': '--', 'fb': '--', 'fn': '--', 'pb': '--', 'bk': '--', 'fd': '--'}",
+   "voce scelta": "sorteggia i numeri e crea il calendario",
+   "menu accesi": [
+    "item_salva",
+    "item_canc",
+    "item_enroll",
+    "item_players",
+    "item_standings"
+   ],
+   "finestre del risultato": [],
+   "albero": [
+    "0 In Preparazione (1)",
+    "1 Girone uno",
+    "2 Dati",
+    "3 Nome torneo: Girone uno",
+    "3 Tipologia: italiana di andata",
+    "3 Luogo (Site): Online",
+    "3 Data inizio: Domenica 1 novembre 2026",
+    "3 Data fine: Sabato 28 novembre 2026",
+    "3 Numero turni: 5",
+    "3 Tempo riflessione: 60 min + 0 sec (Standard)",
+    "3 Arbitro Capo: Gabry",
+    "3 Collaboratori: Nessuno",
+    "3 Codice Federazione: ITA",
+    "3 Valore del BYE: 0.5",
+    "2 iscritti (5)",
+    "3 Alfieri Anna (Elo: 2010, Naz: ITA)",
+    "3 Barbieri Bruno (Elo: 1955, Naz: ITA)",
+    "3 Caruso Carla (Elo: 1902, Naz: ITA)",
+    "3 Delfini Dario (Elo: 1848, Naz: ITA)",
+    "3 Esposito Elena (Elo: 1799, Naz: ITA)",
+    "3 aggiungi giocatore",
+    "2 turni (0)",
+    "3 sorteggia i numeri e crea il calendario",
+    "2 Classifica",
+    "2 regole di spareggio",
+    "2 Partite PGN (0)",
+    "0 Nuovo torneo",
+    "0 Avvio torneo: Girone uno"
+   ]
+  },
+  {
+   "passo": "giro in preparazione",
+   "stato": "Girone creato. Quando gli iscritti sono al completo, avvialo con la voce sorteggia i numeri e crea il calendario.\nGT 100.0% TT 100.0% TC   0.0% PG   0.0% RT     -- PR     -- AR     -- PN     -- \nVB     -- PA     -- VN     -- FB     -- FN     -- PB     -- BK   0.0% FD     -- ",
+   "testo": [
+    "INFORMAZIONI DETTAGLIATE DEL TORNEO",
+    "Nome Torneo: Girone uno",
+    "Tipologia: italiana di andata",
+    "Luogo: Online",
+    "Data Inizio: 2026-11-01",
+    "Data Fine: 2026-11-28",
+    "Tempo di Riflessione: 60 min + 0 sec (Standard)",
+    "Arbitro Capo: Gabry",
+    "Collaboratori / Vice Arbitri: Nessuno",
+    "Codice Federazione: ITA",
+    "Valore del BYE: 0.5",
+    "Categoria Elo Torneo: standard",
+    "Numero totale di turni: 5",
+    "Turno corrente: 1",
+    "Giocatori iscritti: 5"
+   ],
+   "suoni": [],
+   "finestre": [],
+   "pie": "{'gt': '26.8%', 'tt': '100.0%', 'tc': '0.0%', 'pg': '0.0%', 'rt': '--', 'pr': '--', 'ar': '--', 'pn': '--', 'vb': '--', 'pa': '--', 'vn': '--', 'fb': '--', 'fn': '--', 'pb': '--', 'bk': '--', 'fd': '--'}",
+   "voce scelta": "Girone uno",
+   "menu accesi": [
+    "item_salva",
+    "item_canc",
+    "item_enroll",
+    "item_players",
+    "item_standings"
+   ],
+   "finestre del risultato": [],
+   "giro": [
+    [
+     "0 Dati",
+     [
+      "INFORMAZIONI DETTAGLIATE DEL TORNEO",
+      "Nome Torneo: Girone uno",
+      "Tipologia: italiana di andata",
+      "Luogo: Online",
+      "Data Inizio: 2026-11-01",
+      "Data Fine: 2026-11-28",
+      "Tempo di Riflessione: 60 min + 0 sec (Standard)",
+      "Arbitro Capo: Gabry",
+      "Collaboratori / Vice Arbitri: Nessuno",
+      "Codice Federazione: ITA",
+      "Valore del BYE: 0.5",
+      "Categoria Elo Torneo: standard",
+      "Numero totale di turni: 5",
+      "Turno corrente: 1",
+      "Giocatori iscritti: 5"
+     ]
+    ],
+    [
+     "1 Nome torneo: Girone uno",
+     "come sopra"
+    ],
+    [
+     "1 Tipologia: italiana di andata",
+     "come sopra"
+    ],
+    [
+     "1 Luogo (Site): Online",
+     "come sopra"
+    ],
+    [
+     "1 Data inizio: Domenica 1 novembre 2026",
+     "come sopra"
+    ],
+    [
+     "1 Data fine: Sabato 28 novembre 2026",
+     "come sopra"
+    ],
+    [
+     "1 Numero turni: 5",
+     "come sopra"
+    ],
+    [
+     "1 Tempo riflessione: 60 min + 0 sec (Standard)",
+     "come sopra"
+    ],
+    [
+     "1 Arbitro Capo: Gabry",
+     "come sopra"
+    ],
+    [
+     "1 Collaboratori: Nessuno",
+     "come sopra"
+    ],
+    [
+     "1 Codice Federazione: ITA",
+     "come sopra"
+    ],
+    [
+     "1 Valore del BYE: 0.5",
+     "come sopra"
+    ],
+    [
+     "0 iscritti (5)",
+     [
+      "GIOCATORI ISCRITTI (5)",
+      "1. Alfieri Anna (Elo: 2010, Naz: ITA)",
+      "2. Barbieri Bruno (Elo: 1955, Naz: ITA)",
+      "3. Caruso Carla (Elo: 1902, Naz: ITA)",
+      "4. Delfini Dario (Elo: 1848, Naz: ITA)",
+      "5. Esposito Elena (Elo: 1799, Naz: ITA)"
+     ]
+    ],
+    [
+     "1 Alfieri Anna (Elo: 2010, Naz: ITA)",
+     [
+      "SCHEDA DETTAGLIATA GIOCATORE",
+      "Cognome: Alfieri",
+      "Nome: Anna",
+      "Elo Iniziale: 2010",
+      "ID Interno: ALF",
+      "Fide ID: 0",
+      "Sesso: M",
+      "Federazione: ITA",
+      "Anno di nascita: 1900",
+      "Titolo FIDE: Nessuno",
+      "Punti correnti: 0.0",
+      "Stato: Attivo nel torneo"
+     ]
+    ],
+    [
+     "1 Barbieri Bruno (Elo: 1955, Naz: ITA)",
+     [
+      "SCHEDA DETTAGLIATA GIOCATORE",
+      "Cognome: Barbieri",
+      "Nome: Bruno",
+      "Elo Iniziale: 1955",
+      "ID Interno: BAR",
+      "Fide ID: 0",
+      "Sesso: M",
+      "Federazione: ITA",
+      "Anno di nascita: 1900",
+      "Titolo FIDE: Nessuno",
+      "Punti correnti: 0.0",
+      "Stato: Attivo nel torneo"
+     ]
+    ],
+    [
+     "1 Caruso Carla (Elo: 1902, Naz: ITA)",
+     [
+      "SCHEDA DETTAGLIATA GIOCATORE",
+      "Cognome: Caruso",
+      "Nome: Carla",
+      "Elo Iniziale: 1902",
+      "ID Interno: CAR",
+      "Fide ID: 0",
+      "Sesso: M",
+      "Federazione: ITA",
+      "Anno di nascita: 1900",
+      "Titolo FIDE: Nessuno",
+      "Punti correnti: 0.0",
+      "Stato: Attivo nel torneo"
+     ]
+    ],
+    [
+     "1 Delfini Dario (Elo: 1848, Naz: ITA)",
+     [
+      "SCHEDA DETTAGLIATA GIOCATORE",
+      "Cognome: Delfini",
+      "Nome: Dario",
+      "Elo Iniziale: 1848",
+      "ID Interno: DEL",
+      "Fide ID: 0",
+      "Sesso: M",
+      "Federazione: ITA",
+      "Anno di nascita: 1900",
+      "Titolo FIDE: Nessuno",
+      "Punti correnti: 0.0",
+      "Stato: Attivo nel torneo"
+     ]
+    ],
+    [
+     "1 Esposito Elena (Elo: 1799, Naz: ITA)",
+     [
+      "SCHEDA DETTAGLIATA GIOCATORE",
+      "Cognome: Esposito",
+      "Nome: Elena",
+      "Elo Iniziale: 1799",
+      "ID Interno: ESP",
+      "Fide ID: 0",
+      "Sesso: M",
+      "Federazione: ITA",
+      "Anno di nascita: 1900",
+      "Titolo FIDE: Nessuno",
+      "Punti correnti: 0.0",
+      "Stato: Attivo nel torneo"
+     ]
+    ],
+    [
+     "1 aggiungi giocatore",
+     [
+      "Aggiungi Giocatore",
+      "",
+      "Fai doppio clic o premi Invio su questa voce per aprire la finestra di iscrizione e inserimento di nuovi giocatori al torneo."
+     ]
+    ],
+    [
+     "0 turni (0)",
+     [
+      "REPORT TURNI DEL TORNEO",
+      "Nessun turno disputato o generato."
+     ]
+    ],
+    [
+     "1 sorteggia i numeri e crea il calendario",
+     [
+      "Sorteggio e Calendario",
+      "",
+      "Fai doppio clic o premi Invio su questa voce per sorteggiare i numeri dei giocatori, o scrivere quelli di un sorteggio fatto in sala, e creare il calendario di tutto il girone. Da allora non si iscrive più nessuno."
+     ]
+    ],
+    [
+     "0 Classifica",
+     [
+      "Nome Torneo: Girone uno",
+      "Luogo: Online",
+      "Date: Domenica 1 novembre 2026 - Sabato 28 novembre 2026",
+      "Federazione Organizzante: ITA",
+      "Arbitro Capo: Gabry",
+      "Controllo Tempo: 60 min + 0 sec (Standard)",
+      "Sistema di Abbinamento: italiana di andata, con le tabelle di Berger",
+      "Criteri di Spareggio: Incontro Diretto, Numero di Vittorie, Sonneborn-Berger, Sistema Koya",
+      "Data Report: ADESSO",
+      "Elenco Iniziale Partecipanti (Prima del Turno 1)",
+      "Pos. (Tab)  Tit Cognome, Nome               [ Elo] Punti    DE  WIN      SB    KS",
+      "  1 (+0)        Alfieri, Anna               [2010]   0.0  0.00    0    0.00   0.0",
+      "  2 (+0)        Barbieri, Bruno             [1955]   0.0  0.00    0    0.00   0.0",
+      "  3 (+0)        Caruso, Carla               [1902]   0.0  0.00    0    0.00   0.0",
+      "  4 (+0)        Delfini, Dario              [1848]   0.0  0.00    0    0.00   0.0",
+      "  5 (+0)        Esposito, Elena             [1799]   0.0  0.00    0    0.00   0.0",
+      "",
+      "",
+      "Tornello (VERSIONE, DATA_DELLA_VERSIONE by AUTORI",
+      "\tusing BBP Pairings (v6.0.0), a Swiss-system chess tournament engine created by Bierema Boyz Programming.)"
+     ]
+    ],
+    [
+     "0 regole di spareggio",
+     [
+      "REGOLE DI SPAREGGIO CONFIGURATE",
+      "Ordine di priorità dei criteri di spareggio attivi:",
+      "",
+      "  1. Incontro Diretto",
+      "  2. Numero di Vittorie",
+      "  3. Sonneborn-Berger",
+      "  4. Sistema Koya",
+      "Fai doppio clic o premi Invio su questa voce per modificare le regole di spareggio."
+     ]
+    ],
+    [
+     "0 Partite PGN (0)",
+     [
+      "RACCOLTA PARTITE PGN",
+      "Nessuna partita ha ancora un PGN inserito."
+     ]
+    ]
+   ]
+  },
+  {
+   "passo": "avviato",
+   "stato": "Girone iniziato: creato il calendario di 5 turni.\nGT 100.0% TT 100.0% TC   0.0% PG   0.0% RT   0.0% PR   0.0% AR     -- PN     -- \nVB     -- PA     -- VN     -- FB     -- FN     -- PB     -- BK   0.0% FD     -- ",
+   "testo": [
+    "Torneo: Girone uno",
+    "Turno Corrente: 1 di 5",
+    "Abbinamenti Turno 1:",
+    "  Delfini Dario vs Caruso Carla - ",
+    "  Alfieri Anna vs Esposito Elena - ",
+    "  Barbieri Bruno - BYE (0.5 punti)",
+    "Statistiche del girone",
+    "Partite in calendario: 10",
+    "Concluse: 0 (0.0%)",
+    "Da giocare: 10 (100.0%)"
+   ],
+   "suoni": [
+    "nuovo_turno"
+   ],
+   "finestre": [],
+   "pie": "{'gt': '26.8%', 'tt': '100.0%', 'tc': '0.0%', 'pg': '0.0%', 'rt': '0.0%', 'pr': '0.0%', 'ar': '--', 'pn': '--', 'vb': '--', 'pa': '--', 'vn': '--', 'fb': '--', 'fn': '--', 'pb': '--', 'bk': '--', 'fd': '--'}",
+   "voce scelta": "Turno corrente (1/5)",
+   "menu accesi": [
+    "item_salva",
+    "item_canc",
+    "item_players",
+    "item_round",
+    "item_standings",
+    "item_rollback",
+    "item_finalize"
+   ],
+   "finestre del risultato": [],
+   "albero": [
+    "0 Girone uno",
+    "1 Dati",
+    "2 Nome torneo: Girone uno",
+    "2 Tipologia: italiana di andata",
+    "2 Luogo (Site): Online",
+    "2 Data inizio: Domenica 1 novembre 2026",
+    "2 Data fine: Sabato 28 novembre 2026",
+    "2 Numero turni: 5",
+    "2 Tempo riflessione: 60 min + 0 sec (Standard)",
+    "2 Arbitro Capo: Gabry",
+    "2 Collaboratori: Nessuno",
+    "2 Codice Federazione: ITA",
+    "2 Valore del BYE: 0.5",
+    "1 iscritti (5)",
+    "2 Alfieri Anna (Elo: 2010, Naz: ITA)",
+    "2 Barbieri Bruno (Elo: 1955, Naz: ITA)",
+    "2 Caruso Carla (Elo: 1902, Naz: ITA)",
+    "2 Delfini Dario (Elo: 1848, Naz: ITA)",
+    "2 Esposito Elena (Elo: 1799, Naz: ITA)",
+    "2 aggiungi giocatore",
+    "1 turni (5)",
+    "2 Turno corrente (1/5)",
+    "3 giocate (0/2, 0.0%)",
+    "4 Scacchiera 3: Barbieri Bruno - BYE [BYE]",
+    "3 da giocare (2)",
+    "4 programmate (0)",
+    "4 da programmare (2)",
+    "5 Scacchiera 1: Delfini Dario vs Caruso Carla",
+    "5 Scacchiera 2: Alfieri Anna vs Esposito Elena",
+    "2 Turno 2",
+    "3 giocate (0/2, 0.0%)",
+    "4 Scacchiera 3: Esposito Elena - BYE [BYE]",
+    "3 da giocare (2)",
+    "4 programmate (0)",
+    "4 da programmare (2)",
+    "5 Scacchiera 1: Caruso Carla vs Alfieri Anna",
+    "5 Scacchiera 2: Barbieri Bruno vs Delfini Dario",
+    "2 Turno 3",
+    "3 giocate (0/2, 0.0%)",
+    "4 Scacchiera 3: Delfini Dario - BYE [BYE]",
+    "3 da giocare (2)",
+    "4 programmate (0)",
+    "4 da programmare (2)",
+    "5 Scacchiera 1: Alfieri Anna vs Barbieri Bruno",
+    "5 Scacchiera 2: Esposito Elena vs Caruso Carla",
+    "2 Turno 4",
+    "3 giocate (0/2, 0.0%)",
+    "4 Scacchiera 3: Caruso Carla - BYE [BYE]",
+    "3 da giocare (2)",
+    "4 programmate (0)",
+    "4 da programmare (2)",
+    "5 Scacchiera 1: Barbieri Bruno vs Esposito Elena",
+    "5 Scacchiera 2: Delfini Dario vs Alfieri Anna",
+    "2 Turno 5",
+    "3 giocate (0/2, 0.0%)",
+    "4 Scacchiera 3: Alfieri Anna - BYE [BYE]",
+    "3 da giocare (2)",
+    "4 programmate (0)",
+    "4 da programmare (2)",
+    "5 Scacchiera 1: Esposito Elena vs Delfini Dario",
+    "5 Scacchiera 2: Caruso Carla vs Barbieri Bruno",
+    "1 Classifica",
+    "1 Tabellone",
+    "1 regole di spareggio",
+    "1 Partite PGN (0)",
+    "0 Nuovo torneo"
+   ]
+  },
+  {
+   "passo": "una partita del turno 3",
+   "stato": "Risultato registrato: 1-0.\nGT 100.0% TT 100.0% TC   0.0% PG  10.0% RT   0.0% PR   0.0% AR     -- PN   0.0% \nVB 100.0% PA   0.0% VN   0.0% FB   0.0% FN   0.0% PB 100.0% BK   0.0% FD     -- ",
+   "testo": [
+    "DETTAGLIO PARTITA - TURNO 3",
+    "Scacchiera Numero: 2",
+    "Bianco (White): Esposito Elena (Elo: 1799, Naz: ITA)",
+    "Nero (Black): Caruso Carla (Elo: 1902, Naz: ITA)",
+    "Risultato Registrato: 1-0"
+   ],
+   "suoni": [
+    "risultato_1-0"
+   ],
+   "finestre": [],
+   "pie": "{'gt': '26.8%', 'tt': '100.0%', 'tc': '0.0%', 'pg': '10.0%', 'rt': '0.0%', 'pr': '0.0%', 'ar': '--', 'pn': '0.0%', 'vb': '100.0%', 'pa': '0.0%', 'vn': '0.0%', 'fb': '0.0%', 'fn': '0.0%', 'pb': '100.0%', 'bk': '--', 'fd': '--'}",
+   "voce scelta": "Scacchiera 1: Alfieri Anna vs Barbieri Bruno",
+   "menu accesi": [
+    "item_salva",
+    "item_canc",
+    "item_players",
+    "item_round",
+    "item_standings",
+    "item_rollback",
+    "item_finalize"
+   ],
+   "finestre del risultato": [
+    {
+     "turno": 3,
+     "board_num": 2,
+     "white_name": "Esposito Elena",
+     "black_name": "Caruso Carla",
+     "current_result": null,
+     "programmata": false,
+     "disable_result_change": false
+    }
+   ],
+   "albero": [
+    "0 Girone uno",
+    "1 Dati",
+    "2 Nome torneo: Girone uno",
+    "2 Tipologia: italiana di andata",
+    "2 Luogo (Site): Online",
+    "2 Data inizio: Domenica 1 novembre 2026",
+    "2 Data fine: Sabato 28 novembre 2026",
+    "2 Numero turni: 5",
+    "2 Tempo riflessione: 60 min + 0 sec (Standard)",
+    "2 Arbitro Capo: Gabry",
+    "2 Collaboratori: Nessuno",
+    "2 Codice Federazione: ITA",
+    "2 Valore del BYE: 0.5",
+    "1 iscritti (5)",
+    "2 Alfieri Anna (Elo: 2010, Naz: ITA)",
+    "2 Barbieri Bruno (Elo: 1955, Naz: ITA)",
+    "2 Caruso Carla (Elo: 1902, Naz: ITA)",
+    "2 Delfini Dario (Elo: 1848, Naz: ITA)",
+    "2 Esposito Elena (Elo: 1799, Naz: ITA)",
+    "2 aggiungi giocatore",
+    "1 turni (5)",
+    "2 Turno corrente (1/5)",
+    "3 giocate (0/2, 0.0%)",
+    "4 Scacchiera 3: Barbieri Bruno - BYE [BYE]",
+    "3 da giocare (2)",
+    "4 programmate (0)",
+    "4 da programmare (2)",
+    "5 Scacchiera 1: Delfini Dario vs Caruso Carla",
+    "5 Scacchiera 2: Alfieri Anna vs Esposito Elena",
+    "2 Turno 2",
+    "3 giocate (0/2, 0.0%)",
+    "4 Scacchiera 3: Esposito Elena - BYE [BYE]",
+    "3 da giocare (2)",
+    "4 programmate (0)",
+    "4 da programmare (2)",
+    "5 Scacchiera 1: Caruso Carla vs Alfieri Anna",
+    "5 Scacchiera 2: Barbieri Bruno vs Delfini Dario",
+    "2 Turno 3",
+    "3 giocate (1/2, 50.0%)",
+    "4 Scacchiera 2: Esposito Elena vs Caruso Carla [1-0]",
+    "4 Scacchiera 3: Delfini Dario - BYE [BYE]",
+    "3 da giocare (1)",
+    "4 programmate (0)",
+    "4 da programmare (1)",
+    "5 Scacchiera 1: Alfieri Anna vs Barbieri Bruno",
+    "2 Turno 4",
+    "3 giocate (0/2, 0.0%)",
+    "4 Scacchiera 3: Caruso Carla - BYE [BYE]",
+    "3 da giocare (2)",
+    "4 programmate (0)",
+    "4 da programmare (2)",
+    "5 Scacchiera 1: Barbieri Bruno vs Esposito Elena",
+    "5 Scacchiera 2: Delfini Dario vs Alfieri Anna",
+    "2 Turno 5",
+    "3 giocate (0/2, 0.0%)",
+    "4 Scacchiera 3: Alfieri Anna - BYE [BYE]",
+    "3 da giocare (2)",
+    "4 programmate (0)",
+    "4 da programmare (2)",
+    "5 Scacchiera 1: Esposito Elena vs Delfini Dario",
+    "5 Scacchiera 2: Caruso Carla vs Barbieri Bruno",
+    "1 Classifica",
+    "1 Tabellone",
+    "1 regole di spareggio",
+    "1 Partite PGN (0)",
+    "0 Nuovo torneo"
+   ]
+  },
+  {
+   "passo": "turno 3 completo",
+   "stato": "Risultato registrato: 1/2-1/2.\nGT 100.0% TT 100.0% TC  20.0% PG  20.0% RT   0.0% PR   0.0% AR     -- PN   0.0% \nVB  50.0% PA  50.0% VN   0.0% FB   0.0% FN   0.0% PB  75.0% BK   0.0% FD     -- ",
+   "testo": [
+    "DETTAGLIO PARTITA - TURNO 3",
+    "Scacchiera Numero: 1",
+    "Bianco (White): Alfieri Anna (Elo: 2010, Naz: ITA)",
+    "Nero (Black): Barbieri Bruno (Elo: 1955, Naz: ITA)",
+    "Risultato Registrato: 1/2-1/2"
+   ],
+   "suoni": [
+    "conclusione_turno"
+   ],
+   "finestre": [],
+   "pie": "{'gt': '26.8%', 'tt': '100.0%', 'tc': '20.0%', 'pg': '20.0%', 'rt': '0.0%', 'pr': '0.0%', 'ar': '--', 'pn': '0.0%', 'vb': '50.0%', 'pa': '50.0%', 'vn': '0.0%', 'fb': '0.0%', 'fn': '0.0%', 'pb': '75.0%', 'bk': '--', 'fd': '--'}",
+   "voce scelta": "Turno corrente (1/5)",
+   "menu accesi": [
+    "item_salva",
+    "item_canc",
+    "item_players",
+    "item_round",
+    "item_standings",
+    "item_rollback",
+    "item_finalize"
+   ],
+   "finestre del risultato": [
+    {
+     "turno": 3,
+     "board_num": 1,
+     "white_name": "Alfieri Anna",
+     "black_name": "Barbieri Bruno",
+     "current_result": null,
+     "programmata": false,
+     "disable_result_change": false
+    }
+   ],
+   "albero": [
+    "0 Girone uno",
+    "1 Dati",
+    "2 Nome torneo: Girone uno",
+    "2 Tipologia: italiana di andata",
+    "2 Luogo (Site): Online",
+    "2 Data inizio: Domenica 1 novembre 2026",
+    "2 Data fine: Sabato 28 novembre 2026",
+    "2 Numero turni: 5",
+    "2 Tempo riflessione: 60 min + 0 sec (Standard)",
+    "2 Arbitro Capo: Gabry",
+    "2 Collaboratori: Nessuno",
+    "2 Codice Federazione: ITA",
+    "2 Valore del BYE: 0.5",
+    "1 iscritti (5)",
+    "2 Alfieri Anna (Elo: 2010, Naz: ITA)",
+    "2 Barbieri Bruno (Elo: 1955, Naz: ITA)",
+    "2 Caruso Carla (Elo: 1902, Naz: ITA)",
+    "2 Delfini Dario (Elo: 1848, Naz: ITA)",
+    "2 Esposito Elena (Elo: 1799, Naz: ITA)",
+    "2 aggiungi giocatore",
+    "1 turni (5)",
+    "2 Completati (1)",
+    "3 Turno 3",
+    "4 giocate (2/2, 100.0%)",
+    "5 Scacchiera 1: Alfieri Anna vs Barbieri Bruno [1/2-1/2]",
+    "5 Scacchiera 2: Esposito Elena vs Caruso Carla [1-0]",
+    "5 Scacchiera 3: Delfini Dario - BYE [BYE]",
+    "2 Turno corrente (1/5)",
+    "3 giocate (0/2, 0.0%)",
+    "4 Scacchiera 3: Barbieri Bruno - BYE [BYE]",
+    "3 da giocare (2)",
+    "4 programmate (0)",
+    "4 da programmare (2)",
+    "5 Scacchiera 1: Delfini Dario vs Caruso Carla",
+    "5 Scacchiera 2: Alfieri Anna vs Esposito Elena",
+    "2 Turno 2",
+    "3 giocate (0/2, 0.0%)",
+    "4 Scacchiera 3: Esposito Elena - BYE [BYE]",
+    "3 da giocare (2)",
+    "4 programmate (0)",
+    "4 da programmare (2)",
+    "5 Scacchiera 1: Caruso Carla vs Alfieri Anna",
+    "5 Scacchiera 2: Barbieri Bruno vs Delfini Dario",
+    "2 Turno 4",
+    "3 giocate (0/2, 0.0%)",
+    "4 Scacchiera 3: Caruso Carla - BYE [BYE]",
+    "3 da giocare (2)",
+    "4 programmate (0)",
+    "4 da programmare (2)",
+    "5 Scacchiera 1: Barbieri Bruno vs Esposito Elena",
+    "5 Scacchiera 2: Delfini Dario vs Alfieri Anna",
+    "2 Turno 5",
+    "3 giocate (0/2, 0.0%)",
+    "4 Scacchiera 3: Alfieri Anna - BYE [BYE]",
+    "3 da giocare (2)",
+    "4 programmate (0)",
+    "4 da programmare (2)",
+    "5 Scacchiera 1: Esposito Elena vs Delfini Dario",
+    "5 Scacchiera 2: Caruso Carla vs Barbieri Bruno",
+    "1 Classifica",
+    "1 Tabellone",
+    "1 regole di spareggio",
+    "1 Partite PGN (0)",
+    "0 Nuovo torneo"
+   ]
+  },
+  {
+   "passo": "forfait nel turno 5, senza ritiro",
+   "stato": "Risultato registrato: 1-F.\nGT 100.0% TT 100.0% TC  20.0% PG  40.0% RT  50.0% PR   0.0% AR     -- PN   0.0% \nVB  25.0% PA  25.0% VN  25.0% FB  25.0% FN   0.0% PB  50.0% BK   0.0% FD     -- ",
+   "testo": [
+    "DETTAGLIO PARTITA - TURNO 5",
+    "Scacchiera Numero: 2",
+    "Bianco (White): Caruso Carla (Elo: 1902, Naz: ITA)",
+    "Nero (Black): Barbieri Bruno (Elo: 1955, Naz: ITA)",
+    "Risultato Registrato: 1-F"
+   ],
+   "suoni": [
+    "risultato_0-1",
+    "risultato_1-F"
+   ],
+   "finestre": [
+    [
+     "Ritiro dal torneo",
+     "Vuoi ritirare Barbieri Bruno dal torneo Girone uno? Partite giocate sulla scacchiera: 1 su 4.\n\nÈ meno della metà: esce dalla classifica, e le sue partite non danno punti a nessuno, nemmeno quelle già giocate, che restano valide per l'Elo.\n\nPartite ancora da giocare, che gli avversari vincono a forfait: 2.\n\nSe è un errore, il ritiro si annulla con CANC sul suo nome, fra gli iscritti.\n\nIl pulsante predefinito è No.",
+     true,
+     true
+    ]
+   ],
+   "pie": "{'gt': '26.8%', 'tt': '100.0%', 'tc': '20.0%', 'pg': '40.0%', 'rt': '50.0%', 'pr': '0.0%', 'ar': '--', 'pn': '0.0%', 'vb': '25.0%', 'pa': '25.0%', 'vn': '25.0%', 'fb': '25.0%', 'fn': '0.0%', 'pb': '50.0%', 'bk': '--', 'fd': '--'}",
+   "voce scelta": "Scacchiera 1: Esposito Elena vs Delfini Dario",
+   "menu accesi": [
+    "item_salva",
+    "item_canc",
+    "item_players",
+    "item_round",
+    "item_standings",
+    "item_rollback",
+    "item_finalize"
+   ],
+   "finestre del risultato": [
+    {
+     "turno": 1,
+     "board_num": 2,
+     "white_name": "Alfieri Anna",
+     "black_name": "Esposito Elena",
+     "current_result": null,
+     "programmata": false,
+     "disable_result_change": false
+    },
+    {
+     "turno": 5,
+     "board_num": 2,
+     "white_name": "Caruso Carla",
+     "black_name": "Barbieri Bruno",
+     "current_result": null,
+     "programmata": false,
+     "disable_result_change": false
+    }
+   ],
+   "albero": [
+    "0 Girone uno",
+    "1 Dati",
+    "2 Nome torneo: Girone uno",
+    "2 Tipologia: italiana di andata",
+    "2 Luogo (Site): Online",
+    "2 Data inizio: Domenica 1 novembre 2026",
+    "2 Data fine: Sabato 28 novembre 2026",
+    "2 Numero turni: 5",
+    "2 Tempo riflessione: 60 min + 0 sec (Standard)",
+    "2 Arbitro Capo: Gabry",
+    "2 Collaboratori: Nessuno",
+    "2 Codice Federazione: ITA",
+    "2 Valore del BYE: 0.5",
+    "1 iscritti (5)",
+    "2 Alfieri Anna (Elo: 2010, Naz: ITA)",
+    "2 Barbieri Bruno (Elo: 1955, Naz: ITA)",
+    "2 Caruso Carla (Elo: 1902, Naz: ITA)",
+    "2 Delfini Dario (Elo: 1848, Naz: ITA)",
+    "2 Esposito Elena (Elo: 1799, Naz: ITA)",
+    "2 aggiungi giocatore",
+    "1 turni (5)",
+    "2 Completati (1)",
+    "3 Turno 3",
+    "4 giocate (2/2, 100.0%)",
+    "5 Scacchiera 1: Alfieri Anna vs Barbieri Bruno [1/2-1/2]",
+    "5 Scacchiera 2: Esposito Elena vs Caruso Carla [1-0]",
+    "5 Scacchiera 3: Delfini Dario - BYE [BYE]",
+    "2 Turno corrente (1/5)",
+    "3 giocate (1/2, 50.0%)",
+    "4 Scacchiera 2: Alfieri Anna vs Esposito Elena [0-1]",
+    "4 Scacchiera 3: Barbieri Bruno - BYE [BYE]",
+    "3 da giocare (1)",
+    "4 programmate (0)",
+    "4 da programmare (1)",
+    "5 Scacchiera 1: Delfini Dario vs Caruso Carla",
+    "2 Turno 2",
+    "3 giocate (0/2, 0.0%)",
+    "4 Scacchiera 3: Esposito Elena - BYE [BYE]",
+    "3 da giocare (2)",
+    "4 programmate (0)",
+    "4 da programmare (2)",
+    "5 Scacchiera 1: Caruso Carla vs Alfieri Anna",
+    "5 Scacchiera 2: Barbieri Bruno vs Delfini Dario",
+    "2 Turno 4",
+    "3 giocate (0/2, 0.0%)",
+    "4 Scacchiera 3: Caruso Carla - BYE [BYE]",
+    "3 da giocare (2)",
+    "4 programmate (0)",
+    "4 da programmare (2)",
+    "5 Scacchiera 1: Barbieri Bruno vs Esposito Elena",
+    "5 Scacchiera 2: Delfini Dario vs Alfieri Anna",
+    "2 Turno 5",
+    "3 giocate (1/2, 50.0%)",
+    "4 Scacchiera 2: Caruso Carla vs Barbieri Bruno [1-F]",
+    "4 Scacchiera 3: Alfieri Anna - BYE [BYE]",
+    "3 da giocare (1)",
+    "4 programmate (0)",
+    "4 da programmare (1)",
+    "5 Scacchiera 1: Esposito Elena vs Delfini Dario",
+    "1 Classifica",
+    "1 Tabellone",
+    "1 regole di spareggio",
+    "1 Partite PGN (0)",
+    "0 Nuovo torneo"
+   ]
+  },
+  {
+   "passo": "ritiro rifiutato",
+   "stato": "Risultato registrato: 1-F.\nGT 100.0% TT 100.0% TC  20.0% PG  40.0% RT  50.0% PR   0.0% AR     -- PN   0.0% \nVB  25.0% PA  25.0% VN  25.0% FB  25.0% FN   0.0% PB  50.0% BK   0.0% FD     -- ",
+   "testo": [
+    "SCHEDA DETTAGLIATA GIOCATORE",
+    "Cognome: Alfieri",
+    "Nome: Anna",
+    "Elo Iniziale: 2010",
+    "ID Interno: ALF",
+    "Fide ID: 0",
+    "Sesso: M",
+    "Federazione: ITA",
+    "Anno di nascita: 1900",
+    "Titolo FIDE: Nessuno",
+    "Punti correnti: 0.5",
+    "Stato: Attivo nel torneo",
+    "",
+    "Storico Turni e Risultati:",
+    "  Turno 1: Colore: Bianco vs Esposito Elena -> Risultato: [0-1]",
+    "  Turno 3: Colore: Bianco vs Barbieri Bruno -> Risultato: [1/2-1/2]"
+   ],
+   "suoni": [],
+   "finestre": [
+    [
+     "Ritiro dal torneo",
+     "Vuoi ritirare Alfieri Anna dal torneo Girone uno? Partite giocate sulla scacchiera: 2 su 4.\n\nÈ almeno la metà: i suoi risultati restano validi in classifica, e i forfait danno il punto agli avversari.\n\nPartite ancora da giocare, che gli avversari vincono a forfait: 2.\n\nSe è un errore, il ritiro si annulla con CANC sul suo nome, fra gli iscritti.\n\nIl pulsante predefinito è No.",
+     true,
+     true
+    ]
+   ],
+   "pie": "{'gt': '26.8%', 'tt': '100.0%', 'tc': '20.0%', 'pg': '40.0%', 'rt': '50.0%', 'pr': '0.0%', 'ar': '--', 'pn': '0.0%', 'vb': '25.0%', 'pa': '25.0%', 'vn': '25.0%', 'fb': '25.0%', 'fn': '0.0%', 'pb': '50.0%', 'bk': '--', 'fd': '--'}",
+   "voce scelta": "Alfieri Anna (Elo: 2010, Naz: ITA)",
+   "menu accesi": [
+    "item_salva",
+    "item_canc",
+    "item_players",
+    "item_round",
+    "item_standings",
+    "item_rollback",
+    "item_finalize"
+   ],
+   "finestre del risultato": [],
+   "albero": [
+    "0 Girone uno",
+    "1 Dati",
+    "2 Nome torneo: Girone uno",
+    "2 Tipologia: italiana di andata",
+    "2 Luogo (Site): Online",
+    "2 Data inizio: Domenica 1 novembre 2026",
+    "2 Data fine: Sabato 28 novembre 2026",
+    "2 Numero turni: 5",
+    "2 Tempo riflessione: 60 min + 0 sec (Standard)",
+    "2 Arbitro Capo: Gabry",
+    "2 Collaboratori: Nessuno",
+    "2 Codice Federazione: ITA",
+    "2 Valore del BYE: 0.5",
+    "1 iscritti (5)",
+    "2 Alfieri Anna (Elo: 2010, Naz: ITA)",
+    "2 Barbieri Bruno (Elo: 1955, Naz: ITA)",
+    "2 Caruso Carla (Elo: 1902, Naz: ITA)",
+    "2 Delfini Dario (Elo: 1848, Naz: ITA)",
+    "2 Esposito Elena (Elo: 1799, Naz: ITA)",
+    "2 aggiungi giocatore",
+    "1 turni (5)",
+    "2 Completati (1)",
+    "3 Turno 3",
+    "4 giocate (2/2, 100.0%)",
+    "5 Scacchiera 1: Alfieri Anna vs Barbieri Bruno [1/2-1/2]",
+    "5 Scacchiera 2: Esposito Elena vs Caruso Carla [1-0]",
+    "5 Scacchiera 3: Delfini Dario - BYE [BYE]",
+    "2 Turno corrente (1/5)",
+    "3 giocate (1/2, 50.0%)",
+    "4 Scacchiera 2: Alfieri Anna vs Esposito Elena [0-1]",
+    "4 Scacchiera 3: Barbieri Bruno - BYE [BYE]",
+    "3 da giocare (1)",
+    "4 programmate (0)",
+    "4 da programmare (1)",
+    "5 Scacchiera 1: Delfini Dario vs Caruso Carla",
+    "2 Turno 2",
+    "3 giocate (0/2, 0.0%)",
+    "4 Scacchiera 3: Esposito Elena - BYE [BYE]",
+    "3 da giocare (2)",
+    "4 programmate (0)",
+    "4 da programmare (2)",
+    "5 Scacchiera 1: Caruso Carla vs Alfieri Anna",
+    "5 Scacchiera 2: Barbieri Bruno vs Delfini Dario",
+    "2 Turno 4",
+    "3 giocate (0/2, 0.0%)",
+    "4 Scacchiera 3: Caruso Carla - BYE [BYE]",
+    "3 da giocare (2)",
+    "4 programmate (0)",
+    "4 da programmare (2)",
+    "5 Scacchiera 1: Barbieri Bruno vs Esposito Elena",
+    "5 Scacchiera 2: Delfini Dario vs Alfieri Anna",
+    "2 Turno 5",
+    "3 giocate (1/2, 50.0%)",
+    "4 Scacchiera 2: Caruso Carla vs Barbieri Bruno [1-F]",
+    "4 Scacchiera 3: Alfieri Anna - BYE [BYE]",
+    "3 da giocare (1)",
+    "4 programmate (0)",
+    "4 da programmare (1)",
+    "5 Scacchiera 1: Esposito Elena vs Delfini Dario",
+    "1 Classifica",
+    "1 Tabellone",
+    "1 regole di spareggio",
+    "1 Partite PGN (0)",
+    "0 Nuovo torneo"
+   ]
+  },
+  {
+   "passo": "ritiro",
+   "stato": "Alfieri Anna ritirato. Partite chiuse a forfait: 2.\nGT 100.0% TT 100.0% TC  20.0% PG  60.0% RT  50.0% PR   0.0% AR     -- PN   0.0% \nVB  16.7% PA  16.7% VN  16.7% FB  50.0% FN   0.0% PB  50.0% BK   0.0% FD     -- ",
+   "testo": [
+    "GIOCATORI ISCRITTI (5)",
+    "1. Alfieri Anna (Elo: 2010, Naz: ITA) [RITIRATO]",
+    "2. Barbieri Bruno (Elo: 1955, Naz: ITA)",
+    "3. Caruso Carla (Elo: 1902, Naz: ITA)",
+    "4. Delfini Dario (Elo: 1848, Naz: ITA)",
+    "5. Esposito Elena (Elo: 1799, Naz: ITA)"
+   ],
+   "suoni": [
+    "ritiro_giocatore"
+   ],
+   "finestre": [
+    [
+     "Ritiro dal torneo",
+     "Vuoi ritirare Alfieri Anna dal torneo Girone uno? Partite giocate sulla scacchiera: 2 su 4.\n\nÈ almeno la metà: i suoi risultati restano validi in classifica, e i forfait danno il punto agli avversari.\n\nPartite ancora da giocare, che gli avversari vincono a forfait: 2.\n\nSe è un errore, il ritiro si annulla con CANC sul suo nome, fra gli iscritti.\n\nIl pulsante predefinito è No.",
+     true,
+     true
+    ]
+   ],
+   "pie": "{'gt': '26.8%', 'tt': '100.0%', 'tc': '20.0%', 'pg': '60.0%', 'rt': '50.0%', 'pr': '0.0%', 'ar': '--', 'pn': '0.0%', 'vb': '16.7%', 'pa': '16.7%', 'vn': '16.7%', 'fb': '50.0%', 'fn': '0.0%', 'pb': '50.0%', 'bk': '--', 'fd': '--'}",
+   "voce scelta": "iscritti (5)",
+   "menu accesi": [
+    "item_salva",
+    "item_canc",
+    "item_players",
+    "item_round",
+    "item_standings",
+    "item_rollback",
+    "item_finalize"
+   ],
+   "finestre del risultato": [],
+   "albero": [
+    "0 Girone uno",
+    "1 Dati",
+    "2 Nome torneo: Girone uno",
+    "2 Tipologia: italiana di andata",
+    "2 Luogo (Site): Online",
+    "2 Data inizio: Domenica 1 novembre 2026",
+    "2 Data fine: Sabato 28 novembre 2026",
+    "2 Numero turni: 5",
+    "2 Tempo riflessione: 60 min + 0 sec (Standard)",
+    "2 Arbitro Capo: Gabry",
+    "2 Collaboratori: Nessuno",
+    "2 Codice Federazione: ITA",
+    "2 Valore del BYE: 0.5",
+    "1 iscritti (5)",
+    "2 Alfieri Anna (Elo: 2010, Naz: ITA), ritirato",
+    "2 Barbieri Bruno (Elo: 1955, Naz: ITA)",
+    "2 Caruso Carla (Elo: 1902, Naz: ITA)",
+    "2 Delfini Dario (Elo: 1848, Naz: ITA)",
+    "2 Esposito Elena (Elo: 1799, Naz: ITA)",
+    "2 aggiungi giocatore",
+    "1 turni (5)",
+    "2 Completati (1)",
+    "3 Turno 3",
+    "4 giocate (2/2, 100.0%)",
+    "5 Scacchiera 1: Alfieri Anna vs Barbieri Bruno [1/2-1/2]",
+    "5 Scacchiera 2: Esposito Elena vs Caruso Carla [1-0]",
+    "5 Scacchiera 3: Delfini Dario - BYE [BYE]",
+    "2 Turno corrente (1/5)",
+    "3 giocate (1/2, 50.0%)",
+    "4 Scacchiera 2: Alfieri Anna vs Esposito Elena [0-1]",
+    "4 Scacchiera 3: Barbieri Bruno - BYE [BYE]",
+    "3 da giocare (1)",
+    "4 programmate (0)",
+    "4 da programmare (1)",
+    "5 Scacchiera 1: Delfini Dario vs Caruso Carla",
+    "2 Turno 2",
+    "3 giocate (1/2, 50.0%)",
+    "4 Scacchiera 1: Caruso Carla vs Alfieri Anna [1-F]",
+    "4 Scacchiera 3: Esposito Elena - BYE [BYE]",
+    "3 da giocare (1)",
+    "4 programmate (0)",
+    "4 da programmare (1)",
+    "5 Scacchiera 2: Barbieri Bruno vs Delfini Dario",
+    "2 Turno 4",
+    "3 giocate (1/2, 50.0%)",
+    "4 Scacchiera 2: Delfini Dario vs Alfieri Anna [1-F]",
+    "4 Scacchiera 3: Caruso Carla - BYE [BYE]",
+    "3 da giocare (1)",
+    "4 programmate (0)",
+    "4 da programmare (1)",
+    "5 Scacchiera 1: Barbieri Bruno vs Esposito Elena",
+    "2 Turno 5",
+    "3 giocate (1/2, 50.0%)",
+    "4 Scacchiera 2: Caruso Carla vs Barbieri Bruno [1-F]",
+    "4 Scacchiera 3: Alfieri Anna - BYE [BYE]",
+    "3 da giocare (1)",
+    "4 programmate (0)",
+    "4 da programmare (1)",
+    "5 Scacchiera 1: Esposito Elena vs Delfini Dario",
+    "1 Classifica",
+    "1 Tabellone",
+    "1 regole di spareggio",
+    "1 Partite PGN (0)",
+    "0 Nuovo torneo"
+   ]
+  },
+  {
+   "passo": "col ritirato: show_standings",
+   "stato": "Alfieri Anna ritirato. Partite chiuse a forfait: 2.\nGT 100.0% TT 100.0% TC  20.0% PG  60.0% RT  50.0% PR   0.0% AR     -- PN   0.0% \nVB  16.7% PA  16.7% VN  16.7% FB  50.0% FN   0.0% PB  50.0% BK   0.0% FD     -- ",
+   "testo": [
+    "Nome Torneo: Girone uno",
+    "Luogo: Online",
+    "Date: Domenica 1 novembre 2026 - Sabato 28 novembre 2026",
+    "Federazione Organizzante: ITA",
+    "Arbitro Capo: Gabry",
+    "Controllo Tempo: 60 min + 0 sec (Standard)",
+    "Sistema di Abbinamento: italiana di andata, con le tabelle di Berger",
+    "Criteri di Spareggio: Incontro Diretto, Numero di Vittorie, Sonneborn-Berger, Sistema Koya",
+    "Data Report: ADESSO",
+    "Classifica Parziale - Durante Turno 1",
+    "Pos. (Tab)  Tit Cognome, Nome               [ Elo] Punti    DE  WIN      SB    KS Perf Elo Var.",
+    "  1 (+4)        Esposito, Elena             [1799]   2.0  1.00    2    2.50   0.0 2756  +28",
+    "  2 (+1)        Caruso, Carla               [1902]   2.0  0.00    2    1.00   0.0  999  -13",
+    "  3 (+1)        Delfini, Dario              [1848]   1.5  0.00    1    0.50   0.0 1848   +0",
+    "  4 (-2)        Barbieri, Bruno             [1955]   0.5  0.50    0    0.25   0.0 2010   +2",
+    "RIT             Alfieri, Anna               [2010]   0.5  n.d. n.d.    n.d.  n.d. n.d.  -17 [RITIRATO]",
+    "",
+    "",
+    "Tornello (VERSIONE, DATA_DELLA_VERSIONE by AUTORI",
+    "\tusing BBP Pairings (v6.0.0), a Swiss-system chess tournament engine created by Bierema Boyz Programming.)"
+   ],
+   "suoni": [],
+   "finestre": [],
+   "pie": "{'gt': '26.8%', 'tt': '100.0%', 'tc': '20.0%', 'pg': '60.0%', 'rt': '50.0%', 'pr': '0.0%', 'ar': '--', 'pn': '0.0%', 'vb': '16.7%', 'pa': '16.7%', 'vn': '16.7%', 'fb': '50.0%', 'fn': '0.0%', 'pb': '50.0%', 'bk': '--', 'fd': '--'}",
+   "voce scelta": "Classifica",
+   "menu accesi": [
+    "item_salva",
+    "item_canc",
+    "item_players",
+    "item_round",
+    "item_standings",
+    "item_rollback",
+    "item_finalize"
+   ],
+   "finestre del risultato": []
+  },
+  {
+   "passo": "col ritirato: show_crosstable",
+   "stato": "Alfieri Anna ritirato. Partite chiuse a forfait: 2.\nGT 100.0% TT 100.0% TC  20.0% PG  60.0% RT  50.0% PR   0.0% AR     -- PN   0.0% \nVB  16.7% PA  16.7% VN  16.7% FB  50.0% FN   0.0% PB  50.0% BK   0.0% FD     -- ",
+   "testo": [
+    "Tabellone, italiana di andata",
+    "Ogni riga ha i risultati di un giocatore contro i numeri scritti in alto, che sono quelli del sorteggio.",
+    "Segni: 1 vinta, = patta, 0 persa, + vinta a forfait, F persa a forfait, * da giocare, X il giocatore stesso.",
+    " 1 Barbieri Bruno, 0.5 punti, posto 4",
+    " 2 Delfini Dario, 1.5 punti, posto 3",
+    " 3 Alfieri Anna, 0.5 punti, ritirato",
+    " 4 Esposito Elena, 2 punti, posto 1",
+    " 5 Caruso Carla, 2 punti, posto 2",
+    "                  1  2  3  4  5",
+    " 1 Barbieri       X  *  =  *  F",
+    " 2 Delfini        *  X  +  *  *",
+    " 3 Alfieri        =  F  X  0  F",
+    " 4 Esposito       *  *  1  X  1",
+    " 5 Caruso         +  *  +  0  X",
+    "Statistiche del girone",
+    "Partite in calendario: 10",
+    "Concluse: 6 (60.0%)",
+    "Da giocare: 4 (40.0%)",
+    "Vittorie del Bianco: 1 (16.7%)",
+    "Vittorie del Nero: 1 (16.7%)",
+    "Patte: 1 (16.7%)",
+    "Vinte a forfait: 3 (50.0%)",
+    "Doppi forfait: 0 (0.0%)"
+   ],
+   "suoni": [],
+   "finestre": [],
+   "pie": "{'gt': '26.8%', 'tt': '100.0%', 'tc': '20.0%', 'pg': '60.0%', 'rt': '50.0%', 'pr': '0.0%', 'ar': '--', 'pn': '0.0%', 'vb': '16.7%', 'pa': '16.7%', 'vn': '16.7%', 'fb': '50.0%', 'fn': '0.0%', 'pb': '50.0%', 'bk': '--', 'fd': '--'}",
+   "voce scelta": "Tabellone",
+   "menu accesi": [
+    "item_salva",
+    "item_canc",
+    "item_players",
+    "item_round",
+    "item_standings",
+    "item_rollback",
+    "item_finalize"
+   ],
+   "finestre del risultato": []
+  },
+  {
+   "passo": "ritiro annullato",
+   "stato": "Ritiro annullato: Alfieri Anna è di nuovo nel torneo.\nGT 100.0% TT 100.0% TC  20.0% PG  40.0% RT  50.0% PR   0.0% AR     -- PN   0.0% \nVB  25.0% PA  25.0% VN  25.0% FB  25.0% FN   0.0% PB  50.0% BK   0.0% FD     -- ",
+   "testo": [
+    "GIOCATORI ISCRITTI (5)",
+    "1. Alfieri Anna (Elo: 2010, Naz: ITA)",
+    "2. Barbieri Bruno (Elo: 1955, Naz: ITA)",
+    "3. Caruso Carla (Elo: 1902, Naz: ITA)",
+    "4. Delfini Dario (Elo: 1848, Naz: ITA)",
+    "5. Esposito Elena (Elo: 1799, Naz: ITA)"
+   ],
+   "suoni": [
+    "cancellato"
+   ],
+   "finestre": [
+    [
+     "Annulla ritiro",
+     "Alfieri Anna è ritirato dal torneo Girone uno. Vuoi annullare il ritiro?\n\nPartite chiuse dal ritiro: 2. Tornano da giocare, tranne quelle con un altro ritirato, che restano vinte a forfait. I risultati che avevi registrato tu restano, e tutti i suoi risultati contano di nuovo in classifica.\n\nIl pulsante predefinito è No.",
+     true,
+     true
+    ]
+   ],
+   "pie": "{'gt': '26.8%', 'tt': '100.0%', 'tc': '20.0%', 'pg': '40.0%', 'rt': '50.0%', 'pr': '0.0%', 'ar': '--', 'pn': '0.0%', 'vb': '25.0%', 'pa': '25.0%', 'vn': '25.0%', 'fb': '25.0%', 'fn': '0.0%', 'pb': '50.0%', 'bk': '--', 'fd': '--'}",
+   "voce scelta": "iscritti (5)",
+   "menu accesi": [
+    "item_salva",
+    "item_canc",
+    "item_players",
+    "item_round",
+    "item_standings",
+    "item_rollback",
+    "item_finalize"
+   ],
+   "finestre del risultato": [],
+   "albero": [
+    "0 Girone uno",
+    "1 Dati",
+    "2 Nome torneo: Girone uno",
+    "2 Tipologia: italiana di andata",
+    "2 Luogo (Site): Online",
+    "2 Data inizio: Domenica 1 novembre 2026",
+    "2 Data fine: Sabato 28 novembre 2026",
+    "2 Numero turni: 5",
+    "2 Tempo riflessione: 60 min + 0 sec (Standard)",
+    "2 Arbitro Capo: Gabry",
+    "2 Collaboratori: Nessuno",
+    "2 Codice Federazione: ITA",
+    "2 Valore del BYE: 0.5",
+    "1 iscritti (5)",
+    "2 Alfieri Anna (Elo: 2010, Naz: ITA)",
+    "2 Barbieri Bruno (Elo: 1955, Naz: ITA)",
+    "2 Caruso Carla (Elo: 1902, Naz: ITA)",
+    "2 Delfini Dario (Elo: 1848, Naz: ITA)",
+    "2 Esposito Elena (Elo: 1799, Naz: ITA)",
+    "2 aggiungi giocatore",
+    "1 turni (5)",
+    "2 Completati (1)",
+    "3 Turno 3",
+    "4 giocate (2/2, 100.0%)",
+    "5 Scacchiera 1: Alfieri Anna vs Barbieri Bruno [1/2-1/2]",
+    "5 Scacchiera 2: Esposito Elena vs Caruso Carla [1-0]",
+    "5 Scacchiera 3: Delfini Dario - BYE [BYE]",
+    "2 Turno corrente (1/5)",
+    "3 giocate (1/2, 50.0%)",
+    "4 Scacchiera 2: Alfieri Anna vs Esposito Elena [0-1]",
+    "4 Scacchiera 3: Barbieri Bruno - BYE [BYE]",
+    "3 da giocare (1)",
+    "4 programmate (0)",
+    "4 da programmare (1)",
+    "5 Scacchiera 1: Delfini Dario vs Caruso Carla",
+    "2 Turno 2",
+    "3 giocate (0/2, 0.0%)",
+    "4 Scacchiera 3: Esposito Elena - BYE [BYE]",
+    "3 da giocare (2)",
+    "4 programmate (0)",
+    "4 da programmare (2)",
+    "5 Scacchiera 1: Caruso Carla vs Alfieri Anna",
+    "5 Scacchiera 2: Barbieri Bruno vs Delfini Dario",
+    "2 Turno 4",
+    "3 giocate (0/2, 0.0%)",
+    "4 Scacchiera 3: Caruso Carla - BYE [BYE]",
+    "3 da giocare (2)",
+    "4 programmate (0)",
+    "4 da programmare (2)",
+    "5 Scacchiera 1: Barbieri Bruno vs Esposito Elena",
+    "5 Scacchiera 2: Delfini Dario vs Alfieri Anna",
+    "2 Turno 5",
+    "3 giocate (1/2, 50.0%)",
+    "4 Scacchiera 2: Caruso Carla vs Barbieri Bruno [1-F]",
+    "4 Scacchiera 3: Alfieri Anna - BYE [BYE]",
+    "3 da giocare (1)",
+    "4 programmate (0)",
+    "4 da programmare (1)",
+    "5 Scacchiera 1: Esposito Elena vs Delfini Dario",
+    "1 Classifica",
+    "1 Tabellone",
+    "1 regole di spareggio",
+    "1 Partite PGN (0)",
+    "0 Nuovo torneo"
+   ]
+  },
+  {
+   "passo": "giro a girone iniziato",
+   "stato": "Risultato registrato: 1/2-1/2.\nGT 100.0% TT 100.0% TC  40.0% PG  60.0% RT   0.0% PR   0.0% AR     -- PN   0.0% \nVB  33.3% PA  33.3% VN  16.7% FB  16.7% FN   0.0% PB  60.0% BK   0.0% FD     -- ",
+   "testo": [
+    "INFORMAZIONI DETTAGLIATE DEL TORNEO",
+    "Nome Torneo: Girone uno",
+    "Tipologia: italiana di andata",
+    "Luogo: Online",
+    "Data Inizio: 2026-11-01",
+    "Data Fine: 2026-11-28",
+    "Tempo di Riflessione: 60 min + 0 sec (Standard)",
+    "Arbitro Capo: Gabry",
+    "Collaboratori / Vice Arbitri: Nessuno",
+    "Codice Federazione: ITA",
+    "Valore del BYE: 0.5",
+    "Categoria Elo Torneo: standard",
+    "Numero totale di turni: 5",
+    "Turno corrente: 2",
+    "Giocatori iscritti: 5"
+   ],
+   "suoni": [
+    "conclusione_turno",
+    "risultato_1/2-1/2"
+   ],
+   "finestre": [],
+   "pie": "{'gt': '26.8%', 'tt': '30.0%', 'tc': '40.0%', 'pg': '60.0%', 'rt': '0.0%', 'pr': '0.0%', 'ar': '--', 'pn': '0.0%', 'vb': '33.3%', 'pa': '33.3%', 'vn': '16.7%', 'fb': '16.7%', 'fn': '0.0%', 'pb': '60.0%', 'bk': '--', 'fd': '--'}",
+   "voce scelta": "Girone uno",
+   "menu accesi": [
+    "item_salva",
+    "item_canc",
+    "item_players",
+    "item_round",
+    "item_standings",
+    "item_rollback",
+    "item_finalize"
+   ],
+   "finestre del risultato": [
+    {
+     "turno": 1,
+     "board_num": 1,
+     "white_name": "Delfini Dario",
+     "black_name": "Caruso Carla",
+     "current_result": null,
+     "programmata": false,
+     "disable_result_change": false
+    },
+    {
+     "turno": 4,
+     "board_num": 1,
+     "white_name": "Barbieri Bruno",
+     "black_name": "Esposito Elena",
+     "current_result": null,
+     "programmata": false,
+     "disable_result_change": false
+    }
+   ],
+   "giro": [
+    [
+     "0 Dati",
+     [
+      "INFORMAZIONI DETTAGLIATE DEL TORNEO",
+      "Nome Torneo: Girone uno",
+      "Tipologia: italiana di andata",
+      "Luogo: Online",
+      "Data Inizio: 2026-11-01",
+      "Data Fine: 2026-11-28",
+      "Tempo di Riflessione: 60 min + 0 sec (Standard)",
+      "Arbitro Capo: Gabry",
+      "Collaboratori / Vice Arbitri: Nessuno",
+      "Codice Federazione: ITA",
+      "Valore del BYE: 0.5",
+      "Categoria Elo Torneo: standard",
+      "Numero totale di turni: 5",
+      "Turno corrente: 2",
+      "Giocatori iscritti: 5"
+     ]
+    ],
+    [
+     "1 Nome torneo: Girone uno",
+     "come sopra"
+    ],
+    [
+     "1 Tipologia: italiana di andata",
+     "come sopra"
+    ],
+    [
+     "1 Luogo (Site): Online",
+     "come sopra"
+    ],
+    [
+     "1 Data inizio: Domenica 1 novembre 2026",
+     "come sopra"
+    ],
+    [
+     "1 Data fine: Sabato 28 novembre 2026",
+     "come sopra"
+    ],
+    [
+     "1 Numero turni: 5",
+     "come sopra"
+    ],
+    [
+     "1 Tempo riflessione: 60 min + 0 sec (Standard)",
+     "come sopra"
+    ],
+    [
+     "1 Arbitro Capo: Gabry",
+     "come sopra"
+    ],
+    [
+     "1 Collaboratori: Nessuno",
+     "come sopra"
+    ],
+    [
+     "1 Codice Federazione: ITA",
+     "come sopra"
+    ],
+    [
+     "1 Valore del BYE: 0.5",
+     "come sopra"
+    ],
+    [
+     "0 iscritti (5)",
+     [
+      "GIOCATORI ISCRITTI (5)",
+      "1. Alfieri Anna (Elo: 2010, Naz: ITA)",
+      "2. Barbieri Bruno (Elo: 1955, Naz: ITA)",
+      "3. Caruso Carla (Elo: 1902, Naz: ITA)",
+      "4. Delfini Dario (Elo: 1848, Naz: ITA)",
+      "5. Esposito Elena (Elo: 1799, Naz: ITA)"
+     ]
+    ],
+    [
+     "1 Alfieri Anna (Elo: 2010, Naz: ITA)",
+     [
+      "SCHEDA DETTAGLIATA GIOCATORE",
+      "Cognome: Alfieri",
+      "Nome: Anna",
+      "Elo Iniziale: 2010",
+      "ID Interno: ALF",
+      "Fide ID: 0",
+      "Sesso: M",
+      "Federazione: ITA",
+      "Anno di nascita: 1900",
+      "Titolo FIDE: Nessuno",
+      "Punti correnti: 0.5",
+      "Stato: Attivo nel torneo",
+      "",
+      "Storico Turni e Risultati:",
+      "  Turno 1: Colore: Bianco vs Esposito Elena -> Risultato: [0-1]",
+      "  Turno 3: Colore: Bianco vs Barbieri Bruno -> Risultato: [1/2-1/2]"
+     ]
+    ],
+    [
+     "1 Barbieri Bruno (Elo: 1955, Naz: ITA)",
+     [
+      "SCHEDA DETTAGLIATA GIOCATORE",
+      "Cognome: Barbieri",
+      "Nome: Bruno",
+      "Elo Iniziale: 1955",
+      "ID Interno: BAR",
+      "Fide ID: 0",
+      "Sesso: M",
+      "Federazione: ITA",
+      "Anno di nascita: 1900",
+      "Titolo FIDE: Nessuno",
+      "Punti correnti: 1.5",
+      "Stato: Attivo nel torneo",
+      "",
+      "Storico Turni e Risultati:",
+      "  Turno 1: Colore:  vs BYE -> Risultato: [BYE]",
+      "  Turno 3: Colore: Nero vs Alfieri Anna -> Risultato: [1/2-1/2]",
+      "  Turno 4: Colore: Bianco vs Esposito Elena -> Risultato: [1/2-1/2]",
+      "  Turno 5: Colore: Nero vs Caruso Carla -> Risultato: [1-F]"
+     ]
+    ],
+    [
+     "1 Caruso Carla (Elo: 1902, Naz: ITA)",
+     [
+      "SCHEDA DETTAGLIATA GIOCATORE",
+      "Cognome: Caruso",
+      "Nome: Carla",
+      "Elo Iniziale: 1902",
+      "ID Interno: CAR",
+      "Fide ID: 0",
+      "Sesso: M",
+      "Federazione: ITA",
+      "Anno di nascita: 1900",
+      "Titolo FIDE: Nessuno",
+      "Punti correnti: 1.0",
+      "Stato: Attivo nel torneo",
+      "",
+      "Storico Turni e Risultati:",
+      "  Turno 1: Colore: Nero vs Delfini Dario -> Risultato: [1-0]",
+      "  Turno 3: Colore: Nero vs Esposito Elena -> Risultato: [1-0]",
+      "  Turno 5: Colore: Bianco vs Barbieri Bruno -> Risultato: [1-F]"
+     ]
+    ],
+    [
+     "1 Delfini Dario (Elo: 1848, Naz: ITA)",
+     [
+      "SCHEDA DETTAGLIATA GIOCATORE",
+      "Cognome: Delfini",
+      "Nome: Dario",
+      "Elo Iniziale: 1848",
+      "ID Interno: DEL",
+      "Fide ID: 0",
+      "Sesso: M",
+      "Federazione: ITA",
+      "Anno di nascita: 1900",
+      "Titolo FIDE: Nessuno",
+      "Punti correnti: 1.5",
+      "Stato: Attivo nel torneo",
+      "",
+      "Storico Turni e Risultati:",
+      "  Turno 1: Colore: Bianco vs Caruso Carla -> Risultato: [1-0]",
+      "  Turno 3: Colore:  vs BYE -> Risultato: [BYE]"
+     ]
+    ],
+    [
+     "1 Esposito Elena (Elo: 1799, Naz: ITA)",
+     [
+      "SCHEDA DETTAGLIATA GIOCATORE",
+      "Cognome: Esposito",
+      "Nome: Elena",
+      "Elo Iniziale: 1799",
+      "ID Interno: ESP",
+      "Fide ID: 0",
+      "Sesso: M",
+      "Federazione: ITA",
+      "Anno di nascita: 1900",
+      "Titolo FIDE: Nessuno",
+      "Punti correnti: 2.5",
+      "Stato: Attivo nel torneo",
+      "",
+      "Storico Turni e Risultati:",
+      "  Turno 1: Colore: Nero vs Alfieri Anna -> Risultato: [0-1]",
+      "  Turno 3: Colore: Bianco vs Caruso Carla -> Risultato: [1-0]",
+      "  Turno 4: Colore: Nero vs Barbieri Bruno -> Risultato: [1/2-1/2]"
+     ]
+    ],
+    [
+     "1 aggiungi giocatore",
+     [
+      "Aggiungi Giocatore",
+      "",
+      "Fai doppio clic o premi Invio su questa voce per aprire la finestra di iscrizione e inserimento di nuovi giocatori al torneo."
+     ]
+    ],
+    [
+     "0 turni (5)",
+     [
+      "REPORT TURNI DEL TORNEO",
+      "Turno 1: 2 partite (2 concluse)",
+      "Turno 2: 2 partite (0 concluse)",
+      "Turno 3: 2 partite (2 concluse)",
+      "Turno 4: 2 partite (1 concluse)",
+      "Turno 5: 2 partite (1 concluse)"
+     ]
+    ],
+    [
+     "1 Completati (2)",
+     "come sopra"
+    ],
+    [
+     "2 Turno 1",
+     [
+      "Nome Torneo: Girone uno - Turno: 1",
+      " Periodo Turno: Domenica 1 novembre 2026 - Venerdì 6 novembre 2026",
+      "",
+      "",
+      "  Partite già giocate o con risultato convalidato (2):",
+      "  IDG:1 Dario Delfini (1848) - Carla Caruso (1902)  1-0",
+      "  IDG:2 Anna Alfieri (2010) - Elena Esposito (1799)  0-1",
+      "",
+      " Bruno Barbieri (1955) ha il BYE",
+      "",
+      "",
+      "Tornello (VERSIONE, DATA_DELLA_VERSIONE by AUTORI",
+      "\tusing BBP Pairings (v6.0.0), a Swiss-system chess tournament engine created by Bierema Boyz Programming.)"
+     ]
+    ],
+    [
+     "3 giocate (2/2, 100.0%)",
+     [
+      "Partite Giocate - Turno 1",
+      "",
+      "Questa sezione elenca le partite del turno 1 che sono già state disputate o che hanno un risultato registrato.",
+      "",
+      "Con Canc su una partita la si riporta fra quelle da giocare, in qualunque turno."
+     ]
+    ],
+    [
+     "4 Scacchiera 1: Delfini Dario vs Caruso Carla [1-0]",
+     [
+      "DETTAGLIO PARTITA - TURNO 1",
+      "Scacchiera Numero: 1",
+      "Bianco (White): Delfini Dario (Elo: 1848, Naz: ITA)",
+      "Nero (Black): Caruso Carla (Elo: 1902, Naz: ITA)",
+      "Risultato Registrato: 1-0"
+     ]
+    ],
+    [
+     "4 Scacchiera 2: Alfieri Anna vs Esposito Elena [0-1]",
+     [
+      "DETTAGLIO PARTITA - TURNO 1",
+      "Scacchiera Numero: 2",
+      "Bianco (White): Alfieri Anna (Elo: 2010, Naz: ITA)",
+      "Nero (Black): Esposito Elena (Elo: 1799, Naz: ITA)",
+      "Risultato Registrato: 0-1"
+     ]
+    ],
+    [
+     "4 Scacchiera 3: Barbieri Bruno - BYE [BYE]",
+     [
+      "DETTAGLIO PARTITA - TURNO 1",
+      "Scacchiera Numero: 3",
+      "Bianco (White): Barbieri Bruno (Elo: 1955, Naz: ITA)",
+      "Nero: BYE",
+      "Risultato Registrato: BYE"
+     ]
+    ],
+    [
+     "2 Turno 3",
+     [
+      "Nome Torneo: Girone uno - Turno: 3",
+      " Periodo Turno: Giovedì 12 novembre 2026 - Martedì 17 novembre 2026",
+      "",
+      "",
+      "  Partite già giocate o con risultato convalidato (2):",
+      "  IDG:7 Anna Alfieri (2010) - Bruno Barbieri (1955)  1/2-1/2",
+      "  IDG:8 Elena Esposito (1799) - Carla Caruso (1902)  1-0",
+      "",
+      " Dario Delfini (1848) ha il BYE",
+      "",
+      "",
+      "Tornello (VERSIONE, DATA_DELLA_VERSIONE by AUTORI",
+      "\tusing BBP Pairings (v6.0.0), a Swiss-system chess tournament engine created by Bierema Boyz Programming.)"
+     ]
+    ],
+    [
+     "3 giocate (2/2, 100.0%)",
+     [
+      "Partite Giocate - Turno 3",
+      "",
+      "Questa sezione elenca le partite del turno 3 che sono già state disputate o che hanno un risultato registrato.",
+      "",
+      "Con Canc su una partita la si riporta fra quelle da giocare, in qualunque turno."
+     ]
+    ],
+    [
+     "4 Scacchiera 1: Alfieri Anna vs Barbieri Bruno [1/2-1/2]",
+     [
+      "DETTAGLIO PARTITA - TURNO 3",
+      "Scacchiera Numero: 1",
+      "Bianco (White): Alfieri Anna (Elo: 2010, Naz: ITA)",
+      "Nero (Black): Barbieri Bruno (Elo: 1955, Naz: ITA)",
+      "Risultato Registrato: 1/2-1/2"
+     ]
+    ],
+    [
+     "4 Scacchiera 2: Esposito Elena vs Caruso Carla [1-0]",
+     [
+      "DETTAGLIO PARTITA - TURNO 3",
+      "Scacchiera Numero: 2",
+      "Bianco (White): Esposito Elena (Elo: 1799, Naz: ITA)",
+      "Nero (Black): Caruso Carla (Elo: 1902, Naz: ITA)",
+      "Risultato Registrato: 1-0"
+     ]
+    ],
+    [
+     "4 Scacchiera 3: Delfini Dario - BYE [BYE]",
+     [
+      "DETTAGLIO PARTITA - TURNO 3",
+      "Scacchiera Numero: 3",
+      "Bianco (White): Delfini Dario (Elo: 1848, Naz: ITA)",
+      "Nero: BYE",
+      "Risultato Registrato: BYE"
+     ]
+    ],
+    [
+     "1 Turno corrente (2/5)",
+     [
+      "Nome Torneo: Girone uno - Turno: 2",
+      " Periodo Turno: Sabato 7 novembre 2026 - Mercoledì 11 novembre 2026",
+      "",
+      "",
+      "  Ancora non pianificate (2):",
+      "   IDG:4 Carla Caruso (1902) - Anna Alfieri (2010)",
+      "   IDG:5 Bruno Barbieri (1955) - Dario Delfini (1848)",
+      "",
+      "  Partite già giocate o con risultato convalidato (0):",
+      "  Ancora nessun risultato assegnato",
+      "",
+      " Elena Esposito (1799) ha il BYE",
+      "",
+      "",
+      "Tornello (VERSIONE, DATA_DELLA_VERSIONE by AUTORI",
+      "\tusing BBP Pairings (v6.0.0), a Swiss-system chess tournament engine created by Bierema Boyz Programming.)"
+     ]
+    ],
+    [
+     "2 giocate (0/2, 0.0%)",
+     [
+      "Partite Giocate - Turno 2",
+      "",
+      "Questa sezione elenca le partite del turno 2 che sono già state disputate o che hanno un risultato registrato.",
+      "",
+      "Con Canc su una partita la si riporta fra quelle da giocare, in qualunque turno."
+     ]
+    ],
+    [
+     "3 Scacchiera 3: Esposito Elena - BYE [BYE]",
+     [
+      "DETTAGLIO PARTITA - TURNO 2",
+      "Scacchiera Numero: 3",
+      "Bianco (White): Esposito Elena (Elo: 1799, Naz: ITA)",
+      "Nero: BYE",
+      "Risultato Registrato: BYE"
+     ]
+    ],
+    [
+     "2 da giocare (2)",
+     [
+      "Partite Da Giocare - Turno 2",
+      "",
+      "Questa sezione elenca le partite ancora da disputare nel turno 2.",
+      "",
+      "Selezionando una partita e premendo Invio (o facendo doppio clic) potrai registrarne il risultato o pianificarne data e ora."
+     ]
+    ],
+    [
+     "3 programmate (0)",
+     [
+      "Partite Programmate - Turno 2",
+      "",
+      "Questa sezione elenca le partite da giocare del turno 2 che hanno giorno e ora, in ordine di giorno e ora.",
+      "",
+      "Con Invio su una partita si apre la sua finestra del risultato; con Canc se ne toglie la programmazione."
+     ]
+    ],
+    [
+     "3 da programmare (2)",
+     [
+      "Partite Da Programmare - Turno 2",
+      "",
+      "Questa sezione elenca le partite da giocare del turno 2 che non hanno ancora giorno e ora, in ordine di scacchiera.",
+      "",
+      "Con Invio su una partita si apre la sua finestra del risultato, da cui si registra il risultato o si programma la partita."
+     ]
+    ],
+    [
+     "4 Scacchiera 1: Caruso Carla vs Alfieri Anna",
+     [
+      "DETTAGLIO PARTITA - TURNO 2",
+      "Scacchiera Numero: 1",
+      "Bianco (White): Caruso Carla (Elo: 1902, Naz: ITA)",
+      "Nero (Black): Alfieri Anna (Elo: 2010, Naz: ITA)",
+      "Risultato Registrato: Non ancora disputata"
+     ]
+    ],
+    [
+     "4 Scacchiera 2: Barbieri Bruno vs Delfini Dario",
+     [
+      "DETTAGLIO PARTITA - TURNO 2",
+      "Scacchiera Numero: 2",
+      "Bianco (White): Barbieri Bruno (Elo: 1955, Naz: ITA)",
+      "Nero (Black): Delfini Dario (Elo: 1848, Naz: ITA)",
+      "Risultato Registrato: Non ancora disputata"
+     ]
+    ],
+    [
+     "1 Turno 4",
+     [
+      "Nome Torneo: Girone uno - Turno: 4",
+      " Periodo Turno: Mercoledì 18 novembre 2026 - Domenica 22 novembre 2026",
+      "",
+      "",
+      "  Ancora non pianificate (1):",
+      "   IDG:11 Dario Delfini (1848) - Anna Alfieri (2010)",
+      "",
+      "  Partite già giocate o con risultato convalidato (1):",
+      "  IDG:10 Bruno Barbieri (1955) - Elena Esposito (1799)  1/2-1/2",
+      "",
+      " Carla Caruso (1902) ha il BYE",
+      "",
+      "",
+      "Tornello (VERSIONE, DATA_DELLA_VERSIONE by AUTORI",
+      "\tusing BBP Pairings (v6.0.0), a Swiss-system chess tournament engine created by Bierema Boyz Programming.)"
+     ]
+    ],
+    [
+     "2 giocate (1/2, 50.0%)",
+     [
+      "Partite Giocate - Turno 4",
+      "",
+      "Questa sezione elenca le partite del turno 4 che sono già state disputate o che hanno un risultato registrato.",
+      "",
+      "Con Canc su una partita la si riporta fra quelle da giocare, in qualunque turno."
+     ]
+    ],
+    [
+     "3 Scacchiera 1: Barbieri Bruno vs Esposito Elena [1/2-1/2]",
+     [
+      "DETTAGLIO PARTITA - TURNO 4",
+      "Scacchiera Numero: 1",
+      "Bianco (White): Barbieri Bruno (Elo: 1955, Naz: ITA)",
+      "Nero (Black): Esposito Elena (Elo: 1799, Naz: ITA)",
+      "Risultato Registrato: 1/2-1/2"
+     ]
+    ],
+    [
+     "3 Scacchiera 3: Caruso Carla - BYE [BYE]",
+     [
+      "DETTAGLIO PARTITA - TURNO 4",
+      "Scacchiera Numero: 3",
+      "Bianco (White): Caruso Carla (Elo: 1902, Naz: ITA)",
+      "Nero: BYE",
+      "Risultato Registrato: BYE"
+     ]
+    ],
+    [
+     "2 da giocare (1)",
+     [
+      "Partite Da Giocare - Turno 4",
+      "",
+      "Questa sezione elenca le partite ancora da disputare nel turno 4.",
+      "",
+      "Selezionando una partita e premendo Invio (o facendo doppio clic) potrai registrarne il risultato o pianificarne data e ora."
+     ]
+    ],
+    [
+     "3 programmate (0)",
+     [
+      "Partite Programmate - Turno 4",
+      "",
+      "Questa sezione elenca le partite da giocare del turno 4 che hanno giorno e ora, in ordine di giorno e ora.",
+      "",
+      "Con Invio su una partita si apre la sua finestra del risultato; con Canc se ne toglie la programmazione."
+     ]
+    ],
+    [
+     "3 da programmare (1)",
+     [
+      "Partite Da Programmare - Turno 4",
+      "",
+      "Questa sezione elenca le partite da giocare del turno 4 che non hanno ancora giorno e ora, in ordine di scacchiera.",
+      "",
+      "Con Invio su una partita si apre la sua finestra del risultato, da cui si registra il risultato o si programma la partita."
+     ]
+    ],
+    [
+     "4 Scacchiera 2: Delfini Dario vs Alfieri Anna",
+     [
+      "DETTAGLIO PARTITA - TURNO 4",
+      "Scacchiera Numero: 2",
+      "Bianco (White): Delfini Dario (Elo: 1848, Naz: ITA)",
+      "Nero (Black): Alfieri Anna (Elo: 2010, Naz: ITA)",
+      "Risultato Registrato: Non ancora disputata"
+     ]
+    ],
+    [
+     "1 Turno 5",
+     [
+      "Nome Torneo: Girone uno - Turno: 5",
+      " Periodo Turno: Lunedì 23 novembre 2026 - Sabato 28 novembre 2026",
+      "",
+      "",
+      "  Ancora non pianificate (1):",
+      "   IDG:13 Elena Esposito (1799) - Dario Delfini (1848)",
+      "",
+      "  Partite già giocate o con risultato convalidato (1):",
+      "  IDG:14 Carla Caruso (1902) - Bruno Barbieri (1955)  1-F",
+      "",
+      " Anna Alfieri (2010) ha il BYE",
+      "",
+      "",
+      "Tornello (VERSIONE, DATA_DELLA_VERSIONE by AUTORI",
+      "\tusing BBP Pairings (v6.0.0), a Swiss-system chess tournament engine created by Bierema Boyz Programming.)"
+     ]
+    ],
+    [
+     "2 giocate (1/2, 50.0%)",
+     [
+      "Partite Giocate - Turno 5",
+      "",
+      "Questa sezione elenca le partite del turno 5 che sono già state disputate o che hanno un risultato registrato.",
+      "",
+      "Con Canc su una partita la si riporta fra quelle da giocare, in qualunque turno."
+     ]
+    ],
+    [
+     "3 Scacchiera 2: Caruso Carla vs Barbieri Bruno [1-F]",
+     [
+      "DETTAGLIO PARTITA - TURNO 5",
+      "Scacchiera Numero: 2",
+      "Bianco (White): Caruso Carla (Elo: 1902, Naz: ITA)",
+      "Nero (Black): Barbieri Bruno (Elo: 1955, Naz: ITA)",
+      "Risultato Registrato: 1-F"
+     ]
+    ],
+    [
+     "3 Scacchiera 3: Alfieri Anna - BYE [BYE]",
+     [
+      "DETTAGLIO PARTITA - TURNO 5",
+      "Scacchiera Numero: 3",
+      "Bianco (White): Alfieri Anna (Elo: 2010, Naz: ITA)",
+      "Nero: BYE",
+      "Risultato Registrato: BYE"
+     ]
+    ],
+    [
+     "2 da giocare (1)",
+     [
+      "Partite Da Giocare - Turno 5",
+      "",
+      "Questa sezione elenca le partite ancora da disputare nel turno 5.",
+      "",
+      "Selezionando una partita e premendo Invio (o facendo doppio clic) potrai registrarne il risultato o pianificarne data e ora."
+     ]
+    ],
+    [
+     "3 programmate (0)",
+     [
+      "Partite Programmate - Turno 5",
+      "",
+      "Questa sezione elenca le partite da giocare del turno 5 che hanno giorno e ora, in ordine di giorno e ora.",
+      "",
+      "Con Invio su una partita si apre la sua finestra del risultato; con Canc se ne toglie la programmazione."
+     ]
+    ],
+    [
+     "3 da programmare (1)",
+     [
+      "Partite Da Programmare - Turno 5",
+      "",
+      "Questa sezione elenca le partite da giocare del turno 5 che non hanno ancora giorno e ora, in ordine di scacchiera.",
+      "",
+      "Con Invio su una partita si apre la sua finestra del risultato, da cui si registra il risultato o si programma la partita."
+     ]
+    ],
+    [
+     "4 Scacchiera 1: Esposito Elena vs Delfini Dario",
+     [
+      "DETTAGLIO PARTITA - TURNO 5",
+      "Scacchiera Numero: 1",
+      "Bianco (White): Esposito Elena (Elo: 1799, Naz: ITA)",
+      "Nero (Black): Delfini Dario (Elo: 1848, Naz: ITA)",
+      "Risultato Registrato: Non ancora disputata"
+     ]
+    ],
+    [
+     "0 Classifica",
+     [
+      "Nome Torneo: Girone uno",
+      "Luogo: Online",
+      "Date: Domenica 1 novembre 2026 - Sabato 28 novembre 2026",
+      "Federazione Organizzante: ITA",
+      "Arbitro Capo: Gabry",
+      "Controllo Tempo: 60 min + 0 sec (Standard)",
+      "Sistema di Abbinamento: italiana di andata, con le tabelle di Berger",
+      "Criteri di Spareggio: Incontro Diretto, Numero di Vittorie, Sonneborn-Berger, Sistema Koya",
+      "Data Report: ADESSO",
+      "Classifica Parziale - Durante Turno 2",
+      "Pos. (Tab)  Tit Cognome, Nome               [ Elo] Punti    DE  WIN      SB    KS Perf Elo Var.",
+      "  1 (+4)        Esposito, Elena             [1799]   2.5  0.00    2    2.25   0.0 2229  +32",
+      "  2 (+2)        Delfini, Dario              [1848]   1.5  0.00    1    1.00   0.0 2702  +12",
+      "  3 (-1)        Barbieri, Bruno             [1955]   1.5  0.00    0    1.50   0.5 1904   -3",
+      "  4 (-1)        Caruso, Carla               [1902]   1.0  0.00    1    1.50   0.0 1024  -24",
+      "  5 (-4)        Alfieri, Anna               [2010]   0.5  0.00    0    0.75   0.0 1684  -17",
+      "",
+      "",
+      "Tornello (VERSIONE, DATA_DELLA_VERSIONE by AUTORI",
+      "\tusing BBP Pairings (v6.0.0), a Swiss-system chess tournament engine created by Bierema Boyz Programming.)"
+     ]
+    ],
+    [
+     "0 Tabellone",
+     [
+      "Tabellone, italiana di andata",
+      "Ogni riga ha i risultati di un giocatore contro i numeri scritti in alto, che sono quelli del sorteggio.",
+      "Segni: 1 vinta, = patta, 0 persa, + vinta a forfait, F persa a forfait, * da giocare, X il giocatore stesso.",
+      " 1 Barbieri Bruno, 1.5 punti, posto 3",
+      " 2 Delfini Dario, 1.5 punti, posto 2",
+      " 3 Alfieri Anna, 0.5 punti, posto 5",
+      " 4 Esposito Elena, 2.5 punti, posto 1",
+      " 5 Caruso Carla, 1 punto, posto 4",
+      "                  1  2  3  4  5",
+      " 1 Barbieri       X  *  =  =  F",
+      " 2 Delfini        *  X  *  *  1",
+      " 3 Alfieri        =  *  X  0  *",
+      " 4 Esposito       =  *  1  X  1",
+      " 5 Caruso         +  0  *  0  X",
+      "Statistiche del girone",
+      "Partite in calendario: 10",
+      "Concluse: 6 (60.0%)",
+      "Da giocare: 4 (40.0%)",
+      "Vittorie del Bianco: 2 (33.3%)",
+      "Vittorie del Nero: 1 (16.7%)",
+      "Patte: 2 (33.3%)",
+      "Vinte a forfait: 1 (16.7%)",
+      "Doppi forfait: 0 (0.0%)"
+     ]
+    ],
+    [
+     "0 regole di spareggio",
+     [
+      "REGOLE DI SPAREGGIO CONFIGURATE",
+      "Ordine di priorità dei criteri di spareggio attivi:",
+      "",
+      "  1. Incontro Diretto",
+      "  2. Numero di Vittorie",
+      "  3. Sonneborn-Berger",
+      "  4. Sistema Koya",
+      "Fai doppio clic o premi Invio su questa voce per modificare le regole di spareggio."
+     ]
+    ],
+    [
+     "0 Partite PGN (0)",
+     [
+      "RACCOLTA PARTITE PGN",
+      "Nessuna partita ha ancora un PGN inserito."
+     ]
+    ]
+   ]
+  },
+  {
+   "passo": "CANC su una partita del turno 3",
+   "stato": "Risultato cancellato: la scacchiera 1 del turno 3 torna fra le partite da giocare.\nGT 100.0% TT 100.0% TC  20.0% PG  50.0% RT   0.0% PR   0.0% AR     -- PN   0.0% \nVB  40.0% PA  20.0% VN  20.0% FB  20.0% FN   0.0% PB  62.5% BK   0.0% FD     -- ",
+   "testo": [
+    "DETTAGLIO PARTITA - TURNO 3",
+    "Scacchiera Numero: 1",
+    "Bianco (White): Alfieri Anna (Elo: 2010, Naz: ITA)",
+    "Nero (Black): Barbieri Bruno (Elo: 1955, Naz: ITA)",
+    "Risultato Registrato: Non ancora disputata"
+   ],
+   "suoni": [
+    "cancellato"
+   ],
+   "finestre": [
+    [
+     "Cancellazione del risultato",
+     "Vuoi cancellare il risultato 1/2-1/2 della scacchiera 1 del turno 3, Alfieri Anna contro Barbieri Bruno? La partita torna fra quelle da giocare, e i punti dei due giocatori vengono ricalcolati.\n\nIl pulsante predefinito è No.",
+     true,
+     true
+    ]
+   ],
+   "pie": "{'gt': '26.8%', 'tt': '30.0%', 'tc': '20.0%', 'pg': '50.0%', 'rt': '0.0%', 'pr': '0.0%', 'ar': '--', 'pn': '0.0%', 'vb': '40.0%', 'pa': '20.0%', 'vn': '20.0%', 'fb': '20.0%', 'fn': '0.0%', 'pb': '62.5%', 'bk': '--', 'fd': '--'}",
+   "voce scelta": "Scacchiera 1: Alfieri Anna vs Barbieri Bruno",
+   "menu accesi": [
+    "item_salva",
+    "item_canc",
+    "item_players",
+    "item_round",
+    "item_standings",
+    "item_rollback",
+    "item_finalize"
+   ],
+   "finestre del risultato": [],
+   "albero": [
+    "0 Girone uno",
+    "1 Dati",
+    "2 Nome torneo: Girone uno",
+    "2 Tipologia: italiana di andata",
+    "2 Luogo (Site): Online",
+    "2 Data inizio: Domenica 1 novembre 2026",
+    "2 Data fine: Sabato 28 novembre 2026",
+    "2 Numero turni: 5",
+    "2 Tempo riflessione: 60 min + 0 sec (Standard)",
+    "2 Arbitro Capo: Gabry",
+    "2 Collaboratori: Nessuno",
+    "2 Codice Federazione: ITA",
+    "2 Valore del BYE: 0.5",
+    "1 iscritti (5)",
+    "2 Alfieri Anna (Elo: 2010, Naz: ITA)",
+    "2 Barbieri Bruno (Elo: 1955, Naz: ITA)",
+    "2 Caruso Carla (Elo: 1902, Naz: ITA)",
+    "2 Delfini Dario (Elo: 1848, Naz: ITA)",
+    "2 Esposito Elena (Elo: 1799, Naz: ITA)",
+    "2 aggiungi giocatore",
+    "1 turni (5)",
+    "2 Completati (1)",
+    "3 Turno 1",
+    "4 giocate (2/2, 100.0%)",
+    "5 Scacchiera 1: Delfini Dario vs Caruso Carla [1-0]",
+    "5 Scacchiera 2: Alfieri Anna vs Esposito Elena [0-1]",
+    "5 Scacchiera 3: Barbieri Bruno - BYE [BYE]",
+    "2 Turno corrente (2/5)",
+    "3 giocate (0/2, 0.0%)",
+    "4 Scacchiera 3: Esposito Elena - BYE [BYE]",
+    "3 da giocare (2)",
+    "4 programmate (0)",
+    "4 da programmare (2)",
+    "5 Scacchiera 1: Caruso Carla vs Alfieri Anna",
+    "5 Scacchiera 2: Barbieri Bruno vs Delfini Dario",
+    "2 Turno 3",
+    "3 giocate (1/2, 50.0%)",
+    "4 Scacchiera 2: Esposito Elena vs Caruso Carla [1-0]",
+    "4 Scacchiera 3: Delfini Dario - BYE [BYE]",
+    "3 da giocare (1)",
+    "4 programmate (0)",
+    "4 da programmare (1)",
+    "5 Scacchiera 1: Alfieri Anna vs Barbieri Bruno",
+    "2 Turno 4",
+    "3 giocate (1/2, 50.0%)",
+    "4 Scacchiera 1: Barbieri Bruno vs Esposito Elena [1/2-1/2]",
+    "4 Scacchiera 3: Caruso Carla - BYE [BYE]",
+    "3 da giocare (1)",
+    "4 programmate (0)",
+    "4 da programmare (1)",
+    "5 Scacchiera 2: Delfini Dario vs Alfieri Anna",
+    "2 Turno 5",
+    "3 giocate (1/2, 50.0%)",
+    "4 Scacchiera 2: Caruso Carla vs Barbieri Bruno [1-F]",
+    "4 Scacchiera 3: Alfieri Anna - BYE [BYE]",
+    "3 da giocare (1)",
+    "4 programmate (0)",
+    "4 da programmare (1)",
+    "5 Scacchiera 1: Esposito Elena vs Delfini Dario",
+    "1 Classifica",
+    "1 Tabellone",
+    "1 regole di spareggio",
+    "1 Partite PGN (0)",
+    "0 Nuovo torneo"
+   ]
+  },
+  {
+   "passo": "CANC sul turno 1",
+   "stato": "Risultati tolti dal turno 1: 2.\nGT 100.0% TT 100.0% TC   0.0% PG  30.0% RT   0.0% PR   0.0% AR     -- PN   0.0% \nVB  33.3% PA  33.3% VN   0.0% FB  33.3% FN   0.0% PB  75.0% BK   0.0% FD     -- ",
+   "testo": [
+    "Nome Torneo: Girone uno - Turno: 1",
+    " Periodo Turno: Domenica 1 novembre 2026 - Venerdì 6 novembre 2026",
+    "",
+    "",
+    "  Ancora non pianificate (2):",
+    "   IDG:1 Dario Delfini (1848) - Carla Caruso (1902)",
+    "   IDG:2 Anna Alfieri (2010) - Elena Esposito (1799)",
+    "",
+    "  Partite già giocate o con risultato convalidato (0):",
+    "  Ancora nessun risultato assegnato",
+    "",
+    " Bruno Barbieri (1955) ha il BYE",
+    "",
+    "",
+    "Tornello (VERSIONE, DATA_DELLA_VERSIONE by AUTORI",
+    "\tusing BBP Pairings (v6.0.0), a Swiss-system chess tournament engine created by Bierema Boyz Programming.)"
+   ],
+   "suoni": [
+    "cancellato"
+   ],
+   "finestre": [
+    [
+     "Risultati del turno 1",
+     "Vuoi togliere tutti i risultati del turno 1 del torneo Girone uno? Risultati da togliere: 2. Le partite tornano fra quelle da giocare, con la loro programmazione e il loro PGN, e i punti vengono ricalcolati. Gli altri turni restano come sono.\n\nPrima Tornello fa una copia di sicurezza.\n\nIl pulsante predefinito è No.",
+     true,
+     true
+    ]
+   ],
+   "pie": "{'gt': '26.8%', 'tt': '100.0%', 'tc': '0.0%', 'pg': '30.0%', 'rt': '0.0%', 'pr': '0.0%', 'ar': '--', 'pn': '0.0%', 'vb': '33.3%', 'pa': '33.3%', 'vn': '0.0%', 'fb': '33.3%', 'fn': '0.0%', 'pb': '75.0%', 'bk': '--', 'fd': '--'}",
+   "voce scelta": "Turno corrente (1/5)",
+   "menu accesi": [
+    "item_salva",
+    "item_canc",
+    "item_players",
+    "item_round",
+    "item_standings",
+    "item_rollback",
+    "item_finalize"
+   ],
+   "finestre del risultato": [],
+   "albero": [
+    "0 Girone uno",
+    "1 Dati",
+    "2 Nome torneo: Girone uno",
+    "2 Tipologia: italiana di andata",
+    "2 Luogo (Site): Online",
+    "2 Data inizio: Domenica 1 novembre 2026",
+    "2 Data fine: Sabato 28 novembre 2026",
+    "2 Numero turni: 5",
+    "2 Tempo riflessione: 60 min + 0 sec (Standard)",
+    "2 Arbitro Capo: Gabry",
+    "2 Collaboratori: Nessuno",
+    "2 Codice Federazione: ITA",
+    "2 Valore del BYE: 0.5",
+    "1 iscritti (5)",
+    "2 Alfieri Anna (Elo: 2010, Naz: ITA)",
+    "2 Barbieri Bruno (Elo: 1955, Naz: ITA)",
+    "2 Caruso Carla (Elo: 1902, Naz: ITA)",
+    "2 Delfini Dario (Elo: 1848, Naz: ITA)",
+    "2 Esposito Elena (Elo: 1799, Naz: ITA)",
+    "2 aggiungi giocatore",
+    "1 turni (5)",
+    "2 Turno corrente (1/5)",
+    "3 giocate (0/2, 0.0%)",
+    "4 Scacchiera 3: Barbieri Bruno - BYE [BYE]",
+    "3 da giocare (2)",
+    "4 programmate (0)",
+    "4 da programmare (2)",
+    "5 Scacchiera 1: Delfini Dario vs Caruso Carla",
+    "5 Scacchiera 2: Alfieri Anna vs Esposito Elena",
+    "2 Turno 2",
+    "3 giocate (0/2, 0.0%)",
+    "4 Scacchiera 3: Esposito Elena - BYE [BYE]",
+    "3 da giocare (2)",
+    "4 programmate (0)",
+    "4 da programmare (2)",
+    "5 Scacchiera 1: Caruso Carla vs Alfieri Anna",
+    "5 Scacchiera 2: Barbieri Bruno vs Delfini Dario",
+    "2 Turno 3",
+    "3 giocate (1/2, 50.0%)",
+    "4 Scacchiera 2: Esposito Elena vs Caruso Carla [1-0]",
+    "4 Scacchiera 3: Delfini Dario - BYE [BYE]",
+    "3 da giocare (1)",
+    "4 programmate (0)",
+    "4 da programmare (1)",
+    "5 Scacchiera 1: Alfieri Anna vs Barbieri Bruno",
+    "2 Turno 4",
+    "3 giocate (1/2, 50.0%)",
+    "4 Scacchiera 1: Barbieri Bruno vs Esposito Elena [1/2-1/2]",
+    "4 Scacchiera 3: Caruso Carla - BYE [BYE]",
+    "3 da giocare (1)",
+    "4 programmate (0)",
+    "4 da programmare (1)",
+    "5 Scacchiera 2: Delfini Dario vs Alfieri Anna",
+    "2 Turno 5",
+    "3 giocate (1/2, 50.0%)",
+    "4 Scacchiera 2: Caruso Carla vs Barbieri Bruno [1-F]",
+    "4 Scacchiera 3: Alfieri Anna - BYE [BYE]",
+    "3 da giocare (1)",
+    "4 programmate (0)",
+    "4 da programmare (1)",
+    "5 Scacchiera 1: Esposito Elena vs Delfini Dario",
+    "1 Classifica",
+    "1 Tabellone",
+    "1 regole di spareggio",
+    "1 Partite PGN (0)",
+    "0 Nuovo torneo"
+   ]
+  },
+  {
+   "passo": "CANC su un turno senza risultati",
+   "stato": "Risultati tolti dal turno 1: 2.\nGT 100.0% TT 100.0% TC   0.0% PG  30.0% RT   0.0% PR   0.0% AR     -- PN   0.0% \nVB  33.3% PA  33.3% VN   0.0% FB  33.3% FN   0.0% PB  75.0% BK   0.0% FD     -- ",
+   "testo": [
+    "Nome Torneo: Girone uno - Turno: 2",
+    " Periodo Turno: Sabato 7 novembre 2026 - Mercoledì 11 novembre 2026",
+    "",
+    "",
+    "  Ancora non pianificate (2):",
+    "   IDG:4 Carla Caruso (1902) - Anna Alfieri (2010)",
+    "   IDG:5 Bruno Barbieri (1955) - Dario Delfini (1848)",
+    "",
+    "  Partite già giocate o con risultato convalidato (0):",
+    "  Ancora nessun risultato assegnato",
+    "",
+    " Elena Esposito (1799) ha il BYE",
+    "",
+    "",
+    "Tornello (VERSIONE, DATA_DELLA_VERSIONE by AUTORI",
+    "\tusing BBP Pairings (v6.0.0), a Swiss-system chess tournament engine created by Bierema Boyz Programming.)"
+   ],
+   "suoni": [
+    "errore"
+   ],
+   "finestre": [
+    [
+     "Elimina o annulla",
+     "Il turno 2 non ha risultati da togliere. Il calendario di un girone non si tocca: i suoi turni restano tutti.",
+     false,
+     false
+    ]
+   ],
+   "pie": "{'gt': '26.8%', 'tt': '100.0%', 'tc': '0.0%', 'pg': '30.0%', 'rt': '0.0%', 'pr': '0.0%', 'ar': '--', 'pn': '0.0%', 'vb': '33.3%', 'pa': '33.3%', 'vn': '0.0%', 'fb': '33.3%', 'fn': '0.0%', 'pb': '75.0%', 'bk': '--', 'fd': '--'}",
+   "voce scelta": "Turno 2",
+   "menu accesi": [
+    "item_salva",
+    "item_canc",
+    "item_players",
+    "item_round",
+    "item_standings",
+    "item_rollback",
+    "item_finalize"
+   ],
+   "finestre del risultato": [],
+   "albero": [
+    "0 Girone uno",
+    "1 Dati",
+    "2 Nome torneo: Girone uno",
+    "2 Tipologia: italiana di andata",
+    "2 Luogo (Site): Online",
+    "2 Data inizio: Domenica 1 novembre 2026",
+    "2 Data fine: Sabato 28 novembre 2026",
+    "2 Numero turni: 5",
+    "2 Tempo riflessione: 60 min + 0 sec (Standard)",
+    "2 Arbitro Capo: Gabry",
+    "2 Collaboratori: Nessuno",
+    "2 Codice Federazione: ITA",
+    "2 Valore del BYE: 0.5",
+    "1 iscritti (5)",
+    "2 Alfieri Anna (Elo: 2010, Naz: ITA)",
+    "2 Barbieri Bruno (Elo: 1955, Naz: ITA)",
+    "2 Caruso Carla (Elo: 1902, Naz: ITA)",
+    "2 Delfini Dario (Elo: 1848, Naz: ITA)",
+    "2 Esposito Elena (Elo: 1799, Naz: ITA)",
+    "2 aggiungi giocatore",
+    "1 turni (5)",
+    "2 Turno corrente (1/5)",
+    "3 giocate (0/2, 0.0%)",
+    "4 Scacchiera 3: Barbieri Bruno - BYE [BYE]",
+    "3 da giocare (2)",
+    "4 programmate (0)",
+    "4 da programmare (2)",
+    "5 Scacchiera 1: Delfini Dario vs Caruso Carla",
+    "5 Scacchiera 2: Alfieri Anna vs Esposito Elena",
+    "2 Turno 2",
+    "3 giocate (0/2, 0.0%)",
+    "4 Scacchiera 3: Esposito Elena - BYE [BYE]",
+    "3 da giocare (2)",
+    "4 programmate (0)",
+    "4 da programmare (2)",
+    "5 Scacchiera 1: Caruso Carla vs Alfieri Anna",
+    "5 Scacchiera 2: Barbieri Bruno vs Delfini Dario",
+    "2 Turno 3",
+    "3 giocate (1/2, 50.0%)",
+    "4 Scacchiera 2: Esposito Elena vs Caruso Carla [1-0]",
+    "4 Scacchiera 3: Delfini Dario - BYE [BYE]",
+    "3 da giocare (1)",
+    "4 programmate (0)",
+    "4 da programmare (1)",
+    "5 Scacchiera 1: Alfieri Anna vs Barbieri Bruno",
+    "2 Turno 4",
+    "3 giocate (1/2, 50.0%)",
+    "4 Scacchiera 1: Barbieri Bruno vs Esposito Elena [1/2-1/2]",
+    "4 Scacchiera 3: Caruso Carla - BYE [BYE]",
+    "3 da giocare (1)",
+    "4 programmate (0)",
+    "4 da programmare (1)",
+    "5 Scacchiera 2: Delfini Dario vs Alfieri Anna",
+    "2 Turno 5",
+    "3 giocate (1/2, 50.0%)",
+    "4 Scacchiera 2: Caruso Carla vs Barbieri Bruno [1-F]",
+    "4 Scacchiera 3: Alfieri Anna - BYE [BYE]",
+    "3 da giocare (1)",
+    "4 programmate (0)",
+    "4 da programmare (1)",
+    "5 Scacchiera 1: Esposito Elena vs Delfini Dario",
+    "1 Classifica",
+    "1 Tabellone",
+    "1 regole di spareggio",
+    "1 Partite PGN (0)",
+    "0 Nuovo torneo"
+   ]
+  },
+  {
+   "passo": "secondo ritiro",
+   "stato": "Delfini Dario ritirato. Partite chiuse a forfait: 3.\nGT 100.0% TT 100.0% TC  40.0% PG  70.0% RT  50.0% PR   0.0% AR     -- PN   0.0% \nVB  28.6% PA  14.3% VN   0.0% FB  42.9% FN  14.3% PB  83.3% BK   0.0% FD     -- ",
+   "testo": [
+    "GIOCATORI ISCRITTI (5)",
+    "1. Alfieri Anna (Elo: 2010, Naz: ITA)",
+    "2. Barbieri Bruno (Elo: 1955, Naz: ITA)",
+    "3. Caruso Carla (Elo: 1902, Naz: ITA)",
+    "4. Delfini Dario (Elo: 1848, Naz: ITA) [RITIRATO]",
+    "5. Esposito Elena (Elo: 1799, Naz: ITA)"
+   ],
+   "suoni": [
+    "risultato_1-0",
+    "ritiro_giocatore"
+   ],
+   "finestre": [
+    [
+     "Ritiro dal torneo",
+     "Vuoi ritirare Delfini Dario dal torneo Girone uno? Partite giocate sulla scacchiera: 1 su 4.\n\nÈ meno della metà: esce dalla classifica, e le sue partite non danno punti a nessuno, nemmeno quelle già giocate, che restano valide per l'Elo.\n\nPartite ancora da giocare, che gli avversari vincono a forfait: 3.\n\nSe è un errore, il ritiro si annulla con CANC sul suo nome, fra gli iscritti.\n\nIl pulsante predefinito è No.",
+     true,
+     true
+    ]
+   ],
+   "pie": "{'gt': '26.8%', 'tt': '100.0%', 'tc': '40.0%', 'pg': '70.0%', 'rt': '50.0%', 'pr': '0.0%', 'ar': '--', 'pn': '0.0%', 'vb': '28.6%', 'pa': '14.3%', 'vn': '0.0%', 'fb': '42.9%', 'fn': '14.3%', 'pb': '83.3%', 'bk': '--', 'fd': '--'}",
+   "voce scelta": "iscritti (5)",
+   "menu accesi": [
+    "item_salva",
+    "item_canc",
+    "item_players",
+    "item_round",
+    "item_standings",
+    "item_rollback",
+    "item_finalize"
+   ],
+   "finestre del risultato": [
+    {
+     "turno": 1,
+     "board_num": 1,
+     "white_name": "Delfini Dario",
+     "black_name": "Caruso Carla",
+     "current_result": null,
+     "programmata": false,
+     "disable_result_change": false
+    }
+   ],
+   "albero": [
+    "0 Girone uno",
+    "1 Dati",
+    "2 Nome torneo: Girone uno",
+    "2 Tipologia: italiana di andata",
+    "2 Luogo (Site): Online",
+    "2 Data inizio: Domenica 1 novembre 2026",
+    "2 Data fine: Sabato 28 novembre 2026",
+    "2 Numero turni: 5",
+    "2 Tempo riflessione: 60 min + 0 sec (Standard)",
+    "2 Arbitro Capo: Gabry",
+    "2 Collaboratori: Nessuno",
+    "2 Codice Federazione: ITA",
+    "2 Valore del BYE: 0.5",
+    "1 iscritti (5)",
+    "2 Alfieri Anna (Elo: 2010, Naz: ITA)",
+    "2 Barbieri Bruno (Elo: 1955, Naz: ITA)",
+    "2 Caruso Carla (Elo: 1902, Naz: ITA)",
+    "2 Delfini Dario (Elo: 1848, Naz: ITA), ritirato",
+    "2 Esposito Elena (Elo: 1799, Naz: ITA)",
+    "2 aggiungi giocatore",
+    "1 turni (5)",
+    "2 Completati (2)",
+    "3 Turno 4",
+    "4 giocate (2/2, 100.0%)",
+    "5 Scacchiera 1: Barbieri Bruno vs Esposito Elena [1/2-1/2]",
+    "5 Scacchiera 2: Delfini Dario vs Alfieri Anna [F-1]",
+    "5 Scacchiera 3: Caruso Carla - BYE [BYE]",
+    "3 Turno 5",
+    "4 giocate (2/2, 100.0%)",
+    "5 Scacchiera 1: Esposito Elena vs Delfini Dario [1-F]",
+    "5 Scacchiera 2: Caruso Carla vs Barbieri Bruno [1-F]",
+    "5 Scacchiera 3: Alfieri Anna - BYE [BYE]",
+    "2 Turno corrente (1/5)",
+    "3 giocate (1/2, 50.0%)",
+    "4 Scacchiera 1: Delfini Dario vs Caruso Carla [1-0]",
+    "4 Scacchiera 3: Barbieri Bruno - BYE [BYE]",
+    "3 da giocare (1)",
+    "4 programmate (0)",
+    "4 da programmare (1)",
+    "5 Scacchiera 2: Alfieri Anna vs Esposito Elena",
+    "2 Turno 2",
+    "3 giocate (1/2, 50.0%)",
+    "4 Scacchiera 2: Barbieri Bruno vs Delfini Dario [1-F]",
+    "4 Scacchiera 3: Esposito Elena - BYE [BYE]",
+    "3 da giocare (1)",
+    "4 programmate (0)",
+    "4 da programmare (1)",
+    "5 Scacchiera 1: Caruso Carla vs Alfieri Anna",
+    "2 Turno 3",
+    "3 giocate (1/2, 50.0%)",
+    "4 Scacchiera 2: Esposito Elena vs Caruso Carla [1-0]",
+    "4 Scacchiera 3: Delfini Dario - BYE [BYE]",
+    "3 da giocare (1)",
+    "4 programmate (0)",
+    "4 da programmare (1)",
+    "5 Scacchiera 1: Alfieri Anna vs Barbieri Bruno",
+    "1 Classifica",
+    "1 Tabellone",
+    "1 regole di spareggio",
+    "1 Partite PGN (0)",
+    "0 Nuovo torneo"
+   ]
+  },
+  {
+   "passo": "finalizzazione con partite da fare",
+   "stato": "Delfini Dario ritirato. Partite chiuse a forfait: 3.\nGT 100.0% TT 100.0% TC  40.0% PG  70.0% RT  50.0% PR   0.0% AR     -- PN   0.0% \nVB  28.6% PA  14.3% VN   0.0% FB  42.9% FN  14.3% PB  83.3% BK   0.0% FD     -- ",
+   "testo": [
+    "GIOCATORI ISCRITTI (5)",
+    "1. Alfieri Anna (Elo: 2010, Naz: ITA)",
+    "2. Barbieri Bruno (Elo: 1955, Naz: ITA)",
+    "3. Caruso Carla (Elo: 1902, Naz: ITA)",
+    "4. Delfini Dario (Elo: 1848, Naz: ITA) [RITIRATO]",
+    "5. Esposito Elena (Elo: 1799, Naz: ITA)"
+   ],
+   "suoni": [
+    "errore"
+   ],
+   "finestre": [
+    [
+     "Partite da completare",
+     "Il torneo Girone uno non si può ancora finalizzare. Partite senza risultato: 3.\nUna partita che non si gioca più si chiude con un forfait, a uno dei due giocatori o a tutti e due: premi INVIO sulla partita, nel suo turno.\nTurno 1, scacchiera 2: Alfieri Anna - Esposito Elena\nTurno 2, scacchiera 1: Caruso Carla - Alfieri Anna\nTurno 3, scacchiera 1: Alfieri Anna - Barbieri Bruno",
+     false,
+     false
+    ]
+   ],
+   "pie": "{'gt': '26.8%', 'tt': '100.0%', 'tc': '40.0%', 'pg': '70.0%', 'rt': '50.0%', 'pr': '0.0%', 'ar': '--', 'pn': '0.0%', 'vb': '28.6%', 'pa': '14.3%', 'vn': '0.0%', 'fb': '42.9%', 'fn': '14.3%', 'pb': '83.3%', 'bk': '--', 'fd': '--'}",
+   "voce scelta": "iscritti (5)",
+   "menu accesi": [
+    "item_salva",
+    "item_canc",
+    "item_players",
+    "item_round",
+    "item_standings",
+    "item_rollback",
+    "item_finalize"
+   ],
+   "finestre del risultato": [],
+   "albero": [
+    "0 Girone uno",
+    "1 Dati",
+    "2 Nome torneo: Girone uno",
+    "2 Tipologia: italiana di andata",
+    "2 Luogo (Site): Online",
+    "2 Data inizio: Domenica 1 novembre 2026",
+    "2 Data fine: Sabato 28 novembre 2026",
+    "2 Numero turni: 5",
+    "2 Tempo riflessione: 60 min + 0 sec (Standard)",
+    "2 Arbitro Capo: Gabry",
+    "2 Collaboratori: Nessuno",
+    "2 Codice Federazione: ITA",
+    "2 Valore del BYE: 0.5",
+    "1 iscritti (5)",
+    "2 Alfieri Anna (Elo: 2010, Naz: ITA)",
+    "2 Barbieri Bruno (Elo: 1955, Naz: ITA)",
+    "2 Caruso Carla (Elo: 1902, Naz: ITA)",
+    "2 Delfini Dario (Elo: 1848, Naz: ITA), ritirato",
+    "2 Esposito Elena (Elo: 1799, Naz: ITA)",
+    "2 aggiungi giocatore",
+    "1 turni (5)",
+    "2 Completati (2)",
+    "3 Turno 4",
+    "4 giocate (2/2, 100.0%)",
+    "5 Scacchiera 1: Barbieri Bruno vs Esposito Elena [1/2-1/2]",
+    "5 Scacchiera 2: Delfini Dario vs Alfieri Anna [F-1]",
+    "5 Scacchiera 3: Caruso Carla - BYE [BYE]",
+    "3 Turno 5",
+    "4 giocate (2/2, 100.0%)",
+    "5 Scacchiera 1: Esposito Elena vs Delfini Dario [1-F]",
+    "5 Scacchiera 2: Caruso Carla vs Barbieri Bruno [1-F]",
+    "5 Scacchiera 3: Alfieri Anna - BYE [BYE]",
+    "2 Turno corrente (1/5)",
+    "3 giocate (1/2, 50.0%)",
+    "4 Scacchiera 1: Delfini Dario vs Caruso Carla [1-0]",
+    "4 Scacchiera 3: Barbieri Bruno - BYE [BYE]",
+    "3 da giocare (1)",
+    "4 programmate (0)",
+    "4 da programmare (1)",
+    "5 Scacchiera 2: Alfieri Anna vs Esposito Elena",
+    "2 Turno 2",
+    "3 giocate (1/2, 50.0%)",
+    "4 Scacchiera 2: Barbieri Bruno vs Delfini Dario [1-F]",
+    "4 Scacchiera 3: Esposito Elena - BYE [BYE]",
+    "3 da giocare (1)",
+    "4 programmate (0)",
+    "4 da programmare (1)",
+    "5 Scacchiera 1: Caruso Carla vs Alfieri Anna",
+    "2 Turno 3",
+    "3 giocate (1/2, 50.0%)",
+    "4 Scacchiera 2: Esposito Elena vs Caruso Carla [1-0]",
+    "4 Scacchiera 3: Delfini Dario - BYE [BYE]",
+    "3 da giocare (1)",
+    "4 programmate (0)",
+    "4 da programmare (1)",
+    "5 Scacchiera 1: Alfieri Anna vs Barbieri Bruno",
+    "1 Classifica",
+    "1 Tabellone",
+    "1 regole di spareggio",
+    "1 Partite PGN (0)",
+    "0 Nuovo torneo"
+   ]
+  },
+  {
+   "passo": "turno 2, scacchiera 1: 0-1",
+   "stato": "Risultato registrato: 0-1.\nGT 100.0% TT 100.0% TC  60.0% PG  80.0% RT  50.0% PR   0.0% AR     -- PN   0.0% \nVB  25.0% PA  12.5% VN  12.5% FB  37.5% FN  12.5% PB  62.5% BK   0.0% FD     -- ",
+   "testo": [
+    "DETTAGLIO PARTITA - TURNO 2",
+    "Scacchiera Numero: 1",
+    "Bianco (White): Caruso Carla (Elo: 1902, Naz: ITA)",
+    "Nero (Black): Alfieri Anna (Elo: 2010, Naz: ITA)",
+    "Risultato Registrato: 0-1"
+   ],
+   "suoni": [
+    "conclusione_turno"
+   ],
+   "finestre": [],
+   "pie": "{'gt': '26.8%', 'tt': '100.0%', 'tc': '60.0%', 'pg': '80.0%', 'rt': '50.0%', 'pr': '0.0%', 'ar': '--', 'pn': '0.0%', 'vb': '25.0%', 'pa': '12.5%', 'vn': '12.5%', 'fb': '37.5%', 'fn': '12.5%', 'pb': '62.5%', 'bk': '--', 'fd': '--'}",
+   "voce scelta": "Turno corrente (1/5)",
+   "menu accesi": [
+    "item_salva",
+    "item_canc",
+    "item_players",
+    "item_round",
+    "item_standings",
+    "item_rollback",
+    "item_finalize"
+   ],
+   "finestre del risultato": [
+    {
+     "turno": 2,
+     "board_num": 1,
+     "white_name": "Caruso Carla",
+     "black_name": "Alfieri Anna",
+     "current_result": null,
+     "programmata": false,
+     "disable_result_change": false
+    }
+   ],
+   "albero": [
+    "0 Girone uno",
+    "1 Dati",
+    "2 Nome torneo: Girone uno",
+    "2 Tipologia: italiana di andata",
+    "2 Luogo (Site): Online",
+    "2 Data inizio: Domenica 1 novembre 2026",
+    "2 Data fine: Sabato 28 novembre 2026",
+    "2 Numero turni: 5",
+    "2 Tempo riflessione: 60 min + 0 sec (Standard)",
+    "2 Arbitro Capo: Gabry",
+    "2 Collaboratori: Nessuno",
+    "2 Codice Federazione: ITA",
+    "2 Valore del BYE: 0.5",
+    "1 iscritti (5)",
+    "2 Alfieri Anna (Elo: 2010, Naz: ITA)",
+    "2 Barbieri Bruno (Elo: 1955, Naz: ITA)",
+    "2 Caruso Carla (Elo: 1902, Naz: ITA)",
+    "2 Delfini Dario (Elo: 1848, Naz: ITA), ritirato",
+    "2 Esposito Elena (Elo: 1799, Naz: ITA)",
+    "2 aggiungi giocatore",
+    "1 turni (5)",
+    "2 Completati (3)",
+    "3 Turno 2",
+    "4 giocate (2/2, 100.0%)",
+    "5 Scacchiera 1: Caruso Carla vs Alfieri Anna [0-1]",
+    "5 Scacchiera 2: Barbieri Bruno vs Delfini Dario [1-F]",
+    "5 Scacchiera 3: Esposito Elena - BYE [BYE]",
+    "3 Turno 4",
+    "4 giocate (2/2, 100.0%)",
+    "5 Scacchiera 1: Barbieri Bruno vs Esposito Elena [1/2-1/2]",
+    "5 Scacchiera 2: Delfini Dario vs Alfieri Anna [F-1]",
+    "5 Scacchiera 3: Caruso Carla - BYE [BYE]",
+    "3 Turno 5",
+    "4 giocate (2/2, 100.0%)",
+    "5 Scacchiera 1: Esposito Elena vs Delfini Dario [1-F]",
+    "5 Scacchiera 2: Caruso Carla vs Barbieri Bruno [1-F]",
+    "5 Scacchiera 3: Alfieri Anna - BYE [BYE]",
+    "2 Turno corrente (1/5)",
+    "3 giocate (1/2, 50.0%)",
+    "4 Scacchiera 1: Delfini Dario vs Caruso Carla [1-0]",
+    "4 Scacchiera 3: Barbieri Bruno - BYE [BYE]",
+    "3 da giocare (1)",
+    "4 programmate (0)",
+    "4 da programmare (1)",
+    "5 Scacchiera 2: Alfieri Anna vs Esposito Elena",
+    "2 Turno 3",
+    "3 giocate (1/2, 50.0%)",
+    "4 Scacchiera 2: Esposito Elena vs Caruso Carla [1-0]",
+    "4 Scacchiera 3: Delfini Dario - BYE [BYE]",
+    "3 da giocare (1)",
+    "4 programmate (0)",
+    "4 da programmare (1)",
+    "5 Scacchiera 1: Alfieri Anna vs Barbieri Bruno",
+    "1 Classifica",
+    "1 Tabellone",
+    "1 regole di spareggio",
+    "1 Partite PGN (0)",
+    "0 Nuovo torneo"
+   ]
+  },
+  {
+   "passo": "turno 1, scacchiera 2: 1/2-1/2",
+   "stato": "Risultato registrato: 1/2-1/2.\nGT 100.0% TT 100.0% TC  80.0% PG  90.0% RT  50.0% PR   0.0% AR     -- PN   0.0% \nVB  22.2% PA  22.2% VN  11.1% FB  33.3% FN  11.1% PB  60.0% BK   0.0% FD     -- ",
+   "testo": [
+    "DETTAGLIO PARTITA - TURNO 1",
+    "Scacchiera Numero: 2",
+    "Bianco (White): Alfieri Anna (Elo: 2010, Naz: ITA)",
+    "Nero (Black): Esposito Elena (Elo: 1799, Naz: ITA)",
+    "Risultato Registrato: 1/2-1/2"
+   ],
+   "suoni": [
+    "conclusione_turno"
+   ],
+   "finestre": [],
+   "pie": "{'gt': '26.8%', 'tt': '0.0%', 'tc': '80.0%', 'pg': '90.0%', 'rt': '50.0%', 'pr': '0.0%', 'ar': '--', 'pn': '0.0%', 'vb': '22.2%', 'pa': '22.2%', 'vn': '11.1%', 'fb': '33.3%', 'fn': '11.1%', 'pb': '60.0%', 'bk': '--', 'fd': '--'}",
+   "voce scelta": "Turno corrente (3/5)",
+   "menu accesi": [
+    "item_salva",
+    "item_canc",
+    "item_players",
+    "item_round",
+    "item_standings",
+    "item_rollback",
+    "item_finalize"
+   ],
+   "finestre del risultato": [
+    {
+     "turno": 1,
+     "board_num": 2,
+     "white_name": "Alfieri Anna",
+     "black_name": "Esposito Elena",
+     "current_result": null,
+     "programmata": false,
+     "disable_result_change": false
+    }
+   ],
+   "albero": [
+    "0 Girone uno",
+    "1 Dati",
+    "2 Nome torneo: Girone uno",
+    "2 Tipologia: italiana di andata",
+    "2 Luogo (Site): Online",
+    "2 Data inizio: Domenica 1 novembre 2026",
+    "2 Data fine: Sabato 28 novembre 2026",
+    "2 Numero turni: 5",
+    "2 Tempo riflessione: 60 min + 0 sec (Standard)",
+    "2 Arbitro Capo: Gabry",
+    "2 Collaboratori: Nessuno",
+    "2 Codice Federazione: ITA",
+    "2 Valore del BYE: 0.5",
+    "1 iscritti (5)",
+    "2 Alfieri Anna (Elo: 2010, Naz: ITA)",
+    "2 Barbieri Bruno (Elo: 1955, Naz: ITA)",
+    "2 Caruso Carla (Elo: 1902, Naz: ITA)",
+    "2 Delfini Dario (Elo: 1848, Naz: ITA), ritirato",
+    "2 Esposito Elena (Elo: 1799, Naz: ITA)",
+    "2 aggiungi giocatore",
+    "1 turni (5)",
+    "2 Completati (4)",
+    "3 Turno 1",
+    "4 giocate (2/2, 100.0%)",
+    "5 Scacchiera 1: Delfini Dario vs Caruso Carla [1-0]",
+    "5 Scacchiera 2: Alfieri Anna vs Esposito Elena [1/2-1/2]",
+    "5 Scacchiera 3: Barbieri Bruno - BYE [BYE]",
+    "3 Turno 2",
+    "4 giocate (2/2, 100.0%)",
+    "5 Scacchiera 1: Caruso Carla vs Alfieri Anna [0-1]",
+    "5 Scacchiera 2: Barbieri Bruno vs Delfini Dario [1-F]",
+    "5 Scacchiera 3: Esposito Elena - BYE [BYE]",
+    "3 Turno 4",
+    "4 giocate (2/2, 100.0%)",
+    "5 Scacchiera 1: Barbieri Bruno vs Esposito Elena [1/2-1/2]",
+    "5 Scacchiera 2: Delfini Dario vs Alfieri Anna [F-1]",
+    "5 Scacchiera 3: Caruso Carla - BYE [BYE]",
+    "3 Turno 5",
+    "4 giocate (2/2, 100.0%)",
+    "5 Scacchiera 1: Esposito Elena vs Delfini Dario [1-F]",
+    "5 Scacchiera 2: Caruso Carla vs Barbieri Bruno [1-F]",
+    "5 Scacchiera 3: Alfieri Anna - BYE [BYE]",
+    "2 Turno corrente (3/5)",
+    "3 giocate (1/2, 50.0%)",
+    "4 Scacchiera 2: Esposito Elena vs Caruso Carla [1-0]",
+    "4 Scacchiera 3: Delfini Dario - BYE [BYE]",
+    "3 da giocare (1)",
+    "4 programmate (0)",
+    "4 da programmare (1)",
+    "5 Scacchiera 1: Alfieri Anna vs Barbieri Bruno",
+    "1 Classifica",
+    "1 Tabellone",
+    "1 regole di spareggio",
+    "1 Partite PGN (0)",
+    "0 Nuovo torneo"
+   ]
+  },
+  {
+   "passo": "turno 3, scacchiera 1: 1/2-1/2",
+   "stato": "Risultato registrato: 1/2-1/2.\nGT 100.0% TT 100.0% TC 100.0% PG 100.0% RT 100.0% PR     -- AR     -- PN   0.0% \nVB  20.0% PA  30.0% VN  10.0% FB  30.0% FN  10.0% PB  58.3% BK   0.0% FD     -- ",
+   "testo": [
+    "DETTAGLIO PARTITA - TURNO 3",
+    "Scacchiera Numero: 1",
+    "Bianco (White): Alfieri Anna (Elo: 2010, Naz: ITA)",
+    "Nero (Black): Barbieri Bruno (Elo: 1955, Naz: ITA)",
+    "Risultato Registrato: 1/2-1/2"
+   ],
+   "suoni": [
+    "conclusione_turno"
+   ],
+   "finestre": [],
+   "pie": "{'gt': '26.8%', 'tt': '0.0%', 'tc': '100.0%', 'pg': '100.0%', 'rt': '100.0%', 'pr': '--', 'ar': '--', 'pn': '0.0%', 'vb': '20.0%', 'pa': '30.0%', 'vn': '10.0%', 'fb': '30.0%', 'fn': '10.0%', 'pb': '58.3%', 'bk': '--', 'fd': '--'}",
+   "voce scelta": "Finalizza il torneo",
+   "menu accesi": [
+    "item_salva",
+    "item_canc",
+    "item_players",
+    "item_round",
+    "item_standings",
+    "item_rollback",
+    "item_finalize"
+   ],
+   "finestre del risultato": [
+    {
+     "turno": 3,
+     "board_num": 1,
+     "white_name": "Alfieri Anna",
+     "black_name": "Barbieri Bruno",
+     "current_result": null,
+     "programmata": false,
+     "disable_result_change": false
+    }
+   ],
+   "albero": [
+    "0 Girone uno",
+    "1 Dati",
+    "2 Nome torneo: Girone uno",
+    "2 Tipologia: italiana di andata",
+    "2 Luogo (Site): Online",
+    "2 Data inizio: Domenica 1 novembre 2026",
+    "2 Data fine: Sabato 28 novembre 2026",
+    "2 Numero turni: 5",
+    "2 Tempo riflessione: 60 min + 0 sec (Standard)",
+    "2 Arbitro Capo: Gabry",
+    "2 Collaboratori: Nessuno",
+    "2 Codice Federazione: ITA",
+    "2 Valore del BYE: 0.5",
+    "1 iscritti (5)",
+    "2 Alfieri Anna (Elo: 2010, Naz: ITA)",
+    "2 Barbieri Bruno (Elo: 1955, Naz: ITA)",
+    "2 Caruso Carla (Elo: 1902, Naz: ITA)",
+    "2 Delfini Dario (Elo: 1848, Naz: ITA), ritirato",
+    "2 Esposito Elena (Elo: 1799, Naz: ITA)",
+    "2 aggiungi giocatore",
+    "1 turni (5)",
+    "2 Completati (5)",
+    "3 Turno 1",
+    "4 giocate (2/2, 100.0%)",
+    "5 Scacchiera 1: Delfini Dario vs Caruso Carla [1-0]",
+    "5 Scacchiera 2: Alfieri Anna vs Esposito Elena [1/2-1/2]",
+    "5 Scacchiera 3: Barbieri Bruno - BYE [BYE]",
+    "3 Turno 2",
+    "4 giocate (2/2, 100.0%)",
+    "5 Scacchiera 1: Caruso Carla vs Alfieri Anna [0-1]",
+    "5 Scacchiera 2: Barbieri Bruno vs Delfini Dario [1-F]",
+    "5 Scacchiera 3: Esposito Elena - BYE [BYE]",
+    "3 Turno 3",
+    "4 giocate (2/2, 100.0%)",
+    "5 Scacchiera 1: Alfieri Anna vs Barbieri Bruno [1/2-1/2]",
+    "5 Scacchiera 2: Esposito Elena vs Caruso Carla [1-0]",
+    "5 Scacchiera 3: Delfini Dario - BYE [BYE]",
+    "3 Turno 4",
+    "4 giocate (2/2, 100.0%)",
+    "5 Scacchiera 1: Barbieri Bruno vs Esposito Elena [1/2-1/2]",
+    "5 Scacchiera 2: Delfini Dario vs Alfieri Anna [F-1]",
+    "5 Scacchiera 3: Caruso Carla - BYE [BYE]",
+    "3 Turno 5",
+    "4 giocate (2/2, 100.0%)",
+    "5 Scacchiera 1: Esposito Elena vs Delfini Dario [1-F]",
+    "5 Scacchiera 2: Caruso Carla vs Barbieri Bruno [1-F]",
+    "5 Scacchiera 3: Alfieri Anna - BYE [BYE]",
+    "2 Finalizza il torneo",
+    "1 Classifica",
+    "1 Tabellone",
+    "1 regole di spareggio",
+    "1 Partite PGN (0)",
+    "0 Nuovo torneo"
+   ]
+  },
+  {
+   "passo": "alla fine: show_standings",
+   "stato": "Risultato registrato: 1/2-1/2.\nGT 100.0% TT 100.0% TC 100.0% PG 100.0% RT 100.0% PR     -- AR     -- PN   0.0% \nVB  20.0% PA  30.0% VN  10.0% FB  30.0% FN  10.0% PB  58.3% BK   0.0% FD     -- ",
+   "testo": [
+    "Nome Torneo: Girone uno",
+    "Luogo: Online",
+    "Date: Domenica 1 novembre 2026 - Sabato 28 novembre 2026",
+    "Federazione Organizzante: ITA",
+    "Arbitro Capo: Gabry",
+    "Controllo Tempo: 60 min + 0 sec (Standard)",
+    "Sistema di Abbinamento: italiana di andata, con le tabelle di Berger",
+    "Criteri di Spareggio: Incontro Diretto, Numero di Vittorie, Sonneborn-Berger, Sistema Koya",
+    "Data Report: ADESSO",
+    "Classifica Parziale - Dopo Turno 5",
+    "Pos. (Tab)  Tit Cognome, Nome               [ Elo] Punti    DE  WIN      SB    KS Perf Elo Var.",
+    "  1 (+0)        Alfieri, Anna               [2010]   2.5  0.50    1    3.50   0.5 2010   +0",
+    "  1 (+4)        Esposito, Elena             [1799]   2.5  0.50    1    3.50   0.5 2081  +22",
+    "  3 (+0)        Caruso, Carla               [1902]   1.5  1.00    1    1.50   0.0 1086  -31",
+    "  4 (-2)        Barbieri, Bruno             [1955]   1.5  0.00    0    2.50   1.0 1904   -3",
+    "RIT             Delfini, Dario              [1848]   0.0  n.d. n.d.    n.d.  n.d. n.d.  +12 [RITIRATO]",
+    "",
+    "Ritirati fuori classifica, con meno della metà delle partite giocate: Delfini Dario. Le partite con loro non danno punti e non entrano negli spareggi; quelle giocate valgono per l'Elo.",
+    "",
+    "",
+    "Tornello (VERSIONE, DATA_DELLA_VERSIONE by AUTORI",
+    "\tusing BBP Pairings (v6.0.0), a Swiss-system chess tournament engine created by Bierema Boyz Programming.)"
+   ],
+   "suoni": [],
+   "finestre": [],
+   "pie": "{'gt': '26.8%', 'tt': '0.0%', 'tc': '100.0%', 'pg': '100.0%', 'rt': '100.0%', 'pr': '--', 'ar': '--', 'pn': '0.0%', 'vb': '20.0%', 'pa': '30.0%', 'vn': '10.0%', 'fb': '30.0%', 'fn': '10.0%', 'pb': '58.3%', 'bk': '--', 'fd': '--'}",
+   "voce scelta": "Classifica",
+   "menu accesi": [
+    "item_salva",
+    "item_canc",
+    "item_players",
+    "item_round",
+    "item_standings",
+    "item_rollback",
+    "item_finalize"
+   ],
+   "finestre del risultato": []
+  },
+  {
+   "passo": "alla fine: show_crosstable",
+   "stato": "Risultato registrato: 1/2-1/2.\nGT 100.0% TT 100.0% TC 100.0% PG 100.0% RT 100.0% PR     -- AR     -- PN   0.0% \nVB  20.0% PA  30.0% VN  10.0% FB  30.0% FN  10.0% PB  58.3% BK   0.0% FD     -- ",
+   "testo": [
+    "Tabellone, italiana di andata",
+    "Ogni riga ha i risultati di un giocatore contro i numeri scritti in alto, che sono quelli del sorteggio.",
+    "Segni: 1 vinta, = patta, 0 persa, + vinta a forfait, F persa a forfait, * da giocare, X il giocatore stesso.",
+    " 1 Barbieri Bruno, 1.5 punti, posto 4",
+    " 2 Delfini Dario, ritirato, fuori classifica",
+    " 3 Alfieri Anna, 2.5 punti, posto 1",
+    " 4 Esposito Elena, 2.5 punti, posto 1",
+    " 5 Caruso Carla, 1.5 punti, posto 3",
+    "                  1  2  3  4  5",
+    " 1 Barbieri       X  +  =  =  F",
+    " 2 Delfini        F  X  F  F  1",
+    " 3 Alfieri        =  +  X  =  1",
+    " 4 Esposito       =  +  =  X  1",
+    " 5 Caruso         +  0  0  0  X",
+    "Statistiche del girone",
+    "Partite in calendario: 10",
+    "Concluse: 10 (100.0%)",
+    "Da giocare: 0 (0.0%)",
+    "Vittorie del Bianco: 2 (20.0%)",
+    "Vittorie del Nero: 1 (10.0%)",
+    "Patte: 3 (30.0%)",
+    "Vinte a forfait: 4 (40.0%)",
+    "Doppi forfait: 0 (0.0%)"
+   ],
+   "suoni": [],
+   "finestre": [],
+   "pie": "{'gt': '26.8%', 'tt': '0.0%', 'tc': '100.0%', 'pg': '100.0%', 'rt': '100.0%', 'pr': '--', 'ar': '--', 'pn': '0.0%', 'vb': '20.0%', 'pa': '30.0%', 'vn': '10.0%', 'fb': '30.0%', 'fn': '10.0%', 'pb': '58.3%', 'bk': '--', 'fd': '--'}",
+   "voce scelta": "Tabellone",
+   "menu accesi": [
+    "item_salva",
+    "item_canc",
+    "item_players",
+    "item_round",
+    "item_standings",
+    "item_rollback",
+    "item_finalize"
+   ],
+   "finestre del risultato": []
+  },
+  {
+   "passo": "giro alla fine",
+   "stato": "Risultato registrato: 1/2-1/2.\nGT 100.0% TT 100.0% TC 100.0% PG 100.0% RT 100.0% PR     -- AR     -- PN   0.0% \nVB  20.0% PA  30.0% VN  10.0% FB  30.0% FN  10.0% PB  58.3% BK   0.0% FD     -- ",
+   "testo": [
+    "INFORMAZIONI DETTAGLIATE DEL TORNEO",
+    "Nome Torneo: Girone uno",
+    "Tipologia: italiana di andata",
+    "Luogo: Online",
+    "Data Inizio: 2026-11-01",
+    "Data Fine: 2026-11-28",
+    "Tempo di Riflessione: 60 min + 0 sec (Standard)",
+    "Arbitro Capo: Gabry",
+    "Collaboratori / Vice Arbitri: Nessuno",
+    "Codice Federazione: ITA",
+    "Valore del BYE: 0.5",
+    "Categoria Elo Torneo: standard",
+    "Numero totale di turni: 5",
+    "Turno corrente: 5",
+    "Giocatori iscritti: 5"
+   ],
+   "suoni": [],
+   "finestre": [],
+   "pie": "{'gt': '26.8%', 'tt': '0.0%', 'tc': '100.0%', 'pg': '100.0%', 'rt': '100.0%', 'pr': '--', 'ar': '--', 'pn': '0.0%', 'vb': '20.0%', 'pa': '30.0%', 'vn': '10.0%', 'fb': '30.0%', 'fn': '10.0%', 'pb': '58.3%', 'bk': '--', 'fd': '--'}",
+   "voce scelta": "Girone uno",
+   "menu accesi": [
+    "item_salva",
+    "item_canc",
+    "item_players",
+    "item_round",
+    "item_standings",
+    "item_rollback",
+    "item_finalize"
+   ],
+   "finestre del risultato": [],
+   "giro": [
+    [
+     "0 Dati",
+     [
+      "INFORMAZIONI DETTAGLIATE DEL TORNEO",
+      "Nome Torneo: Girone uno",
+      "Tipologia: italiana di andata",
+      "Luogo: Online",
+      "Data Inizio: 2026-11-01",
+      "Data Fine: 2026-11-28",
+      "Tempo di Riflessione: 60 min + 0 sec (Standard)",
+      "Arbitro Capo: Gabry",
+      "Collaboratori / Vice Arbitri: Nessuno",
+      "Codice Federazione: ITA",
+      "Valore del BYE: 0.5",
+      "Categoria Elo Torneo: standard",
+      "Numero totale di turni: 5",
+      "Turno corrente: 5",
+      "Giocatori iscritti: 5"
+     ]
+    ],
+    [
+     "1 Nome torneo: Girone uno",
+     "come sopra"
+    ],
+    [
+     "1 Tipologia: italiana di andata",
+     "come sopra"
+    ],
+    [
+     "1 Luogo (Site): Online",
+     "come sopra"
+    ],
+    [
+     "1 Data inizio: Domenica 1 novembre 2026",
+     "come sopra"
+    ],
+    [
+     "1 Data fine: Sabato 28 novembre 2026",
+     "come sopra"
+    ],
+    [
+     "1 Numero turni: 5",
+     "come sopra"
+    ],
+    [
+     "1 Tempo riflessione: 60 min + 0 sec (Standard)",
+     "come sopra"
+    ],
+    [
+     "1 Arbitro Capo: Gabry",
+     "come sopra"
+    ],
+    [
+     "1 Collaboratori: Nessuno",
+     "come sopra"
+    ],
+    [
+     "1 Codice Federazione: ITA",
+     "come sopra"
+    ],
+    [
+     "1 Valore del BYE: 0.5",
+     "come sopra"
+    ],
+    [
+     "0 iscritti (5)",
+     [
+      "GIOCATORI ISCRITTI (5)",
+      "1. Alfieri Anna (Elo: 2010, Naz: ITA)",
+      "2. Barbieri Bruno (Elo: 1955, Naz: ITA)",
+      "3. Caruso Carla (Elo: 1902, Naz: ITA)",
+      "4. Delfini Dario (Elo: 1848, Naz: ITA) [RITIRATO]",
+      "5. Esposito Elena (Elo: 1799, Naz: ITA)"
+     ]
+    ],
+    [
+     "1 Alfieri Anna (Elo: 2010, Naz: ITA)",
+     [
+      "SCHEDA DETTAGLIATA GIOCATORE",
+      "Cognome: Alfieri",
+      "Nome: Anna",
+      "Elo Iniziale: 2010",
+      "ID Interno: ALF",
+      "Fide ID: 0",
+      "Sesso: M",
+      "Federazione: ITA",
+      "Anno di nascita: 1900",
+      "Titolo FIDE: Nessuno",
+      "Punti correnti: 2.5",
+      "Stato: Attivo nel torneo",
+      "",
+      "Storico Turni e Risultati:",
+      "  Turno 1: Colore: Bianco vs Esposito Elena -> Risultato: [1/2-1/2]",
+      "  Turno 2: Colore: Nero vs Caruso Carla -> Risultato: [0-1]",
+      "  Turno 3: Colore: Bianco vs Barbieri Bruno -> Risultato: [1/2-1/2]",
+      "  Turno 4: Colore: Nero vs Delfini Dario -> Risultato: [F-1]",
+      "  Turno 5: Colore:  vs BYE -> Risultato: [BYE]"
+     ]
+    ],
+    [
+     "1 Barbieri Bruno (Elo: 1955, Naz: ITA)",
+     [
+      "SCHEDA DETTAGLIATA GIOCATORE",
+      "Cognome: Barbieri",
+      "Nome: Bruno",
+      "Elo Iniziale: 1955",
+      "ID Interno: BAR",
+      "Fide ID: 0",
+      "Sesso: M",
+      "Federazione: ITA",
+      "Anno di nascita: 1900",
+      "Titolo FIDE: Nessuno",
+      "Punti correnti: 1.5",
+      "Stato: Attivo nel torneo",
+      "",
+      "Storico Turni e Risultati:",
+      "  Turno 1: Colore:  vs BYE -> Risultato: [BYE]",
+      "  Turno 2: Colore: Bianco vs Delfini Dario -> Risultato: [1-F]",
+      "  Turno 3: Colore: Nero vs Alfieri Anna -> Risultato: [1/2-1/2]",
+      "  Turno 4: Colore: Bianco vs Esposito Elena -> Risultato: [1/2-1/2]",
+      "  Turno 5: Colore: Nero vs Caruso Carla -> Risultato: [1-F]"
+     ]
+    ],
+    [
+     "1 Caruso Carla (Elo: 1902, Naz: ITA)",
+     [
+      "SCHEDA DETTAGLIATA GIOCATORE",
+      "Cognome: Caruso",
+      "Nome: Carla",
+      "Elo Iniziale: 1902",
+      "ID Interno: CAR",
+      "Fide ID: 0",
+      "Sesso: M",
+      "Federazione: ITA",
+      "Anno di nascita: 1900",
+      "Titolo FIDE: Nessuno",
+      "Punti correnti: 1.5",
+      "Stato: Attivo nel torneo",
+      "",
+      "Storico Turni e Risultati:",
+      "  Turno 1: Colore: Nero vs Delfini Dario -> Risultato: [1-0]",
+      "  Turno 2: Colore: Bianco vs Alfieri Anna -> Risultato: [0-1]",
+      "  Turno 3: Colore: Nero vs Esposito Elena -> Risultato: [1-0]",
+      "  Turno 4: Colore:  vs BYE -> Risultato: [BYE]",
+      "  Turno 5: Colore: Bianco vs Barbieri Bruno -> Risultato: [1-F]"
+     ]
+    ],
+    [
+     "1 Delfini Dario (Elo: 1848, Naz: ITA), ritirato",
+     [
+      "SCHEDA DETTAGLIATA GIOCATORE",
+      "Cognome: Delfini",
+      "Nome: Dario",
+      "Elo Iniziale: 1848",
+      "ID Interno: DEL",
+      "Fide ID: 0",
+      "Sesso: M",
+      "Federazione: ITA",
+      "Anno di nascita: 1900",
+      "Titolo FIDE: Nessuno",
+      "Punti correnti: 0.0",
+      "Stato: Ritirato dal torneo e fuori classifica, con meno della metà delle partite giocate",
+      "",
+      "Storico Turni e Risultati:",
+      "  Turno 1: Colore: Bianco vs Caruso Carla -> Risultato: [1-0]",
+      "  Turno 2: Colore: Nero vs Barbieri Bruno -> Risultato: [1-F]",
+      "  Turno 3: Colore:  vs BYE -> Risultato: [BYE]",
+      "  Turno 4: Colore: Bianco vs Alfieri Anna -> Risultato: [F-1]",
+      "  Turno 5: Colore: Nero vs Esposito Elena -> Risultato: [1-F]"
+     ]
+    ],
+    [
+     "1 Esposito Elena (Elo: 1799, Naz: ITA)",
+     [
+      "SCHEDA DETTAGLIATA GIOCATORE",
+      "Cognome: Esposito",
+      "Nome: Elena",
+      "Elo Iniziale: 1799",
+      "ID Interno: ESP",
+      "Fide ID: 0",
+      "Sesso: M",
+      "Federazione: ITA",
+      "Anno di nascita: 1900",
+      "Titolo FIDE: Nessuno",
+      "Punti correnti: 2.5",
+      "Stato: Attivo nel torneo",
+      "",
+      "Storico Turni e Risultati:",
+      "  Turno 1: Colore: Nero vs Alfieri Anna -> Risultato: [1/2-1/2]",
+      "  Turno 2: Colore:  vs BYE -> Risultato: [BYE]",
+      "  Turno 3: Colore: Bianco vs Caruso Carla -> Risultato: [1-0]",
+      "  Turno 4: Colore: Nero vs Barbieri Bruno -> Risultato: [1/2-1/2]",
+      "  Turno 5: Colore: Bianco vs Delfini Dario -> Risultato: [1-F]"
+     ]
+    ],
+    [
+     "1 aggiungi giocatore",
+     [
+      "Aggiungi Giocatore",
+      "",
+      "Fai doppio clic o premi Invio su questa voce per aprire la finestra di iscrizione e inserimento di nuovi giocatori al torneo."
+     ]
+    ],
+    [
+     "0 turni (5)",
+     [
+      "REPORT TURNI DEL TORNEO",
+      "Turno 1: 2 partite (2 concluse)",
+      "Turno 2: 2 partite (2 concluse)",
+      "Turno 3: 2 partite (2 concluse)",
+      "Turno 4: 2 partite (2 concluse)",
+      "Turno 5: 2 partite (2 concluse)"
+     ]
+    ],
+    [
+     "1 Completati (5)",
+     "come sopra"
+    ],
+    [
+     "2 Turno 1",
+     [
+      "Nome Torneo: Girone uno - Turno: 1",
+      " Periodo Turno: Domenica 1 novembre 2026 - Venerdì 6 novembre 2026",
+      "",
+      "",
+      "  Partite già giocate o con risultato convalidato (1):",
+      "  IDG:2 Anna Alfieri (2010) - Elena Esposito (1799)  1/2-1/2",
+      "  -- Partite giocate con giocatori ritirati --",
+      "  IDG:1 Dario Delfini (1848) [RIT] - Carla Caruso (1902)  1-0",
+      "",
+      " Bruno Barbieri (1955) ha il BYE",
+      "",
+      "",
+      "Tornello (VERSIONE, DATA_DELLA_VERSIONE by AUTORI",
+      "\tusing BBP Pairings (v6.0.0), a Swiss-system chess tournament engine created by Bierema Boyz Programming.)"
+     ]
+    ],
+    [
+     "3 giocate (2/2, 100.0%)",
+     [
+      "Partite Giocate - Turno 1",
+      "",
+      "Questa sezione elenca le partite del turno 1 che sono già state disputate o che hanno un risultato registrato.",
+      "",
+      "Con Canc su una partita la si riporta fra quelle da giocare, in qualunque turno."
+     ]
+    ],
+    [
+     "4 Scacchiera 1: Delfini Dario vs Caruso Carla [1-0]",
+     [
+      "DETTAGLIO PARTITA - TURNO 1",
+      "Scacchiera Numero: 1",
+      "Bianco (White): Delfini Dario (Elo: 1848, Naz: ITA)",
+      "Nero (Black): Caruso Carla (Elo: 1902, Naz: ITA)",
+      "Risultato Registrato: 1-0"
+     ]
+    ],
+    [
+     "4 Scacchiera 2: Alfieri Anna vs Esposito Elena [1/2-1/2]",
+     [
+      "DETTAGLIO PARTITA - TURNO 1",
+      "Scacchiera Numero: 2",
+      "Bianco (White): Alfieri Anna (Elo: 2010, Naz: ITA)",
+      "Nero (Black): Esposito Elena (Elo: 1799, Naz: ITA)",
+      "Risultato Registrato: 1/2-1/2"
+     ]
+    ],
+    [
+     "4 Scacchiera 3: Barbieri Bruno - BYE [BYE]",
+     [
+      "DETTAGLIO PARTITA - TURNO 1",
+      "Scacchiera Numero: 3",
+      "Bianco (White): Barbieri Bruno (Elo: 1955, Naz: ITA)",
+      "Nero: BYE",
+      "Risultato Registrato: BYE"
+     ]
+    ],
+    [
+     "2 Turno 2",
+     [
+      "Nome Torneo: Girone uno - Turno: 2",
+      " Periodo Turno: Sabato 7 novembre 2026 - Mercoledì 11 novembre 2026",
+      "",
+      "",
+      "  Partite già giocate o con risultato convalidato (1):",
+      "  IDG:4 Carla Caruso (1902) - Anna Alfieri (2010)  0-1",
+      "  -- Partite giocate con giocatori ritirati --",
+      "  IDG:5 Bruno Barbieri (1955) - Dario Delfini (1848) [RIT]  1-F",
+      "",
+      " Elena Esposito (1799) ha il BYE",
+      "",
+      "",
+      "Tornello (VERSIONE, DATA_DELLA_VERSIONE by AUTORI",
+      "\tusing BBP Pairings (v6.0.0), a Swiss-system chess tournament engine created by Bierema Boyz Programming.)"
+     ]
+    ],
+    [
+     "3 giocate (2/2, 100.0%)",
+     [
+      "Partite Giocate - Turno 2",
+      "",
+      "Questa sezione elenca le partite del turno 2 che sono già state disputate o che hanno un risultato registrato.",
+      "",
+      "Con Canc su una partita la si riporta fra quelle da giocare, in qualunque turno."
+     ]
+    ],
+    [
+     "4 Scacchiera 1: Caruso Carla vs Alfieri Anna [0-1]",
+     [
+      "DETTAGLIO PARTITA - TURNO 2",
+      "Scacchiera Numero: 1",
+      "Bianco (White): Caruso Carla (Elo: 1902, Naz: ITA)",
+      "Nero (Black): Alfieri Anna (Elo: 2010, Naz: ITA)",
+      "Risultato Registrato: 0-1"
+     ]
+    ],
+    [
+     "4 Scacchiera 2: Barbieri Bruno vs Delfini Dario [1-F]",
+     [
+      "DETTAGLIO PARTITA - TURNO 2",
+      "Scacchiera Numero: 2",
+      "Bianco (White): Barbieri Bruno (Elo: 1955, Naz: ITA)",
+      "Nero (Black): Delfini Dario (Elo: 1848, Naz: ITA)",
+      "Risultato Registrato: 1-F"
+     ]
+    ],
+    [
+     "4 Scacchiera 3: Esposito Elena - BYE [BYE]",
+     [
+      "DETTAGLIO PARTITA - TURNO 2",
+      "Scacchiera Numero: 3",
+      "Bianco (White): Esposito Elena (Elo: 1799, Naz: ITA)",
+      "Nero: BYE",
+      "Risultato Registrato: BYE"
+     ]
+    ],
+    [
+     "2 Turno 3",
+     [
+      "Nome Torneo: Girone uno - Turno: 3",
+      " Periodo Turno: Giovedì 12 novembre 2026 - Martedì 17 novembre 2026",
+      "",
+      "",
+      "  Partite già giocate o con risultato convalidato (2):",
+      "  IDG:7 Anna Alfieri (2010) - Bruno Barbieri (1955)  1/2-1/2",
+      "  IDG:8 Elena Esposito (1799) - Carla Caruso (1902)  1-0",
+      "",
+      " Dario Delfini (1848) ha il BYE",
+      "",
+      "",
+      "Tornello (VERSIONE, DATA_DELLA_VERSIONE by AUTORI",
+      "\tusing BBP Pairings (v6.0.0), a Swiss-system chess tournament engine created by Bierema Boyz Programming.)"
+     ]
+    ],
+    [
+     "3 giocate (2/2, 100.0%)",
+     [
+      "Partite Giocate - Turno 3",
+      "",
+      "Questa sezione elenca le partite del turno 3 che sono già state disputate o che hanno un risultato registrato.",
+      "",
+      "Con Canc su una partita la si riporta fra quelle da giocare, in qualunque turno."
+     ]
+    ],
+    [
+     "4 Scacchiera 1: Alfieri Anna vs Barbieri Bruno [1/2-1/2]",
+     [
+      "DETTAGLIO PARTITA - TURNO 3",
+      "Scacchiera Numero: 1",
+      "Bianco (White): Alfieri Anna (Elo: 2010, Naz: ITA)",
+      "Nero (Black): Barbieri Bruno (Elo: 1955, Naz: ITA)",
+      "Risultato Registrato: 1/2-1/2"
+     ]
+    ],
+    [
+     "4 Scacchiera 2: Esposito Elena vs Caruso Carla [1-0]",
+     [
+      "DETTAGLIO PARTITA - TURNO 3",
+      "Scacchiera Numero: 2",
+      "Bianco (White): Esposito Elena (Elo: 1799, Naz: ITA)",
+      "Nero (Black): Caruso Carla (Elo: 1902, Naz: ITA)",
+      "Risultato Registrato: 1-0"
+     ]
+    ],
+    [
+     "4 Scacchiera 3: Delfini Dario - BYE [BYE]",
+     [
+      "DETTAGLIO PARTITA - TURNO 3",
+      "Scacchiera Numero: 3",
+      "Bianco (White): Delfini Dario (Elo: 1848, Naz: ITA)",
+      "Nero: BYE",
+      "Risultato Registrato: BYE"
+     ]
+    ],
+    [
+     "2 Turno 4",
+     [
+      "Nome Torneo: Girone uno - Turno: 4",
+      " Periodo Turno: Mercoledì 18 novembre 2026 - Domenica 22 novembre 2026",
+      "",
+      "",
+      "  Partite già giocate o con risultato convalidato (1):",
+      "  IDG:10 Bruno Barbieri (1955) - Elena Esposito (1799)  1/2-1/2",
+      "  -- Partite giocate con giocatori ritirati --",
+      "  IDG:11 Dario Delfini (1848) [RIT] - Anna Alfieri (2010)  F-1",
+      "",
+      " Carla Caruso (1902) ha il BYE",
+      "",
+      "",
+      "Tornello (VERSIONE, DATA_DELLA_VERSIONE by AUTORI",
+      "\tusing BBP Pairings (v6.0.0), a Swiss-system chess tournament engine created by Bierema Boyz Programming.)"
+     ]
+    ],
+    [
+     "3 giocate (2/2, 100.0%)",
+     [
+      "Partite Giocate - Turno 4",
+      "",
+      "Questa sezione elenca le partite del turno 4 che sono già state disputate o che hanno un risultato registrato.",
+      "",
+      "Con Canc su una partita la si riporta fra quelle da giocare, in qualunque turno."
+     ]
+    ],
+    [
+     "4 Scacchiera 1: Barbieri Bruno vs Esposito Elena [1/2-1/2]",
+     [
+      "DETTAGLIO PARTITA - TURNO 4",
+      "Scacchiera Numero: 1",
+      "Bianco (White): Barbieri Bruno (Elo: 1955, Naz: ITA)",
+      "Nero (Black): Esposito Elena (Elo: 1799, Naz: ITA)",
+      "Risultato Registrato: 1/2-1/2"
+     ]
+    ],
+    [
+     "4 Scacchiera 2: Delfini Dario vs Alfieri Anna [F-1]",
+     [
+      "DETTAGLIO PARTITA - TURNO 4",
+      "Scacchiera Numero: 2",
+      "Bianco (White): Delfini Dario (Elo: 1848, Naz: ITA)",
+      "Nero (Black): Alfieri Anna (Elo: 2010, Naz: ITA)",
+      "Risultato Registrato: F-1"
+     ]
+    ],
+    [
+     "4 Scacchiera 3: Caruso Carla - BYE [BYE]",
+     [
+      "DETTAGLIO PARTITA - TURNO 4",
+      "Scacchiera Numero: 3",
+      "Bianco (White): Caruso Carla (Elo: 1902, Naz: ITA)",
+      "Nero: BYE",
+      "Risultato Registrato: BYE"
+     ]
+    ],
+    [
+     "2 Turno 5",
+     [
+      "Nome Torneo: Girone uno - Turno: 5",
+      " Periodo Turno: Lunedì 23 novembre 2026 - Sabato 28 novembre 2026",
+      "",
+      "",
+      "  Partite già giocate o con risultato convalidato (1):",
+      "  IDG:14 Carla Caruso (1902) - Bruno Barbieri (1955)  1-F",
+      "  -- Partite giocate con giocatori ritirati --",
+      "  IDG:13 Elena Esposito (1799) - Dario Delfini (1848) [RIT]  1-F",
+      "",
+      " Anna Alfieri (2010) ha il BYE",
+      "",
+      "",
+      "Tornello (VERSIONE, DATA_DELLA_VERSIONE by AUTORI",
+      "\tusing BBP Pairings (v6.0.0), a Swiss-system chess tournament engine created by Bierema Boyz Programming.)"
+     ]
+    ],
+    [
+     "3 giocate (2/2, 100.0%)",
+     [
+      "Partite Giocate - Turno 5",
+      "",
+      "Questa sezione elenca le partite del turno 5 che sono già state disputate o che hanno un risultato registrato.",
+      "",
+      "Con Canc su una partita la si riporta fra quelle da giocare, in qualunque turno."
+     ]
+    ],
+    [
+     "4 Scacchiera 1: Esposito Elena vs Delfini Dario [1-F]",
+     [
+      "DETTAGLIO PARTITA - TURNO 5",
+      "Scacchiera Numero: 1",
+      "Bianco (White): Esposito Elena (Elo: 1799, Naz: ITA)",
+      "Nero (Black): Delfini Dario (Elo: 1848, Naz: ITA)",
+      "Risultato Registrato: 1-F"
+     ]
+    ],
+    [
+     "4 Scacchiera 2: Caruso Carla vs Barbieri Bruno [1-F]",
+     [
+      "DETTAGLIO PARTITA - TURNO 5",
+      "Scacchiera Numero: 2",
+      "Bianco (White): Caruso Carla (Elo: 1902, Naz: ITA)",
+      "Nero (Black): Barbieri Bruno (Elo: 1955, Naz: ITA)",
+      "Risultato Registrato: 1-F"
+     ]
+    ],
+    [
+     "4 Scacchiera 3: Alfieri Anna - BYE [BYE]",
+     [
+      "DETTAGLIO PARTITA - TURNO 5",
+      "Scacchiera Numero: 3",
+      "Bianco (White): Alfieri Anna (Elo: 2010, Naz: ITA)",
+      "Nero: BYE",
+      "Risultato Registrato: BYE"
+     ]
+    ],
+    [
+     "1 Finalizza il torneo",
+     [
+      "Finalizza Torneo",
+      "",
+      "Fai doppio clic o premi Invio su questa voce per concludere il torneo e salvarlo tra i tornei conclusi."
+     ]
+    ],
+    [
+     "0 Classifica",
+     [
+      "Nome Torneo: Girone uno",
+      "Luogo: Online",
+      "Date: Domenica 1 novembre 2026 - Sabato 28 novembre 2026",
+      "Federazione Organizzante: ITA",
+      "Arbitro Capo: Gabry",
+      "Controllo Tempo: 60 min + 0 sec (Standard)",
+      "Sistema di Abbinamento: italiana di andata, con le tabelle di Berger",
+      "Criteri di Spareggio: Incontro Diretto, Numero di Vittorie, Sonneborn-Berger, Sistema Koya",
+      "Data Report: ADESSO",
+      "Classifica Parziale - Dopo Turno 5",
+      "Pos. (Tab)  Tit Cognome, Nome               [ Elo] Punti    DE  WIN      SB    KS Perf Elo Var.",
+      "  1 (+0)        Alfieri, Anna               [2010]   2.5  0.50    1    3.50   0.5 2010   +0",
+      "  1 (+4)        Esposito, Elena             [1799]   2.5  0.50    1    3.50   0.5 2081  +22",
+      "  3 (+0)        Caruso, Carla               [1902]   1.5  1.00    1    1.50   0.0 1086  -31",
+      "  4 (-2)        Barbieri, Bruno             [1955]   1.5  0.00    0    2.50   1.0 1904   -3",
+      "RIT             Delfini, Dario              [1848]   0.0  n.d. n.d.    n.d.  n.d. n.d.  +12 [RITIRATO]",
+      "",
+      "Ritirati fuori classifica, con meno della metà delle partite giocate: Delfini Dario. Le partite con loro non danno punti e non entrano negli spareggi; quelle giocate valgono per l'Elo.",
+      "",
+      "",
+      "Tornello (VERSIONE, DATA_DELLA_VERSIONE by AUTORI",
+      "\tusing BBP Pairings (v6.0.0), a Swiss-system chess tournament engine created by Bierema Boyz Programming.)"
+     ]
+    ],
+    [
+     "0 Tabellone",
+     [
+      "Tabellone, italiana di andata",
+      "Ogni riga ha i risultati di un giocatore contro i numeri scritti in alto, che sono quelli del sorteggio.",
+      "Segni: 1 vinta, = patta, 0 persa, + vinta a forfait, F persa a forfait, * da giocare, X il giocatore stesso.",
+      " 1 Barbieri Bruno, 1.5 punti, posto 4",
+      " 2 Delfini Dario, ritirato, fuori classifica",
+      " 3 Alfieri Anna, 2.5 punti, posto 1",
+      " 4 Esposito Elena, 2.5 punti, posto 1",
+      " 5 Caruso Carla, 1.5 punti, posto 3",
+      "                  1  2  3  4  5",
+      " 1 Barbieri       X  +  =  =  F",
+      " 2 Delfini        F  X  F  F  1",
+      " 3 Alfieri        =  +  X  =  1",
+      " 4 Esposito       =  +  =  X  1",
+      " 5 Caruso         +  0  0  0  X",
+      "Statistiche del girone",
+      "Partite in calendario: 10",
+      "Concluse: 10 (100.0%)",
+      "Da giocare: 0 (0.0%)",
+      "Vittorie del Bianco: 2 (20.0%)",
+      "Vittorie del Nero: 1 (10.0%)",
+      "Patte: 3 (30.0%)",
+      "Vinte a forfait: 4 (40.0%)",
+      "Doppi forfait: 0 (0.0%)"
+     ]
+    ],
+    [
+     "0 regole di spareggio",
+     [
+      "REGOLE DI SPAREGGIO CONFIGURATE",
+      "Ordine di priorità dei criteri di spareggio attivi:",
+      "",
+      "  1. Incontro Diretto",
+      "  2. Numero di Vittorie",
+      "  3. Sonneborn-Berger",
+      "  4. Sistema Koya",
+      "Fai doppio clic o premi Invio su questa voce per modificare le regole di spareggio."
+     ]
+    ],
+    [
+     "0 Partite PGN (0)",
+     [
+      "RACCOLTA PARTITE PGN",
+      "Nessuna partita ha ancora un PGN inserito."
+     ]
+    ]
+   ]
+  },
+  {
+   "passo": "finalizzato",
+   "stato": "Torneo concluso e archiviato.",
+   "testo": [
+    "Ciao! Benvenuto, sono Tornello vVERSIONE - Sviluppato da AUTORI",
+    "  sono nato il 10/06/2025 alle 00:34 e oggi ho ADESSO e sarò felicissimo di aiutarti",
+    "  a gestire i tuoi tornei con sistema svizzero/olandese.",
+    "",
+    "La data del mio ultimo rilascio è Martedì 22 dicembre 2026",
+    "",
+    "Sono progettato con orgoglio per essere completamente utilizzabile con screen reader (NVDA/JAWS).",
+    "Premi tab, shift+tab o f5, f6 e f7 per esplorare le mie 3 sezioni principali",
+    "  ma soprattutto presta attenzione a f6, il centro magico dei comandi, si fa quasi tutto da lì, è la tua plancia, capitano!",
+    "",
+    "Ed ora un po' di tasti rapidi:",
+    " - F1: Guida / Manuale completo",
+    " - F2: Visualizza il ChangeLog completo",
+    " - F3: Visualizza i Crediti e Ringraziamenti",
+    " - F5: Sposta il focus sulla grande area centrale dei report",
+    " - F6: Sposta il focus sull'albero di navigazione dei tornei",
+    " - F7: Sposta il focus sulla barra di stato inferiore",
+    " - Ctrl+N: Nuovo Torneo (Wizard)",
+    " - Ctrl+O: Apri Torneo esistente",
+    " - Ctrl+Shift+E: Esporta le partite pianificate in formato calendario (.ics)",
+    " - Ctrl+S: Salva lo stato del torneo corrente",
+    " - Ctrl+I: Finestra di iscrizione e registrazione giocatori",
+    " - Ctrl+G: Mostra l'elenco dei giocatori iscritti",
+    " - Ctrl+U: Mostra gli abbinamenti / turno corrente",
+    " - Ctrl+L: Mostra la classifica del torneo corrente",
+    " - Ctrl+Z: Time Machine (annulla l'ultimo turno generato)",
+    " - Ctrl+F: Finalizza il torneo (calcola spareggi, aggiorna database ed archivia)",
+    " - Ctrl+D: Gestione del Database locale dei giocatori",
+    " - Ctrl+K: Cerca / consulta direttamente il Database FIDE Ratings",
+    " - Ctrl+Y: Sincronizzazione del Database locale con il tracciato FIDE",
+    " - Canc: nell'albero, elimina o annulla la voce scelta (torneo, giocatore, turno, partita giocata o programmata)"
+   ],
+   "suoni": [
+    "conclusione_torneo"
+   ],
+   "finestre": [
+    [
+     "Finalizza Torneo",
+     "Sei sicuro di voler concludere definitivamente il torneo Girone uno? Verranno calcolati i piazzamenti finali, gli spareggi e aggiornati gli ELO nel database giocatori.",
+     true,
+     false
+    ],
+    [
+     "Successo",
+     "Torneo finalizzato con successo! I dati dei giocatori sono stati aggiornati.",
+     false,
+     false
+    ]
+   ],
+   "voce scelta": "Nuovo torneo",
+   "menu accesi": [
+    "item_canc"
+   ],
+   "finestre del risultato": [],
+   "albero": [
+    "0 Tornei Conclusi (1)",
+    "1 Girone uno (Novembre 2026)",
+    "2 Dati",
+    "3 Nome torneo: Girone uno",
+    "3 Tipologia: italiana di andata",
+    "3 Luogo (Site): Online",
+    "3 Data inizio: Domenica 1 novembre 2026",
+    "3 Data fine: Sabato 28 novembre 2026",
+    "3 Numero turni: 5",
+    "3 Tempo riflessione: 60 min + 0 sec (Standard)",
+    "3 Arbitro Capo: Gabry",
+    "3 Collaboratori: Nessuno",
+    "3 Codice Federazione: ITA",
+    "3 Valore del BYE: 0.5",
+    "2 iscritti (5)",
+    "3 Alfieri Anna (Elo: 2010, Naz: ITA)",
+    "3 Esposito Elena (Elo: 1799, Naz: ITA)",
+    "3 Caruso Carla (Elo: 1902, Naz: ITA)",
+    "3 Barbieri Bruno (Elo: 1955, Naz: ITA)",
+    "3 Delfini Dario (Elo: 1848, Naz: ITA), ritirato",
+    "3 aggiungi giocatore",
+    "2 turni (5)",
+    "3 Completati (5)",
+    "4 Turno 1",
+    "5 giocate (2/2, 100.0%)",
+    "6 Scacchiera 1: Delfini Dario vs Caruso Carla [1-0]",
+    "6 Scacchiera 2: Alfieri Anna vs Esposito Elena [1/2-1/2]",
+    "6 Scacchiera 3: Barbieri Bruno - BYE [BYE]",
+    "4 Turno 2",
+    "5 giocate (2/2, 100.0%)",
+    "6 Scacchiera 1: Caruso Carla vs Alfieri Anna [0-1]",
+    "6 Scacchiera 2: Barbieri Bruno vs Delfini Dario [1-F]",
+    "6 Scacchiera 3: Esposito Elena - BYE [BYE]",
+    "4 Turno 3",
+    "5 giocate (2/2, 100.0%)",
+    "6 Scacchiera 1: Alfieri Anna vs Barbieri Bruno [1/2-1/2]",
+    "6 Scacchiera 2: Esposito Elena vs Caruso Carla [1-0]",
+    "6 Scacchiera 3: Delfini Dario - BYE [BYE]",
+    "4 Turno 4",
+    "5 giocate (2/2, 100.0%)",
+    "6 Scacchiera 1: Barbieri Bruno vs Esposito Elena [1/2-1/2]",
+    "6 Scacchiera 2: Delfini Dario vs Alfieri Anna [F-1]",
+    "6 Scacchiera 3: Caruso Carla - BYE [BYE]",
+    "4 Turno 5",
+    "5 giocate (2/2, 100.0%)",
+    "6 Scacchiera 1: Esposito Elena vs Delfini Dario [1-F]",
+    "6 Scacchiera 2: Caruso Carla vs Barbieri Bruno [1-F]",
+    "6 Scacchiera 3: Alfieri Anna - BYE [BYE]",
+    "2 Classifica",
+    "2 Tabellone",
+    "2 regole di spareggio",
+    "2 Partite PGN (0)",
+    "0 Nuovo torneo"
+   ]
+  }
+ ]
+}

@@ -1,5 +1,15 @@
 CHANGELOG DI TORNELLO
 
+11.1.0 (2026.12.22)
+	I tornei a squadre, prima parte: le squadre e le loro regole (issue 92, tappa 10). Un torneo a squadre si prepara, ma non si avvia ancora.
+	+ Novità: La voce Squadre, dopo Tipologia, nella procedura guidata e nel ramo Dati di un torneo in preparazione. Con sì a incontrarsi sono le squadre, nello svizzero e nei due gironi.
+	+ Novità: Le regole di un torneo a squadre: le scacchiere per incontro, da 2 a 10; l'ordine delle scacchiere, fisso o libero; i punti squadra, 2-1-0 o 3-1-0; il punteggio primario, punti squadra o punti partita; nello svizzero le preferenze di colore del regolamento FIDE, tipo A, tipo B o nessuna. Il Valore del BYE vale una patta o una vittoria, e nei gironi anche niente.
+	+ Novità: Il ramo squadre al posto degli iscritti. Con INVIO su aggiungi squadra, o con Ctrl+I, si apre la finestra Squadra: nome, capitano facoltativo, e i giocatori in ordine di scacchiera, che si aggiungono, si spostano, si tolgono e si ordinano per Elo. CANC toglie una squadra, o un giocatore dalla sua.
+	+ Novità: Il file della classifica di un torneo a squadre in preparazione è l'elenco delle squadre, con la media Elo e i giocatori di ognuna.
+	+ Un giocatore sta in una sola squadra, e in lista ce ne sono almeno quanti sono le scacchiere e al massimo il doppio: prima dell'avvio Tornello dice quali squadre non vanno.
+	+ La versione a riga di comando rifiuta i tornei a squadre, come i gironi, e non tocca il loro file.
+	+ Nei tornei individuali non cambia niente, tranne la voce Squadre: no in preparazione.
+
 11.0.0 (2026.12.22)
 	I gironi all'italiana (issue 92): Tornello non gestisce più soltanto gli svizzeri. Questa versione riunisce le tappe dalla 10.22.0 alla 10.29.4, descritte qui sotto, dopo la prova di Gabriele con NVDA. I tornei svizzeri restano quelli di prima.
 	+ Nuovo: La voce Tipologia, alla creazione di un torneo: svizzero, italiana di andata, oppure italiana di andata e ritorno, con il calendario intero dalle tabelle di Berger della FIDE.

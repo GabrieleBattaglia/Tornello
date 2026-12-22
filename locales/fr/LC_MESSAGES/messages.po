@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: gabriele.battaglia@gmail.com\n"
-"POT-Creation-Date: 2026-12-22 20:01+0100\n"
+"POT-Creation-Date: 2026-12-22 21:49+0100\n"
 "PO-Revision-Date: 2026-04-13 22:12+0200\n"
 "Last-Translator: Gabriele Battaglia <gabriele.battaglia@gmail.com>\n"
 "Language-Team: fr <LL@li.org>\n"
@@ -322,6 +322,18 @@ msgid ""
 msgstr ""
 "\n"
 "Le tournoi est terminé."
+
+#, python-brace-format
+msgid ""
+"\n"
+"Il torneo è in fase di preparazione.\n"
+"Aggiungi le squadre con la voce aggiungi squadra, nel ramo squadre dell'albero di destra (F6), o con Ctrl+I.\n"
+"Quando le squadre sono al completo, premi INVIO sulla voce Avvio torneo: {name}, in fondo all'albero.\n"
+msgstr ""
+"\n"
+"Le tournoi est en phase de préparation.\n"
+"Ajoutez les équipes avec l'élément ajouter une équipe, dans la branche équipes de l'arborescence de droite (F6), ou avec Ctrl+I.\n"
+"Quand toutes les équipes sont inscrites, appuyez sur ENTER sur l'élément Démarrer le tournoi : {name}, tout en bas de l'arborescence.\n"
 
 #, python-brace-format
 msgid ""
@@ -942,6 +954,9 @@ msgstr "&Appariements / Ronde actuelle\tCtrl+U"
 msgid "&Aggiungi coppia"
 msgstr "&Ajouter la paire"
 
+msgid "&Aggiungi giocatori"
+msgstr "&Ajouter des joueurs"
+
 msgid "&Aiuto"
 msgstr "Aid&e"
 
@@ -1032,6 +1047,12 @@ msgstr "&Inscrire"
 msgid "&Iscrizione Giocatori...\tCtrl+I"
 msgstr "&Inscription des joueurs...\tCtrl+I"
 
+msgid "&Iscrizione Squadra...\tCtrl+I"
+msgstr "&Inscription d'une équipe...\tCtrl+I"
+
+msgid "&Nome della squadra:"
+msgstr "&Nom de l'équipe :"
+
 msgid "&Numero del giocatore"
 msgstr "&Numéro du joueur"
 
@@ -1043,6 +1064,9 @@ msgstr "&OK"
 
 msgid "&Offrimi un caffè..."
 msgstr "&Offrez-moi un café..."
+
+msgid "&Ordina per Elo"
+msgstr "&Trier par Elo"
 
 msgid "&Origine delle copie:"
 msgstr "&Origine des copies :"
@@ -1080,6 +1104,9 @@ msgstr "&Time Machine (Annuler la ronde)\tCtrl+Z"
 msgid "&Togli coppia"
 msgstr "&Enlever la paire"
 
+msgid "&Togli dalla squadra"
+msgstr "&Enlever de l'équipe"
+
 msgid "&Togli tutti i numeri"
 msgstr "&Supprimer tous les numéros"
 
@@ -1104,12 +1131,19 @@ msgid ", concluso"
 msgstr ", terminé"
 
 #, python-brace-format
+msgid ", ne servono almeno {minimo}"
+msgstr ", il en faut au moins {minimo}"
+
+#, python-brace-format
 msgid ", partite {da} a {a}"
 msgstr ", parties {da} à {a}"
 
 #, python-brace-format
 msgid ", preferenza {colore} {forza}"
 msgstr ", préférence {colore} {forza}"
+
+msgid ", ritirata"
+msgstr ", retirée"
 
 msgid ", ritirato"
 msgstr ", retiré"
@@ -1178,6 +1212,9 @@ msgid "A quale turno vuoi tornare? (1-{max_round}, o vuoto per annullare): "
 msgstr ""
 "À quelle ronde voulez-vous revenir ? (1-{max_round}, ou vide pour annuler) :"
 " "
+
+msgid "A torneo iniziato si aggiunge solo in fondo."
+msgstr "Tournoi commencé : ajout seulement à la fin."
 
 msgid "A&bbassa il limite di mezzo punto"
 msgstr "&Baisser la limite d'un demi-point"
@@ -1322,6 +1359,15 @@ msgstr ""
 
 msgid "Aggiungi Nuovo Giocatore"
 msgstr "Ajouter un nouveau joueur"
+
+msgid ""
+"Aggiungi Squadra\n"
+"\n"
+"Fai doppio clic o premi Invio su questa voce per scrivere il nome di una squadra nuova e sceglierne i giocatori."
+msgstr ""
+"Ajouter une équipe\n"
+"\n"
+"Double-cliquez sur cet élément ou appuyez sur Entrée pour écrire le nom d'une nouvelle équipe et choisir ses joueurs."
 
 msgid "Aggiungi regola selezionata"
 msgstr "Ajouter la règle sélectionnée"
@@ -1469,6 +1515,9 @@ msgstr "Médailles d'argent : {}"
 
 msgid "Attenzione: Nessun giocatore per generare la classifica."
 msgstr "Attention : Aucun joueur pour générer le classement."
+
+msgid "Attenzione: Nessuna squadra per generare la classifica."
+msgstr "Attention : Aucune équipe pour générer le classement."
 
 #, python-brace-format
 msgid ""
@@ -1660,6 +1709,9 @@ msgstr ""
 "\n"
 "Tornello est développé par {}."
 
+msgid "Ca&pitano, facoltativo:"
+msgstr "Ca&pitaine, facultatif :"
+
 msgid "Calcolo Valore del BYE secondo la regola FIDE"
 msgstr "Calcul de la valeur du BYE selon la règle FIDE"
 
@@ -1691,6 +1743,10 @@ msgstr "Suppression annulée."
 
 msgid "Cancellazione del risultato"
 msgstr "Suppression du résultat"
+
+#, python-brace-format
+msgid "Capitano: {nome}"
+msgstr "Capitaine : {nome}"
 
 msgid "Caratteri"
 msgstr "Polices"
@@ -1972,9 +2028,32 @@ msgstr ""
 msgid "Colore al giocatore più forte: {}"
 msgstr "Couleur du joueur le plus fort : {}"
 
+msgid "Colore alla squadra numero 1"
+msgstr "Couleur de l'équipe numéro 1"
+
+msgid ""
+"Colore alla squadra numero 1\n"
+"\n"
+"Premi Invio su questa voce per scegliere il colore in prima scacchiera, al turno 1, della squadra numero 1. Il regolamento FIDE lo vuole a sorteggio: è la scelta Casuale."
+msgstr ""
+"Couleur de l'équipe numéro 1\n"
+"\n"
+"Appuyez sur Entrée sur cet élément pour choisir la couleur au premier échiquier, à la ronde 1, de l'équipe numéro 1. Le règlement FIDE demande un tirage au sort : c'est le choix Aléatoire."
+
+#, python-brace-format
+msgid "Colore alla squadra numero 1: {}"
+msgstr "Couleur de l'équipe numéro 1 : {}"
+
 #, python-brace-format
 msgid "Colore assegnato al giocatore più forte in scacchiera 1: {color}"
 msgstr "Couleur attribuée au joueur le plus fort à l'échiquier 1 : {color}"
+
+msgid ""
+"Colore in prima scacchiera, al turno 1, della squadra numero 1. Il "
+"regolamento FIDE lo vuole a sorteggio:"
+msgstr ""
+"Couleur au premier échiquier, à la ronde 1, de l'équipe numéro 1. Le "
+"règlement FIDE demande un tirage au sort :"
 
 msgid "Colore sfondo finestra principale"
 msgstr "Couleur d'arrière-plan de la fenêtre principale"
@@ -2010,6 +2089,13 @@ msgstr ""
 msgid "Composizione manuale del turno {turno}"
 msgstr "Composition manuelle de la ronde {turno}"
 
+msgid ""
+"Con Invio su una squadra si aprono il suo nome, il capitano e i giocatori; "
+"con Canc si toglie dal torneo."
+msgstr ""
+"Entrée sur une équipe ouvre son nom, son capitaine et ses joueurs ; Suppr la"
+" désinscrit du tournoi."
+
 #, python-brace-format
 msgid ""
 "Con più di {numero} giocatori attivi Tornello non propone le coppie: "
@@ -2017,6 +2103,15 @@ msgid ""
 msgstr ""
 "Au-delà de {numero} joueurs actifs, Tornello ne propose pas les paires : "
 "composez-les à la main, joueur par joueur."
+
+#, python-brace-format
+msgid ""
+"Con questi giocatori la squadra ne avrebbe {quanti}, e al massimo ne può "
+"avere {massimo}: il doppio delle scacchiere. La lista resta com'era."
+msgstr ""
+"Avec ces joueurs, l'équipe en aurait {quanti}, et elle peut en avoir au "
+"maximum {massimo} : le double du nombre d'échiquiers. La liste reste telle "
+"qu'elle était."
 
 #, python-brace-format
 msgid ""
@@ -2033,6 +2128,17 @@ msgid ""
 msgstr ""
 "Avec {attivi} joueurs actifs, un nombre pair, personne n'est exempt : les "
 "paires ont {bye} bye."
+
+#, python-brace-format
+msgid ""
+"Con {iscritte} squadre i turni consigliati sono almeno {consigliati}, mentre"
+" il torneo ne prevede {turni}: la classifica finale rischia di lasciare "
+"troppe squadre a pari punti. Puoi procedere lo stesso."
+msgstr ""
+"Avec {iscritte} équipes, le nombre de rondes conseillé est d'au moins "
+"{consigliati}, alors que le tournoi en prévoit {turni} : le classement final"
+" risque de laisser trop d'équipes à égalité. Vous pouvez continuer quand "
+"même."
 
 #, python-brace-format
 msgid ""
@@ -2230,6 +2336,9 @@ msgstr "Copyright 2026, dédié à l'ASCId et au groupe Scacchierando."
 
 msgid "Crea Nuovo Giocatore"
 msgstr "Créer un nouveau joueur"
+
+msgid "Crea il torneo e passa alle squadre"
+msgstr "Créer le tournoi et passer aux équipes"
 
 msgid "Crea un nuovo torneo"
 msgstr "Créer un nouveau tournoi"
@@ -2683,6 +2792,9 @@ msgstr ""
 
 msgid "Elenco Iniziale Partecipanti (Prima del Turno 1)"
 msgstr "Liste initiale des participants (avant la première ronde)"
+
+msgid "Elenco Iniziale delle Squadre (Prima del Turno 1)"
+msgstr "Liste initiale des équipes (avant la première ronde)"
 
 msgid "Elenco giocatori"
 msgstr "Liste des joueurs"
@@ -3317,6 +3429,9 @@ msgstr ""
 "Gestionnaire de la base de données des joueurs de Tornello\n"
 "\tVersion : {vers}\n"
 
+msgid "Giocato&ri in ordine di scacchiera:"
+msgstr "Joueu&rs dans l'ordre des échiquiers :"
+
 #, python-brace-format
 msgid "Giocatore '{first_name} {last_name}' rimosso."
 msgstr "Joueur '{first_name} {last_name}' désinscrit."
@@ -3385,6 +3500,9 @@ msgstr "Joueurs inscrits au tournoi ({total})"
 msgid "Giocatori Trovati:"
 msgstr "Joueurs trouvés :"
 
+msgid "Giocatori aggiunti a torneo iniziato"
+msgstr "Joueurs ajoutés après le début du tournoi"
+
 #, python-brace-format
 msgid ""
 "Giocatori che avevano già questo torneo nello storico: {count}. Elo, partite"
@@ -3403,8 +3521,15 @@ msgid "Giocatori che tornerebbero: {numero}"
 msgstr "Joueurs qui reviendraient : {numero}"
 
 #, python-brace-format
+msgid "Giocatori di {squadra}"
+msgstr "Joueurs de {squadra}"
+
+#, python-brace-format
 msgid "Giocatori in comune: {giocatori}."
 msgstr "Joueurs en commun : {giocatori}."
+
+msgid "Giocatori in ordine di scacchiera:"
+msgstr "Joueurs dans l'ordre des échiquiers :"
 
 #, python-brace-format
 msgid "Giocatori inseriti: {}\n"
@@ -3439,6 +3564,10 @@ msgstr "Joueurs : {giocatori}"
 #, python-brace-format
 msgid "Giocatori: {giocatori}, turni: {turni}"
 msgstr "Joueurs : {giocatori}, rondes : {turni}"
+
+#, python-brace-format
+msgid "Giocatori: {quanti}, da {minimo} a {massimo}"
+msgstr "Joueurs : {quanti}, de {minimo} à {massimo}"
 
 #, python-brace-format
 msgid "Giorni rimanenti alla fine del torneo: {days}"
@@ -3520,6 +3649,14 @@ msgid ""
 msgstr ""
 "Les forfaits comptent comme des parties, le repos ne compte pas, et un "
 "adversaire rencontré deux fois compte deux fois (Article 4.4, 15.2)."
+
+#, python-brace-format
+msgid "I giocatori di {squadra} devono essere nell'ordine della lista."
+msgstr "Les joueurs de {squadra} doivent être dans l'ordre de la liste."
+
+#, python-brace-format
+msgid "I posti vuoti di {squadra} devono essere sulle ultime scacchiere."
+msgstr "Les places vides de {squadra} doivent être aux derniers échiquiers."
 
 #, python-brace-format
 msgid ""
@@ -4442,6 +4579,20 @@ msgstr ""
 "d'un tournoi finalisé."
 
 #, python-brace-format
+msgid "Il torneo {name} è concluso, e le sue squadre non si cambiano più."
+msgstr ""
+"Le tournoi {name} est terminé, et ses équipes ne peuvent plus être "
+"modifiées."
+
+#, python-brace-format
+msgid ""
+"Il torneo {name} è concluso, e le sue squadre non si tolgono e non si "
+"ritirano più."
+msgstr ""
+"Le tournoi {name} est terminé, et ses équipes ne peuvent plus être ni "
+"désinscrites ni retirées."
+
+#, python-brace-format
 msgid ""
 "Il torneo {nome} avrebbe il nome di un torneo concluso e archiviato fra i "
 "Tornei Conclusi, e i report e la raccolta delle partite si chiamerebbero "
@@ -4574,6 +4725,26 @@ msgstr ""
 "Le tournoi a déjà commencé, l'inscription de {name} ne peut donc plus être "
 "retirée : on peut en revanche retirer le joueur. Ouvrez d'abord le tournoi, "
 "puis recommencez."
+
+#, python-brace-format
+msgid ""
+"Il torneo è già iniziato. Questi giocatori entrano in fondo alla lista di {squadra}, e da lì non si spostano e non si tolgono più:\n"
+"{nomi}\n"
+"\n"
+"Vuoi aggiungerli?"
+msgstr ""
+"Le tournoi a déjà commencé. Ces joueurs entrent à la fin de la liste de {squadra}, et de là ils ne peuvent plus être ni déplacés ni enlevés :\n"
+"{nomi}\n"
+"\n"
+"Voulez-vous les ajouter ?"
+
+#, python-brace-format
+msgid ""
+"Il torneo è iniziato, e {nome} resta nella lista di {squadra}. In un turno "
+"che non gioca è una riserva."
+msgstr ""
+"Le tournoi a commencé, et {nome} reste dans la liste de {squadra}. Dans une "
+"ronde sans partie, ce joueur est un remplaçant."
 
 #, python-brace-format
 msgid ""
@@ -4736,6 +4907,16 @@ msgstr "Paramètres enregistrés et appliqués."
 
 msgid "In Preparazione"
 msgstr "En préparation"
+
+#, python-brace-format
+msgid ""
+"In un torneo a squadre i giocatori si iscrivono con la loro squadra. "
+"Iscritti che escono dal torneo: {quanti}. Se poi riporti Squadre a no, prima"
+" di chiudere il programma, li ritrovi."
+msgstr ""
+"Dans un tournoi par équipes, les joueurs s'inscrivent avec leur équipe. "
+"Inscrits qui sortent du tournoi : {quanti}. Si vous remettez ensuite Équipes"
+" sur non, avant de fermer le programme, vous les retrouvez."
 
 #, python-brace-format
 msgid ""
@@ -5114,6 +5295,10 @@ msgstr ""
 "La finalisation n'est pas allée jusqu'au bout : les avertissements ci-"
 "dessous indiquent ce qui a été fait et ce qui ne l'a pas été."
 
+#, python-brace-format
+msgid "La formazione di {squadra} non è valida."
+msgstr "La composition de {squadra} n'est pas valide."
+
 msgid ""
 "La lingua è stata cambiata. Riavvia l'applicazione affinché le modifiche "
 "abbiano effetto."
@@ -5209,6 +5394,9 @@ msgid ""
 msgstr ""
 "L'écriture de {file} a échoué, ou, relu, il n'est pas identique à la copie."
 
+msgid "La squadra deve avere un nome."
+msgstr "L'équipe doit avoir un nom."
+
 msgid ""
 "La variazione di questo torneo è sull'Elo principale, dove la mettevano le "
 "finalizzazioni fatte prima della versione 10.13.4, e si toglie da lì: un "
@@ -5241,6 +5429,11 @@ msgstr ""
 msgid "Le mando nel cestino? Il pulsante predefinito è No."
 msgstr "Les mettre à la corbeille ? Le bouton par défaut est Non."
 
+msgid "Le modifiche di questa squadra si perdono. Vuoi chiudere lo stesso?"
+msgstr ""
+"Les modifications de cette équipe sont perdues. Voulez-vous fermer quand "
+"même ?"
+
 msgid ""
 "Le posizioni di questo torneo concluso non erano salvate alla "
 "finalizzazione: sono calcolate con le regole di oggi."
@@ -5265,6 +5458,23 @@ msgstr ""
 "Les rangs de ce tournoi terminé n'étaient pas enregistrés dans son fichier :"
 " ce sont les places que la finalisation a inscrites à l'époque dans "
 "l'historique des joueurs, dans la base de données des joueurs."
+
+msgid ""
+"Le squadre sono a posto, ma questa versione di Tornello non avvia ancora un "
+"torneo a squadre di questa tipologia."
+msgstr ""
+"Les équipes sont en règle, mais cette version de Tornello ne démarre pas "
+"encore un tournoi par équipes de ce type."
+
+#, python-brace-format
+msgid ""
+"Le squadre sono {iscritte}, e un torneo di tipologia {tipologia} ne può "
+"avere al massimo {massimo}: con di più supererebbe i {turni} turni. Togli "
+"qualche squadra, oppure cambia la tipologia."
+msgstr ""
+"Les équipes sont {iscritte}, et un tournoi de type {tipologia} peut en avoir"
+" au maximum {massimo} : avec plus d'équipes, il dépasserait les {turni} "
+"rondes. Désinscrivez quelques équipes, ou changez le type."
 
 msgid "Legni (Medaglia di legno)"
 msgstr "Médailles de bois"
@@ -5376,6 +5586,10 @@ msgstr "Tableau des médailles"
 
 msgid "Media Buchholz Avversari"
 msgstr "Moyenne Buchholz des adversaires"
+
+#, python-brace-format
+msgid "Media Elo dei {quanti} più forti: {media}"
+msgstr "Elo moyen des {quanti} plus forts : {media}"
 
 msgid "Media Performance Avversari"
 msgstr "Performance moyenne des adversaires"
@@ -5568,6 +5782,10 @@ msgid ""
 msgstr ""
 "Le fichier {file} contient un autre tournoi du même nom, avec un autre "
 "identifiant ou une autre date de début : la restauration ne le remplace pas."
+
+#, python-brace-format
+msgid "Nel torneo c'è già una squadra che si chiama {nome}."
+msgstr "Le tournoi a déjà une équipe qui s'appelle {nome}."
 
 #, python-brace-format
 msgid ""
@@ -5877,6 +6095,9 @@ msgstr ""
 "Le prénom et/ou le nom ne peuvent pas être vides. Modifications du "
 "prénom/nom annulées."
 
+msgid "Nome non valido"
+msgstr "Nom non valide"
+
 msgid "Nome o cognome modificati."
 msgstr "Prénom ou nom modifiés."
 
@@ -6063,6 +6284,9 @@ msgstr "Nouveautés de cette version :"
 msgid "Nuclei logici"
 msgstr "Cœurs logiques"
 
+msgid "Num Squadra                  [ Elo] Gioc"
+msgstr "Num Équipe                   [ Elo] Jou."
+
 #, python-brace-format
 msgid "Numeri dati: {dati} su {quanti}"
 msgstr "Numéros attribués : {dati} sur {quanti}"
@@ -6168,6 +6392,15 @@ msgstr ""
 msgid ""
 "Numero turni\n"
 "\n"
+"Nei gironi all'italiana i turni non si scelgono: li danno le squadre. Con un numero pari di squadre sono uno di meno delle squadre, con un numero dispari sono tanti quante le squadre, e nell'andata e ritorno raddoppiano."
+msgstr ""
+"Nombre de rondes\n"
+"\n"
+"Dans les tournois toutes rondes, on ne choisit pas les rondes : elles dépendent des équipes. Avec un nombre pair d'équipes, il y en a une de moins que les équipes ; avec un nombre impair, autant que d'équipes ; et en aller-retour, elles doublent."
+
+msgid ""
+"Numero turni\n"
+"\n"
 "Seleziona questa voce per definire il numero totale di turni previsti."
 msgstr ""
 "Nombre de rondes\n"
@@ -6177,9 +6410,16 @@ msgstr ""
 msgid "Numero turni: li danno gli iscritti"
 msgstr "Nombre de rondes : dépend des inscrits"
 
+msgid "Numero turni: li danno le squadre"
+msgstr "Nombre de rondes : dépend des équipes"
+
 #, python-brace-format
 msgid "Numero turni: servono almeno {minimo} iscritti"
 msgstr "Nombre de rondes : il faut au moins {minimo} inscrits"
+
+#, python-brace-format
+msgid "Numero turni: servono almeno {minimo} squadre"
+msgstr "Nombre de rondes : il faut au moins {minimo} équipes"
 
 #, python-brace-format
 msgid "Numero turni: {}"
@@ -6270,6 +6510,19 @@ msgid ""
 msgstr ""
 "Tri des joueurs selon leur note, généralement de la plus élevée à la plus "
 "basse (article 10.6)."
+
+msgid ""
+"Ordine delle scacchiere\n"
+"\n"
+"Premi Invio su questa voce per cambiarlo. Fisso: i giocatori stanno sempre nell'ordine della lista, e a ogni turno si sceglie solo chi gioca. Libero: si sceglie anche su quale scacchiera."
+msgstr ""
+"Ordre des échiquiers\n"
+"\n"
+"Appuyez sur Entrée sur cet élément pour le changer. Fixe : les joueurs restent toujours dans l'ordre de la liste, et à chaque ronde on choisit seulement qui joue. Libre : on choisit aussi à quel échiquier."
+
+#, python-brace-format
+msgid "Ordine delle scacchiere: {}"
+msgstr "Ordre des échiquiers : {}"
 
 msgid "Ordine di priorità dei criteri di spareggio attivi:\n"
 msgstr "Ordre de priorité des critères de départage actifs :\n"
@@ -6577,6 +6830,14 @@ msgstr ""
 
 #, python-brace-format
 msgid ""
+"Per un girone all'italiana servono almeno {minimo} squadre, e al momento ne "
+"risultano {iscritte}."
+msgstr ""
+"Un tournoi toutes rondes demande au moins {minimo} équipes, et pour le "
+"moment il y en a {iscritte}."
+
+#, python-brace-format
+msgid ""
 "Per un torneo di {turni} turni servono almeno {minimo} giocatori, e al "
 "momento ne risultano {iscritti}. Fra {iscritti} giocatori ci sono solo "
 "{avversari} avversari possibili a testa, quindi dal turno "
@@ -6588,6 +6849,16 @@ msgstr ""
 "{avversari} adversaires possibles chacun, donc à partir de la ronde "
 "{primo_turno_impossibile} l'apparieur ne trouverait plus de nouvelles "
 "parties. Inscrivez d'autres joueurs ou réduisez le nombre de rondes."
+
+#, python-brace-format
+msgid ""
+"Per un torneo di {turni} turni servono almeno {minimo} squadre, e al momento"
+" ne risultano {iscritte}: due squadre non si incontrano due volte. Iscrivi "
+"altre squadre oppure riduci il numero dei turni."
+msgstr ""
+"Un tournoi de {turni} rondes demande au moins {minimo} équipes, et il y en a"
+" {iscritte} pour le moment : deux équipes ne se rencontrent pas deux fois. "
+"Inscrivez d'autres équipes ou réduisez le nombre de rondes."
 
 #, python-brace-format
 msgid ""
@@ -6639,6 +6910,19 @@ msgstr ""
 
 msgid "Pos. (Tab)  Tit Cognome, Nome               [ Elo] Punti"
 msgstr "Pos. (Tab)  Tit Nom, Prénom                 [ Elo] Score"
+
+msgid ""
+"Preferenze di colore\n"
+"\n"
+"Premi Invio su questa voce per cambiarle. Il tipo A del regolamento FIDE tiene conto del colore della squadra soltanto dopo due incontri uguali di fila, o con due di differenza; il tipo B ne tiene conto quasi sempre; con nessuna il colore non conta negli abbinamenti."
+msgstr ""
+"Préférences de couleur\n"
+"\n"
+"Appuyez sur Entrée sur cet élément pour les changer. Le type A du règlement FIDE tient compte de la couleur de l'équipe seulement après deux matchs de suite avec la même couleur, ou avec un écart de deux ; le type B en tient compte presque toujours ; avec aucune, la couleur ne compte pas dans les appariements."
+
+#, python-brace-format
+msgid "Preferenze di colore: {}"
+msgstr "Préférences de couleur : {}"
 
 msgid "Premi 'c' per concludere, 's' per sospendere, Esc per annullare: "
 msgstr ""
@@ -6728,6 +7012,15 @@ msgstr "Il faut d'abord le rouvrir, en partant du dernier : {tornei}."
 msgid ""
 "Procedi\n"
 "\n"
+"Premi Invio su questa voce per creare il torneo. Le squadre si aggiungono dopo, dal loro ramo dell'albero."
+msgstr ""
+"Continuer\n"
+"\n"
+"Appuyez sur Entrée sur cet élément pour créer le tournoi. Les équipes s'ajoutent ensuite, depuis leur branche de l'arborescence."
+
+msgid ""
+"Procedi\n"
+"\n"
 "Seleziona questa voce per concludere la configurazione dei parametri e passare all'iscrizione dei giocatori."
 msgstr ""
 "Continuer\n"
@@ -6802,6 +7095,19 @@ msgstr ""
 msgid "Punteggio Progressivo"
 msgstr "Score progressif"
 
+msgid ""
+"Punteggio primario\n"
+"\n"
+"Premi Invio su questa voce per cambiarlo. È quello che decide la classifica e gli abbinamenti: i punti squadra, oppure i punti partita, cioè la somma dei punti fatti sulle scacchiere. L'altro è il secondario."
+msgstr ""
+"Score primaire\n"
+"\n"
+"Appuyez sur Entrée sur cet élément pour le changer. C'est celui qui décide du classement et des appariements : les points de match, ou bien les points de partie, c'est-à-dire la somme des points marqués sur les échiquiers. L'autre est le score secondaire."
+
+#, python-brace-format
+msgid "Punteggio primario: {}"
+msgstr "Score primaire : {}"
+
 msgid "Punti"
 msgstr "Points"
 
@@ -6814,6 +7120,19 @@ msgstr "Total des points"
 #, python-brace-format
 msgid "Punti correnti: {pts}"
 msgstr "Points actuels : {pts}"
+
+msgid ""
+"Punti squadra\n"
+"\n"
+"Premi Invio su questa voce per cambiarli: 2-1-0 o 3-1-0, per la vittoria, la patta e la sconfitta della squadra."
+msgstr ""
+"Points de match\n"
+"\n"
+"Appuyez sur Entrée sur cet élément pour les changer : 2-1-0 ou 3-1-0, pour la victoire, le match nul et la défaite de l'équipe."
+
+#, python-brace-format
+msgid "Punti squadra: {}"
+msgstr "Points de match : {}"
 
 #, python-brace-format
 msgid "Puoi tornare a un qualsiasi turno da 1 a {max_round}."
@@ -6843,6 +7162,9 @@ msgid ""
 msgstr ""
 "Cette partie est déjà programmée. Voulez-vous (M) modifier ou (R) retirer la"
 " programmation ? (Entrée pour annuler) : "
+
+msgid "Queste squadre non possono ancora giocare:"
+msgstr "Ces équipes ne peuvent pas encore jouer :"
 
 #, python-brace-format
 msgid ""
@@ -7223,8 +7545,16 @@ msgstr "Rondes que le joueur a choisi de jouer"
 msgid "S&ituazione:"
 msgstr "S&ituation :"
 
+#, python-brace-format
+msgid "SCHEDA DELLA SQUADRA {nome}"
+msgstr "FICHE DE L'ÉQUIPE {nome}"
+
 msgid "SCHEDA DETTAGLIATA GIOCATORE"
 msgstr "FICHE DÉTAILLÉE DU JOUEUR"
+
+#, python-brace-format
+msgid "SQUADRE ISCRITTE ({count})"
+msgstr "ÉQUIPES INSCRITES ({count})"
 
 msgid "Sala / URL:"
 msgstr "Salle / URL :"
@@ -7304,6 +7634,26 @@ msgstr "Échiquier {} : {} vs {}"
 #, python-brace-format
 msgid "Scacchiera {}: {} vs {} [{}]"
 msgstr "Échiquier {} : {} vs {} [{}]"
+
+#, python-brace-format
+msgid "Scacchiere di ogni incontro, da {minimo} a {massimo}:"
+msgstr "Échiquiers de chaque match, de {minimo} à {massimo} :"
+
+msgid "Scacchiere per incontro"
+msgstr "Échiquiers par match"
+
+msgid ""
+"Scacchiere per incontro\n"
+"\n"
+"Premi Invio su questa voce per scrivere quante scacchiere ha ogni incontro, da 2 a 10. In lista ogni squadra può avere al massimo il doppio dei giocatori."
+msgstr ""
+"Échiquiers par match\n"
+"\n"
+"Appuyez sur Entrée sur cet élément pour écrire combien d'échiquiers a chaque match, de 2 à 10. Dans sa liste, chaque équipe peut avoir au maximum le double de joueurs."
+
+#, python-brace-format
+msgid "Scacchiere per incontro: {}"
+msgstr "Échiquiers par match : {}"
 
 msgid "Scala dello schermo"
 msgstr "Mise à l'échelle de l'écran"
@@ -7415,6 +7765,10 @@ msgstr "Écrivez ici votre question, à la place de cette ligne."
 #, python-brace-format
 msgid "Scrivi un numero intero da 1 a {quanti}."
 msgstr "Écrivez un nombre entier de 1 à {quanti}."
+
+#, python-brace-format
+msgid "Scrivi un numero intero da {minimo} a {massimo}."
+msgstr "Écrivez un nombre entier de {minimo} à {massimo}."
 
 msgid ""
 "Se il torneo nuovo è una nuova edizione dello stesso torneo, il nome si può "
@@ -7666,6 +8020,16 @@ msgstr "Système Koya"
 msgid "Sistema di Abbinamento: Svizzero Olandese (via bbpPairings)\n"
 msgstr "Système d'appariement : suisse néerlandais (via bbpPairings)\n"
 
+msgid "Sistema di Abbinamento: svizzero a squadre, con il motore di Tornello"
+msgstr ""
+"Système d'appariement : suisse par équipes, avec le moteur de Tornello"
+
+#, python-brace-format
+msgid ""
+"Sistema di Abbinamento: {tipologia} a squadre, con le tabelle di Berger"
+msgstr ""
+"Système d'appariement : {tipologia}, par équipes, avec les tables de Berger"
+
 #, python-brace-format
 msgid "Sistema di Abbinamento: {tipologia}, con le tabelle di Berger\n"
 msgstr "Système d'appariement : {tipologia}, avec les tables de Berger\n"
@@ -7810,6 +8174,9 @@ msgstr "Espace occupé : {mb:.1f} Mo"
 msgid "Spiegazione regola"
 msgstr "Explication de la règle"
 
+msgid "Sposta &giù"
+msgstr "&Descendre"
+
 msgid "Sposta Giù"
 msgstr "Descendre"
 
@@ -7831,9 +8198,58 @@ msgstr "Déplacer la règle sélectionnée vers le bas"
 msgid "Sposta regola selezionata verso l'alto"
 msgstr "Déplacer la règle sélectionnée vers le haut"
 
+msgid "Sposta s&u"
+msgstr "&Monter"
+
 #, python-brace-format
 msgid "Spostati/Archiviati {count} file del torneo in: '{path}'"
 msgstr "{count} fichiers du tournoi déplacés/archivés dans : '{path}'"
+
+msgid "Squadra non salvata"
+msgstr "Équipe non enregistrée"
+
+msgid "Squadra nuova"
+msgstr "Nouvelle équipe"
+
+#, python-brace-format
+msgid "Squadra {nome}"
+msgstr "Équipe {nome}"
+
+#, python-brace-format
+msgid "Squadra {nome} aggiunta. Squadre iscritte: {quante}."
+msgstr "Équipe {nome} ajoutée. Équipes inscrites : {quante}."
+
+#, python-brace-format
+msgid "Squadra {nome} salvata."
+msgstr "Équipe {nome} enregistrée."
+
+#, python-brace-format
+msgid "Squadra {nome} tolta. Squadre iscritte: {quante}."
+msgstr "Équipe {nome} désinscrite. Équipes inscrites : {quante}."
+
+#, python-brace-format
+msgid "Squadra: {nome}, numero {posto} della lista"
+msgstr "Équipe : {nome}, numéro {posto} de la liste"
+
+msgid "Squadre"
+msgstr "Équipes"
+
+msgid ""
+"Squadre\n"
+"\n"
+"Premi Invio su questa voce per passare da no a sì. Con sì a incontrarsi sono le squadre, su più scacchiere, e la classifica è delle squadre. Vale per tutte e tre le tipologie."
+msgstr ""
+"Équipes\n"
+"\n"
+"Appuyez sur Entrée sur cet élément pour passer de non à oui. Avec oui, ce sont les équipes qui se rencontrent, sur plusieurs échiquiers, et le classement est celui des équipes. Cela vaut pour les trois types."
+
+#, python-brace-format
+msgid "Squadre iscritte: {count}"
+msgstr "Équipes inscrites : {count}"
+
+#, python-brace-format
+msgid "Squadre: {}"
+msgstr "Équipes : {}"
 
 msgid "Standard"
 msgstr "Standard"
@@ -8033,6 +8449,9 @@ msgstr "Titre féminin"
 msgid "Titolo Femminile: {}"
 msgstr "Titre féminin : {}"
 
+msgid "Togli la squadra"
+msgstr "Désinscrire l'équipe"
+
 msgid "Togli programmazione"
 msgstr "Retirer la programmation"
 
@@ -8188,6 +8607,15 @@ msgstr "Tournoi terminé : {}\n"
 msgid "Torneo Sconosciuto"
 msgstr "Tournoi inconnu"
 
+msgid "Torneo a squadre"
+msgstr "Tournoi par équipes"
+
+msgid ""
+"Torneo a squadre creato. Aggiungi le squadre con la voce aggiungi squadra."
+msgstr ""
+"Tournoi par équipes créé. Ajoutez les équipes avec l'élément ajouter une "
+"équipe."
+
 msgid "Torneo concluso"
 msgstr "Tournoi terminé"
 
@@ -8266,6 +8694,9 @@ msgstr ""
 "Ronde : {turno}\n"
 "Échiquier : {scacchiera}\n"
 "Arbitre : {arbitro}"
+
+msgid "Troppi giocatori"
+msgstr "Trop de joueurs"
 
 #, python-brace-format
 msgid ""
@@ -8512,6 +8943,24 @@ msgstr ""
 "Valeur du BYE\n"
 "\n"
 "Avec un nombre impair de joueurs, l'un d'eux est exempt à chaque ronde. Sélectionnez cet élément pour définir combien de points vaut l'exemption : dans les tournois toutes rondes, la valeur de départ est zéro."
+
+msgid ""
+"Valore del BYE\n"
+"\n"
+"Con un numero dispari di squadre a ogni turno una resta senza avversaria. Premi Invio su questa voce per cambiare quanto prende: come per una patta, che è il valore di partenza, o come per una vittoria su tutte le scacchiere."
+msgstr ""
+"Valeur du BYE\n"
+"\n"
+"Avec un nombre impair d'équipes, l'une d'elles reste sans adversaire à chaque ronde. Appuyez sur Entrée sur cet élément pour changer ce qu'elle reçoit : comme pour un match nul, qui est la valeur de départ, ou comme pour une victoire sur tous les échiquiers."
+
+msgid ""
+"Valore del BYE\n"
+"\n"
+"Con un numero dispari di squadre a ogni turno una riposa. Premi Invio su questa voce per cambiare quanto vale il riposo: niente, che è il valore di partenza dei gironi, come una patta, o come una vittoria su tutte le scacchiere."
+msgstr ""
+"Valeur du BYE\n"
+"\n"
+"Avec un nombre impair d'équipes, l'une d'elles est exempte à chaque ronde. Appuyez sur Entrée sur cet élément pour changer ce que vaut l'exemption : rien, qui est la valeur de départ des tournois toutes rondes, comme un match nul, ou comme une victoire sur tous les échiquiers."
 
 msgid ""
 "Valore del BYE\n"
@@ -8766,6 +9215,9 @@ msgstr ""
 "Voulez-vous mettre à la corbeille de Windows le tournoi {t_type} '{t_name}' "
 "?"
 
+msgid "Vuoi passare alle squadre?"
+msgstr "Voulez-vous passer aux équipes ?"
+
 #, python-brace-format
 msgid ""
 "Vuoi riportare il torneo {name} alla preparazione? In un girone i turni "
@@ -8813,6 +9265,13 @@ msgstr ""
 
 #, python-brace-format
 msgid ""
+"Vuoi togliere dal torneo la squadra {nome}, con i suoi {quanti} giocatori?"
+msgstr ""
+"Voulez-vous désinscrire du tournoi l'équipe {nome}, avec ses {quanti} "
+"joueurs ?"
+
+#, python-brace-format
+msgid ""
 "Vuoi togliere la programmazione della scacchiera {board}, {white} contro "
 "{black}, per {date} alle {time}? La partita resta da giocare, senza giorno, "
 "ora, sala e arbitro."
@@ -8832,6 +9291,10 @@ msgstr ""
 "{name} ? Résultats à supprimer : {count}. Les parties redeviennent à jouer, "
 "avec leur programmation et leur PGN, et les points sont recalculés. Les "
 "autres rondes restent comme elles sont."
+
+#, python-brace-format
+msgid "Vuoi togliere {nome} dalla squadra {squadra}?"
+msgstr "Voulez-vous enlever {nome} de l'équipe {squadra} ?"
 
 #, python-brace-format
 msgid ""
@@ -8944,6 +9407,9 @@ msgstr "mises à jour des scores Elo\n"
 
 msgid "aggiungi giocatore"
 msgstr "ajouter un joueur"
+
+msgid "aggiungi squadra"
+msgstr "ajouter une équipe"
 
 msgid "agosto"
 msgstr "août"
@@ -9115,6 +9581,9 @@ msgstr "fichier du tournoi dans le dossier du programme"
 msgid "file della cartella esterna"
 msgstr "fichier du dossier externe"
 
+msgid "fisso"
+msgstr "fixe"
+
 msgid "forte"
 msgstr "forte"
 
@@ -9201,8 +9670,14 @@ msgstr "toutes rondes, aller-retour"
 msgid "la cartella d'archivio va nel cestino;"
 msgstr "le dossier d'archive va à la corbeille ;"
 
+msgid "la squadra nuova"
+msgstr "la nouvelle équipe"
+
 msgid "legno"
 msgstr "bois"
+
+msgid "libero"
+msgstr "libre"
 
 msgid "lieve"
 msgstr "légère"
@@ -9239,8 +9714,14 @@ msgstr "n.d."
 msgid "nd."
 msgstr "nd."
 
+msgid "nessuna"
+msgstr "aucune"
+
 msgid "nessuno"
 msgstr "néant"
+
+msgid "niente"
+msgstr "rien"
 
 msgid "no"
 msgstr "non"
@@ -9262,6 +9743,9 @@ msgstr "or"
 
 msgid "ottobre"
 msgstr "octobre"
+
+msgid "patta"
+msgstr "match nul"
 
 #, python-brace-format
 msgid "posto {rank}"
@@ -9297,6 +9781,12 @@ msgstr "avant un remplacement dans l'archive"
 msgid "programmate"
 msgstr "programmées"
 
+msgid "punti partita"
+msgstr "points de partie"
+
+msgid "punti squadra"
+msgstr "points de match"
+
 msgid "regole di spareggio"
 msgstr "règles de départage"
 
@@ -9313,6 +9803,9 @@ msgstr "retiré"
 msgid "ritorno"
 msgstr "retour"
 
+msgid "senza motivo"
+msgstr "sans raison indiquée"
+
 #, python-brace-format
 msgid "senza numero, {nome}"
 msgstr "sans numéro, {nome}"
@@ -9323,17 +9816,29 @@ msgstr "septembre"
 msgid "sorteggia i numeri e crea il calendario"
 msgstr "tirer les numéros au sort et créer le calendrier"
 
+msgid "squadre"
+msgstr "équipes"
+
 msgid "svizzero"
 msgstr "suisse"
 
 msgid "sì"
 msgstr "oui"
 
+msgid "tipo A"
+msgstr "type A"
+
+msgid "tipo B"
+msgstr "type B"
+
 msgid "torneo archiviato"
 msgstr "tournoi archivé"
 
 msgid "turni"
 msgstr "rondes"
+
+msgid "vittoria"
+msgstr "victoire"
 
 #, python-brace-format
 msgid "{bianco} contro {nero}"
@@ -9375,6 +9880,10 @@ msgstr ""
 msgid "{deleted_count} file correlati sono andati nel cestino di Windows."
 msgstr ""
 "{deleted_count} fichiers associés sont allés dans la corbeille de Windows."
+
+#, python-brace-format
+msgid "{giocatore} è scritto in più di una squadra."
+msgstr "{giocatore} figure dans plus d'une équipe."
 
 #, python-brace-format
 msgid "{giocatori} gioc."
@@ -9482,6 +9991,24 @@ msgstr ""
 "--cli. Le fichier n'a pas été touché."
 
 #, python-brace-format
+msgid ""
+"{name} è un torneo a squadre, e la versione a riga di comando non lo "
+"gestisce: aprilo dalla finestra di Tornello, che si avvia senza --cli. Il "
+"file non è stato toccato."
+msgstr ""
+"{name} est un tournoi par équipes, et la version en ligne de commande ne le "
+"gère pas : ouvrez-le depuis la fenêtre de Tornello, qui se lance sans --cli."
+" Le fichier n'a pas été touché."
+
+#, python-brace-format
+msgid ""
+"{name} è un torneo a squadre: aprilo, con INVIO sul suo nome, per togliere "
+"un giocatore da una squadra."
+msgstr ""
+"{name} est un tournoi par équipes : ouvrez-le, avec ENTER sur son nom, pour "
+"enlever un joueur d'une équipe."
+
+#, python-brace-format
 msgid "{nome} (suggerito)"
 msgstr "{nome} (suggéré)"
 
@@ -9540,6 +10067,10 @@ msgid "{nome} non può giocare contro se stesso."
 msgstr "{nome} ne peut pas jouer contre lui-même."
 
 #, python-brace-format
+msgid "{nome} non è più nella squadra {squadra}."
+msgstr "{nome} ne fait plus partie de l'équipe {squadra}."
+
+#, python-brace-format
 msgid "{nome} si è ritirato dal torneo e non può essere abbinato."
 msgstr "{nome} s'est retiré du tournoi et ne peut pas être apparié."
 
@@ -9572,6 +10103,14 @@ msgstr ""
 "{nome} a été créé dans la base de données par cette finalisation, mais il "
 "est aussi inscrit à un tournoi en cours, {tornei} : sa fiche reste, et on "
 "n'en retire que ce tournoi."
+
+#, python-brace-format
+msgid "{nome}, giocatori {quanti}, media Elo {media}"
+msgstr "{nome}, joueurs {quanti}, Elo moyen {media}"
+
+#, python-brace-format
+msgid "{nome}, punti squadra {squadra}, punti partita {partita}"
+msgstr "{nome}, points de match {squadra}, points de partie {partita}"
 
 #, python-brace-format
 msgid "{nome}, {campo} {oggi} a {copia} ({differenza})"
@@ -9639,6 +10178,10 @@ msgid "{numero}. {nome}"
 msgstr "{numero}. {nome}"
 
 #, python-brace-format
+msgid "{numero}. {nome}, Elo {elo}"
+msgstr "{numero}. {nome}, Elo {elo}"
+
+#, python-brace-format
 msgid "{num}. {last} {first} (Elo: {elo}, Naz: {fed}){withdrawn}"
 msgstr "{num}. {last} {first} (Elo : {elo}, Féd : {fed}){withdrawn}"
 
@@ -9655,6 +10198,18 @@ msgid "{percento}%, {preso} MB su {totale} MB."
 msgstr "{percento}%, {preso} Mo sur {totale} Mo."
 
 #, python-brace-format
+msgid "{posto}. {nome} (Elo: {elo}, Naz: {fed})"
+msgstr "{posto}. {nome} (Elo : {elo}, Féd : {fed})"
+
+#, python-brace-format
+msgid "{punti} in punti partita, turno {turno}: {motivo}"
+msgstr "{punti} en points de partie, ronde {turno} : {motivo}"
+
+#, python-brace-format
+msgid "{punti} in punti squadra, turno {turno}: {motivo}"
+msgstr "{punti} en points de match, ronde {turno} : {motivo}"
+
+#, python-brace-format
 msgid "{punti} punti"
 msgstr "{punti} points"
 
@@ -9665,6 +10220,14 @@ msgstr "{rank} sur {total} dans {name} - {start} - {end}"
 #, python-brace-format
 msgid "{rank}°"
 msgstr "{rank}e"
+
+#, python-brace-format
+msgid "{squadra}: giocatori {quanti}, al massimo {massimo}."
+msgstr "{squadra} : joueurs {quanti}, au maximum {massimo}."
+
+#, python-brace-format
+msgid "{squadra}: giocatori {quanti}, ne servono almeno {minimo}."
+msgstr "{squadra} : joueurs {quanti}, il en faut au moins {minimo}."
 
 #, python-brace-format
 msgid "{torneo}, nella cartella {cartella}"
