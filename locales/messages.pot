@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-22 18:45+0100\n"
+"POT-Creation-Date: 2026-12-22 18:51+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1765,6 +1765,10 @@ msgid ""
 "lasciare troppi giocatori a pari punti. Puoi procedere lo stesso."
 msgstr ""
 
+#, python-brace-format
+msgid "Concluse: {count}"
+msgstr ""
+
 msgid "Conferma"
 msgstr ""
 
@@ -1968,6 +1972,14 @@ msgstr ""
 msgid "DETTAGLIO PARTITA - TURNO {num}"
 msgstr ""
 
+#, python-brace-format
+msgid "Da giocare nell'andata: {andata}, nel ritorno: {ritorno}"
+msgstr ""
+
+#, python-brace-format
+msgid "Da giocare: {count}"
+msgstr ""
+
 msgid ""
 "Dai turni del torneo si tolgono le sconfitte a forfait; il turno di "
 "riposo non si toglie (Articolo 7.6, 15.2)."
@@ -2128,6 +2140,9 @@ msgid ""
 "salvataggio."
 msgstr ""
 
+msgid "Dei due segni il primo è dell'andata, il secondo del ritorno."
+msgstr ""
+
 msgid "Descrizione:"
 msgstr ""
 
@@ -2189,6 +2204,10 @@ msgstr ""
 msgid ""
 "Dopo {nome} è stato finalizzato un altro torneo con giocatori in comune, "
 "e i suoi Elo sono calcolati su quelli da togliere."
+msgstr ""
+
+#, python-brace-format
+msgid "Doppi forfait: {count}"
 msgstr ""
 
 #, python-brace-format
@@ -5303,6 +5322,11 @@ msgstr ""
 msgid "Oggi il database dei giocatori non c'è."
 msgstr ""
 
+msgid ""
+"Ogni riga ha i risultati di un giocatore contro i numeri scritti in alto,"
+" che sono quelli del sorteggio."
+msgstr ""
+
 msgid "Operazione annullata dall'utente."
 msgstr ""
 
@@ -5510,6 +5534,10 @@ msgid "Partite giocate diverse: {giocatori}"
 msgstr ""
 
 #, python-brace-format
+msgid "Partite in calendario: {count}"
+msgstr ""
+
+#, python-brace-format
 msgid "Partite {partite}, bye {bye} di {atteso}"
 msgstr ""
 
@@ -5551,6 +5579,10 @@ msgstr ""
 
 #, python-brace-format
 msgid "Passo 4 di 4. Spedisci la mail. {iscriviti} OK chiude questa finestra."
+msgstr ""
+
+#, python-brace-format
+msgid "Patte: {count}"
 msgstr ""
 
 msgid ""
@@ -6377,6 +6409,11 @@ msgid ""
 msgstr ""
 
 msgid ""
+"Segni: 1 vinta, = patta, 0 persa, + vinta a forfait, F persa a forfait, *"
+" da giocare, X il giocatore stesso."
+msgstr ""
+
+msgid ""
 "Sei assolutamente sicuro di voler procedere? (scrivi 'si' per "
 "confermare): "
 msgstr ""
@@ -6672,6 +6709,9 @@ msgstr ""
 msgid "Standard"
 msgstr ""
 
+msgid "Statistiche del girone"
+msgstr ""
+
 msgid "Stato del torneo"
 msgstr ""
 
@@ -6723,6 +6763,13 @@ msgid "Successo"
 msgstr ""
 
 msgid "Sì"
+msgstr ""
+
+msgid "Tabellone"
+msgstr ""
+
+#, python-brace-format
+msgid "Tabellone, {tipologia}"
 msgstr ""
 
 msgid ""
@@ -7370,6 +7417,10 @@ msgstr ""
 msgid "Vice Arbitri: {arbiters}\n"
 msgstr ""
 
+#, python-brace-format
+msgid "Vinte a forfait: {count}"
+msgstr ""
+
 msgid "Vista principale"
 msgstr ""
 
@@ -7388,6 +7439,14 @@ msgid "Vitt"
 msgstr ""
 
 msgid "Vittorie"
+msgstr ""
+
+#, python-brace-format
+msgid "Vittorie del Bianco: {count}"
+msgstr ""
+
+#, python-brace-format
+msgid "Vittorie del Nero: {count}"
 msgstr ""
 
 msgid "Volume Master (%):"
@@ -7768,6 +7827,9 @@ msgstr ""
 msgid "forte"
 msgstr ""
 
+msgid "fuori classifica"
+msgstr ""
+
 msgid "gennaio"
 msgstr ""
 
@@ -7901,6 +7963,10 @@ msgstr ""
 msgid "ottobre"
 msgstr ""
 
+#, python-brace-format
+msgid "posto {rank}"
+msgstr ""
+
 msgid "prima del ritorno all'iscrizione"
 msgstr ""
 
@@ -7939,6 +8005,9 @@ msgstr ""
 
 #, python-brace-format
 msgid "riposo di {nome}"
+msgstr ""
+
+msgid "ritirato"
 msgstr ""
 
 msgid "ritorno"

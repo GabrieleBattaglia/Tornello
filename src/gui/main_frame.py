@@ -1752,6 +1752,10 @@ class MainFrame(wx.Frame):
                     "Puoi iscrivere altri giocatori con Ctrl+I, o con Iscrizione Giocatori del menu Torneo.\n"
                     "Quando gli iscritti sono al completo, premi INVIO sulla voce Avvio torneo: {name}, in fondo all'albero di destra (F6).\n"
                 ).format(name=t_name)
+        if rounds and e_un_girone(torneo):
+            from tabellone import righe_delle_statistiche
+
+            report += "\n".join(righe_delle_statistiche(torneo)) + "\n"
         return report
 
     def _get_tree_expansion_state(self, parent_node, expanded_actions):
@@ -2710,6 +2714,10 @@ class MainFrame(wx.Frame):
         self.tree_ctrl.SetItemData(
             classifica_node, {"action": "show_standings", "filepath": filepath}
         )
+        # Il tabellone di un girone nasce col calendario (issue 92).
+        if rounds and e_un_girone(data):
+            tabellone_node = self.tree_ctrl.AppendItem(t_node, _("Tabellone"))
+            self.tree_ctrl.SetItemData(tabellone_node, {"action": "show_crosstable", "filepath": filepath})
 
         # Sotto-nodo: regole di spareggio
         tiebreaks_node = self.tree_ctrl.AppendItem(t_node, _("regole di spareggio"))
@@ -3014,6 +3022,8 @@ class MainFrame(wx.Frame):
             self.show_single_pgn_text(data.get("match"))
         elif action == "show_standings":
             self.show_standings_verbose()
+        elif action == "show_crosstable":
+            self.show_crosstable_verbose()
         elif action == "show_tiebreaks":
             self.show_tiebreaks_verbose()
         elif action == "category_prep":
@@ -3588,6 +3598,15 @@ class MainFrame(wx.Frame):
 
         text = get_standings_text(self.current_tournament, final=is_concluded)
         self.append_log(text)
+
+    def show_crosstable_verbose(self):
+        """Il tabellone del girone aperto, con le statistiche."""
+        if not self.current_tournament:
+            return
+        from tabellone import testo_del_tabellone
+
+        self.main_text.Clear()
+        self.append_log(testo_del_tabellone(self.current_tournament))
 
     def on_tree_item_activated(self, event):
         item = event.GetItem()

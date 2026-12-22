@@ -1482,7 +1482,7 @@ def aggiorna_la_classifica_in_corso(torneo, players_db=None):
     return True
 
 
-def get_standings_text(torneo, final=False, players_db=None):
+def get_standings_text(torneo, final=False, players_db=None, con_tabellone=False):
     """
     Genera la classifica (parziale o finale) del torneo come stringa.
     Mostra sempre gli spareggi, incluso ARO. Mostra Perf/Var Elo solo alla fine.
@@ -1513,6 +1513,8 @@ def get_standings_text(torneo, final=False, players_db=None):
     aggiorna_i_numeri_in_corso e ordina_la_classifica_in_corso, le stesse
     funzioni che save_tournament chiama prima di scrivere il file del
     torneo: il testo della classifica non cambia.
+    con_tabellone, per il file della classifica, in un girone all'italiana ci
+    mette in coda il tabellone e le statistiche (issue 92).
     """
     import copy
     import io
@@ -1972,6 +1974,11 @@ def get_standings_text(torneo, final=False, players_db=None):
             + "\n"
         )
 
+    if con_tabellone and e_un_girone(torneo) and torneo.get("rounds"):
+        from tabellone import testo_del_tabellone
+
+        out.write("\n" + testo_del_tabellone(torneo) + "\n")
+
     out.write(f"\n\nTornello ({VERSIONE})\n")
     return out.getvalue()
 
@@ -1979,6 +1986,7 @@ def get_standings_text(torneo, final=False, players_db=None):
 def save_standings_text(torneo, final=False):
     """
     Salva/Sovrascrive la classifica (parziale o finale) in un unico file TXT.
+    Quello di un girone ha in coda il tabellone e le statistiche.
     """
     players = torneo.get("players", [])
     if not players:
@@ -1991,7 +1999,7 @@ def save_standings_text(torneo, final=False):
     filename = _nella_cartella_dei_report(torneo, filename)
 
     try:
-        text = get_standings_text(torneo, final)
+        text = get_standings_text(torneo, final, con_tabellone=True)
         with open(filename, "w", encoding="utf-8-sig") as f:
             f.write(text)
         print(

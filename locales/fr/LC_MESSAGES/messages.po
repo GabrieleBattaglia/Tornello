@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: gabriele.battaglia@gmail.com\n"
-"POT-Creation-Date: 2026-12-22 18:45+0100\n"
+"POT-Creation-Date: 2026-12-22 18:51+0100\n"
 "PO-Revision-Date: 2026-04-13 22:12+0200\n"
 "Last-Translator: Gabriele Battaglia <gabriele.battaglia@gmail.com>\n"
 "Language-Team: fr <LL@li.org>\n"
@@ -2045,6 +2045,10 @@ msgstr ""
 " risque de laisser trop de joueurs à égalité. Vous pouvez continuer quand "
 "même."
 
+#, python-brace-format
+msgid "Concluse: {count}"
+msgstr "Terminées : {count}"
+
 msgid "Conferma"
 msgstr "Confirmer"
 
@@ -2268,6 +2272,14 @@ msgstr "Cumulatif"
 msgid "DETTAGLIO PARTITA - TURNO {num}"
 msgstr "DÉTAILS DE LA PARTIE - RONDE {num}"
 
+#, python-brace-format
+msgid "Da giocare nell'andata: {andata}, nel ritorno: {ritorno}"
+msgstr "À jouer à l'aller : {andata}, au retour : {ritorno}"
+
+#, python-brace-format
+msgid "Da giocare: {count}"
+msgstr "À jouer : {count}"
+
 msgid ""
 "Dai turni del torneo si tolgono le sconfitte a forfait; il turno di riposo "
 "non si toglie (Articolo 7.6, 15.2)."
@@ -2453,6 +2465,10 @@ msgstr ""
 "Données ou parties de la ronde terminée {round_num} introuvables pour "
 "l'enregistrement."
 
+msgid "Dei due segni il primo è dell'andata, il secondo del ritorno."
+msgstr ""
+"Des deux signes, le premier est celui de l'aller, le second celui du retour."
+
 msgid "Descrizione:"
 msgstr "Description :"
 
@@ -2527,6 +2543,10 @@ msgid ""
 msgstr ""
 "Après {nome}, un autre tournoi avec des joueurs en commun a été finalisé, et"
 " ses Elo sont calculés sur ceux à retirer."
+
+#, python-brace-format
+msgid "Doppi forfait: {count}"
+msgstr "Doubles forfaits : {count}"
 
 #, python-brace-format
 msgid ""
@@ -6194,6 +6214,13 @@ msgstr "Offrez-moi un café"
 msgid "Oggi il database dei giocatori non c'è."
 msgstr "Aujourd'hui, la base de données des joueurs n'existe pas."
 
+msgid ""
+"Ogni riga ha i risultati di un giocatore contro i numeri scritti in alto, "
+"che sono quelli del sorteggio."
+msgstr ""
+"Chaque ligne donne les résultats d'un joueur contre les numéros écrits en "
+"haut, qui sont ceux du tirage."
+
 msgid "Operazione annullata dall'utente."
 msgstr "Opération annulée par l'utilisateur."
 
@@ -6425,6 +6452,10 @@ msgid "Partite giocate diverse: {giocatori}"
 msgstr "Parties jouées différentes : {giocatori}"
 
 #, python-brace-format
+msgid "Partite in calendario: {count}"
+msgstr "Parties au calendrier : {count}"
+
+#, python-brace-format
 msgid "Partite {partite}, bye {bye} di {atteso}"
 msgstr "Parties {partite}, bye {bye} sur {atteso}"
 
@@ -6484,6 +6515,10 @@ msgstr ""
 #, python-brace-format
 msgid "Passo 4 di 4. Spedisci la mail. {iscriviti} OK chiude questa finestra."
 msgstr "Étape 4 sur 4. Envoyez l'e-mail. {iscriviti} OK ferme cette fenêtre."
+
+#, python-brace-format
+msgid "Patte: {count}"
+msgstr "Nulles : {count}"
 
 msgid ""
 "Per correggere un risultato c'è invece CANC sulla sua partita, in qualunque "
@@ -7435,6 +7470,13 @@ msgstr ""
 "inscrits."
 
 msgid ""
+"Segni: 1 vinta, = patta, 0 persa, + vinta a forfait, F persa a forfait, * da"
+" giocare, X il giocatore stesso."
+msgstr ""
+"Signes : 1 gagnée, = nulle, 0 perdue, + gagnée par forfait, F perdue par "
+"forfait, * à jouer, X le joueur lui-même."
+
+msgid ""
 "Sei assolutamente sicuro di voler procedere? (scrivi 'si' per confermare): "
 msgstr "Voulez-vous vraiment continuer ? (écrivez 'si' pour confirmer) : "
 
@@ -7783,6 +7825,9 @@ msgstr "{count} fichiers du tournoi déplacés/archivés dans : '{path}'"
 msgid "Standard"
 msgstr "Standard"
 
+msgid "Statistiche del girone"
+msgstr "Statistiques du tournoi toutes rondes"
+
 msgid "Stato del torneo"
 msgstr "État du tournoi"
 
@@ -7839,6 +7884,13 @@ msgstr "Succès"
 
 msgid "Sì"
 msgstr "Oui"
+
+msgid "Tabellone"
+msgstr "Grille américaine"
+
+#, python-brace-format
+msgid "Tabellone, {tipologia}"
+msgstr "Grille américaine, {tipologia}"
 
 msgid ""
 "Taglio dei due valori meno significativi: esclude dal calcolo i due "
@@ -8582,6 +8634,10 @@ msgstr "Arbitres adjoints (séparés par des virgules) [Par défaut : aucun]"
 msgid "Vice Arbitri: {arbiters}\n"
 msgstr "Arbitres adjoints : {arbiters}\n"
 
+#, python-brace-format
+msgid "Vinte a forfait: {count}"
+msgstr "Gagnées par forfait : {count}"
+
 msgid "Vista principale"
 msgstr "Vue principale"
 
@@ -8601,6 +8657,14 @@ msgstr "Vict"
 
 msgid "Vittorie"
 msgstr "Victoires"
+
+#, python-brace-format
+msgid "Vittorie del Bianco: {count}"
+msgstr "Victoires des Blancs : {count}"
+
+#, python-brace-format
+msgid "Vittorie del Nero: {count}"
+msgstr "Victoires des Noirs : {count}"
 
 msgid "Volume Master (%):"
 msgstr "Volume principal (%) :"
@@ -9041,6 +9105,9 @@ msgstr "fichier du dossier externe"
 msgid "forte"
 msgstr "forte"
 
+msgid "fuori classifica"
+msgstr "hors classement"
+
 msgid "gennaio"
 msgstr "janvier"
 
@@ -9183,6 +9250,10 @@ msgstr "or"
 msgid "ottobre"
 msgstr "octobre"
 
+#, python-brace-format
+msgid "posto {rank}"
+msgstr "place {rank}"
+
 msgid "prima del ritorno all'iscrizione"
 msgstr "avant le retour à l'inscription"
 
@@ -9222,6 +9293,9 @@ msgstr "rapport texte"
 #, python-brace-format
 msgid "riposo di {nome}"
 msgstr "exemption de {nome}"
+
+msgid "ritirato"
+msgstr "retiré"
 
 msgid "ritorno"
 msgstr "retour"

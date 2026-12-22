@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tornello 8.3.0\n"
 "Report-Msgid-Bugs-To: gabriele.battaglia@gmail.com\n"
-"POT-Creation-Date: 2026-12-22 18:45+0100\n"
+"POT-Creation-Date: 2026-12-22 18:51+0100\n"
 "PO-Revision-Date: 2025-07-07 07:45+0200\n"
 "Last-Translator: Gabriele Battaglia <gabriele.battaglia@gmail.com>\n"
 "Language-Team: en <LL@li.org>\n"
@@ -2025,6 +2025,10 @@ msgstr ""
 "{consigliati}, while the tournament has {turni}: the final standings risk "
 "leaving too many players on the same score. You can go ahead anyway."
 
+#, python-brace-format
+msgid "Concluse: {count}"
+msgstr "Finished: {count}"
+
 msgid "Conferma"
 msgstr "Confirm"
 
@@ -2244,6 +2248,14 @@ msgstr "Cumulative"
 msgid "DETTAGLIO PARTITA - TURNO {num}"
 msgstr "GAME DETAILS - ROUND {num}"
 
+#, python-brace-format
+msgid "Da giocare nell'andata: {andata}, nel ritorno: {ritorno}"
+msgstr "To be played in the first cycle: {andata}, in the second: {ritorno}"
+
+#, python-brace-format
+msgid "Da giocare: {count}"
+msgstr "To be played: {count}"
+
 msgid ""
 "Dai turni del torneo si tolgono le sconfitte a forfait; il turno di riposo "
 "non si toglie (Articolo 7.6, 15.2)."
@@ -2421,6 +2433,11 @@ msgid ""
 "salvataggio."
 msgstr "Data or games of completed round {round_num} not found for saving."
 
+msgid "Dei due segni il primo è dell'andata, il secondo del ritorno."
+msgstr ""
+"Of the two signs, the first is for the first cycle, the second for the "
+"second cycle."
+
 msgid "Descrizione:"
 msgstr "Description:"
 
@@ -2494,6 +2511,10 @@ msgid ""
 msgstr ""
 "After {nome}, another tournament with players in common was finalized, and "
 "its Elo ratings were calculated from the ones to be removed."
+
+#, python-brace-format
+msgid "Doppi forfait: {count}"
+msgstr "Double forfeits: {count}"
 
 #, python-brace-format
 msgid ""
@@ -6085,6 +6106,13 @@ msgstr "Buy Me a Coffee"
 msgid "Oggi il database dei giocatori non c'è."
 msgstr "At present there is no player database."
 
+msgid ""
+"Ogni riga ha i risultati di un giocatore contro i numeri scritti in alto, "
+"che sono quelli del sorteggio."
+msgstr ""
+"Each row has the results of one player against the numbers written at the "
+"top, which are the drawn ones."
+
 msgid "Operazione annullata dall'utente."
 msgstr "Operation cancelled by the user."
 
@@ -6314,6 +6342,10 @@ msgid "Partite giocate diverse: {giocatori}"
 msgstr "Different numbers of games played: {giocatori}"
 
 #, python-brace-format
+msgid "Partite in calendario: {count}"
+msgstr "Games in the schedule: {count}"
+
+#, python-brace-format
 msgid "Partite {partite}, bye {bye} di {atteso}"
 msgstr "Games {partite}, byes {bye} of {atteso}"
 
@@ -6370,6 +6402,10 @@ msgstr ""
 #, python-brace-format
 msgid "Passo 4 di 4. Spedisci la mail. {iscriviti} OK chiude questa finestra."
 msgstr "Step 4 of 4. Send the email. {iscriviti} OK closes this window."
+
+#, python-brace-format
+msgid "Patte: {count}"
+msgstr "Draws: {count}"
 
 msgid ""
 "Per correggere un risultato c'è invece CANC sulla sua partita, in qualunque "
@@ -7296,6 +7332,13 @@ msgstr ""
 "among the enrolled players."
 
 msgid ""
+"Segni: 1 vinta, = patta, 0 persa, + vinta a forfait, F persa a forfait, * da"
+" giocare, X il giocatore stesso."
+msgstr ""
+"Signs: 1 win, = draw, 0 loss, + win by forfeit, F loss by forfeit, * to be "
+"played, X the same player."
+
+msgid ""
 "Sei assolutamente sicuro di voler procedere? (scrivi 'si' per confermare): "
 msgstr "Are you absolutely sure you want to proceed? (type 'si' to confirm): "
 
@@ -7637,6 +7680,9 @@ msgstr "Moved/Archived {count} tournament files to: '{path}'"
 msgid "Standard"
 msgstr "Standard"
 
+msgid "Statistiche del girone"
+msgstr "Round robin statistics"
+
 msgid "Stato del torneo"
 msgstr "Tournament status"
 
@@ -7693,6 +7739,13 @@ msgstr "Success"
 
 msgid "Sì"
 msgstr "Yes"
+
+msgid "Tabellone"
+msgstr "Crosstable"
+
+#, python-brace-format
+msgid "Tabellone, {tipologia}"
+msgstr "Crosstable, {tipologia}"
 
 msgid ""
 "Taglio dei due valori meno significativi: esclude dal calcolo i due "
@@ -8430,6 +8483,10 @@ msgstr "Deputy Arbiters (comma separated) [Default: none]"
 msgid "Vice Arbitri: {arbiters}\n"
 msgstr "Deputy Arbiters: {arbiters}\n"
 
+#, python-brace-format
+msgid "Vinte a forfait: {count}"
+msgstr "Won by forfeit: {count}"
+
 msgid "Vista principale"
 msgstr "Main view"
 
@@ -8449,6 +8506,14 @@ msgstr "Wins"
 
 msgid "Vittorie"
 msgstr "Wins"
+
+#, python-brace-format
+msgid "Vittorie del Bianco: {count}"
+msgstr "White wins: {count}"
+
+#, python-brace-format
+msgid "Vittorie del Nero: {count}"
+msgstr "Black wins: {count}"
 
 msgid "Volume Master (%):"
 msgstr "Master Volume (%):"
@@ -8873,6 +8938,9 @@ msgstr "external folder file"
 msgid "forte"
 msgstr "strong"
 
+msgid "fuori classifica"
+msgstr "out of the standings"
+
 msgid "gennaio"
 msgstr "January"
 
@@ -9013,6 +9081,10 @@ msgstr "gold"
 msgid "ottobre"
 msgstr "October"
 
+#, python-brace-format
+msgid "posto {rank}"
+msgstr "place {rank}"
+
 msgid "prima del ritorno all'iscrizione"
 msgstr "before going back to registration"
 
@@ -9052,6 +9124,9 @@ msgstr "text report"
 #, python-brace-format
 msgid "riposo di {nome}"
 msgstr "bye for {nome}"
+
+msgid "ritirato"
+msgstr "withdrawn"
 
 msgid "ritorno"
 msgstr "second cycle"

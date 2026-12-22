@@ -1,5 +1,13 @@
 CHANGELOG DI TORNELLO
 
+10.29.0 (2026.12.22)
+	I gironi all'italiana, ottava tappa: il tabellone, le statistiche e il manuale (issue 92).
+	+ Novità: La voce Tabellone, dopo Classifica, mostra tutti i risultati di un girone in una griglia: una riga per giocatore e una colonna per avversario, con i numeri del sorteggio. Ogni riga sta in 40 caratteri, e con più di otto giocatori le colonne continuano in un altro blocco. Prima della griglia ci sono i segni spiegati, i nomi interi, i punti e i posti.
+	+ Novità: Le statistiche del girone, sotto il tabellone e in coda al resoconto del turno corrente, Ctrl+U: partite concluse e da giocare, vittorie del Bianco e del Nero, patte e forfait, con le percentuali.
+	+ Novità: Il file della classifica di un girone ha in coda il tabellone e le statistiche.
+	+ Manuale: il nuovo capitolo 13, I gironi all'italiana.
+	+ Negli svizzeri non cambia niente.
+
 10.28.0 (2026.12.22)
 	I gironi all'italiana, settima tappa: l'andata e ritorno, e le correzioni di una rilettura delle tappe precedenti (issue 92).
 	+ Novità: Nell'italiana di andata e ritorno il nome di ogni turno dice se è di andata o di ritorno: nell'albero, nell'elenco dei turni, nel report del turno e nel file dei dettagli.
