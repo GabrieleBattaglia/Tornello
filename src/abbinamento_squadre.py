@@ -17,9 +17,9 @@ BIANCO_ALLA_PRIMA, NERO_ALLA_PRIMA = "white1", "black1"
 
 
 def numeri_delle_squadre(torneo):
-    """I numeri delle squadre in gioco prima del turno 1: quelli che hanno
-    gia', per esempio dopo una Time Machine, se vanno ancora bene, o quelli
-    della media Elo."""
+    """I numeri delle squadre in gioco prima del turno 1: quelli della media
+    Elo, o quelli che l'arbitro aveva cambiato prima di una Time Machine, se
+    ci sono ancora tutti."""
     di_adesso = {s["id"]: s.get("draw_number") for s in squadre_in_gioco(torneo)}
     return di_adesso if numeri_completi(di_adesso) else numeri_dalla_media(torneo)
 
@@ -42,7 +42,9 @@ def squadre_per_il_motore(torneo):
     Colori e avversarie sono quelli degli incontri giocati davvero: uno chiuso
     soltanto da forfait si puo' ripetere (C.04.2, articolo 3.5). Al bye non ha
     piu' diritto chi ha gia' riposato, o ha vinto un incontro senza giocarlo
-    (C.04.6, articolo 2.1.2)."""
+    (C.04.6, articolo 2.1.2). Floater e' chi nell'ultimo turno ha giocato con
+    una squadra di un altro punteggio: lo dice l'incontro, e in un file che
+    non lo ha scritto si rifa' il conto."""
     conto = conti(torneo)
     ultimo = max((t.get("round") or 0 for t in torneo.get("rounds", [])), default=0)
     prima_dell_ultimo = conti(torneo, fino_al_turno=ultimo - 1)
@@ -65,7 +67,7 @@ def squadre_per_il_motore(torneo):
             colori=tuple(BIANCO if v.prima else NERO for v in giocati),
             avversarie=frozenset(numeri[v.avversario] for v in giocati),
             bye=not any(v.avversario is None or (not v.giocato and v.punti_squadra == vittoria) for v in suoi.storia),
-            floater=any(v.turno == ultimo and prima_dell_ultimo[chi].primario != prima_dell_ultimo[v.avversario].primario for v in giocati),
+            floater=any(v.turno == ultimo and v.incontro.get("floater", prima_dell_ultimo[chi].primario != prima_dell_ultimo[v.avversario].primario) for v in giocati),
         )
     return pronte
 

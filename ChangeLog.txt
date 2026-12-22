@@ -1,5 +1,20 @@
 CHANGELOG DI TORNELLO
 
+11.5.2 (2026.12.22)
+	I tornei a squadre, corretti dopo la revisione di tutto il lavoro (issue 92).
+	+ Correzione: Dopo una Time Machine fino alla preparazione la finestra Numeri delle squadre riproponeva i numeri di prima, e diceva che venivano dalla media Elo. Ora si ritrovano soltanto quelli cambiati a mano, e la finestra lo dice; gli altri si rifanno dalla media.
+	+ Correzione: Una penalità data o tolta per un turno passato poteva cambiare le coppie del turno seguente, perché cambiava il conto di chi aveva giocato con una squadra di un altro punteggio. Ora ogni incontro lo ricorda da quando nasce.
+	+ Correzione: Il colore casuale di uno svizzero a squadre lo sorteggia l'avvio, come dice il manuale; la procedura guidata lo sorteggiava alla creazione, e la voce lo diceva scelto dall'arbitro.
+	+ Correzione: Provando le squadre in un torneo individuale in preparazione e tornando ai giocatori si ritrovano i turni e il Valore del BYE scelti, e gli iscritti hanno l'Elo della cadenza di adesso.
+	+ Correzione: Nella finestra dei giocatori di una squadra chi è già in un'altra si trova, col nome della sua squadra, e non si può scegliere: prima spariva dalla ricerca senza dirlo. A torneo iniziato la lista a destra dice che ha soltanto i giocatori da aggiungere.
+	+ Correzione: Nella composizione a mano ogni incontro dice chi ha il Bianco e chi il Nero in prima scacchiera, e il resoconto del turno corrente dice che il turno è composto a mano.
+	+ Correzione: Visualizza Giocatori, Ctrl+G, elenca anche i giocatori di ogni squadra.
+	+ Correzione: L'elenco delle squadre prima del turno 1 non mostra i numeri di uno svizzero annullato in un girone ancora da sorteggiare.
+	+ Correzione: Il nome di una squadra, o l'indirizzo di una sala, con la e commerciale si legge intero nella finestra del risultato e in quella dei giocatori.
+	+ Correzione: Il motivo per cui il file di un torneo a squadre non si può aprire è tradotto nelle cinque lingue.
+	+ La domanda che toglie una squadra dice in fondo quanti giocatori escono con lei, e quella dei numeri cambiati a mano non li conta più.
+	+ Manuale, capitolo 14: corretti lo scontro diretto esteso, i segni del tabellone e le medaglie di squadra, che vanno alle prime quattro.
+
 11.5.1 (2026.12.22)
 	Gli spareggi dei tornei a squadre, corretti dopo la revisione (issue 92).
 	+ Correzione: Il Fore Buchholz era più basso del giusto, prima dell'ultimo turno, per chi aveva incontrato una squadra ritirata, e cambiava al primo incontro finito.
@@ -32,7 +47,7 @@ CHANGELOG DI TORNELLO
 
 11.3.0 (2026.12.22)
 	I tornei a squadre, terza parte: gli spareggi del regolamento FIDE C.07 in vigore dal 1 marzo 2026 (issue 92, tappa 12).
-	+ Novità: I criteri di spareggio di un torneo a squadre: lo scontro diretto e quello esteso, i punti squadra o i punti partita, il conto delle scacchiere, le prime scacchiere e l'esclusione delle ultime, il Sonneborn-Berger nelle sue quattro forme, il punteggio con la forza del calendario, e i criteri già noti, Buchholz e tagli nello svizzero, Koya nei gironi, vittorie, progressivi e quelli da Elo, che per una squadra partono dalla media Elo. Si scelgono nella finestra di sempre, e a ogni tipologia si offrono solo i suoi.
+	+ Novità: I criteri di spareggio di un torneo a squadre: lo scontro diretto e quello esteso, i punti squadra o i punti partita, il conto delle scacchiere (Board Count), le prime scacchiere e l'esclusione delle ultime, il Sonneborn-Berger nelle sue quattro forme, il punteggio con la forza del calendario, e i criteri già noti, Buchholz e tagli nello svizzero, Koya nei gironi, vittorie, progressivi e quelli da Elo, che per una squadra partono dalla media Elo. Si scelgono nella finestra di sempre, e a ogni tipologia si offrono solo i suoi.
 	+ Novità: I modificatori delle squadre: il punteggio con cui si calcola un criterio, i tagli, e il divisore del punteggio con la forza del calendario.
 	+ Novità: La classifica delle squadre ha le colonne degli spareggi, a schermo e nei file, e chi resta pari dopo tutti i criteri condivide la posizione.
 	+ Di partenza valgono, nell'ordine: il punteggio secondario, lo scontro diretto esteso, il Sonneborn-Berger dei punti squadra per i punti partita.
@@ -48,8 +63,8 @@ CHANGELOG DI TORNELLO
 	+ Novità: Le penalità in punti squadra o in punti partita, col loro motivo, che si legge nella classifica e nei report.
 	+ Novità: Il ritiro di una squadra, con CANC sul suo nome. Con almeno la metà degli incontri giocati resta in classifica; con meno esce, e i suoi incontri non danno punti a nessuno. Finché il torneo è aperto il ritiro si annulla.
 	+ Novità: La classifica delle squadre, la classifica individuale di ogni scacchiera, il tabellone e i file dei turni, con gli incontri scacchiera per scacchiera.
-	+ Novità: Finalizzando, la variazione Elo va a ogni giocatore, e nel database entra una medaglia per scacchiera e una di squadra, contate a parte. Si archivia e si riapre come gli altri tornei.
-	+ I PGN hanno i nomi delle squadre, il numero dell'incontro e la scacchiera.
+	+ Novità: Finalizzando, la variazione Elo va a ogni giocatore, e nel database chi ha giocato in una delle prime quattro squadre riceve la medaglia di squadra, contata a parte da quelle individuali. Si archivia e si riapre come gli altri tornei.
+	+ I PGN hanno i nomi delle squadre e la scacchiera.
 	+ Nei tornei individuali non cambia niente.
 
 11.1.0 (2026.12.22)

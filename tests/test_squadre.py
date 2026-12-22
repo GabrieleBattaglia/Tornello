@@ -560,9 +560,54 @@ class TestModalita:
 
     def test_il_bye_a_zero_di_uno_svizzero_diventa_una_patta(self):
         torneo = self._individuale(bye_value=0.0, tiebreaks=[{"key": "BH", "modifiers": {}}])
-        da_parte = {True: {"tiebreaks": None}, False: {"tiebreaks": None}}
+        da_parte = {True: {"tiebreaks": None, "total_rounds": 3}, False: {"tiebreaks": None, "total_rounds": 7}}
         cambia_la_modalita(torneo, da_parte)
-        assert torneo["bye_value"] == 0.5 and "tiebreaks" not in torneo and set(da_parte) == {"iscritti", "spareggi_giocatori"}
+        assert torneo["bye_value"] == 0.5 and "tiebreaks" not in torneo
+        assert da_parte[True] == {"total_rounds": 3} and da_parte[False] == {"total_rounds": 7}
+        # Trovato dalla revisione: tornando ai giocatori restava la patta.
+        cambia_la_modalita(torneo, da_parte)
+        assert torneo["bye_value"] == 0.0 and "bye_dei_giocatori" not in da_parte
+
+    def test_il_bye_scelto_per_le_squadre_resta(self):
+        torneo, da_parte = self._individuale(bye_value=0.0), {}
+        cambia_la_modalita(torneo, da_parte)
+        torneo["bye_value"] = 1.0
+        cambia_la_modalita(torneo, da_parte)
+        assert torneo["bye_value"] == 1.0
+
+    def test_turni_e_bye_restano_fra_due_cambi_di_tipologia(self):
+        """Trovato dalla revisione: provando le squadre in mezzo, lo svizzero
+        tornava con 5 turni e il bye a mezzo punto."""
+        from tournament import cambia_la_tipologia
+
+        for passi in ("gssg", "sgsg", "sggs"):
+            torneo, da_parte = self._individuale(total_rounds=7, bye_value=0.0, tiebreaks=[{"key": "WIN", "modifiers": {}}]), {}
+            for passo in passi:
+                if passo == "s":
+                    cambia_la_modalita(torneo, da_parte)
+                else:
+                    cambia_la_tipologia(torneo, ANDATA if modulo.e_un_girone(torneo) is False else SVIZZERO, da_parte)
+            assert not e_a_squadre(torneo) and not modulo.e_un_girone(torneo), passi
+            assert (torneo["total_rounds"], torneo["bye_value"]) == (7, 0.0), passi
+
+    def test_l_elo_e_quello_della_cadenza_di_adesso(self):
+        """Trovato dalla revisione: cambiando il tempo di riflessione mentre
+        gli iscritti erano da parte, rientravano con l'Elo di prima."""
+        torneo, da_parte = self._individuale(tournament_category="standard"), {}
+        for n, p in enumerate(torneo["players"]):
+            p.update(current_elo=1800, elo_rapid=1501 + n, initial_elo=1777.0)
+        cambia_la_modalita(torneo, da_parte)
+        cambia_la_modalita(torneo, da_parte)
+        assert {p["initial_elo"] for p in torneo["players"]} == {1777.0}, "senza un cambio di cadenza non si tocca"
+        cambia_la_modalita(torneo, da_parte)
+        torneo["tournament_category"] = "rapid"
+        cambia_la_modalita(torneo, da_parte)
+        assert sorted(p["initial_elo"] for p in torneo["players"]) == [1501, 1502, 1503, 1504]
+
+    def test_il_colore_a_sorteggio_si_decide_tornando_ai_giocatori(self):
+        torneo = torneo_a_squadre(2, 2, tipo=SVIZZERO, initial_board1_color_setting="random")
+        cambia_la_modalita(torneo, {})
+        assert torneo["initial_board1_color_setting"] in ("white1", "black1")
 
     def test_gli_spareggi_si_ritrovano(self):
         """Trovato dalla revisione: Squadre a no e poi a si' perdeva la catena

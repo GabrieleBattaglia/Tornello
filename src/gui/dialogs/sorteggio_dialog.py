@@ -172,10 +172,11 @@ class SorteggioDialog(wx.Dialog):
         No predefinito, l'arbitro accetta di perderli."""
         if not self.a_mano:
             return True
+        titolo, testo = self._domanda_dei_numeri()
         dlg = AccessibleMsgDialog(
             self,
-            _("Numeri scritti a mano"),
-            _("Numeri scritti a mano che si perdono: {count}. Vuoi continuare?").format(count=len(self.a_mano))
+            titolo,
+            testo
             + "\n\n"
             + _("Il pulsante predefinito è No."),
             style=wx.YES_NO,
@@ -187,6 +188,9 @@ class SorteggioDialog(wx.Dialog):
         if risposta != wx.ID_YES:
             self.lista.SetFocus()
         return risposta == wx.ID_YES
+
+    def _domanda_dei_numeri(self):
+        return _("Numeri scritti a mano"), _("Numeri scritti a mano che si perdono: {count}. Vuoi continuare?").format(count=len(self.a_mano))
 
     # Gli eventi.
 

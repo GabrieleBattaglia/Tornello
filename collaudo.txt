@@ -1,0 +1,26 @@
+Collaudo dei tornei a squadre, Tornello, ramo squadre: un girone e uno svizzero, brevi.
+Dove: la copia in E:\git\tmp\tornello_squadre, che ha un database dei giocatori, un archivio e impostazioni suoi: volume e colori possono essere diversi dai tuoi. Il tuo Tornello non si tocca.
+Avvio: nel prompt dei comandi, cd /d E:\git\tmp\tornello_squadre e poi python tornello.py
+Prima: due tornei con nomi inventati sono già pronti nell'albero, Prova girone a squadre e Prova svizzero a squadre. Per rimetterli com'erano, a programma chiuso: python ..\tornello_squadre_materiali\strumenti\prepara_collaudo.py
+Come si risponde: cancella le righe che vanno bene, e scrivi dopo i due punti di quelle che non vanno.
+Passo 1: Ctrl+N, scrivi il nome del torneo, premi INVIO sulla voce Squadre, e poi INVIO su due o tre delle voci comparse sotto.
+Domanda 1, NVDA dice ogni valore nuovo una volta sola, e i testi si capiscono:
+Passo 2: scrivi il tempo di riflessione, poi INVIO su aggiungi squadra: scrivi il nome, aggiungi quattro giocatori dal database, spostane uno, e conferma. Poi elimina questo torneo, che non serve più.
+Domanda 2, nella finestra della squadra si leggono bene la situazione, la lista e i pulsanti:
+Passo 3: apri Prova girone a squadre, vai al turno 3, premi INVIO sull'incontro 1 e scegli la formazione di una squadra con cinque giocatori: metti in campo la riserva, e conferma.
+Domanda 3, nella finestra Formazione si capisce chi gioca, su quale scacchiera e chi è riserva:
+Passo 4: ancora INVIO sull'incontro 1, dai a una squadra la penalità di mezzo punto partita con un motivo; poi INVIO sull'incontro 2, e falla vincere a tavolino a una delle due.
+Domanda 4, le finestre e le domande dicono con chiarezza che cosa succede:
+Passo 5: registra i quattro risultati dell'incontro 1.
+Domanda 5, dopo ogni risultato il cursore va su una voce sensata, e NVDA la dice:
+Passo 6: leggi la voce Tabellone con F5 e la barra braille.
+Domanda 6, la griglia si legge comoda, e ti vanno bene i segni: 2/2.5 per punti squadra e punti partita, il più e la F del tavolino, l'asterisco da finire:
+Passo 7: leggi le voci Classifica e Classifica per scacchiera.
+Domanda 7, le due classifiche si leggono bene, e dicono quello che serve all'arbitro:
+Passo 8: finalizza il girone, poi Ctrl+D e la scheda di un giocatore della squadra vincitrice.
+Domanda 8, il medagliere di squadra e la voce dello storico sono chiari:
+Passo 9: apri Prova svizzero a squadre, INVIO su calcola il turno 1: sposta una squadra, scrivi il numero di un'altra con INVIO, e conferma.
+Domanda 9, nella finestra Numeri delle squadre si capisce che cosa cambia a ogni comando:
+Passo 10: registra i risultati del turno 1, calcola il turno successivo, premi CANC su una squadra e ritirala, poi Ctrl+Z.
+Domanda 10, la domanda del ritiro e quella della Time Machine sono chiare:
+Esito:

@@ -33,7 +33,10 @@ from gironi import (
     turno_completo,
 )
 from squadre import (
+    ammetti_il_bye,
+    conti,
     e_a_squadre,
+    e_il_riposo,
     fissa_i_numeri,
     incontri,
     incontro_della_partita,
@@ -1144,8 +1147,8 @@ def cambia_la_tipologia(torneo, nuova, da_parte):
     if (vecchia in GIRONI) != (nuova in GIRONI):
         spareggi = criteri_a_squadre if e_a_squadre(torneo) else tiebreak_criteria
         da_parte[vecchia in GIRONI] = {k: copy.deepcopy(torneo.get(k)) for k in IMPOSTAZIONI_DELLA_TIPOLOGIA}
-        valori = da_parte.get(nuova in GIRONI)
-        if valori is None:
+        valori = da_parte.get(nuova in GIRONI) or {}
+        if "tiebreaks" not in valori:
             criteri = torneo.get("tiebreaks")
             if criteri and isinstance(criteri[0], str):
                 criteri = tiebreak_criteria.migrate_old_tiebreaks(criteri, vecchia)
@@ -1156,6 +1159,7 @@ def cambia_la_tipologia(torneo, nuova, da_parte):
             valori = {
                 "total_rounds": TURNI_DELLO_SVIZZERO,
                 "bye_value": bye_predefinito(nuova),
+                **valori,
                 "tiebreaks": rimasti or None,
             }
         torneo.update(copy.deepcopy(valori))
@@ -1166,6 +1170,8 @@ def cambia_la_tipologia(torneo, nuova, da_parte):
         torneo.pop("tournament_type", None)
     else:
         torneo["tournament_type"] = nuova
+    if e_a_squadre(torneo):
+        ammetti_il_bye(torneo, da_parte)
     prepara_il_calendario(torneo)
     return usciti
 
@@ -1295,8 +1301,9 @@ def aggiorna_dopo_le_squadre(torneo):
 def _le_squadre_senza_il_turno(torneo, turno):
     """La parte di _togli_l_ultimo_turno che riguarda le squadre: torna in
     gioco chi si e' ritirato ed era nel turno tolto, come per i giocatori, e
-    se ne vanno le penalita' di quel turno. In preparazione i numeri restano,
-    e l'avvio li ripropone."""
+    se ne vanno le penalita' di quel turno. In preparazione restano i numeri
+    cambiati dall'arbitro, e l'avvio li ripropone; quelli della media Elo si
+    rifanno, perche' le liste possono cambiare."""
     numero = turno.get("round") or 0
     in_gioco = {chi for incontro in incontri(turno) for chi in (incontro.get("white_team_id"), incontro.get("black_team_id"))}
     for la_squadra in squadre(torneo):
@@ -1308,6 +1315,8 @@ def _le_squadre_senza_il_turno(torneo, turno):
                 del la_squadra["penalties"]
         if not torneo["rounds"]:
             la_squadra.pop("rating", None)
+            if not la_squadra.get("number_by_hand"):
+                la_squadra.pop("draw_number", None)
 
 
 def _controlla_le_squadre(torneo):
@@ -1493,7 +1502,7 @@ def _riporta_le_squadre_alla_preparazione(torneo, tieni_i_ritirati):
             togli_la_squadra(torneo, la_squadra["id"])
             continue
         la_squadra["withdrawn"] = False
-        for chiave in ("draw_number", "rating", "penalties", "final_rank", "final_order", "final_match_points", "final_game_points", "final_tiebreaks"):
+        for chiave in ("draw_number", "number_by_hand", "rating", "penalties", "final_rank", "final_order", "final_match_points", "final_game_points", "final_tiebreaks"):
             la_squadra.pop(chiave, None)
 
 
@@ -1566,11 +1575,17 @@ def registra_turno_a_squadre(torneo, coppie, round_number, manuale=False):
     """registra_turno per uno svizzero a squadre: il turno nasce dalle coppie
     di squadre nell'ordine dei tavoli, con le formazioni di partenza e i
     forfait dei posti vuoti. Il bye non si scrive: lo contano i conti delle
-    squadre (issue 92)."""
+    squadre (issue 92). Ogni incontro ricorda se le due squadre avevano un
+    punteggio diverso: una penalita' data dopo, per un turno passato, non
+    cambia chi era floater (C.04.6, articolo 1.5)."""
     _ensure_players_dict(torneo)
     torneo.pop("creation_suspended", None)
+    conto = conti(torneo)
     torneo["current_round"] = round_number
     turno = turno_a_squadre(torneo, round_number, coppie)
+    for incontro in incontri(turno):
+        if not e_il_riposo(incontro):
+            incontro["floater"] = conto[incontro["white_team_id"]].primario != conto[incontro["black_team_id"]].primario
     if manuale:
         turno["manual_pairing"] = True
     torneo.setdefault("rounds", []).append(turno)

@@ -16,6 +16,7 @@ I regolamenti sono il C.04.6 dell'Handbook FIDE per lo svizzero a squadre e il
 C.05, articoli 6.6, 7.1 e 7.2, per i ritiri e le formazioni.
 """
 
+import random
 from collections import Counter
 from types import SimpleNamespace
 
@@ -221,26 +222,26 @@ def controlla_la_forma(torneo):
         note.add(la_squadra["id"])
         la_squadra["name"].strip()
         if not set(la_squadra["players"]) <= iscritti:
-            raise ValueError(f"nella lista di {la_squadra['name']} c'e' un giocatore che il torneo non ha")
+            raise ValueError(_("nella lista di {squadra} c'è un giocatore che il torneo non ha").format(squadra=la_squadra["name"]))
         for penalita in la_squadra.get("penalties") or []:
             float(penalita["points"])
     tavoli = list(range(1, scacchiere(torneo) + 1))
     for turno in torneo.get("rounds", []):
         if not all(isinstance(numero, int) for numero in [turno["round"], *(p["id"] for p in turno["matches"])]):
-            raise ValueError("un turno o una partita non ha il suo numero")
+            raise ValueError(_("un turno o una partita non ha il suo numero"))
         for incontro in turno["team_matches"]:
             if incontro["white_team_id"] not in note or incontro["black_team_id"] not in note | {None}:
-                raise ValueError("un incontro ha una squadra che il torneo non ha")
+                raise ValueError(_("un incontro ha una squadra che il torneo non ha"))
             if [p["board"] for p in partite_dell_incontro(turno, incontro)] != ([] if e_il_riposo(incontro) else tavoli):
-                raise ValueError("un incontro non ha una partita per scacchiera")
+                raise ValueError(_("un incontro non ha una partita per scacchiera"))
         posti = {incontro["id"] for incontro in turno["team_matches"]}
         for partita in turno["matches"]:
             if partita["team_match_id"] not in posti or not {partita["white_player_id"], partita["black_player_id"]} <= iscritti | {None}:
-                raise ValueError("una partita ha un incontro, o un giocatore, che il torneo non ha")
+                raise ValueError(_("una partita ha un incontro, o un giocatore, che il torneo non ha"))
             if partita.get("result") is not None:
                 PUNTI_DEL_RISULTATO[partita["result"]]
             if posto_vuoto(partita) and partita.get("result") not in (forfait_del_posto_vuoto(partita), "0-0F"):
-                raise ValueError("a una scacchiera manca un giocatore, e il risultato non e' il suo forfait")
+                raise ValueError(_("a una scacchiera manca un giocatore, e il risultato non è il suo forfait"))
 
 
 # ---------------------------------------------------------------------------
@@ -316,8 +317,14 @@ def rating_della_squadra(torneo, la_squadra):
 
 def fissa_i_numeri(torneo, numeri):
     """Scrive in ogni squadra il suo numero, da un dizionario per
-    identificativo, e il rating di adesso."""
+    identificativo, e il rating di adesso. In uno svizzero ricorda anche se
+    i numeri li ha cambiati l'arbitro: tornando alla preparazione restano
+    soltanto quelli."""
+    a_mano = not e_un_girone(torneo) and numeri != numeri_dalla_media(torneo)
     for la_squadra in squadre(torneo):
+        la_squadra.pop("number_by_hand", None)
+        if a_mano:
+            la_squadra["number_by_hand"] = True
         la_squadra["rating"] = media_intera(torneo, la_squadra)
         la_squadra["draw_number"] = numeri[la_squadra["id"]]
 
@@ -441,7 +448,12 @@ def cambia_la_modalita(torneo, da_parte):
     lasciate, senza chi nel frattempo e' stato tolto. Gli spareggi sono altri:
     partono da quelli predefiniti, e tornando indietro si ritrovano quelli
     scelti, a meno che nel frattempo il torneo sia passato fra svizzero e
-    girone; quelli che un cambio di tipologia aveva messo da parte escono."""
+    girone; quelli che un cambio di tipologia aveva messo da parte escono, e
+    i turni e il Valore del BYE restano. Gli iscritti che rientrano prendono
+    l'Elo della cadenza di adesso. Un Valore del BYE che le squadre non
+    ammettono torna con i giocatori, se nessuno ne ha scelto un altro."""
+    from stats import get_initial_elo_for_tournament
+
     lasciati, ripresi = ("spareggi_squadre", "spareggi_giocatori") if e_a_squadre(torneo) else ("spareggi_giocatori", "spareggi_squadre")
     da_parte[lasciati] = e_un_girone(torneo), torneo.pop("tiebreaks", None)
     di_un_girone, criteri = da_parte.pop(ripresi, (None, None))
@@ -450,22 +462,51 @@ def cambia_la_modalita(torneo, da_parte):
     if e_a_squadre(torneo):
         da_parte.update(team_settings=torneo.pop("team_settings"), teams=torneo.pop("teams", None) or [])
         iscritti = {p["id"] for p in torneo["players"]}
-        torneo["players"] = torneo["players"] + [p for p in da_parte.pop("iscritti", []) if p["id"] not in iscritti]
+        rientrati = [p for p in da_parte.pop("iscritti", []) if p["id"] not in iscritti]
+        cadenza = torneo.get("tournament_category", "standard")
+        if da_parte.pop("cadenza", cadenza) != cadenza:
+            for giocatore in rientrati:
+                giocatore["initial_elo"] = get_initial_elo_for_tournament(giocatore, cadenza)
+        torneo["players"] = torneo["players"] + rientrati
+        _il_bye_dei_giocatori(torneo, da_parte)
+        if torneo.get("initial_board1_color_setting") == "random":
+            # Per le squadre lo sorteggia l'avvio; il file per bbpPairings
+            # vuole un colore gia' deciso.
+            torneo["initial_board1_color_setting"] = random.choice(("white1", "black1"))
     else:
         usciti = chi_esce_con_le_squadre(torneo, da_parte)
         rimasti = {p["id"]: p for p in torneo.get("players", []) if p not in usciti}
         da_parte["iscritti"] = usciti
+        da_parte["cadenza"] = torneo.get("tournament_category", "standard")
         torneo["team_settings"] = da_parte.pop("team_settings", None) or impostazioni_di_partenza()
         torneo["teams"] = da_parte.pop("teams", [])
         for la_squadra in torneo["teams"]:
             la_squadra["players"] = [chi for chi in la_squadra["players"] if chi in rimasti]
         _riordina_i_giocatori(torneo, rimasti)
-        ammessi = valori_del_bye(e_un_girone(torneo))
-        if torneo.get("bye_value") not in ammessi:
-            torneo["bye_value"] = ammessi[0]
+        ammetti_il_bye(torneo, da_parte)
     torneo["players_dict"] = {p["id"]: p for p in torneo["players"]}
     for tipologie in (True, False):
-        da_parte.pop(tipologie, None)
+        da_parte.get(tipologie, {}).pop("tiebreaks", None)
+
+
+def ammetti_il_bye(torneo, da_parte):
+    """Porta il Valore del BYE di un torneo a squadre fra quelli ammessi, e
+    ricorda quello di prima, che vale per i giocatori."""
+    ammessi = valori_del_bye(e_un_girone(torneo))
+    if torneo.get("bye_value") not in ammessi:
+        da_parte["bye_dei_giocatori"], torneo["bye_value"] = torneo.get("bye_value"), ammessi[0]
+
+
+def _il_bye_dei_giocatori(torneo, da_parte):
+    """Tornando ai giocatori rimette nello svizzero il Valore del BYE che le
+    squadre non ammettevano, se nessuno ne ha scelto un altro. In un girone
+    lo svizzero e' quello messo da parte."""
+    if "bye_dei_giocatori" not in da_parte:
+        return
+    di_prima = da_parte.pop("bye_dei_giocatori")
+    dello_svizzero = da_parte.get(False, {}) if e_un_girone(torneo) else torneo
+    if dello_svizzero.get("bye_value") == valori_del_bye(False)[0]:
+        dello_svizzero["bye_value"] = di_prima
 
 
 # ---------------------------------------------------------------------------

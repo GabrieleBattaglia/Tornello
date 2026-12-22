@@ -14,6 +14,7 @@ from gironi import (
     andata_o_ritorno,
     e_un_girone,
     nome_della_tipologia,
+    numeri_completi,
     tipologia,
     turno_completo,
 )
@@ -187,12 +188,15 @@ def _stato(torneo, final):
 
 def _elenco_iniziale(torneo):
     """Le squadre prima del turno 1, ognuna coi suoi giocatori in ordine di
-    scacchiera."""
+    scacchiera. I numeri ci sono quando valgono: col calendario o col turno
+    1, e in uno svizzero in preparazione se l'arbitro li ha gia' dati."""
     righe = [_("Elenco Iniziale delle Squadre (Prima del Turno 1)"), _("Num Squadra                  [ Elo] Gioc")]
-    ordinate = sorted(squadre(torneo), key=lambda s: s.get("draw_number") or 0)
-    for la_squadra in ordinate:
+    numeri = {s["id"]: s.get("draw_number") for s in squadre(torneo)}
+    if not torneo.get("rounds") and (e_un_girone(torneo) or not numeri_completi(numeri)):
+        numeri = {}
+    for la_squadra in sorted(squadre(torneo), key=lambda s: numeri.get(s["id"]) or 0):
         giocatori = giocatori_della_squadra(torneo, la_squadra)
-        righe.append(f"{la_squadra.get('draw_number') or '':>3} {_nome_ed_elo(torneo, la_squadra)} {len(giocatori):>4}{_nome_intero(la_squadra)}")
+        righe.append(f"{numeri.get(la_squadra['id']) or '':>3} {_nome_ed_elo(torneo, la_squadra)} {len(giocatori):>4}{_nome_intero(la_squadra)}")
         if la_squadra.get("captain"):
             righe.append("    " + _("Capitano: {nome}").format(nome=la_squadra["captain"]))
         righe += [f"    {posto:>2}. {nome_del_giocatore(g)} ({elo_intero_da_scrivere(g.get('initial_elo'))})" for posto, g in enumerate(giocatori, 1)]

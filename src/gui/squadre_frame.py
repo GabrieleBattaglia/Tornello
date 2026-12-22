@@ -189,9 +189,10 @@ class SquadreFrame:
         if field == CAMPO_SQUADRE:
             if e_a_squadre(dati):
                 dati["squadre_da_parte"], dati["team_settings"] = dati["team_settings"], None
+                self._bye_dei_giocatori(dati)
             else:
                 dati["team_settings"] = dati.get("squadre_da_parte") or impostazioni_di_partenza()
-                dati["bye_value"] = self._bye_ammesso(dati, dati["bye_value"])
+                self._ammetti_il_bye(dati)
             self.tree_ctrl.SetItemText(item, self._voce_squadre(dati))
         else:
             cambiata = self._cambia_un_impostazione(dati, field, dati["tournament_type"] in GIRONI)
@@ -208,6 +209,27 @@ class SquadreFrame:
         primo ammesso, la patta, per uno svizzero che lo aveva a zero."""
         ammessi = valori_del_bye(dati.get("tournament_type") in GIRONI)
         return valore if valore in ammessi else ammessi[0]
+
+    def _ammetti_il_bye(self, dati):
+        """Nella procedura guidata, il Valore del BYE fra quelli delle
+        squadre; quello di prima si ricorda per i giocatori."""
+        ammesso = self._bye_ammesso(dati, dati["bye_value"])
+        if ammesso != dati["bye_value"]:
+            dati["bye_dei_giocatori"], dati["bye_value"] = dati["bye_value"], ammesso
+
+    @staticmethod
+    def _bye_dei_giocatori(dati):
+        """Tornando ai giocatori lo svizzero riprende il Valore del BYE che
+        le squadre non ammettevano, se nessuno ne ha scelto un altro; in un
+        girone lo svizzero e' quello messo da parte."""
+        if "bye_dei_giocatori" not in dati:
+            return
+        di_prima, patta = dati.pop("bye_dei_giocatori"), valori_del_bye(False)[0]
+        if dati["tournament_type"] not in GIRONI:
+            if dati["bye_value"] == patta:
+                dati["bye_value"] = di_prima
+        elif dati.get("bye_da_parte", {}).get(False) == patta:
+            dati["bye_da_parte"][False] = di_prima
 
     def _cambia_un_impostazione(self, dati, field, girone):
         """Cambia nei dati, il torneo o creation_data, l'impostazione della
@@ -414,14 +436,21 @@ class SquadreFrame:
             return False
         return True
 
-    def show_teams_verbose(self):
-        """Le squadre iscritte, una riga per una, e quello che manca."""
+    def show_teams_verbose(self, coi_giocatori=False):
+        """Le squadre iscritte, una riga per una, e quello che manca; con
+        coi_giocatori, anche i giocatori di ognuna in ordine di scacchiera."""
         torneo = self.current_tournament
         if not torneo:
             return
         self.main_text.Clear()
         righe = [_("SQUADRE ISCRITTE ({count})").format(count=len(squadre(torneo)))]
-        righe += [f"{posto}. {self._etichetta_della_squadra(torneo, s)}" for posto, s in enumerate(squadre(torneo), 1)]
+        for posto, la_squadra in enumerate(squadre(torneo), 1):
+            righe.append(f"{posto}. {self._etichetta_della_squadra(torneo, la_squadra)}")
+            if coi_giocatori:
+                righe += [
+                    "    " + _("{numero}. {nome}, Elo {elo}").format(numero=n, nome=nome_del_giocatore(g), elo=elo_intero_da_scrivere(g.get("initial_elo")))
+                    for n, g in enumerate(giocatori_della_squadra(torneo, la_squadra), 1)
+                ]
         if not torneo.get("rounds"):
             righe.append(_("Con Invio su una squadra si aprono il suo nome, il capitano e i giocatori; con Canc si toglie dal torneo."))
         elif not torneo.get("concluded"):
@@ -597,7 +626,7 @@ class SquadreFrame:
             return
         nome = la_squadra["name"]
         quanti = len(la_squadra.get("players", []))
-        if not self._si_o_no(_("Togli la squadra"), "\n\n".join([_("Vuoi togliere dal torneo la squadra {nome}, con i suoi {quanti} giocatori?").format(nome=nome, quanti=quanti), _("Il pulsante predefinito è No.")])):
+        if not self._si_o_no(_("Togli la squadra"), "\n\n".join([_("Vuoi togliere dal torneo la squadra {nome}? Giocatori che escono con lei: {quanti}.").format(nome=nome, quanti=quanti), _("Il pulsante predefinito è No.")])):
             return
         togli_la_squadra(torneo, team_id)
         self._dopo_le_squadre({"action": "show_teams", "filepath": self.active_filename})

@@ -52,9 +52,11 @@ class NumeriSquadreDialog(SorteggioDialog):
     def _sorteggia(self):
         """I numeri all'apertura: quelli che le squadre hanno gia', o quelli
         della media Elo."""
-        self._numera(numeri_delle_squadre(self.torneo))
+        self.all_apertura = numeri_delle_squadre(self.torneo)
+        self._numera(self.all_apertura)
         if self.numeri != numeri_dalla_media(self.torneo):
             self.a_mano = set(self.numeri)
+            self._aggiorna(0)
 
     def _numera(self, numeri):
         self.numeri = dict(numeri)
@@ -91,7 +93,19 @@ class NumeriSquadreDialog(SorteggioDialog):
         play_sound("numero_del_sorteggio")
         self._aggiorna(posto - 1)
 
+    def _domanda_dei_numeri(self):
+        """Senza un conto: spostando una squadra cambiano anche i numeri di
+        altre."""
+        return _("Numeri cambiati a mano"), _("I numeri cambiati a mano si perdono. Vuoi continuare?")
+
     # Gli eventi.
+
+    def on_annulla(self, event):
+        """Annullando i numeri di prima restano: la domanda serve soltanto se
+        in questa finestra e' cambiato qualcosa."""
+        if self.numeri == self.all_apertura:
+            self.a_mano.clear()
+        super().on_annulla(event)
 
     def on_numero(self, event):
         """Chiede il numero nuovo della squadra scelta."""

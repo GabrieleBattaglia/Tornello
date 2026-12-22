@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tornello 8.3.0\n"
 "Report-Msgid-Bugs-To: gabriele.battaglia@gmail.com\n"
-"POT-Creation-Date: 2026-12-22 22:56+0100\n"
+"POT-Creation-Date: 2026-12-22 23:43+0100\n"
 "PO-Revision-Date: 2025-07-07 07:45+0200\n"
 "Last-Translator: Gabriele Battaglia <gabriele.battaglia@gmail.com>\n"
 "Language-Team: en <LL@li.org>\n"
@@ -1284,9 +1284,6 @@ msgstr "Awarded: both teams lose"
 #, python-brace-format
 msgid "A tavolino: vince {squadra}"
 msgstr "Awarded: {squadra} wins"
-
-msgid "A torneo iniziato si aggiunge solo in fondo."
-msgstr "Tournament started: add only at the end."
 
 #, python-brace-format
 msgid "A&bbassa il divisore di uno, ora {numero}"
@@ -3745,6 +3742,9 @@ msgstr "Player with significant previous experience? (s/n, s = yes)"
 msgid "Giocatore con esperienza pregressa significativa? (s/n):"
 msgstr "Player with significant previous experience? (s/n, s = yes):"
 
+msgid "Giocatore già in una squadra"
+msgstr "Player already in a team"
+
 msgid "Giocatore già ritirato"
 msgstr "Player already withdrawn"
 
@@ -3799,6 +3799,10 @@ msgstr "Players who would disappear: {numero}"
 #, python-brace-format
 msgid "Giocatori che tornerebbero: {numero}"
 msgstr "Players who would come back: {numero}"
+
+#, python-brace-format
+msgid "Giocatori da aggiungere a {squadra}"
+msgstr "Players to add to {squadra}"
 
 #, python-brace-format
 msgid "Giocatori di {squadra}"
@@ -3982,6 +3986,9 @@ msgstr ""
 #, python-brace-format
 msgid "I giocatori di {squadra} devono essere nell'ordine della lista."
 msgstr "The players of {squadra} must be in the order of the list."
+
+msgid "I numeri cambiati a mano si perdono. Vuoi continuare?"
+msgstr "The numbers changed by hand will be lost. Do you want to continue?"
 
 #, python-brace-format
 msgid "I posti vuoti di {squadra} devono essere sulle ultime scacchiere."
@@ -5528,6 +5535,10 @@ msgid "Incontro {numero}, {coppia}: {avvertimenti}."
 msgstr "Match {numero}, {coppia}: {avvertimenti}."
 
 #, python-brace-format
+msgid "Incontro {numero}: {bianco} ({b}) contro {nero} ({n})"
+msgstr "Match {numero}: {bianco} ({b}) against {nero} ({n})"
+
+#, python-brace-format
 msgid "Incontro {numero}: {coppia}"
 msgstr "Match {numero}: {coppia}"
 
@@ -7066,6 +7077,9 @@ msgstr "Num Team                       MP    GP"
 msgid "Num Squadra                  [ Elo] Gioc"
 msgstr "Num Team                     [ Elo] Plrs"
 
+msgid "Numeri cambiati a mano"
+msgstr "Numbers changed by hand"
+
 msgid "Numeri cambiati a mano."
 msgstr "Numbers changed by hand."
 
@@ -7856,7 +7870,7 @@ msgstr "Schedule removed."
 
 #, python-brace-format
 msgid "Pochi per un incontro valido: più di {meta}."
-msgstr "Too few for a valid match: more than {meta} needed."
+msgstr "Too few for a valid match: over {meta}."
 
 #, python-brace-format
 msgid "Poi spediscila tu: Tornello non spedisce niente da solo. {iscriviti}"
@@ -10104,6 +10118,9 @@ msgstr "Tournament successfully finalized! Player data has been updated."
 msgid "Torneo iniziato. Generati abbinamenti per il Turno 1."
 msgstr "Tournament started. Generated pairings for Round 1."
 
+msgid "Torneo iniziato: si aggiunge in fondo."
+msgstr "Tournament started: add at the end."
+
 msgid "Torneo non aperto"
 msgstr "Tournament not open"
 
@@ -10858,10 +10875,11 @@ msgstr ""
 
 #, python-brace-format
 msgid ""
-"Vuoi togliere dal torneo la squadra {nome}, con i suoi {quanti} giocatori?"
+"Vuoi togliere dal torneo la squadra {nome}? Giocatori che escono con lei: "
+"{quanti}."
 msgstr ""
-"Do you want to remove the team {nome}, with its {quanti} players, from the "
-"tournament?"
+"Do you want to remove the team {nome} from the tournament? Players leaving "
+"with it: {quanti}."
 
 #, python-brace-format
 msgid ""
@@ -11010,6 +11028,12 @@ msgstr "Warning: StartRank {rank} not found in player map (line: '{line}')."
 #, python-brace-format
 msgid "[limite 50% {limite:+.1f}]"
 msgstr "[limit 50% {limite:+.1f}]"
+
+msgid ""
+"a una scacchiera manca un giocatore, e il risultato non è il suo forfait"
+msgstr ""
+"a board has a missing player, and the result is not the corresponding "
+"forfeit"
 
 msgid ""
 "aggiornamenti di dati anagrafici/titoli\n"
@@ -11357,6 +11381,10 @@ msgstr "n/a"
 msgid "nd."
 msgstr "n/a"
 
+#, python-brace-format
+msgid "nella lista di {squadra} c'è un giocatore che il torneo non ha"
+msgstr "the list of {squadra} has a player that the tournament does not have"
+
 msgid "nessuna"
 msgstr "none"
 
@@ -11505,6 +11533,18 @@ msgstr "archived tournament"
 
 msgid "turni"
 msgstr "rounds"
+
+msgid "un incontro ha una squadra che il torneo non ha"
+msgstr "a match has a team that the tournament does not have"
+
+msgid "un incontro non ha una partita per scacchiera"
+msgstr "a match does not have one game per board"
+
+msgid "un turno o una partita non ha il suo numero"
+msgstr "a round or a game does not have its number"
+
+msgid "una partita ha un incontro, o un giocatore, che il torneo non ha"
+msgstr "a game has a match, or a player, that the tournament does not have"
 
 msgid "vittoria"
 msgstr "win"
@@ -11788,6 +11828,14 @@ msgstr "{nome} has withdrawn from the tournament and cannot be paired."
 
 #, python-brace-format
 msgid ""
+"{nome} è già nella squadra {squadra}, e un giocatore sta in una sola "
+"squadra."
+msgstr ""
+"{nome} is already in the team {squadra}, and a player can be in one team "
+"only."
+
+#, python-brace-format
+msgid ""
 "{nome} è nato nel database con questa finalizzazione, ma ha nello storico "
 "anche altre voci: la sua scheda resta, e se ne toglie soltanto questo "
 "torneo."
@@ -11819,6 +11867,10 @@ msgstr ""
 #, python-brace-format
 msgid "{nome}, giocatori {quanti}, media Elo {media}"
 msgstr "{nome}, players {quanti}, average Elo {media}"
+
+#, python-brace-format
+msgid "{nome}, già in {squadra}"
+msgstr "{nome}, already in {squadra}"
 
 #, python-brace-format
 msgid "{nome}, punti squadra {squadra}, punti partita {partita}"

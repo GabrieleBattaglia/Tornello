@@ -32,6 +32,7 @@ from test_squadre_nella_finestra import _canc, _cerca, _invio, _testi
 from test_svizzero_squadre import ricerca_completa
 
 import squadre as modulo
+from abbinamento_squadre import squadre_per_il_motore
 from gironi import SVIZZERO
 from svizzero_squadre import BIANCO, NERO, Squadra, colori_della_coppia
 
@@ -319,11 +320,76 @@ def test_ctrl_z(principale, avvia, finestre, cestino_finto):  # noqa: F811
     assert "Spariscono le penalità date nei turni che si tolgono:\nBeta: -0.5 in punti partita, turno 2: telefono" in finestre[0][1]
     assert "del turno 1" not in finestre[0][1]
     assert _senza_i_numeri_della_classifica(percorso) == prima
-    # E poi fino alla preparazione: l'avvio ripropone gli stessi numeri.
+    # E poi fino alla preparazione: i numeri della media Elo si rifanno.
     principale.on_rollback_round(None)
     dati = _nel_file(percorso)
-    assert dati["rounds"] == [] and [s["draw_number"] for s in dati["teams"]] == [1, 2, 3, 4, 5, 6, 7]
-    assert all("rating" not in s and "penalties" not in s for s in dati["teams"])
+    assert dati["rounds"] == []
+    assert not any({"draw_number", "number_by_hand", "rating", "penalties"} & set(s) for s in dati["teams"])
+
+
+@pytest.mark.parametrize("a_mano", [False, True])
+def test_i_numeri_dopo_il_ritorno_alla_preparazione(principale, avvia, finestre, cestino_finto, a_mano):  # noqa: F811
+    """Trovato dalla revisione: la finestra riproponeva i numeri di prima, e
+    diceva che venivano dalla media Elo. Restano soltanto quelli cambiati
+    dall'arbitro, e la Situazione lo dice."""
+    from abbinamento_squadre import numeri_delle_squadre
+    from gui.dialogs.numeri_squadre_dialog import NumeriSquadreDialog
+    from report_squadre import _elenco_iniziale
+
+    scambiati = {"S1": 2, "S2": 1, "S3": 3, "S4": 4, "S5": 5}
+    avvia(in_preparazione(5, turni=4), scambiati if a_mano else None)
+    torneo = principale.current_tournament
+    assert len(torneo["rounds"]) == 1
+    principale.on_rollback_round(None)
+    torneo = principale.current_tournament
+    assert torneo["rounds"] == []
+    # L'ultima squadra diventa la piu' forte.
+    for giocatore_ in modulo.giocatori_della_squadra(torneo, torneo["teams"][4]):
+        giocatore_["initial_elo"] = 2500.0
+    dlg = NumeriSquadreDialog(principale, torneo, principale.settings)
+    chiusa = []
+    dlg.EndModal = chiusa.append
+    try:
+        detto = "Numeri cambiati a mano." if a_mano else "Numeri dalla media Elo."
+        assert detto in dlg.situazione.GetValue().splitlines()
+        assert dlg.numeri == numeri_delle_squadre(torneo) == (scambiati if a_mano else {"S5": 1, "S1": 2, "S2": 3, "S3": 4, "S4": 5})
+        assert dlg._domanda_dei_numeri() == ("Numeri cambiati a mano", "I numeri cambiati a mano si perdono. Vuoi continuare?")
+        # Annullando non si perde niente, e non c'e' una domanda.
+        dlg.on_annulla(None)
+        assert chiusa == [5101]
+    finally:
+        dlg.Destroy()
+    elenco = [r for r in _elenco_iniziale(torneo) if "[" in r][1:]
+    assert [r[:3].strip() for r in elenco] == (["1", "2", "3", "4", "5"] if a_mano else [""] * 5)
+    torneo["tournament_type"] = "round_robin"
+    assert all(not r[:3].strip() for r in _elenco_iniziale(torneo) if "[" in r and not r.startswith("Num"))
+
+
+def test_una_penalita_data_dopo_non_cambia_i_floater(principale, avvia):  # noqa: F811
+    """Trovato dalla revisione: una penalita' per un turno passato faceva
+    floater due squadre che si erano incontrate a pari punti."""
+    avvia(in_preparazione(8, turni=6))
+    torneo = principale.current_tournament
+    caso = random.Random(4)
+    for _turno in range(2):
+        gioca(principale, caso)
+        principale.generate_next_round()
+    gioca(principale, caso)
+    ultimo = torneo["rounds"][-1]
+    veri = {chi: i["floater"] for i in ultimo["team_matches"] for chi in (i["white_team_id"], i["black_team_id"])}
+    assert set(veri) == {f"S{n}" for n in range(1, 9)} and False in veri.values()
+
+    def floater():
+        return {chi: s.floater for chi, s in squadre_per_il_motore(torneo).items()}
+
+    assert floater() == veri
+    pari = next(chi for chi, vero in veri.items() if not vero)
+    modulo.aggiungi_la_penalita(torneo, pari, 1, "match", "trovata tardi", 2)
+    assert floater() == veri
+    # Un file di prima non lo dice, e il conto si rifa'.
+    for incontro in ultimo["team_matches"]:
+        del incontro["floater"]
+    assert floater()[pari] is True
 
 
 # ---------------------------------------------------------------------------
@@ -440,6 +506,8 @@ class TestAMano:
         assert [len(le_partite(turno, i)) for i in turno["team_matches"]] == [2, 2]
         assert "_abbinamento_esaurito" not in _nel_file(principale.active_filename)
         assert "abbinamenti manuali" in principale.tree_ctrl.GetItemText(_cerca(principale, action="show_round_report", round=4))
+        # Trovato dalla revisione: Ctrl+U non lo diceva.
+        assert "Abbinamenti composti a mano dall'arbitro." in principale._resoconto_del_turno_corrente(torneo)
 
     def test_col_no_resta_tutto_com_era(self, principale, avvia, monkeypatch):  # noqa: F811
         import wx
@@ -478,6 +546,8 @@ class TestAMano:
         assert dlg.lbl_liberi.GetLabel() == "S&quadre da abbinare:" and dlg.lbl_avversari.GetLabel() == "A&vversaria:"
         assert dlg.situazione.GetValue().splitlines() == ["Turno 4 di 5, a mano", "Squadre 4, da abbinare 0", "Incontri 2, bye 0 di 0", "Avvertimenti 2"]
         assert all(voce.startswith(f"Incontro {n}: ") and ", già incontrate al turno " in voce for n, voce in enumerate(dlg.lista_coppie.GetStrings(), 1))
+        # Trovato dalla revisione: chi ha il Bianco non si leggeva.
+        assert all(voce.count(" (B) contro ") == 1 and " (N)" in voce for voce in dlg.lista_coppie.GetStrings())
         assert dlg.lista_liberi.GetStrings() == ["Nessuna squadra da abbinare"]
         dlg.on_togli(None)
         prima = dlg.lista_liberi.GetStrings()[0]

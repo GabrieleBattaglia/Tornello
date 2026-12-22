@@ -139,7 +139,12 @@ class RegoleDelleSquadre:
         return _("{bianco} contro {nero}").format(bianco=self.nome_del_giocatore(bianca), nero=self.nome_del_giocatore(nera))
 
     def voce_coppia(self, posto, bianca, nera):
-        testo = _("Incontro {numero}: {coppia}").format(numero=posto, coppia=self._la_coppia(bianca, nera))
+        if nera is None:
+            testo = _("Incontro {numero}: {coppia}").format(numero=posto, coppia=self._la_coppia(bianca, nera))
+        else:
+            testo = _("Incontro {numero}: {bianco} ({b}) contro {nero} ({n})").format(
+                numero=posto, bianco=self.nome_del_giocatore(bianca), b=_("B"), nero=self.nome_del_giocatore(nera), n=_("N")
+            )
         return ", ".join([testo, *self._descritti(bianca, nera)])
 
     # Il turno.

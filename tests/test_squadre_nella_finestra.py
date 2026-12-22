@@ -174,6 +174,27 @@ class TestProcedura:
         _invio(procedura, procedura.tree_type)
         assert self._voci(procedura) == prima
 
+    @pytest.mark.parametrize("giri", [0, 1, 2])
+    def test_il_bye_dei_giocatori_si_ritrova(self, procedura, giri):
+        """Trovato dalla revisione: provando le squadre il BYE a zero di uno
+        svizzero restava una patta anche tornando ai giocatori."""
+        procedura.creation_data["bye_value"] = 0.0
+        for volta in range(2):
+            for _giro in range(giri if volta else 0):
+                _invio(procedura, procedura.tree_type)
+            _invio(procedura, procedura.tree_squadre["teams"])
+        while procedura.creation_data["tournament_type"] != SVIZZERO:
+            _invio(procedura, procedura.tree_type)
+        assert procedura.creation_data["bye_value"] == 0.0
+
+    def test_il_colore_casuale_resta_a_sorteggio(self, procedura):
+        """Trovato dalla revisione: era sorteggiato alla creazione, e la voce
+        lo diceva scelto dall'arbitro."""
+        procedura.creation_data["color_board1"] = "random"
+        _invio(procedura, procedura.tree_squadre["teams"])
+        _invio(procedura, _figlie(procedura, procedura.tree_root)[-1])
+        assert _nel_file(procedura.active_filename)["initial_board1_color_setting"] == "random"
+
     @pytest.mark.parametrize(("tipo", "turni"), [(SVIZZERO, 5), (ANDATA_E_RITORNO, 0)])
     def test_la_creazione(self, procedura, tipo, turni):
         while procedura.creation_data["tournament_type"] != tipo:
@@ -348,6 +369,8 @@ class TestRamoSquadre:
         principale.on_enroll_players(None)
         assert [s["name"] for s in _nel_file(percorso)["teams"]] == ["Alfa", "Beta", "Gamma"]
         principale.on_view_players(None)
+        # Trovato dalla revisione: Ctrl+G non diceva i giocatori.
+        assert "    1. Alfa1 Nome1, Elo " in principale.main_text.GetValue()
         assert "SQUADRE ISCRITTE (3)" in principale.main_text.GetValue()
         principale.show_players_list_verbose()
         assert "SQUADRE ISCRITTE (3)" in principale.main_text.GetValue()
@@ -530,15 +553,52 @@ class TestFinestraDellaSquadra:
         dlg.on_annulla(None)
         assert len(dlg.domande) == 1 and dlg.chiusa == [wx.ID_CANCEL]
 
-    def test_l_iscrizione_vera_non_offre_chi_e_in_un_altra_squadra(self, principale):  # noqa: F811
-        from gui.dialogs.player_enrollment_dialog import PlayerEnrollmentDialog
+    @pytest.mark.parametrize("iniziato", [False, True])
+    def test_l_iscrizione_vera_e_chi_e_in_un_altra_squadra(self, principale, monkeypatch, iniziato):  # noqa: F811
+        """Chi ha gia' una squadra non si offre, ma cercandolo si trova, col
+        nome della squadra, e INVIO lo rifiuta. Trovato dalla revisione:
+        prima spariva, e l'arbitro lo credeva fuori dal database."""
+        from gui.dialogs import player_enrollment_dialog as pe
 
-        database = {p["id"]: p for p in [giocatore("Alfa", 1), giocatore("Alfa", 2), giocatore("Beta", 1)]}
-        dlg = PlayerEnrollmentDialog(principale, database, [], principale.settings, esclusi=[database["ALF01"]], nome_della_squadra="Beta")
+        for m, nome in ((pe, "play_sound"),):
+            monkeypatch.setattr(m, nome, lambda *a, **k: None)
+        messaggi = []
+
+        class Messaggio:
+            def __init__(self, genitore, titolo, testo, **altro):
+                messaggi.append(testo)
+
+            def ShowModal(self):
+                return 5100
+
+            def Destroy(self):
+                pass
+
+        monkeypatch.setattr("gui.dialogs.accessible_msg_dialog.AccessibleMsgDialog", Messaggio)
+        di_beta = giocatore("Beta", 1)
+        di_beta["fide_id_num_str"] = "900001"
+        database = {p["id"]: p for p in [giocatore("Alfa", 1), giocatore("Alfa", 2), di_beta]}
+        monkeypatch.setattr(pe, "search_players", lambda query, exclude_fide_ids: [{"id_fide": n, "last_name": f"Fide{n}", "first_name": "X"} for n in (900001, 900002) if str(n) not in exclude_fide_ids])
+        dlg = pe.PlayerEnrollmentDialog(principale, database, [], principale.settings, esclusi=[di_beta], nome_della_squadra="Torre & Re", squadra_di={"BET01": "Beta"}, da_aggiungere=iniziato)
         try:
-            assert dlg.GetTitle() == "Giocatori di Beta" and dlg.sb_enrolled.GetLabel() == "Giocatori di Beta (0)"
-            offerti = "\n".join(str(v) for v in vars(dlg).values() if isinstance(v, list | dict))
-            assert "ALF02" in offerti
+            titolo = "Giocatori da aggiungere a Torre & Re" if iniziato else "Giocatori di Torre & Re"
+            assert dlg.GetTitle() == titolo
+            # La e commerciale si raddoppia nell'etichetta, e non per NVDA.
+            assert dlg.sb_enrolled.GetLabelText() == dlg._nome_iscritti.nome == f"{titolo} (0)"
+            dlg.on_search_local_changed(None)
+            assert [p["id"] for p in dlg.local_results_map] == ["ALF01", "ALF02"]
+            dlg.search_local.ChangeValue("beta1")
+            dlg.on_search_local_changed(None)
+            assert dlg.list_local_results.GetStrings()[0].startswith("Beta1 Nome1, già in Beta (")
+            dlg.list_local_results.SetSelection(0)
+            dlg.on_add_local(None)
+            dlg.search_fide.ChangeValue("fide")
+            dlg.esegui_ricerca_fide()
+            assert [v.split(" (")[0] for v in dlg.list_fide_results.GetStrings()] == ["Fide900001 X, già in Beta", "Fide900002 X"]
+            dlg.list_fide_results.SetSelection(0)
+            dlg.on_add_fide(None)
+            assert dlg.enrolled_players == [] and len(database) == 3
+            assert messaggi == [f"{nome} è già nella squadra Beta, e un giocatore sta in una sola squadra." for nome in ("Beta1 Nome1", "Fide900001 X")]
         finally:
             import wx
 

@@ -130,9 +130,9 @@ class SquadraDialog(wx.Dialog):
             _("Giocatori: {quanti}, da {minimo} a {massimo}").format(quanti=len(self.giocatori), minimo=self.tavoli, massimo=self.massimo),
         ]
         if self.giocatori:
-            righe.append(_("Media Elo dei {quanti} più forti: {media}").format(quanti=min(self.tavoli, len(self.giocatori)), media=round(media_elo(self.giocatori, self.tavoli))))
+            righe.append(_("Media Elo dei {quanti} più forti: {media}").format(quanti=min(self.tavoli, len(self.giocatori)), media=int(media_elo(self.giocatori, self.tavoli) + 0.5)))
         if self.iniziato:
-            righe.append(_("A torneo iniziato si aggiunge solo in fondo."))
+            righe.append(_("Torneo iniziato: si aggiunge in fondo."))
         return righe
 
     def _messaggio(self, titolo, testo):
@@ -181,6 +181,8 @@ class SquadraDialog(wx.Dialog):
             category=categoria,
             esclusi=self._nelle_altre_squadre(),
             nome_della_squadra=self.nome.GetValue().strip() or _("la squadra nuova"),
+            squadra_di={chi: s["name"] for s in squadre(self.torneo) for chi in s.get("players", [])},
+            da_aggiungere=self.iniziato,
         )
         esito = dlg.ShowModal()
         scelti = dlg.get_enrolled_players()

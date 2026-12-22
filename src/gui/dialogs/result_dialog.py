@@ -553,7 +553,9 @@ class ResultDialog(wx.Dialog):
             + f"  {_('Bianco')}: {self.white_name}\n"
             f"  {_('Nero')}: {self.black_name}{sched_lbl}\n"
         )
-        self.lbl_info = wx.StaticText(panel, label=match_info)
+        # Il nome di una squadra, o l'indirizzo della sala, possono avere la e
+        # commerciale, che in un'etichetta segna la lettera di scelta rapida.
+        self.lbl_info = wx.StaticText(panel, label=wx.Control.EscapeMnemonics(match_info))
         vbox.Add(self.lbl_info, 0, wx.ALL | wx.EXPAND, 15)
 
         # --- OPZIONI RISULTATO (Nomi dei giocatori anziché generici) ---

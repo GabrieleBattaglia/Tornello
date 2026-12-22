@@ -19,12 +19,17 @@ class PlayerEnrollmentDialog(wx.Dialog):
     """
 
     def __init__(
-        self, parent, players_db, enrolled_players, settings, category="standard", esclusi=(), nome_della_squadra=None
+        self, parent, players_db, enrolled_players, settings, category="standard", esclusi=(), nome_della_squadra=None, squadra_di=None, da_aggiungere=False
     ):
-        """esclusi sono i giocatori che non si possono scegliere, e
-        nome_della_squadra la squadra a cui vanno quelli scelti: li passa la
-        finestra di una squadra (issue 92)."""
-        title = _("Giocatori di {squadra}").format(squadra=nome_della_squadra) if nome_della_squadra else _("Iscrizione Giocatori")
+        """Gli ultimi quattro li passa la finestra di una squadra (issue 92).
+        esclusi sono i giocatori che non si possono scegliere, perche' una
+        squadra ce l'hanno: la ricerca li trova, con il nome della squadra,
+        che squadra_di da' per identificativo. nome_della_squadra e' quella a
+        cui vanno i giocatori scelti; con da_aggiungere la lista a destra ha
+        soltanto quelli nuovi, perche' il torneo e' iniziato."""
+        self.nome_della_squadra = nome_della_squadra
+        self.da_aggiungere = da_aggiungere
+        title = self._giocatori_della_squadra() if nome_della_squadra else _("Iscrizione Giocatori")
         super().__init__(
             parent,
             title=title,
@@ -35,7 +40,7 @@ class PlayerEnrollmentDialog(wx.Dialog):
         self.players_db = players_db
         self.category = category
         self.esclusi = list(esclusi)
-        self.nome_della_squadra = nome_della_squadra
+        self.squadra_di = squadra_di or {}
         # Facciamo una copia dei giocatori iscritti per gestire l'annullamento
         self.enrolled_players = list(enrolled_players)
 
@@ -169,7 +174,7 @@ class PlayerEnrollmentDialog(wx.Dialog):
         # --- COLONNA DESTRA: ISCRITTI ---
         right_vbox = wx.BoxSizer(wx.VERTICAL)
 
-        self.sb_enrolled = wx.StaticBox(panel, label=self._titolo_degli_iscritti())
+        self.sb_enrolled = wx.StaticBox(panel, label=wx.Control.EscapeMnemonics(self._titolo_degli_iscritti()))
         sbs_enrolled = wx.StaticBoxSizer(self.sb_enrolled, wx.VERTICAL)
 
         self.list_enrolled = wx.ListBox(
@@ -178,7 +183,7 @@ class PlayerEnrollmentDialog(wx.Dialog):
         # Il nome e' l'etichetta del riquadro, con il numero degli iscritti:
         # update_enrolled_list li aggiorna insieme.
         self._nome_iscritti = NomeAccessibile(
-            self.list_enrolled, self.sb_enrolled.GetLabel()
+            self.list_enrolled, self._titolo_degli_iscritti()
         )
         self.list_enrolled.SetAccessible(self._nome_iscritti)
         self.list_enrolled.Bind(wx.EVT_LISTBOX_DCLICK, self.on_remove_enrolled)
@@ -213,9 +218,13 @@ class PlayerEnrollmentDialog(wx.Dialog):
         apply_visual_settings(self.btn_enroll, self.settings)
         apply_visual_settings(self.btn_new_player, self.settings)
 
+    def _giocatori_della_squadra(self):
+        frase = _("Giocatori da aggiungere a {squadra}") if self.da_aggiungere else _("Giocatori di {squadra}")
+        return frase.format(squadra=self.nome_della_squadra)
+
     def _titolo_degli_iscritti(self, quanti=None):
         if self.nome_della_squadra:
-            testo = _("Giocatori di {squadra}").format(squadra=self.nome_della_squadra)
+            testo = self._giocatori_della_squadra()
             return testo if quanti is None else f"{testo} ({quanti})"
         if quanti is None:
             return _("Giocatori Iscritti al Torneo")
@@ -247,8 +256,45 @@ class PlayerEnrollmentDialog(wx.Dialog):
             self.enrolled_data_map.append(p)
 
         total_enrolled = len(self.enrolled_players)
-        self.sb_enrolled.SetLabel(self._titolo_degli_iscritti(total_enrolled))
-        self._nome_iscritti.nome = self.sb_enrolled.GetLabel()
+        titolo = self._titolo_degli_iscritti(total_enrolled)
+        # Il nome di una squadra puo' avere la e commerciale, che in
+        # un'etichetta segna la lettera di scelta rapida.
+        self.sb_enrolled.SetLabel(wx.Control.EscapeMnemonics(titolo))
+        self._nome_iscritti.nome = titolo
+
+    def _la_squadra_di(self, giocatore):
+        """La squadra di un giocatore escluso, trovato dalla ricerca locale o
+        da quella FIDE; None se si puo' scegliere."""
+        from db_players import id_fide_vero
+
+        suo_fide = id_fide_vero(giocatore.get("id_fide") or giocatore.get("fide_id_num_str"))
+        for escluso in self.esclusi:
+            if escluso.get("id") == giocatore.get("id", "") or (suo_fide and suo_fide == id_fide_vero(escluso.get("fide_id_num_str"))):
+                return self.squadra_di.get(escluso.get("id"), "")
+        return None
+
+    def _nome_con_la_squadra(self, giocatore):
+        nome = f"{giocatore.get('last_name', '')} {giocatore.get('first_name', '')}".strip()
+        la_sua = self._la_squadra_di(giocatore) if self.esclusi else None
+        return nome if la_sua is None else _("{nome}, già in {squadra}").format(nome=nome, squadra=la_sua)
+
+    def _rifiutato(self, giocatore):
+        """Vero, dopo un messaggio, se il giocatore ha gia' una squadra."""
+        la_sua = self._la_squadra_di(giocatore) if self.esclusi else None
+        if la_sua is None:
+            return False
+        from gui.dialogs.accessible_msg_dialog import AccessibleMsgDialog
+
+        play_sound("errore")
+        dlg = AccessibleMsgDialog(
+            self,
+            _("Giocatore già in una squadra"),
+            _("{nome} è già nella squadra {squadra}, e un giocatore sta in una sola squadra.").format(nome=f"{giocatore.get('last_name', '')} {giocatore.get('first_name', '')}".strip(), squadra=la_sua),
+            settings=self.settings,
+        )
+        dlg.ShowModal()
+        dlg.Destroy()
+        return True
 
     def on_search_local_changed(self, event):
         """Filtra e aggiorna i risultati del DB locale in ordine di ELO decrescente."""
@@ -258,7 +304,10 @@ class PlayerEnrollmentDialog(wx.Dialog):
         self.local_results_map = []
 
         # Mappa per escludere omonimi già iscritti
-        enrolled_ids = {p.get("id") for p in [*self.enrolled_players, *self.esclusi] if p.get("id")}
+        enrolled_ids = {p.get("id") for p in self.enrolled_players if p.get("id")}
+        # Chi ha gia' una squadra si trova soltanto cercandolo.
+        if not query:
+            enrolled_ids |= {p.get("id") for p in self.esclusi}
 
         matching_with_scores = []
         for p_id, p in self.players_db.items():
@@ -294,7 +343,7 @@ class PlayerEnrollmentDialog(wx.Dialog):
 
         for p in matching_sorted:
             p_id = p.get("id")
-            name = f"{p.get('last_name', '')} {p.get('first_name', '')}".strip()
+            name = self._nome_con_la_squadra(p)
             # Interi con elo_da_scrivere, come in Gestione database: Players_DB.py
             # fino alla 10.20.0 salvava l'Elo standard con il punto zero.
             elo_std = elo_da_scrivere(p.get("current_elo") or p.get("elo_standard") or 1399)
@@ -340,7 +389,7 @@ class PlayerEnrollmentDialog(wx.Dialog):
         from db_players import id_fide_vero
 
         enrolled_fide_ids = {
-            id_fide_vero(p.get("fide_id_num_str")) for p in [*self.enrolled_players, *self.esclusi]
+            id_fide_vero(p.get("fide_id_num_str")) for p in self.enrolled_players
         } - {""}
 
         self.all_fide_matches = search_players(
@@ -388,7 +437,7 @@ class PlayerEnrollmentDialog(wx.Dialog):
         for i in range(start, end):
             p = self.all_fide_matches[i]
             fide_id_str = str(p.get("id_fide"))
-            name = f"{p.get('last_name', '')} {p.get('first_name', '')}".strip()
+            name = self._nome_con_la_squadra(p)
             elo_std = p.get("elo_standard", 0)
             elo_rap = p.get("elo_rapid", 0)
             label = _(
@@ -427,6 +476,8 @@ class PlayerEnrollmentDialog(wx.Dialog):
             return
 
         player_data = self.local_results_map[sel]
+        if self._rifiutato(player_data):
+            return
         self.enrolled_players.append(player_data)
 
         self.update_enrolled_list()
@@ -467,6 +518,8 @@ class PlayerEnrollmentDialog(wx.Dialog):
             return
 
         fide_player = self.fide_results_map[sel]
+        if self._rifiutato(fide_player):
+            return
 
         # Il giocatore scelto nel database FIDE entra anche nel database
         # locale, con i dati che il FIDE ne ha, e si iscrive con la scheda di
@@ -495,10 +548,12 @@ class PlayerEnrollmentDialog(wx.Dialog):
             dlg.ShowModal()
             dlg.Destroy()
             return
+        if self._rifiutato(new_player):
+            return
         # La ricerca FIDE esclude gli iscritti per identificativo FIDE: una
         # scheda locale gia' iscritta non si iscrive una seconda volta, e un
         # messaggio lo dice, come negli altri errori di questa funzione.
-        if any(p.get("id") == new_player.get("id") for p in [*self.enrolled_players, *self.esclusi]):
+        if any(p.get("id") == new_player.get("id") for p in self.enrolled_players):
             from gui.dialogs.accessible_msg_dialog import AccessibleMsgDialog
 
             play_sound("errore")

@@ -1757,6 +1757,8 @@ class MainFrame(SquadreFrame, IncontriFrame, wx.Frame):
         if active_round_data and e_a_squadre(torneo):
             from report_squadre import righe_degli_incontri
 
+            if active_round_data.get("manual_pairing"):
+                report += _("Abbinamenti composti a mano dall'arbitro.\n")
             report += "\n".join(righe_degli_incontri(torneo, active_round_data)) + "\n"
         elif active_round_data:
             report += _("Abbinamenti Turno {}:\n").format(curr_round)
@@ -3882,7 +3884,7 @@ class MainFrame(SquadreFrame, IncontriFrame, wx.Frame):
             dati["bye_value"] = da_parte.get(nuova in GIRONI, bye_predefinito(nuova))
         play_sound("conferma")
         if e_a_squadre(dati):
-            dati["bye_value"] = self._bye_ammesso(dati, dati["bye_value"])
+            self._ammetti_il_bye(dati)
         if nuova in GIRONI:
             if self.tree_col:
                 self.tree_ctrl.Delete(self.tree_col)
@@ -4673,8 +4675,9 @@ class MainFrame(SquadreFrame, IncontriFrame, wx.Frame):
             tc_parsed.get("minutes", 60), tc_parsed.get("increment", 0)
         )
 
+        # A squadre il colore casuale lo sorteggia l'avvio, dopo i numeri.
         color_setting = self.creation_data["color_board1"]
-        if color_setting == "random":
+        if color_setting == "random" and not e_a_squadre(self.creation_data):
             import random
 
             color_setting = random.choice(["white1", "black1"])
@@ -7821,7 +7824,7 @@ class MainFrame(SquadreFrame, IncontriFrame, wx.Frame):
             wx.MessageBox(_("Nessun torneo attivo."), _("Errore"), wx.ICON_ERROR)
             return
         if e_a_squadre(self.current_tournament):
-            self.show_teams_verbose()
+            self.show_teams_verbose(coi_giocatori=True)
             self.main_text.SetFocus()
             return
         self.main_text.Clear()
