@@ -5113,8 +5113,8 @@ class TestPartiteDellaCadenzaNelDatabase:
             testi = list(voci)
             posizione = testi.index("Partite Locali Giocate: 20")
             assert testi[posizione + 1 : posizione + 3] == ["Partite Locali Rapid: 12", "Partite Locali Blitz: 0"]
-            assert voci["Partite Locali Rapid: 12"] == {"type": "field", "key": "games_played_rapid", "is_int": True}
-            assert voci["Partite Locali Blitz: 0"] == {"type": "field", "key": "games_played_blitz", "is_int": True}
+            assert voci["Partite Locali Rapid: 12"] == {"type": "field", "key": "games_played_rapid"}
+            assert voci["Partite Locali Blitz: 0"] == {"type": "field", "key": "games_played_blitz"}
         finally:
             _chiudi(dlg)
 

@@ -174,7 +174,7 @@ class FideQueryDialog(wx.Dialog):
                 elo_std=elo_std,
                 elo_rap=elo_rap,
                 fide_id=fide_id_str,
-                anno=p.get("birth_year", _("N/D")),
+                anno=p.get("birth_year") or _("N/D"),
                 fed=p.get("federation", _("N/D")),
             )
             self.list_results.Append(label)
@@ -221,9 +221,9 @@ class FideQueryDialog(wx.Dialog):
             + "\n"
             + _("Sesso (Sex): {}").format(p.get("sex", "M"))
             + "\n"
-            + _("Anno Nascita: {}").format(p.get("birth_year", _("N/D")))
+            + _("Anno Nascita: {}").format(p.get("birth_year") or _("N/D"))
             + "\n"
-            + _("Titolo FIDE: {}").format(p.get("title", _("Nessuno")))
+            + _("Titolo FIDE: {}").format(p.get("title") or _("Nessuno"))
             + "\n"
         )
 
@@ -239,7 +239,7 @@ class FideQueryDialog(wx.Dialog):
             details += _("Titolo FOA: {}").format(foa_title) + "\n"
 
         details += (
-            _("Flag (Caratteristica): {}").format(p.get("flag", ""))
+            _("Flag (Caratteristica): {}").format(p.get("flag") or "")
             + "\n"
             + _("ELO Standard: {}").format(p.get("elo_standard", 0))
             + " ("

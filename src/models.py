@@ -160,9 +160,12 @@ class Player:
         # standard del giocatore nel torneo, current_elo, o 1399, la console
         # lo scriveva nel file al primo salvataggio, e la sua finalizzazione
         # dava al database un risultato diverso da quella della finestra.
-        # Una chiave che manca, uno 0 e gli altri valori restano come prima.
-        elo_null = "initial_elo" in d and d["initial_elo"] is None
-        initial_elo = None if elo_null else float(d.get("initial_elo") or d.get("current_elo") or 1399.0)
+        # Dalla correzione della issue 97 vale lo stesso per una chiave che
+        # manca, e la console la scrive null al primo salvataggio; uno 0 e gli
+        # altri valori restano come prima.
+        initial_elo = d.get("initial_elo")
+        if initial_elo is not None:
+            initial_elo = float(initial_elo or d.get("current_elo") or 1399.0)
 
         return cls(
             id=d.get("id", ""),

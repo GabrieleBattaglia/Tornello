@@ -83,6 +83,18 @@ def _cerca_giocatore_nel_db_fide(search_term):
     return search_players(search_term, limit=50)
 
 
+def valore_di_prima(scheda, campo):
+    """Il valore di un campo della scheda prima della sincronizzazione, come
+    lo mostrano la console e la finestra accanto a quello nuovo: un Elo
+    intero, con elo_da_scrivere, e N/D quando manca, e' null o e' vuoto. Dalla
+    correzione della issue 80: fino alla 10.20.0 la console scriveva da '0.0'
+    a '1650' e da 'None' a '20', e la finestra None -> 1990-01-01."""
+    valore = scheda.get(campo, _("N/D"))
+    if "elo" in campo:
+        return elo_da_scrivere(valore)
+    return _("N/D") if valore is None or valore == "" else valore
+
+
 def sincronizza_db_personale():
     """
     Carica il DB FIDE locale e il DB personale, li confronta, e propone
@@ -302,7 +314,7 @@ def sincronizza_db_personale():
                             match["id_fide"],
                             match["federation"],
                             match["elo_standard"],
-                            match.get("birth_year"),
+                            match.get("birth_year") or _("N/D"),
                         )
                     )
                 print(_("   0. Nessuno di questi"))
@@ -383,7 +395,7 @@ def sincronizza_db_personale():
                             match["id_fide"],
                             match["federation"],
                             match["elo_standard"],
-                            match.get("birth_year"),
+                            match.get("birth_year") or _("N/D"),
                         )
                     )
                 print(_("   0. Nessuno di questi"))
@@ -444,7 +456,7 @@ def sincronizza_db_personale():
                     print(
                         _(" -> Aggiorna {}: da '{}' a '{}'").format(
                             key.replace("_", " ").title(),
-                            player.get(key, _("N/D")),
+                            valore_di_prima(player, key),
                             value,
                         )
                     )
@@ -977,6 +989,16 @@ def storico_dal_piu_recente(storico):
         return list(storico)
 
 
+def _o_nd(player, chiave):
+    """Un campo della scheda per il file txt, e N/D quando manca o e' null,
+    come i fattori K di chi non ha un Elo FIDE rapid o blitz. Uno zero resta
+    zero. Dalla correzione della issue 84: fino alla 10.20.0 un null usciva
+    None, per esempio K: None, perche' load_players_db mette sempre la
+    chiave."""
+    valore = player.get(chiave)
+    return "N/D" if valore is None else valore
+
+
 def save_players_db_txt(players_db, percorso=None):
     """Genera un file TXT leggibile con lo stato del database giocatori,
     includendo partite giocate totali e K-Factor attuale.
@@ -1005,10 +1027,10 @@ def save_players_db_txt(players_db, percorso=None):
                 f.write(_("Il database dei giocatori è vuoto.\n"))
                 return
             for player in sorted_players:
-                sesso = str(player.get("sex", "N/D")).upper()
-                federazione_giocatore = str(player.get("federation", "N/D")).upper()
-                fide_id_numerico = str(player.get("fide_id_num_str", "N/D"))
-                titolo_fide = str(player.get("fide_title", "")).strip().upper()
+                sesso = str(_o_nd(player, "sex")).upper()
+                federazione_giocatore = str(_o_nd(player, "federation")).upper()
+                fide_id_numerico = str(_o_nd(player, "fide_id_num_str"))
+                titolo_fide = str(player.get("fide_title") or "").strip().upper()
                 titolo_prefix = f"{titolo_fide} " if titolo_fide else ""
                 player_id_display = player.get("id", "N/D")
                 first_name_display = player.get("first_name", "N/D")
@@ -1044,13 +1066,13 @@ def save_players_db_txt(players_db, percorso=None):
                     )
                 )
                 f.write(
-                    f"\tElo Standard: {elo_display} (Partite FIDE: {player.get('fide_standard_games', 'N/D')})\n"
+                    f"\tElo Standard: {elo_display} (Partite FIDE: {_o_nd(player, 'fide_standard_games')})\n"
                 )
                 f.write(
-                    f"\tElo Rapid: {elo_da_scrivere(player.get('elo_rapid', 'N/D'))} (Partite FIDE: {player.get('fide_rapid_games', 'N/D')}, K: {player.get('fide_rapid_k', 'N/D')})\n"
+                    f"\tElo Rapid: {elo_da_scrivere(player.get('elo_rapid', 'N/D'))} (Partite FIDE: {_o_nd(player, 'fide_rapid_games')}, K: {_o_nd(player, 'fide_rapid_k')})\n"
                 )
                 f.write(
-                    f"\tElo Blitz: {elo_da_scrivere(player.get('elo_blitz', 'N/D'))} (Partite FIDE: {player.get('fide_blitz_games', 'N/D')}, K: {player.get('fide_blitz_k', 'N/D')})\n"
+                    f"\tElo Blitz: {elo_da_scrivere(player.get('elo_blitz', 'N/D'))} (Partite FIDE: {_o_nd(player, 'fide_blitz_games')}, K: {_o_nd(player, 'fide_blitz_k')})\n"
                 )
 
                 games_played_total = player.get("games_played", 0)

@@ -119,7 +119,7 @@ def _conferma_lista_giocatori_torneo(torneo, players_db):
             # elo_da_scrivere, dalla 10.19.63 (decisione di Gabriele del 9
             # novembre 2026): fino alla 10.19.62 usciva con il punto zero,
             # 1844.0, perche' la console tiene i giocatori in Player di models.
-            elo = elo_da_scrivere(player_data.get("initial_elo", "Elo?"))
+            elo = elo_da_scrivere(player_data.get("initial_elo"))
             print(f"  {i + 1}. ID: {player_id} - {first_name} {last_name} (Elo: {elo})")
         choice = (
             input(

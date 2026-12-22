@@ -41,13 +41,33 @@ ISCRITTI_NELL_ALBERO = [
 ]
 
 
+@pytest.fixture(params=["null", "manca"], autouse=True)
+def come(request, monkeypatch):
+    """L'Elo di partenza null, oppure senza la chiave nel file del torneo:
+    dalla correzione della issue 97 le due forme danno le stesse righe e gli
+    stessi numeri. Fino alla 10.20.0 un Elo che mancava si scriveva 1399 o 0,
+    e gli avversari lasciavano fuori la partita dai loro conti."""
+    monkeypatch.setitem(COME, "manca", request.param == "manca")
+    return request.param
+
+
+COME = {"manca": False}
+
+
+def _senza_elo(giocatore, chiave="initial_elo"):
+    """Toglie l'Elo al giocatore, nella forma della prova."""
+    giocatore[chiave] = None
+    if COME["manca"]:
+        del giocatore[chiave]
+
+
 def _torneo_con_l_elo_null():
     """Il torneo Canc con l'Elo di partenza e l'Elo attuale di Neri null,
     come in un file scritto a mano, l'Elo di Verdi con il punto zero e
     quello di Ferrari con i decimali, che Players_DB.py puo' dare."""
     torneo = _torneo()
     neri = torneo["players_dict"]["NER"]
-    neri["initial_elo"] = None
+    _senza_elo(neri)
     neri["current_elo"] = None
     torneo["players_dict"]["VER"]["initial_elo"] = 1500.0
     torneo["players_dict"]["FER"]["initial_elo"] = 1612.5
@@ -177,7 +197,7 @@ def test_l_elenco_la_scheda_e_la_partita(principale, suoni, monkeypatch):  # noq
     assert "ELO Iniziale: 1612 | ELO Attuale: 1500" in _area_centrale(principale)
 
 
-@pytest.mark.parametrize(("elo_di_russo", "white_elo"), [(None, "-"), (MANCA, "1399")], ids=["null", "manca"])
+@pytest.mark.parametrize(("elo_di_russo", "white_elo"), [(None, "-"), (MANCA, "-")], ids=["null", "manca"])
 def test_il_pgn_della_partita_con_l_elo_null(principale, suoni, monkeypatch, elo_di_russo, white_elo):  # noqa: F811
     """Il risultato della partita da giocare del turno 2, Russo contro
     Ferrari, confermato con un PGN incollato nella finestra del risultato,
@@ -186,7 +206,8 @@ def test_il_pgn_della_partita_con_l_elo_null(principale, suoni, monkeypatch, elo
     standard del PGN (9.1.2) da' a un giocatore senza Elo, e BlackElo
     intero, troncato come faceva int(). Il trattino e' una decisione di
     Gabriele del 21 dicembre 2026: la correzione della issue 78 scriveva
-    ?. Un Elo che manca del tutto resta 1399, come prima. Fino alla
+    ?. Dalla correzione della issue 97 vale lo stesso per un Elo che manca
+    del tutto, che scriveva 1399. Fino alla
     10.19.73 un torneo con l'Elo null nella finestra non si apriva."""
     import wx
 

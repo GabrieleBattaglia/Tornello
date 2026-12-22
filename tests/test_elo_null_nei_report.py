@@ -37,6 +37,7 @@ import os
 from contextlib import redirect_stdout
 from types import SimpleNamespace
 
+import pytest
 from test_canc_nell_albero import _domande, _torneo, principale, suoni  # noqa: F401
 
 # Le righe del turno corrente con gli Elo del torneo della prova.
@@ -59,11 +60,31 @@ RIGHE_DELLA_CLASSIFICA = [
 ORDINE_DI_PARTENZA = ["RUS", "VER", "BIA", "NER", "FER"]
 
 
+@pytest.fixture(params=["null", "manca"], autouse=True)
+def come(request, monkeypatch):
+    """L'Elo di partenza null, oppure senza la chiave nel file del torneo:
+    dalla correzione della issue 97 le due forme danno le stesse righe e gli
+    stessi numeri. Fino alla 10.20.0 un Elo che mancava si scriveva 1399 o 0,
+    e gli avversari lasciavano fuori la partita dai loro conti."""
+    monkeypatch.setitem(COME, "manca", request.param == "manca")
+    return request.param
+
+
+COME = {"manca": False}
+
+
+def _senza_elo(giocatore, chiave="initial_elo"):
+    """Toglie l'Elo al giocatore, nella forma della prova."""
+    giocatore[chiave] = None
+    if COME["manca"]:
+        del giocatore[chiave]
+
+
 def _torneo_con_l_elo_null():
     torneo = _torneo()
     giocatori = torneo["players_dict"]
-    giocatori["NER"]["initial_elo"] = None
-    giocatori["BIA"]["initial_elo"] = None
+    _senza_elo(giocatori["NER"])
+    _senza_elo(giocatori["BIA"])
     giocatori["VER"]["initial_elo"] = 1500.0
     giocatori["FER"]["initial_elo"] = 1300.5
     return torneo
@@ -139,7 +160,7 @@ class TestITesti:
         assert [r for r in report["Turno corrente"] if "IDG:" in r or "BYE" in r] == RIGHE_DEL_TURNO_CORRENTE
         assert _righe_dei_giocatori(report["Classifica"]) == RIGHE_DELLA_CLASSIFICA
         # Il torneo tiene l'Elo null com'era.
-        assert torneo["players_dict"]["NER"]["initial_elo"] is None
+        assert torneo["players_dict"]["NER"].get("initial_elo") is None
         assert cestino_finto.tentativi == []
 
 
@@ -162,9 +183,10 @@ class TestIConti:
         normalize_tiebreak_entry traduce in RTNG, e RTNG: per un Elo null
         1399, DEFAULT_ELO, dalla correzione della issue 83, e cosi' per un
         Elo che non e' un numero, NaN compreso; il codice fino alla 10.19.73
-        dava 0. Un Elo
-        che manca del tutto o che vale zero da' ancora 0, come prima. Il ramo
-        initial_elo di get_criterion_value non si raggiunge."""
+        dava 0. Dalla
+        correzione della issue 97 anche un Elo che manca del tutto da' 1399;
+        uno zero da' ancora 0. Il ramo initial_elo di get_criterion_value non
+        si raggiunge."""
         from reports import get_criterion_value
 
         torneo = _torneo_con_l_elo_null()
@@ -176,20 +198,21 @@ class TestIConti:
 
         for criterio in ("initial_elo", {"key": "RTNG", "modifiers": {}}):
             valori = [get_criterion_value(giocatori[pid], criterio, torneo) for pid in ("NER", "FER", "VER", "X1", "X2", "X3")]
-            assert valori == [1399, 1300, 1500, 0, 0, 1399]
+            assert valori == [1399, 1300, 1500, 1399, 0, 1399]
 
     def test_lo_spareggio_salvato_dei_tornei_finalizzati_prima(self):
         """La colonna RTNG di un torneo finalizzato prima della 10.13.19,
         senza i valori salvati, che la classifica rilegge dall'Elo di
         partenza: dalla correzione della issue 83 un Elo null da' 1399, come
         compute_rating_tiebreak; il codice fino alla 10.19.73 dava n.d., ma
-        la classifica si fermava prima. Un Elo che manca da' 0, come prima."""
+        la classifica si fermava prima. Dalla correzione della issue 97 anche
+        un Elo che manca da' 1399."""
         from reports import _valore_salvato
 
         criterio = {"key": "RTNG", "modifiers": {}}
         valori = [_valore_salvato(giocatore, criterio) for giocatore in ({"initial_elo": None}, {"initial_elo": 1612.5}, {})]
 
-        assert valori == [(True, 1399), (True, 1612), (True, 0)]
+        assert valori == [(True, 1399), (True, 1612), (True, 1399)]
 
     def test_il_tpn_e_lo_start_rank(self):
         """Il TPN, il numero di sorteggio fra gli spareggi, da' a ogni
@@ -326,6 +349,7 @@ class TestIConti:
             "rounds": [],
         }
         torneo["players_dict"] = {g["id"]: g for g in giocatori}
+        _senza_elo(torneo["players_dict"]["CAR"])
 
         with redirect_stdout(io.StringIO()):
             trf = genera_stringa_trf_per_bbpairings(torneo, ordina_per_start_rank(giocatori), mappa_start_rank(giocatori))
@@ -339,7 +363,7 @@ class TestIConti:
 
         assert partite is not None
         assert sorted(sorted((p["white_player_id"], p["black_player_id"])) for p in partite) == [["ALF", "CAR"], ["BAR", "DEL"]]
-        assert torneo["players_dict"]["CAR"]["initial_elo"] is None
+        assert torneo["players_dict"]["CAR"].get("initial_elo") is None
 
 
 class TestNellaFinestra:
@@ -389,7 +413,7 @@ class TestNellaFinestra:
         assert domande.aperte == []
         assert principale.current_tournament is None
         with open(percorso, encoding="utf-8") as f:
-            assert next(g for g in json.load(f)["players"] if g["id"] == "NER")["initial_elo"] is None
+            assert next(g for g in json.load(f)["players"] if g["id"] == "NER").get("initial_elo", "manca") == ("manca" if COME["manca"] else None)
 
 
 def test_la_finalizzazione_della_finestra(tmp_path, monkeypatch):
@@ -416,6 +440,8 @@ def test_la_finalizzazione_della_finestra(tmp_path, monkeypatch):
         if os.path.isdir(_cartella_archivio()):
             shutil.rmtree(_cartella_archivio())
         g2["initial_elo"] = elo
+        if elo is None:
+            _senza_elo(g2)
         _scrivi(banco.file_torneo, banco.torneo)
         with redirect_stdout(io.StringIO()):
             assert _finalizza(banco) is True

@@ -96,18 +96,18 @@ class TestIlFileDelDatabase:
         assert _righe_dell_elo(config.PLAYER_DB_TXT_FILE) == {
             "ID: BIAAN001, Anna Bianchi": [
                 "\tElo Standard: 1600 (Partite FIDE: 0)",
-                "\tElo Rapid: 1650 (Partite FIDE: 0, K: None)",
-                "\tElo Blitz: 1580 (Partite FIDE: 0, K: None)",
+                "\tElo Rapid: 1650 (Partite FIDE: 0, K: N/D)",
+                "\tElo Blitz: 1580 (Partite FIDE: 0, K: N/D)",
             ],
             "ID: ROSMA001, Mario Rossi": [
                 "\tElo Standard: 1500 (Partite FIDE: 0)",
-                "\tElo Rapid: 0 (Partite FIDE: 0, K: None)",
-                "\tElo Blitz: 0 (Partite FIDE: 0, K: None)",
+                "\tElo Rapid: 0 (Partite FIDE: 0, K: N/D)",
+                "\tElo Blitz: 0 (Partite FIDE: 0, K: N/D)",
             ],
             "ID: VERLU001, Luca Verdi": [
                 "\tElo Standard: 1450 (Partite FIDE: 0)",
-                "\tElo Rapid: 1612.5 (Partite FIDE: 0, K: None)",
-                "\tElo Blitz: 0 (Partite FIDE: 0, K: None)",
+                "\tElo Rapid: 1612.5 (Partite FIDE: 0, K: N/D)",
+                "\tElo Blitz: 0 (Partite FIDE: 0, K: N/D)",
             ],
         }
         # Il database tiene gli Elo come prima.
@@ -129,18 +129,18 @@ class TestIlFileDelDatabase:
         assert _righe_dell_elo(config.PLAYER_DB_TXT_FILE) == {
             "ID: BIAAN001, Anna Bianchi": [
                 "\tElo Standard: 1600 (Partite FIDE: 0)",
-                "\tElo Rapid: ? (Partite FIDE: 0, K: None)",
-                "\tElo Blitz: 1580 (Partite FIDE: 0, K: None)",
+                "\tElo Rapid: ? (Partite FIDE: 0, K: N/D)",
+                "\tElo Blitz: 1580 (Partite FIDE: 0, K: N/D)",
             ],
             "ID: ROSMA001, Mario Rossi": [
                 "\tElo Standard: 1500 (Partite FIDE: 0)",
-                "\tElo Rapid: ? (Partite FIDE: 0, K: None)",
-                "\tElo Blitz: ? (Partite FIDE: 0, K: None)",
+                "\tElo Rapid: ? (Partite FIDE: 0, K: N/D)",
+                "\tElo Blitz: ? (Partite FIDE: 0, K: N/D)",
             ],
             "ID: VERLU001, Luca Verdi": [
                 "\tElo Standard: ? (Partite FIDE: 0)",
-                "\tElo Rapid: 0 (Partite FIDE: 0, K: None)",
-                "\tElo Blitz: 0 (Partite FIDE: 0, K: None)",
+                "\tElo Rapid: 0 (Partite FIDE: 0, K: N/D)",
+                "\tElo Blitz: 0 (Partite FIDE: 0, K: N/D)",
             ],
         }
         # Il database tiene gli Elo null com'erano.
@@ -308,8 +308,8 @@ def test_la_finestra_gestione_database_scrive_gli_elo_interi(app_grafica, monkey
     assert (bianchi["current_elo"], bianchi["elo_rapid"], bianchi["elo_blitz"]) == (1620, 1650.0, 1580.0)
     assert _righe_dell_elo(config.PLAYER_DB_TXT_FILE)["ID: BIAAN001, Anna Bianchi"] == [
         "\tElo Standard: 1620 (Partite FIDE: 0)",
-        "\tElo Rapid: 1650 (Partite FIDE: 0, K: None)",
-        "\tElo Blitz: 1580 (Partite FIDE: 0, K: None)",
+        "\tElo Rapid: 1650 (Partite FIDE: 0, K: N/D)",
+        "\tElo Blitz: 1580 (Partite FIDE: 0, K: N/D)",
     ]
 
 
@@ -461,7 +461,7 @@ def test_players_db_con_gli_elo_null(monkeypatch, capsys, players_db):  # noqa: 
     ricerca di rossi, che trova anche Anna Rossi, poi mario, M per la
     modifica con INVIO a tutto, S e S. La lista, le corrispondenze e la
     scheda scrivono ? per gli Elo null, N/D per uno che manca, e gli altri
-    com'erano; la modifica propone 1399 per l'Elo corrente e 0 per l'Elo
+    interi; la modifica propone 1399 per l'Elo corrente e 0 per l'Elo
     club, e il programma arriva in fondo. Dalla correzione della issue 79:
     fino alla 10.19.73 si scriveva None, e la modifica fermava il programma
     con un TypeError, float() argument must be a string or a real number,
@@ -501,7 +501,8 @@ def test_players_db_con_gli_elo_null(monkeypatch, capsys, players_db):  # noqa: 
         assert f"{etichetta:<30}: {valore}" in stampato, etichetta
     assert not any("None" in riga for riga in stampato if "Elo" in riga)
     assert proposti[:2] == [("Elo Corrente (range 0-3500)", 1399.0), ("Elo Club (range 0-3500)", 0.0)]
-    # Dopo la modifica la scheda ha gli Elo proposti, scritti com'erano.
-    assert (mario["current_elo"], mario["elo_club"], mario["elo_rapid"]) == (1399.0, 0.0, None)
-    assert f"{'Elo Standard (FIDE)':<30}: 1399.0" in stampato
+    # Dopo la modifica la scheda ha gli Elo proposti, interi dalla correzione
+    # della issue 98: fino alla 10.20.0 si salvavano e si scrivevano 1399.0.
+    assert [repr(mario[campo]) for campo in ("current_elo", "elo_club", "elo_rapid")] == ["1399", "0", "None"]
+    assert f"{'Elo Standard (FIDE)':<30}: 1399" in stampato
     assert salvataggi == [2, 2]

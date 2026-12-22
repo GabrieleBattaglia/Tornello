@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tornello 8.3.0\n"
 "Report-Msgid-Bugs-To: gabriele.battaglia@gmail.com\n"
-"POT-Creation-Date: 2026-12-22 09:29+0100\n"
+"POT-Creation-Date: 2026-12-22 09:39+0100\n"
 "PO-Revision-Date: 2025-06-24 16:23+0200\n"
 "Last-Translator: Gabriele Battaglia <gabriele.battaglia@gmail.com>\n"
 "Language-Team: pt <LL@li.org>\n"
@@ -1311,9 +1311,6 @@ msgstr "Iriam para a lixeira {numero} cópias:"
 msgid "Anno Nascita"
 msgstr "Ano de nascimento"
 
-msgid "Anno Nascita: "
-msgstr "Ano de Nascimento: "
-
 #, python-brace-format
 msgid "Anno Nascita: {}"
 msgstr "Ano de nascimento: {}"
@@ -1391,9 +1388,6 @@ msgstr "Arquivando o torneio '{name}'..."
 
 msgid "Argenti (Argento)"
 msgstr "Pratas (prata)"
-
-msgid "Argenti (Argento): "
-msgstr "Argenti (Prata): "
 
 #, python-brace-format
 msgid "Argenti (Argento): {}"
@@ -1545,9 +1539,6 @@ msgstr "Azul (%):"
 
 msgid "Bronzi (Bronzo)"
 msgstr "Bronzes (Bronze)"
-
-msgid "Bronzi (Bronzo): "
-msgstr "Bronzes (Bronze): "
 
 #, python-brace-format
 msgid "Bronzi (Bronzo): {}"
@@ -1821,9 +1812,6 @@ msgstr "Classificação Parcial - Durante a Rodada {round_num}"
 
 msgid "Club/Società"
 msgstr "Clube/Sociedade"
-
-msgid "Club/Società: "
-msgstr "Clube/Sociedade: "
 
 #, python-brace-format
 msgid "Club/Società: {}"
@@ -2232,9 +2220,6 @@ msgstr "Data de registro"
 msgid "Data Registrazione DB"
 msgstr "Data de registro do banco de dados"
 
-msgid "Data Registrazione: "
-msgstr "Data de registro: "
-
 #, python-brace-format
 msgid "Data Registrazione: {}"
 msgstr "Data de registo: {}"
@@ -2472,9 +2457,6 @@ msgstr "&Excluir ou anular o item escolhido...\tTecla Delete"
 msgid "ELO Blitz"
 msgstr "ELO Blitz"
 
-msgid "ELO Blitz: "
-msgstr "ELO Blitz: "
-
 #, python-brace-format
 msgid "ELO Blitz: {}"
 msgstr "ELO Blitz: {}"
@@ -2486,18 +2468,12 @@ msgstr "ELO Inicial: {init} | ELO Atual: {curr}\n"
 msgid "ELO Rapid"
 msgstr "ELO rápido"
 
-msgid "ELO Rapid: "
-msgstr "ELO Rápido: "
-
 #, python-brace-format
 msgid "ELO Rapid: {}"
 msgstr "ELO Rápido: {}"
 
 msgid "ELO Standard"
 msgstr "Padrão ELO"
-
-msgid "ELO Standard: "
-msgstr "Padrões ELO: "
 
 #, python-brace-format
 msgid "ELO Standard: {}"
@@ -2912,9 +2888,6 @@ msgstr "BF"
 msgid "FIDE Blitz K"
 msgstr "FIDE Blitz K"
 
-msgid "FIDE Blitz K: "
-msgstr "FIDE Blitz K: "
-
 #, python-brace-format
 msgid "FIDE Blitz K: {}"
 msgstr "Fator K blitz FIDE: {}"
@@ -2926,18 +2899,12 @@ msgstr "ID FIDE: {fide_id} | FED: {fed} | ELO: {elo} | Ano: {anno}"
 msgid "FIDE Rapid K"
 msgstr "FIDE Rapid K"
 
-msgid "FIDE Rapid K: "
-msgstr "FIDE Rapid K: "
-
 #, python-brace-format
 msgid "FIDE Rapid K: {}"
 msgstr "Fator K rapido FIDE: {}"
 
 msgid "FIDE Standard K"
 msgstr "FIDE Standard K"
-
-msgid "FIDE Standard K: "
-msgstr "FIDE Standard K: "
 
 #, python-brace-format
 msgid "FIDE Standard K: {}"
@@ -3073,9 +3040,6 @@ msgstr ""
 
 msgid "Flag (Caratteristica)"
 msgstr "Flag (Característica)"
-
-msgid "Flag (Caratteristica): "
-msgstr "Flag (Característica): "
 
 #, python-brace-format
 msgid "Flag (Caratteristica): {}"
@@ -3400,9 +3364,6 @@ msgstr "FIDE ID Numérico (dígitos, '0' se N/A)"
 
 msgid "ID FIDE Numerico (cifre, '0' se N/D):"
 msgstr "FIDE ID Numérico (dígitos, '0' se N/A):"
-
-msgid "ID FIDE: "
-msgstr "ID FIDE: "
 
 #, python-brace-format
 msgid "ID FIDE: {}"
@@ -4978,9 +4939,6 @@ msgstr ""
 msgid "Legni (Medaglia di legno)"
 msgstr "Madeiras (medalha de madeira)"
 
-msgid "Legni (Medaglia di legno): "
-msgstr "Madeiras (Medalha de Madeira): "
-
 #, python-brace-format
 msgid "Legni (Medaglia di legno): {}"
 msgstr "Medalhas de madeira: {}"
@@ -5234,9 +5192,6 @@ msgstr "Criadas há mais de 18 meses: {numero}"
 
 msgid "Nazione (FED)"
 msgstr "Nação (FED)"
-
-msgid "Nazione (FED): "
-msgstr "País (FED): "
 
 #, python-brace-format
 msgid "Nazione (FED): {}"
@@ -5919,9 +5874,6 @@ msgstr "Ordem de prioridade dos critérios de desempate ativos:\n"
 msgid "Ori (Oro)"
 msgstr "Ouros (ouro)"
 
-msgid "Ori (Oro): "
-msgstr "Ori (ouro): "
-
 #, python-brace-format
 msgid "Ori (Oro): {}"
 msgstr "Ouro: {}"
@@ -6009,9 +5961,6 @@ msgstr ""
 msgid "Partite FIDE Blitz"
 msgstr "Partidas FIDE Blitz"
 
-msgid "Partite FIDE Blitz: "
-msgstr "Partidas FIDE Blitz: "
-
 #, python-brace-format
 msgid "Partite FIDE Blitz: {}"
 msgstr "Partidas blitz FIDE: {}"
@@ -6019,18 +5968,12 @@ msgstr "Partidas blitz FIDE: {}"
 msgid "Partite FIDE Rapid"
 msgstr "Partidas FIDE Rapid"
 
-msgid "Partite FIDE Rapid: "
-msgstr "Partidas FIDE Rapid: "
-
 #, python-brace-format
 msgid "Partite FIDE Rapid: {}"
 msgstr "Partidas rapidas FIDE: {}"
 
 msgid "Partite FIDE Standard"
 msgstr "Partidas FIDE Standard"
-
-msgid "Partite FIDE Standard: "
-msgstr "Partidas FIDE Standard: "
 
 #, python-brace-format
 msgid "Partite FIDE Standard: {}"
@@ -6055,9 +5998,6 @@ msgstr "Número de Partidas Jogadas com as Pretas"
 msgid "Partite Locali Blitz"
 msgstr "Partidas locais Blitz"
 
-msgid "Partite Locali Blitz: "
-msgstr "Partidas locais Blitz: "
-
 #, python-brace-format
 msgid "Partite Locali Blitz: {}"
 msgstr "Partidas locais Blitz: {}"
@@ -6065,18 +6005,12 @@ msgstr "Partidas locais Blitz: {}"
 msgid "Partite Locali Giocate"
 msgstr "Partidas locais jogadas"
 
-msgid "Partite Locali Giocate: "
-msgstr "Partidas locais jogadas: "
-
 #, python-brace-format
 msgid "Partite Locali Giocate: {}"
 msgstr "Partidas locais jogadas: {}"
 
 msgid "Partite Locali Rapid"
 msgstr "Partidas locais Rapid"
-
-msgid "Partite Locali Rapid: "
-msgstr "Partidas locais Rapid: "
 
 #, python-brace-format
 msgid "Partite Locali Rapid: {}"
@@ -7127,9 +7061,6 @@ msgstr "Sexo (m/s)"
 msgid "Sesso (m/w):"
 msgstr "Gênero (m/s):"
 
-msgid "Sesso: "
-msgstr "Sexo: "
-
 #, python-brace-format
 msgid "Sesso: {gender}"
 msgstr "Gênero: {gender}"
@@ -7452,9 +7383,6 @@ msgstr "Falha da Time Machine"
 msgid "Titolo Arbitro/Altro"
 msgstr "Título de árbitro/outro"
 
-msgid "Titolo Arbitro/Altro: "
-msgstr "Título de árbitro/outro: "
-
 #, python-brace-format
 msgid "Titolo Arbitro/Altro: {}"
 msgstr "Titulo de arbitro ou outro: {}"
@@ -7468,9 +7396,6 @@ msgstr "Título FIDE (por exemplo, FM, ''para ninguém)"
 msgid "Titolo FIDE (es. FM, o vuoto per nessuno):"
 msgstr "Título FIDE (por exemplo, FM ou em branco para nenhum):"
 
-msgid "Titolo FIDE: "
-msgstr "Título da FIDE: "
-
 #, python-brace-format
 msgid "Titolo FIDE: {title}"
 msgstr "Título FIDE:{title}"
@@ -7482,18 +7407,12 @@ msgstr "Título FIDE: {}"
 msgid "Titolo FOA"
 msgstr "Título FOA"
 
-msgid "Titolo FOA: "
-msgstr "Título FOA: "
-
 #, python-brace-format
 msgid "Titolo FOA: {}"
 msgstr "Titulo FOA: {}"
 
 msgid "Titolo Femminile"
 msgstr "Título feminino"
-
-msgid "Titolo Femminile: "
-msgstr "Título feminino: "
 
 #, python-brace-format
 msgid "Titolo Femminile: {}"

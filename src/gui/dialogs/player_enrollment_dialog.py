@@ -6,7 +6,7 @@ from GBwx import STILE_ADATTABILE, adatta_finestra, pannello_scorrevole
 from fide_db import search_players
 from gui.accessibility import NomeAccessibile
 from gui.settings import apply_visual_settings
-from utils import match_player_query, play_sound
+from utils import elo_da_scrivere, match_player_query, play_sound
 
 _ = getattr(builtins, "_", lambda s: s)
 
@@ -283,8 +283,10 @@ class PlayerEnrollmentDialog(wx.Dialog):
         for p in matching_sorted:
             p_id = p.get("id")
             name = f"{p.get('last_name', '')} {p.get('first_name', '')}".strip()
-            elo_std = p.get("current_elo") or p.get("elo_standard") or 1399
-            elo_rap = p.get("elo_rapid") or 0
+            # Interi con elo_da_scrivere, come in Gestione database: Players_DB.py
+            # fino alla 10.20.0 salvava l'Elo standard con il punto zero.
+            elo_std = elo_da_scrivere(p.get("current_elo") or p.get("elo_standard") or 1399)
+            elo_rap = elo_da_scrivere(p.get("elo_rapid") or 0)
             label = _("{name} (Std: {elo_std}, Rap: {elo_rap} - ID: {id})").format(
                 name=name, elo_std=elo_std, elo_rap=elo_rap, id=p_id
             )
@@ -384,7 +386,7 @@ class PlayerEnrollmentDialog(wx.Dialog):
                 elo_std=elo_std,
                 elo_rap=elo_rap,
                 fide_id=fide_id_str,
-                anno=p.get("birth_year", _("N/D")),
+                anno=p.get("birth_year") or _("N/D"),
                 fed=p.get("federation", _("N/D")),
             )
             self.list_fide_results.Append(label)

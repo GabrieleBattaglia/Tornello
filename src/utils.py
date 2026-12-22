@@ -530,8 +530,9 @@ def elo_nei_conti(elo):
     un numero. Cosi' un Elo null, None, che i file del programma non hanno
     ma un json scritto a mano puo' avere, nei conti vale come un Elo che
     manca, mentre per l'utente si scrive ?, con elo_da_scrivere. Un Elo che
-    manca arriva qui come None, da get senza valore di ripiego, oppure con il
-    ripiego di chi chiama.
+    manca arriva qui come None, da get senza valore di ripiego: dalla
+    correzione della issue 97 nessun conto sull'Elo di partenza ha piu' un
+    ripiego suo.
     Nata con la correzione della issue 79 per l'ordine dell'elenco della
     finestra Gestione database, per Elo standard decrescente: fino alla
     10.19.73, e gia' nella 10.0.0, un Elo standard null fermava sorted con

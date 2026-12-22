@@ -3,7 +3,7 @@ import re
 import traceback
 from datetime import datetime
 
-from config import DATE_FORMAT_ISO, DEFAULT_ELO
+from config import DATE_FORMAT_ISO
 from stats import (
     compute_aro,
     compute_buchholz,
@@ -149,16 +149,16 @@ def get_current_round_report_text(torneo, round_num=None):
             ).format(
                 first_name=wp_obj.get("first_name", "?"),
                 last_name=wp_obj.get("last_name", "?"),
-                elo=elo_intero_da_scrivere(wp_obj.get("initial_elo", 0)),
+                elo=elo_intero_da_scrivere(wp_obj.get("initial_elo")),
             )
             continue
         if bp_obj is None or wp_obj is None:
             continue
 
-        wp_name = f"{wp_obj.get('first_name', _('Bianco?'))} {wp_obj.get('last_name', '')} ({elo_intero_da_scrivere(wp_obj.get('initial_elo', 0))})"
+        wp_name = f"{wp_obj.get('first_name', _('Bianco?'))} {wp_obj.get('last_name', '')} ({elo_intero_da_scrivere(wp_obj.get('initial_elo'))})"
         if wp_obj.get("withdrawn"):
             wp_name += " [RIT]"
-        bp_name = f"{bp_obj.get('first_name', _('Nero?'))} {bp_obj.get('last_name', '')} ({elo_intero_da_scrivere(bp_obj.get('initial_elo', 0))})"
+        bp_name = f"{bp_obj.get('first_name', _('Nero?'))} {bp_obj.get('last_name', '')} ({elo_intero_da_scrivere(bp_obj.get('initial_elo'))})"
         if bp_obj.get("withdrawn"):
             bp_name += " [RIT]"
 
@@ -872,8 +872,8 @@ def get_criterion_value(player_item, criterion, torneo):
             # regola: DEFAULT_ELO se manca, non e' positivo o e' null; prima
             # float() si sarebbe fermato con un Elo null. Oggi il ramo non si
             # raggiunge: normalize_tiebreak_entry traduce initial_elo in
-            # RTNG, che da' anche lui DEFAULT_ELO per un Elo null, e 0 per uno
-            # che manca, con elo_dello_spareggio di stats.
+            # RTNG, che da' anche lui DEFAULT_ELO per un Elo null o che manca,
+            # con elo_dello_spareggio di stats.
             from tournament import _elo_per_lo_start_rank
 
             return _elo_per_lo_start_rank(player_item)
@@ -1742,7 +1742,7 @@ def get_standings_text(torneo, final=False, players_db=None):
         # Con elo_intero_da_scrivere, dalla correzione della issue 83: intero
         # come prima, anche con i decimali, che la colonna resti allineata,
         # e [   ?] per un Elo null, come nei file dei dettagli.
-        elo_ini_str = f"[{elo_intero_da_scrivere(player.get('initial_elo', DEFAULT_ELO)):>4}]"
+        elo_ini_str = f"[{elo_intero_da_scrivere(player.get('initial_elo')):>4}]"
 
         # Costruzione dinamica della riga dati
         pts_val = float(player.get("points", 0.0))
@@ -2060,7 +2060,7 @@ def save_suspended_tournament_summary(torneo_obj, filename_base):
                     # giocatori iscritti in una sessione di prima, che la
                     # console tiene in Player di models, avevano il punto
                     # zero, 1844.0, e quelli iscritti nella sessione no.
-                    elo = elo_da_scrivere(p.get("initial_elo", p.get("elo_standard", 0)))
+                    elo = elo_da_scrivere(p.get("initial_elo"))
                     f.write(
                         _("{idx:02d}. {name} (ID: {id}, Elo: {elo})\n").format(
                             idx=idx, name=nome_cognome, id=id_player, elo=elo

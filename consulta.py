@@ -57,7 +57,7 @@ def gestisci_risultati_con_pager(results):
             # Usiamo .get(key, 'N/D') per evitare errori se un dato manca
             elo_std = player.get("elo_standard", "N/D")
             elo_rapid = player.get("elo_rapid", "N/D")
-            anno = player.get("birth_year", "N/D")
+            anno = player.get("birth_year") or "N/D"
             nazione = player.get("federation", "N/D")
 
             # Formattiamo la riga di riepilogo

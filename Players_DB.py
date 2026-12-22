@@ -62,13 +62,14 @@ def find_players_partial(search_term, players_db_dict):
 
 
 def _elo_da_mostrare(player_data, chiave):
-    """Un Elo della scheda o degli elenchi di questo programma, com'e' nel
-    database, e N/D se manca. Dalla correzione della issue 79 un Elo null,
-    che un database scritto a mano puo' avere, si scrive ?, con
-    elo_da_scrivere di utils, come nella finestra Gestione database dalla
-    10.19.65: fino alla 10.19.73 qui si scriveva None."""
-    elo = player_data.get(chiave, "N/D")
-    return elo_da_scrivere(elo) if elo is None else elo
+    """Un Elo della scheda o degli elenchi di questo programma, e N/D se manca.
+    Dalla correzione della issue 98 e' intero, con elo_da_scrivere di utils,
+    come nella finestra Gestione database: fino alla 10.20.0 usciva com'e' nel
+    database, quasi sempre con il punto zero, per esempio 1500.0. Un Elo con i
+    decimali resta com'e'. Dalla correzione della issue 79 un Elo null,
+    che un database scritto a mano puo' avere, si scrive ?, come nella
+    finestra dalla 10.19.65: fino alla 10.19.73 qui si scriveva None."""
+    return elo_da_scrivere(player_data.get(chiave, "N/D"))
 
 
 def display_player_details(player_data):
@@ -218,7 +219,7 @@ def add_new_player(players_db_main_dict):
         players_db_main_dict,
         first_name,
         last_name,
-        float(elo_val),
+        elo_val,
         fide_title_new,
         sex_new,
         federation_new,
@@ -226,7 +227,7 @@ def add_new_player(players_db_main_dict):
         birth_date_str_new,
         experienced_new_val,
         silent=False,
-        elo_club=float(elo_club_val),
+        elo_club=elo_club_val,
     )
     if new_id:
         display_player_details(players_db_main_dict[new_id])
@@ -324,13 +325,13 @@ def edit_player_data(player_id_to_edit, players_db_dict_ref):
     # un database scritto a mano puo' avere. Fino alla 10.19.73 float(None)
     # fermava il programma con un TypeError, che l'except non prendeva.
     current_elo_val = elo_nei_conti(player_data_ref.get("current_elo", DEFAULT_ELO))
-    player_data_ref["current_elo"] = dgt(
+    player_data_ref["current_elo"] = elo_da_scrivere(dgt(
         _("Elo Corrente (range 0-3500)"),
         kind="f",
         fmin=0.0,
         fmax=3500.0,
         default=current_elo_val,
-    )
+    ))
 
     # Un Elo club null propone 0, dalla correzione della issue 79, come uno
     # che non e' un numero: fino alla 10.19.73 si fermava con un TypeError.
@@ -338,13 +339,13 @@ def edit_player_data(player_id_to_edit, players_db_dict_ref):
         elo_club_val = float(player_data_ref.get("elo_club", 0.0))
     except (ValueError, TypeError):
         elo_club_val = 0.0
-    player_data_ref["elo_club"] = dgt(
+    player_data_ref["elo_club"] = elo_da_scrivere(dgt(
         _("Elo Club (range 0-3500)"),
         kind="f",
         fmin=0.0,
         fmax=3500.0,
         default=elo_club_val,
-    )
+    ))
 
     player_data_ref["fide_title"] = get_input_with_default(
         _("Titolo FIDE (es. FM, '' per nessuno)"), player_data_ref.get("fide_title", "")

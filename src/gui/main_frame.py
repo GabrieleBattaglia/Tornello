@@ -2556,7 +2556,7 @@ class MainFrame(wx.Frame):
             p_label = _("{last} {first} (Elo: {elo}, Naz: {fed})").format(
                 last=p.get("last_name", ""),
                 first=p.get("first_name", ""),
-                elo=elo_intero_da_scrivere(p.get("initial_elo", 1399)),
+                elo=elo_intero_da_scrivere(p.get("initial_elo")),
                 fed=p.get("federation", "ITA"),
             )
             if p.get("withdrawn"):
@@ -3175,7 +3175,7 @@ class MainFrame(wx.Frame):
                     first=p.get("first_name", ""),
                     # Elo null ?, dalla correzione della issue 78, come
                     # nell'albero.
-                    elo=elo_intero_da_scrivere(p.get("initial_elo", 1399)),
+                    elo=elo_intero_da_scrivere(p.get("initial_elo")),
                     fed=p.get("federation", "ITA"),
                     withdrawn=withdrawn_str,
                 )
@@ -3194,7 +3194,7 @@ class MainFrame(wx.Frame):
         info.append(_("Nome: {first_name}").format(first_name=p.get("first_name", "")))
         # Elo null ?, dalla correzione della issue 78, come nell'albero.
         info.append(
-            _("Elo Iniziale: {elo}").format(elo=elo_intero_da_scrivere(p.get("initial_elo", 1399)))
+            _("Elo Iniziale: {elo}").format(elo=elo_intero_da_scrivere(p.get("initial_elo")))
         )
         info.append(_("ID Interno: {id}").format(id=p.get("id", "")))
         info.append(
@@ -3203,7 +3203,9 @@ class MainFrame(wx.Frame):
         info.append(_("Sesso: {gender}").format(gender=p.get("gender", "M")))
         info.append(_("Federazione: {fed}").format(fed=p.get("federation", "ITA")))
         info.append(
-            _("Anno di nascita: {year}").format(year=p.get("birth_year") or _("N/D"))
+            # Il giocatore del torneo ha birth_date: fino alla 10.20.0 si leggeva
+            # birth_year, che non ha, e la scheda diceva sempre N/D.
+            _("Anno di nascita: {year}").format(year=str(p.get("birth_date") or p.get("birth_year") or _("N/D"))[:4])
         )
         info.append(
             _("Titolo FIDE: {title}").format(title=p.get("fide_title") or _("Nessuno"))
@@ -3392,7 +3394,7 @@ class MainFrame(wx.Frame):
         info.append(
             _("Bianco (White): {name} (Elo: {elo}, Naz: {fed})").format(
                 name=w_name,
-                elo=elo_intero_da_scrivere(w_p.get("initial_elo", 1399)),
+                elo=elo_intero_da_scrivere(w_p.get("initial_elo")),
                 fed=w_p.get("federation", "ITA"),
             )
         )
@@ -3403,7 +3405,7 @@ class MainFrame(wx.Frame):
             info.append(
                 _("Nero (Black): {name} (Elo: {elo}, Naz: {fed})").format(
                     name=b_name,
-                    elo=elo_intero_da_scrivere(b_p.get("initial_elo", 1399)),
+                    elo=elo_intero_da_scrivere(b_p.get("initial_elo")),
                     fed=b_p.get("federation", "ITA"),
                 )
             )
@@ -8042,13 +8044,13 @@ class MainFrame(wx.Frame):
                                     # il trattino, -, che lo standard del
                                     # PGN (9.1.2) da' a un giocatore senza
                                     # Elo (decisione di Gabriele del 21
-                                    # dicembre 2026); un Elo che manca
-                                    # resta 1399, come prima. Con un Elo
+                                    # dicembre 2026), e dalla issue 97
+                                    # anche a chi manca. Con un Elo
                                     # null int() si sarebbe fermato qui,
                                     # ma fino alla 10.19.73 un torneo
                                     # cosi' nella finestra non si apriva.
-                                    elo_bianco = w_p.get("initial_elo", 1399)
-                                    elo_nero = b_p.get("initial_elo", 1399)
+                                    elo_bianco = w_p.get("initial_elo")
+                                    elo_nero = b_p.get("initial_elo")
                                     game.headers["WhiteElo"] = "-" if elo_bianco is None else str(elo_intero_da_scrivere(elo_bianco))
                                     game.headers["BlackElo"] = "-" if elo_nero is None else str(elo_intero_da_scrivere(elo_nero))
 
@@ -8342,7 +8344,7 @@ class MainFrame(wx.Frame):
         # I due Elo con elo_intero_da_scrivere, ? per un Elo null, dalla
         # correzione della issue 78, come nell'albero.
         report += _("ELO Iniziale: {init} | ELO Attuale: {curr}\n").format(
-            init=elo_intero_da_scrivere(player.get("initial_elo", 1399)),
+            init=elo_intero_da_scrivere(player.get("initial_elo")),
             curr=elo_intero_da_scrivere(player.get("current_elo", 1399)),
         )
         if player.get("withdrawn"):

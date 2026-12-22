@@ -11,7 +11,8 @@ database un risultato diverso da quella della finestra: nel banco di
 test_finalizzazione, con G2 a 1700, G1 1814 e G2 1686 invece di 1803 e
 1697. Adesso la console tiene l'Elo null come la finestra: nei conti vale
 1399, DEFAULT_ELO, per l'utente si scrive ?, e il file del torneo lo tiene
-null. Una chiave che manca, uno 0 e gli altri valori restano come prima.
+null. Dalla correzione della issue 97 vale lo stesso per una chiave che
+manca; uno 0 e gli altri valori restano come prima.
 Le prove guidano il controller vero, con le risposte a copione, nella
 cartella temporanea della prova; il motore degli abbinamenti e' quello
 vero, il cestino e' finto."""
@@ -21,6 +22,7 @@ import json
 import os
 from contextlib import redirect_stdout
 
+import pytest
 import test_console as console
 from test_console import Copione, _adattatore, _controller, _torneo_al_primo_turno
 
@@ -51,18 +53,18 @@ class TestIlModello:
         assert (senza.initial_elo, senza.current_elo) == (None, 1399.0)
 
     def test_gli_altri_casi_come_prima(self):
-        """Una chiave che manca, uno 0, un testo vuoto, un numero scritto
-        come testo e un Elo standard null restano come prima: l'Elo di
-        partenza che manca o vale zero e' l'Elo standard, o 1399. Passa
-        anche con il codice fino alla 10.19.73: e' la guardia di quello che
-        non cambia."""
+        """Uno 0, un testo vuoto, un numero scritto come testo e un Elo
+        standard null restano come prima: l'Elo di partenza che vale zero e'
+        l'Elo standard. Una chiave che manca, dalla correzione della issue 97,
+        e' un null: fino alla 10.20.0 prendeva l'Elo standard, o 1399, e la
+        console lo scriveva nel file."""
         from models import Player
 
         casi = [
-            ({"current_elo": 1700.0}, (1700.0, 1700.0)),
+            ({"current_elo": 1700.0}, (None, 1700.0)),
             ({"initial_elo": 0, "current_elo": 1700.0}, (1700.0, 1700.0)),
             ({"initial_elo": "", "current_elo": 1700.0}, (1700.0, 1700.0)),
-            ({}, (1399.0, 1399.0)),
+            ({}, (None, 1399.0)),
             ({"initial_elo": "1650"}, (1650.0, 1650.0)),
             ({"initial_elo": 1800.0, "current_elo": None}, (1800.0, 1800.0)),
         ]
@@ -98,25 +100,35 @@ def test_la_finalizzazione_della_console_come_quella_della_finestra(tmp_path, mo
     g2 = next(g for g in banco.torneo["players"] if g["id"] == "G2")
     assert g2["current_elo"] == 1700.0
     database, archiviati, avvisi = {}, {}, {}
-    for elo, come, finalizza in ((1399.0, "console", _finalizza_in_console), (None, "finestra", _finalizza), (None, "console", _finalizza_in_console)):
+    casi = (
+        (1399.0, "console", _finalizza_in_console),
+        (None, "finestra", _finalizza),
+        (None, "console", _finalizza_in_console),
+        # Senza la chiave, dalla correzione della issue 97.
+        ("manca", "finestra", _finalizza),
+        ("manca", "console", _finalizza_in_console),
+    )
+    for elo, come, finalizza in casi:
         with open(banco.db, "wb") as f:
             f.write(database_prima)
         if os.path.isdir(_cartella_archivio()):
             shutil.rmtree(_cartella_archivio())
         g2["initial_elo"] = elo
+        if elo == "manca":
+            del g2["initial_elo"]
         _scrivi(banco.file_torneo, banco.torneo)
         with redirect_stdout(io.StringIO()) as uscita:
             assert finalizza(banco) is True
         database[(elo, come)] = _giocatori_del_db(banco.db)
-        archiviati[(elo, come)] = next(g for g in _leggi(_json_in_archivio())["players"] if g["id"] == "G2")["initial_elo"]
+        archiviati[(elo, come)] = next(g for g in _leggi(_json_in_archivio())["players"] if g["id"] == "G2").get("initial_elo")
         avvisi[(elo, come)] = _avvisi(uscita.getvalue())
 
     g1, g2_dopo = database[(None, "console")]["G1"], database[(None, "console")]["G2"]
     assert (g1["current_elo"], g1["games_played"]) == (1803, 11)
     assert (g2_dopo["current_elo"], g2_dopo["games_played"]) == (1697, 11)
     assert database[(None, "console")] == database[(None, "finestra")]
-    assert database[(None, "console")] == database[(1399.0, "console")]
-    assert archiviati == {(1399.0, "console"): 1399.0, (None, "finestra"): None, (None, "console"): None}
+    assert all(uno == database[(1399.0, "console")] for uno in database.values())
+    assert archiviati == {(elo, come): elo if elo == 1399.0 else None for elo, come, _f in casi}
     # Nessun avviso, nemmeno quello di calculate_elo_change sull'Elo null
     # di G2, che la finestra scriveva fino alla 10.19.73.
     assert avvisi == {chiave: [] for chiave in database}
@@ -128,13 +140,19 @@ class TestIlTurnoInConsole:
     1-0 la registra, e INVIO vuoto chiude l'inserimento; poi no a Vuoi
     continuare."""
 
-    def test_l_elenco_i_report_e_il_file(self, monkeypatch, muto, capsys, cestino_finto):
+    @pytest.mark.parametrize("manca", [False, True], ids=["null", "manca"])
+    def test_l_elenco_i_report_e_il_file(self, monkeypatch, muto, capsys, cestino_finto, manca):
+        """Senza la chiave, dalla correzione della issue 97, e' lo stesso, e
+        il file salvato ha null."""
         import config
         from controller import TournamentController
         from tournament import load_tournament
 
         dati = _torneo_al_primo_turno().to_dict()
-        next(g for g in dati["players"] if g["id"] == "G2")["initial_elo"] = None
+        g2 = next(g for g in dati["players"] if g["id"] == "G2")
+        g2["initial_elo"] = None
+        if manca:
+            del g2["initial_elo"]
         percorso = config.user_data_path("Tornello - Console_Prova.json")
         with open(percorso, "w", encoding="utf-8") as f:
             json.dump(dati, f)

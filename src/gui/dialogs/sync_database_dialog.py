@@ -3,7 +3,7 @@ import builtins
 import wx
 from GBwx import STILE_ADATTABILE, adatta_finestra, pannello_scorrevole
 
-from db_players import load_players_db, save_players_db
+from db_players import load_players_db, save_players_db, valore_di_prima
 from fide_db import (
     fide_db_exists,
     get_player_by_fide_id,
@@ -253,7 +253,7 @@ class SyncDatabaseDialog(wx.Dialog):
                         fide_id=m["id_fide"],
                         fed=m["federation"],
                         elo=m["elo_standard"],
-                        anno=m.get("birth_year", _("N/D")),
+                        anno=m.get("birth_year") or _("N/D"),
                     )
                 )
 
@@ -319,7 +319,7 @@ class SyncDatabaseDialog(wx.Dialog):
                             fide_id=m["id_fide"],
                             fed=m["federation"],
                             elo=m["elo_standard"],
-                            anno=m.get("birth_year", _("N/D")),
+                            anno=m.get("birth_year") or _("N/D"),
                         )
                     )
 
@@ -392,7 +392,7 @@ class SyncDatabaseDialog(wx.Dialog):
                 }
 
                 for k, v in change["updates"].items():
-                    old_val = local_p.get(k, "N/D")
+                    old_val = valore_di_prima(local_p, k)
                     f_name = field_names.get(k, k)
                     summary.append(f" - {f_name}: {old_val} -> {v}")
 
