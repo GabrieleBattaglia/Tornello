@@ -225,9 +225,11 @@ class ScheduleDialog(wx.Dialog):
                 curr_date = datetime.datetime.strptime(curr_date_str, "%Y-%m-%d").date()
             except ValueError:
                 pass
-        # In un girone una programmazione vecchia, di un giorno che non si
-        # propone piu', lascia la scelta di partenza.
-        if e_un_girone(self.tournament_data) and curr_date not in dates_list:
+        # Una programmazione vecchia, di un giorno che non si propone piu',
+        # lascia la scelta di partenza. Fino alla 12.0.4 valeva soltanto nei
+        # gironi: in uno svizzero nessun giorno era scelto, e confermando la
+        # partita passava a oggi senza dirlo (issue 104).
+        if curr_date not in dates_list:
             curr_date = None
 
         for d in dates_list:

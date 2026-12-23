@@ -5839,6 +5839,16 @@ msgstr ""
 "stops here, and the tournament, the player database and the archive stay as "
 "they were."
 
+#, python-brace-format
+msgid ""
+"La classifica finale non si è potuta calcolare: {error}. La finalizzazione "
+"si ferma qui, e il torneo, il database dei giocatori e l'archivio restano "
+"come erano."
+msgstr ""
+"The final standings could not be calculated: {error}. The finalization stops"
+" here, and the tournament, the player database and the archive stay as they "
+"were."
+
 msgid ""
 "La colonna Elo Var. si legge n.d. perché il database dei giocatori non si è "
 "potuto leggere: senza le schede dei giocatori il fattore K della "

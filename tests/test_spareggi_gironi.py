@@ -297,12 +297,12 @@ class TestClassificaScritta:
             assert all(r[colonna] != " " and r[colonna + 1] == " " for r in tabella), titolo
 
     def test_lo_stesso_criterio_due_volte_ha_due_colonne(self, quattro_pari):
-        from reports import get_standings_text, spareggi_del_girone
+        from reports import get_standings_text, spareggi_per_gruppi
 
         quattro_pari["tiebreaks"] = _criteri("DE", "WIN", "DE", ("KS", {"limit": 0.5}))
         quattro_pari["current_round"] = 5
         assert " DE-2 KS+0.5 " in get_standings_text(quattro_pari, players_db={})
-        assert list(spareggi_del_girone(quattro_pari, quattro_pari["tiebreaks"])["A"]) == ["DE", "WIN", "DE-2", "KS+0.5"]
+        assert list(spareggi_per_gruppi(quattro_pari, quattro_pari["tiebreaks"])["A"]) == ["DE", "WIN", "DE-2", "KS+0.5"]
 
     def test_il_buchholz_non_entra_in_un_girone(self, quattro_pari):
         """La nota dell'articolo 8: un file scritto a mano puo' averlo."""
@@ -337,14 +337,14 @@ class TestClassificaScritta:
         """Un file a cui manca final_rank ritrova le posizioni della
         finalizzazione, anche col TPN, che sale, e con lo scontro diretto
         riapplicato."""
-        from reports import get_standings_text, spareggi_del_girone
+        from reports import get_standings_text, spareggi_per_gruppi
 
         quattro_pari["tiebreaks"] = _criteri(*criteri)
         attese, posto = {}, 1
         for gruppo in classifica_del_girone(quattro_pari, _criteri(*criteri))[0]:
             attese |= {g["last_name"]: str(posto) for g in gruppo}
             posto += len(gruppo)
-        salvati = spareggi_del_girone(quattro_pari, quattro_pari["tiebreaks"])
+        salvati = spareggi_per_gruppi(quattro_pari, quattro_pari["tiebreaks"])
         for giocatore in quattro_pari["players"]:
             giocatore["final_tiebreaks"] = salvati[giocatore["id"]]
         quattro_pari["concluded"] = True

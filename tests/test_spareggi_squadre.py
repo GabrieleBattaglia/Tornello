@@ -590,9 +590,11 @@ class TestTrovatiDallaRevisione:
     def test_il_secondo_taglio_non_dipende_dall_ordine(self):
         """Articolo 16.5.1: se il meno significativo viene gia' da un turno
         saltato per scelta, i due valori sono lo stesso, e si toglie quello."""
+        from stats import taglia_i_contributi
+
         saltati, giocati = [(5, 0, True), (1, 0, True)], [(3, 6, False), (2, 4, False)]
         for contributi in (saltati + giocati, saltati[::-1] + giocati):
-            assert sorted(modulo._tagliati(contributi, {"cut2": True})) == [(3, 6, False), (5, 0, True)]
+            assert sorted(taglia_i_contributi(contributi, 2)) == [(3, 6, False), (5, 0, True)]
 
     def test_la_performance_al_mezzo_centesimo(self, monkeypatch):
         """11,5 punti su 20 sono il 57,5%, e in binario 57,49999: la tabella

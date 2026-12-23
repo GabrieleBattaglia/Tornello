@@ -194,6 +194,22 @@ def dialoghi_leggibili(settings):
     return rapporto_di_contrasto(rgb_text, rgb_back) >= CONTRASTO_MINIMO_DEI_DIALOGHI
 
 
+def selezione_leggibile(albero):
+    """La voce scelta di un albero coi colori della selezione di Windows,
+    bianco su blu, o nero su grigio chiaro quando il fuoco e' altrove. wx da'
+    agli alberi il tema di Esplora file, che sullo sfondo nero di Tornello
+    scriveva la voce scelta in nero su blu scurissimo, contrasto 1,21 a 1, e
+    senza il fuoco in nero su nero (issue 106). Vale per qualunque sfondo e
+    per i temi ad alto contrasto, e NVDA legge le voci come prima."""
+    if wx.Platform != "__WXMSW__":
+        return
+    import ctypes
+
+    togli_il_tema = ctypes.WinDLL("uxtheme").SetWindowTheme
+    togli_il_tema.argtypes = [ctypes.c_void_p, ctypes.c_wchar_p, ctypes.c_wchar_p]
+    togli_il_tema(albero.GetHandle(), "", "")
+
+
 def apply_visual_settings(control, settings, force_dialog=False):
     """Applica font, colore di testo e colore di sfondo a un controllo wxPython per l'accessibilità."""
     # Rileva automaticamente se il controllo fa parte di una finestra di dialogo
@@ -228,6 +244,8 @@ def apply_visual_settings(control, settings, force_dialog=False):
     control.SetForegroundColour(fg_col)
     control.SetBackgroundColour(bg_col)
 
+    if isinstance(control, wx.TreeCtrl):
+        selezione_leggibile(control)
     if isinstance(control, wx.TextCtrl):
         attr = wx.TextAttr(fg_col, bg_col, font)
         control.SetDefaultStyle(attr)

@@ -2,6 +2,7 @@ import math
 import re
 from collections import Counter
 from datetime import datetime
+from itertools import accumulate
 
 from config import DATE_FORMAT_ISO, DEFAULT_ELO, DEFAULT_K_FACTOR
 from gironi import e_un_girone
@@ -621,6 +622,15 @@ def calculate_elo_change(player, tournament_players_dict, category="standard"):
     return int(interi) if variazione_in_centesimi >= 0 else -int(interi)
 
 
+def performance_dalla_media(media, differenza):
+    """La performance di un torneo, articoli 10.1 e 10.2 del C.07: la media
+    degli avversari arrotondata all'intero, col mezzo in su, cioe' l'ARO, piu'
+    la differenza di rating della tabella. Fino alla 12.0.0 si arrotondava la
+    somma, e con una media che finiva per ,5 a volte mancava un punto (issue
+    105)."""
+    return math.floor(media + 0.5) + differenza
+
+
 def calculate_performance_rating(player, tournament_players_dict):
     """Calcola la Performance Rating di un giocatore."""
     if not player or "results_history" not in player:
@@ -681,10 +691,7 @@ def calculate_performance_rating(player, tournament_players_dict):
     lookup_p = min(lookup_p, 1.0)
     # Ottieni dp dalla mappa, con fallback a +/- 800 per sicurezza
     dp = dp_map.get(lookup_p, 800 if lookup_p > 0.5 else -800)
-    # Calcola performance
-    performance = avg_opponent_elo + dp
-    # Ritorna la performance arrotondata all'intero
-    return round(performance)
+    return performance_dalla_media(avg_opponent_elo, dp)
 
 
 # Articolo 16 del regolamento FIDE sugli spareggi, in vigore dal 1 marzo 2026:
@@ -884,21 +891,28 @@ def contributi_spareggio(player_id, torneo):
     return contributi
 
 
-def _taglia_contributi(valori, quantita, vur):
-    """Toglie i contributi meno significativi rispettando l'articolo 16.5:
-    quando il giocatore ha turni non disponibili al gioco, il taglio deve
-    colpire per primo il contributo piu' basso proveniente da quei turni."""
-    elementi = list(zip(valori, vur, strict=False))
-    for _ in range(quantita):
-        if len(elementi) <= 1:
+def taglia_i_contributi(contributi, bassi, alti=0):
+    """I contributi che restano dopo i tagli, articoli 14 e 16.5. Ogni
+    contributo e' il punteggio dell'avversario, quello che si somma, e se
+    viene da un turno non giocato per scelta. Il meno significativo e' quello
+    dell'avversario con meno punti, e fra piu' avversari pari il piu' basso
+    (14.1.1). Con dei turni non giocati per scelta si toglie il piu' alto fra
+    quello e il piu' basso venuto da uno di quei turni; se gia' quello viene da
+    uno di loro, sono lo stesso (16.5). Ne resta sempre almeno uno. La usano
+    anche le squadre."""
+    restano = list(contributi)
+    for _volta in range(bassi):
+        if len(restano) < 2:
             break
-        candidati = [e for e in elementi if e[1]]
-        if candidati:
-            da_togliere = min(candidati, key=lambda e: e[0])
-        else:
-            da_togliere = min(elementi, key=lambda e: e[0])
-        elementi.remove(da_togliere)
-    return elementi
+        via = min(restano, key=lambda c: c[:2])
+        volontari = [c for c in restano if c[2]]
+        if volontari and not via[2]:
+            via = max(min(volontari, key=lambda c: c[1]), via, key=lambda c: c[1])
+        restano.remove(via)
+    for _volta in range(alti):
+        if len(restano) > 1:
+            restano.remove(max(restano, key=lambda c: c[:2]))
+    return restano
 
 
 def compute_buchholz(player_id, torneo):
@@ -916,16 +930,10 @@ def compute_buchholz_cut1(player_id, torneo):
     """Buchholz Cut-1: toglie il contributo meno significativo, dando la
     precedenza a quello piu' basso fra i turni non disponibili al gioco,
     come vuole l'eccezione dell'articolo 16.5."""
-    contributi = contributi_spareggio(player_id, torneo)
-    if not contributi:
-        return 0.0
-    rimasti = _taglia_contributi(
-        [c["punteggio"] for c in contributi], 1, [c["vur"] for c in contributi]
-    )
-    return float(format_points(sum(valore for valore, _vur in rimasti)))
+    return compute_buchholz_generic(player_id, torneo, cut1=True)
 
 
-def _giocata_sulla_scacchiera(result_entry):
+def giocata_sulla_scacchiera(result_entry):
     """Vero per una partita giocata sulla scacchiera: con un avversario, e
     non un bye o un forfait. Sono le sole che contano nella media dell'ARO,
     come vuole l'articolo 10.1 del regolamento FIDE sugli spareggi (C.07, in
@@ -956,7 +964,7 @@ def compute_aro(player_id, torneo):
     for result_entry in player.get("results_history", []):
         opponent_id = result_entry.get("opponent_id")
         if (
-            _giocata_sulla_scacchiera(result_entry)
+            giocata_sulla_scacchiera(result_entry)
             and opponent_id not in opponent_ids_encountered
         ):
             opponent = players_dict.get(opponent_id)
@@ -1126,7 +1134,12 @@ def compute_sonneborn_berger(player_id, torneo):
 
 
 def compute_direct_encounter(player_id, torneo):
-    """Calcola il punteggio dello scontro diretto contro i giocatori a pari punti."""
+    """Calcola il punteggio dello scontro diretto contro i giocatori a pari
+    punti, sulle sole partite giocate sulla scacchiera: nello svizzero
+    l'articolo 6.1.1 del C.07 toglie i forfait. E' il valore di un giocatore
+    da solo, come se lo scontro diretto fosse il primo criterio: quello della
+    classifica, che dipende da chi e' ancora pari, viene da
+    spareggi_svizzero."""
     player = get_player_by_id(torneo, player_id)
     if not player:
         return 0.0
@@ -1154,7 +1167,7 @@ def compute_direct_encounter(player_id, torneo):
     de_score = 0.0
     for result_entry in player.get("results_history", []):
         opponent_id = result_entry.get("opponent_id")
-        if opponent_id in tied_player_ids:
+        if opponent_id in tied_player_ids and giocata_sulla_scacchiera(result_entry):
             score = result_entry.get("score")
             if score is not None:
                 try:
@@ -1165,28 +1178,17 @@ def compute_direct_encounter(player_id, torneo):
 
 
 def compute_played_rounds_rep(player_id, torneo):
-    """Calcola i turni in cui il giocatore ha effettivamente giocato (REP)."""
-    player = get_player_by_id(torneo, player_id)
-    if not player:
+    """REP, articolo 7.6: i turni del torneo meno quelli che il giocatore ha
+    scelto di non giocare, cioe' i bye chiesti, da mezzo punto o da zero, e le
+    sconfitte a forfait. Una vittoria a forfait e il bye dell'abbinatore
+    restano. Fino alla 12.0.0 contava le sole partite giocate (issue 102)."""
+    if not get_player_by_id(torneo, player_id):
         return 0
-
-    played_count = 0
-    for result_entry in player.get("results_history", []):
-        opponent_id = result_entry.get("opponent_id")
-        if not opponent_id or opponent_id == "BYE_PLAYER_ID":
-            continue
-
-        result_str = result_entry.get("result")
-        if not result_str:
-            continue
-
-        result_upper = str(result_str).upper()
-        if "F" in result_upper or "BYE" in result_upper:
-            continue
-
-        played_count += 1
-
-    return played_count
+    turni = _turni_con_risultati(torneo)
+    categorie = categorie_turni_non_giocati(player_id, torneo, turni)
+    return int(torneo.get("total_rounds") or len(turni)) - sum(
+        categoria in CATEGORIE_VUR for categoria in categorie.values()
+    )
 
 
 def compute_number_of_wins(player_id, torneo):
@@ -1276,26 +1278,14 @@ def compute_buchholz_generic(
     if not contributi:
         return 0.0
 
-    valori = [c["punteggio"] for c in contributi]
-    vur = [c["vur"] for c in contributi]
-
-    if cut1:
-        elementi = _taglia_contributi(valori, 1, vur)
-    elif cut2:
-        elementi = _taglia_contributi(valori, 2, vur)
-    elif median1:
-        elementi = _taglia_contributi(valori, 1, vur)
-        if len(elementi) > 1:
-            elementi.remove(max(elementi, key=lambda e: e[0]))
-    elif median2:
-        elementi = _taglia_contributi(valori, 2, vur)
-        for _ in range(2):
-            if len(elementi) > 1:
-                elementi.remove(max(elementi, key=lambda e: e[0]))
-    else:
-        elementi = list(zip(valori, vur, strict=False))
-
-    return float(format_points(sum(valore for valore, _vur in elementi)))
+    # Quanti contributi togliere, dai meno e dai piu' significativi. Fra i
+    # modificatori ne vale uno solo, il primo.
+    bassi, alti = next(
+        (quanti for acceso, quanti in ((cut1, (1, 0)), (cut2, (2, 0)), (median1, (1, 1)), (median2, (2, 2))) if acceso),
+        (0, 0),
+    )
+    restano = taglia_i_contributi([(c["punteggio"], c["punteggio"], c["vur"]) for c in contributi], bassi, alti)
+    return float(format_points(sum(contributo for _avversario, contributo, _vur in restano)))
 
 
 def compute_wins_all(player_id, torneo):
@@ -1371,87 +1361,48 @@ def compute_black_wins(player_id, torneo):
     return wins
 
 
-def compute_progressive_scores(player_id, torneo, cut1=False):
-    """PS: punteggio progressivo (cumulativo) con supporto Cut-1.
+def punteggi_progressivi(giocatore, torneo):
+    """I punteggi di un giocatore alla fine di ogni turno, articolo 7.5: anche
+    di quelli in cui non ha giocato, o la sua partita e' ancora da giocare,
+    fino all'ultimo turno con un risultato. La usano anche i gironi."""
+    ultimo = max((v.get("round") or 0 for g in torneo.get("players", []) for v in g.get("results_history", [])), default=0)
+    punti = {}
+    for voce in giocatore.get("results_history", []):
+        punti[voce.get("round")] = punti.get(voce.get("round"), 0.0) + _numero_float(voce.get("score"))
+    return list(accumulate(punti.get(turno, 0.0) for turno in range(1, ultimo + 1)))
 
-    Quando cut1=True, si sottrae il punteggio del primo turno dal running
-    total prima di sommare (equivale a escludere il progressivo dopo il
-    primo turno).
-    """
+
+def compute_progressive_scores(player_id, torneo, cut1=False):
+    """PS, articolo 7.5: la somma dei punteggi alla fine di ogni turno. Con
+    Cut-1, articolo 14.1.1, esce il punteggio dopo il primo turno, e quello
+    soltanto. Fino alla 12.0.0 i punti del primo turno uscivano da tutti i
+    turni (issue 109)."""
     player = get_player_by_id(torneo, player_id)
     if not player:
         return 0.0
+    parziali = punteggi_progressivi(player, torneo)
+    return float(format_points(sum(parziali[1:] if cut1 else parziali)))
 
-    history_sorted = sorted(
-        player.get("results_history", []), key=lambda x: x.get("round", 0)
-    )
 
-    cumulative_sum = 0.0
-    running_total = 0.0
-    first_round_score = 0.0
-
-    for i, result in enumerate(history_sorted):
-        score = result.get("score")
-        if score is not None:
-            try:
-                score_val = float(score)
-                running_total += score_val
-                if i == 0:
-                    first_round_score = score_val
-            except (ValueError, TypeError):
-                pass
-        cumulative_sum += running_total
-
-    if cut1:
-        # Sottrai il contributo del primo turno a tutti i turni successivi
-        # Il progressivo del turno 1 = first_round_score
-        # Ogni turno successivo include first_round_score nel running_total
-        # Quindi sottraiamo first_round_score * len(history_sorted) dalla somma
-        # e poi riaggiungiamo il progressivo del turno 1 originale
-        # perché quello viene escluso interamente.
-        # In pratica: escludiamo il contributo del R1 dal cumulativo.
-        num_rounds = len(history_sorted)
-        if num_rounds > 0:
-            cumulative_sum -= first_round_score * num_rounds
-
-    return float(format_points(cumulative_sum))
+def punti_standard(giocatore):
+    """STD, articolo 7.7: uno per ogni turno in cui il giocatore fa piu' punti
+    dell'avversario, o ne riceve senza giocare piu' di quelli di una patta;
+    mezzo per ogni turno in cui ne fa altrettanti. Nel doppio forfait, due
+    sconfitte a forfait, nessuno riceve niente. La usano anche i gironi."""
+    totale = 0.0
+    for voce in giocatore.get("results_history", []):
+        # In una partita fra due giocatori fare piu' punti dell'avversario e'
+        # farne piu' di mezzo; per un bye e un forfait e' la stessa soglia.
+        punti = _numero_float(voce.get("score"))
+        totale += 1.0 if punti > 0.5 else 0.5 if punti == 0.5 else 0.0
+    return totale
 
 
 def compute_standard_points(player_id, torneo):
-    """STD: punti standard basati sul confronto diretto turno per turno.
-
-    Per ogni turno: se il giocatore ha ottenuto PIÙ dell'avversario -> +1,
-    se UGUALE -> +0.5, se MENO o nessun avversario -> 0.
-    """
+    """STD, i punti standard. Fino alla 12.0.0 il bye non contava (issue
+    109)."""
     player = get_player_by_id(torneo, player_id)
-    if not player:
-        return 0.0
-
-    std_score = 0.0
-    for result_entry in player.get("results_history", []):
-        opponent_id = result_entry.get("opponent_id")
-        if not opponent_id or opponent_id == "BYE_PLAYER_ID":
-            continue
-
-        player_score = result_entry.get("score")
-        if player_score is None:
-            continue
-
-        try:
-            ps = float(player_score)
-        except (ValueError, TypeError):
-            continue
-
-        # Cerchiamo il punteggio dell'avversario nello stesso turno
-        opp_score = 1.0 - ps  # Complemento (W=1->L=0, D=0.5->D=0.5)
-
-        if ps > opp_score:
-            std_score += 1.0
-        elif ps == opp_score:
-            std_score += 0.5
-        # else: 0
-
-    return float(format_points(std_score))
+    return punti_standard(player) if player else 0.0
 
 
 def compute_tournament_pairing_number(player_id, torneo):
@@ -1488,7 +1439,9 @@ def compute_average_opponent_buchholz(player_id, torneo):
     """AOB: media del Buchholz degli avversari giocati OTB.
 
     Per ogni avversario reale (no BYE, no forfeit), calcola il suo Buchholz
-    e fa la media. Arrotondamento: 0.5 arrotonda per eccesso.
+    e fa la media, senza arrotondarla: l'articolo 8.2 non lo chiede, e
+    arrotondata all'intero, come fino alla 12.0.0, metteva pari due giocatori
+    che non lo erano (issue 109).
     """
     player = get_player_by_id(torneo, player_id)
     if not player:
@@ -1511,52 +1464,57 @@ def compute_average_opponent_buchholz(player_id, torneo):
     if not opp_buchholz_values:
         return 0
 
-    avg = sum(opp_buchholz_values) / len(opp_buchholz_values)
-    return math.floor(avg + 0.5)
+    return sum(opp_buchholz_values) / len(opp_buchholz_values)
 
 
 def _torneo_con_ultimo_turno_pari(torneo):
-    """Copia del torneo in cui tutte le partite dell'ultimo turno sono patte.
-    Serve al Fore-Buchholz, che e' un Buchholz calcolato su quello scenario:
-    costruire il torneo virtuale e riusare il calcolo dell'articolo 16 evita
+    """Copia del torneo in cui tutte le partite dell'ultimo turno abbinato
+    sono patte, anche quelle ancora da giocare: e' per sapere il valore prima
+    che si giochino che il Fore Buchholz esiste. Fino alla 12.0.0 quelle senza
+    risultato non contavano (issue 109).
+    Costruire il torneo virtuale e riusare il calcolo dell'articolo 16 evita
     di avere una seconda implementazione degli spareggi da tenere allineata."""
-    ultimo_turno = torneo.get("current_round", 1)
-    giocatori = []
-    for originale in torneo.get("players", []):
-        copia = dict(originale)
-        storico = []
-        differenza = 0.0
-        for voce in originale.get("results_history", []):
-            voce_copia = dict(voce)
-            if voce_copia.get("round") == ultimo_turno and voce_copia.get(
-                "opponent_id"
-            ) not in (None, BYE_ID):
-                vecchi_punti = _numero_float(voce_copia.get("score"))
-                voce_copia["score"] = 0.5
-                voce_copia["result"] = "1/2-1/2"
-                differenza += 0.5 - vecchi_punti
-            storico.append(voce_copia)
-        copia["results_history"] = storico
-        copia["points"] = _numero_float(originale.get("points")) + differenza
-        giocatori.append(copia)
-
-    virtuale = dict(torneo)
-    virtuale["players"] = giocatori
-    virtuale["players_dict"] = {p["id"]: p for p in giocatori}
+    ultimo_turno = max(
+        (r["round"] for r in torneo.get("rounds", []) if r.get("round") is not None),
+        default=torneo.get("current_round", 1),
+    )
     rounds = []
+    avversari = {}
     for round_data in torneo.get("rounds", []):
         copia_round = dict(round_data)
         if copia_round.get("round") == ultimo_turno:
             partite = []
             for partita in copia_round.get("matches", []):
-                copia_partita = dict(partita)
-                if copia_partita.get("result") and copia_partita.get("result") != "BYE":
-                    copia_partita["result"] = "1/2-1/2"
-                partite.append(copia_partita)
+                bianco, nero = partita.get("white_player_id"), partita.get("black_player_id")
+                if partita.get("result") != "BYE" and nero not in (None, BYE_ID):
+                    partita = {**partita, "result": "1/2-1/2"}
+                    avversari[bianco], avversari[nero] = (nero, "white"), (bianco, "black")
+                partite.append(partita)
             copia_round["matches"] = partite
         rounds.append(copia_round)
-    virtuale["rounds"] = rounds
-    return virtuale
+
+    giocatori = []
+    for originale in torneo.get("players", []):
+        storico = originale.get("results_history", [])
+        dell_ultimo = [
+            voce for voce in storico
+            if voce.get("round") == ultimo_turno and voce.get("opponent_id") not in (None, BYE_ID)
+        ]
+        contro, colore = avversari.get(originale.get("id")) or (
+            (dell_ultimo[0]["opponent_id"], dell_ultimo[0].get("color")) if dell_ultimo else (None, None)
+        )
+        if contro is None:
+            giocatori.append(originale)
+            continue
+        patta = {"round": ultimo_turno, "opponent_id": contro, "color": colore, "result": "1/2-1/2", "score": 0.5}
+        giocatori.append(
+            {
+                **originale,
+                "results_history": [voce for voce in storico if voce not in dell_ultimo] + [patta],
+                "points": _numero_float(originale.get("points")) + 0.5 - sum(_numero_float(voce.get("score")) for voce in dell_ultimo),
+            }
+        )
+    return {**torneo, "rounds": rounds, "players": giocatori, "players_dict": {p["id"]: p for p in giocatori}}
 
 
 def compute_fore_buchholz(player_id, torneo, cut1=False):
@@ -1570,22 +1528,14 @@ def compute_fore_buchholz(player_id, torneo, cut1=False):
 
 def compute_sonneborn_berger_generic(player_id, torneo, cut1=False):
     """Sonneborn-Berger con il modificatore Cut-1, calcolato sui contributi
-    dell'articolo 16. Il taglio segue l'eccezione dell'articolo 16.5: fra il
-    contributo piu' basso proveniente da un turno non disponibile e il
-    contributo piu' basso in assoluto si toglie il maggiore dei due, che e'
-    sempre il primo quando esistono turni non disponibili."""
-    contributi = contributi_spareggio(player_id, torneo)
+    dell'articolo 16. Il taglio toglie il contributo dell'avversario con meno
+    punti (14.1.1), con l'eccezione dell'articolo 16.5 per i turni non giocati
+    per scelta. Fino alla 12.0.0 toglieva il prodotto piu' basso (issue
+    109)."""
+    contributi = [(c["punteggio"], c["punteggio"] * c["punti"], c["vur"]) for c in contributi_spareggio(player_id, torneo)]
     if not contributi:
         return 0.0
-
-    valori = [c["punteggio"] * c["punti"] for c in contributi]
-    vur = [c["vur"] for c in contributi]
-    elementi = (
-        _taglia_contributi(valori, 1, vur)
-        if cut1
-        else list(zip(valori, vur, strict=False))
-    )
-    return round(sum(valore for valore, _vur in elementi), 4)
+    return round(sum(prodotto for _avversario, prodotto, _vur in taglia_i_contributi(contributi, int(cut1))), 4)
 
 
 def compute_aro_generic(player_id, torneo, cut1=False):
@@ -1607,7 +1557,7 @@ def compute_aro_generic(player_id, torneo, cut1=False):
     opponent_elos = []
     for result_entry in player.get("results_history", []):
         opponent_id = result_entry.get("opponent_id")
-        if not _giocata_sulla_scacchiera(result_entry):
+        if not giocata_sulla_scacchiera(result_entry):
             continue
 
         opponent = players_dict.get(opponent_id)
@@ -1670,7 +1620,7 @@ def compute_tpr(player_id, torneo):
         score = result_entry.get("score")
         # Niente bye e niente forfait: soltanto le partite giocate sulla
         # scacchiera (C.07, articolo 10.2).
-        if not _giocata_sulla_scacchiera(result_entry) or score is None:
+        if not giocata_sulla_scacchiera(result_entry) or score is None:
             continue
 
         opponent = players_dict.get(opponent_id)
@@ -1698,7 +1648,7 @@ def compute_tpr(player_id, torneo):
     lookup_p = max(0.0, min(1.0, lookup_p))
     dp = dp_map.get(lookup_p, 800 if lookup_p > 0.5 else -800)
 
-    return round(avg_opponent_elo + dp)
+    return performance_dalla_media(avg_opponent_elo, dp)
 
 
 def compute_ptp(player_id, torneo):
@@ -1755,7 +1705,7 @@ def compute_ptp(player_id, torneo):
         score = result_entry.get("score")
         # Niente bye e niente forfait, come per il TPR (C.07, articolo 10.3,
         # letto in coerenza con il 10.2).
-        if not _giocata_sulla_scacchiera(result_entry) or score is None:
+        if not giocata_sulla_scacchiera(result_entry) or score is None:
             continue
 
         opponent = players_dict.get(opponent_id)
@@ -2218,12 +2168,17 @@ def indicatori_pie_di_pagina(
     Dalla 10.4.2 tutto il conto del tempo sta qui, sullo stesso adesso: fino
     alla 10.4.1 BK e FD arrivavano gia' come eta' in giorni interi.
     """
+    from tournament import e_un_riposo
+
     turni = torneo.get("rounds", [])
     if e_un_girone(torneo):
         turni = [{**r, "matches": [m for m in r.get("matches", []) if m.get("result") != "BYE"]} for r in turni]
         torneo = {**torneo, "rounds": turni}
     partite = [m for r in turni for m in r.get("matches", [])]
-    vere = [m for m in partite if m.get("black_player_id") != "BYE_PLAYER_ID"]
+    # Fino alla 12.0.3 il bye si riconosceva soltanto dal segnaposto dei turni
+    # vecchi, e quello di oggi, senza avversario, contava negli esiti (issue
+    # 103).
+    vere = [m for m in partite if not e_un_riposo(m)]
     decise = [m for m in vere if m.get("result")]
     sulla_scacchiera = [m for m in decise if m.get("result") in ESITI_SULLA_SCACCHIERA]
     in_attesa = [m for m in vere if not m.get("result")]

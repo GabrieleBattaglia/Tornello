@@ -35,7 +35,6 @@ import math
 from gironi import ANDATA_E_RITORNO, fuori_classifica, tipologia
 from stats import (
     BYE_ID,
-    _giocata_sulla_scacchiera,
     compute_appo,
     compute_apro,
     compute_aro_generic,
@@ -43,13 +42,13 @@ from stats import (
     compute_rating_tiebreak,
     compute_tpr,
     compute_wins_all,
+    giocata_sulla_scacchiera,
     is_forfeit_result,
+    punteggi_progressivi,
+    punti_standard,
 )
+from tiebreak_criteria import CRESCENTI
 from utils import get_player_by_id
-
-# Il solo criterio che si ordina dal piu' basso: il numero avuto al
-# sorteggio, articolo 7.8, in ordine ascendente.
-CRESCENTI = frozenset({"TPN"})
 
 
 def _numero(valore):
@@ -95,20 +94,6 @@ def _partite_del_rendimento(giocatore):
 # ---------------------------------------------------------------------------
 
 
-def _punti_standard(giocatore):
-    """STD, articolo 7.7: uno per ogni turno in cui il giocatore fa piu' punti
-    dell'avversario, o ne riceve senza giocare piu' di quelli di una patta;
-    mezzo per ogni turno in cui ne fa altrettanti. Nel doppio forfait, due
-    sconfitte a forfait, nessuno riceve niente."""
-    totale = 0.0
-    for voce in giocatore.get("results_history", []):
-        # In una partita fra due giocatori fare piu' punti dell'avversario e'
-        # farne piu' di mezzo; per un riposo e un forfait e' la stessa soglia.
-        punti = _numero(voce.get("score"))
-        totale += 1.0 if punti > 0.5 else 0.5 if punti == 0.5 else 0.0
-    return totale
-
-
 def _sonneborn_berger(giocatore, torneo, cut1):
     """SB, articolo 9.1: la somma dei punti finali di ogni avversario per i
     punti fatti contro di lui. Un avversario incontrato due volte si conta due
@@ -151,19 +136,6 @@ def _koya(giocatore, torneo, limite):
     return totale
 
 
-def _progressivo(giocatore, torneo, cut1):
-    """PS, articolo 7.5: la somma dei punteggi alla fine di ogni turno, anche
-    di quelli in cui la partita del giocatore e' ancora da giocare, fino
-    all'ultimo turno con un risultato. Con Cut-1, articolo 14.1.1, esce il
-    punteggio dopo il primo turno, e quello soltanto."""
-    ultimo = max((v.get("round") or 0 for g in torneo.get("players", []) for v in g.get("results_history", [])), default=0)
-    punti = {}
-    for voce in giocatore.get("results_history", []):
-        punti[voce.get("round")] = punti.get(voce.get("round"), 0.0) + _numero(voce.get("score"))
-    parziali = list(itertools.accumulate(punti.get(turno, 0.0) for turno in range(1, ultimo + 1)))
-    return sum(parziali[1:] if cut1 else parziali)
-
-
 def _numero_del_sorteggio(giocatore, torneo):
     """TPN, articolo 7.8. Chi non ha un numero, in un file scritto a mano,
     viene dopo tutti quelli che ce l'hanno."""
@@ -186,13 +158,14 @@ def _valore(giocatore, torneo, chiave, modificatori):
     if chiave == "BWG":
         return sum(v.get("color") == "black" and _numero(v.get("score")) == 1 for v in _partite_del_rendimento(giocatore))
     if chiave == "PS":
-        return _progressivo(giocatore, torneo, cut1)
+        # Con Cut-1, articolo 14.1.1, esce il punteggio dopo il primo turno.
+        return sum(punteggi_progressivi(giocatore, torneo)[int(cut1) :])
     if chiave == "REP":
         # Il riposo non si toglie: non e' un turno che il giocatore ha chiesto
         # di saltare (articolo 7.6).
         return int(torneo.get("total_rounds") or 0) - sum(_sconfitta_a_forfait(v) for v in _partite(giocatore))
     if chiave == "STD":
-        return _punti_standard(giocatore)
+        return punti_standard(giocatore)
     if chiave == "TPN":
         return _numero_del_sorteggio(giocatore, torneo)
     if chiave == "SB":
@@ -220,7 +193,7 @@ def _valori_di_tutti(torneo, chiave, modificatori):
     di_ognuno = {g.get("id"): performance(g.get("id"), torneo) for g in giocatori}
     medie = {}
     for giocatore in giocatori:
-        avversari = [di_ognuno.get(v["opponent_id"], 0) for v in giocatore.get("results_history", []) if _giocata_sulla_scacchiera(v)]
+        avversari = [di_ognuno.get(v["opponent_id"], 0) for v in giocatore.get("results_history", []) if giocata_sulla_scacchiera(v)]
         medie[giocatore.get("id")] = math.floor(sum(avversari) / len(avversari) + 0.5) if avversari else 0
     return medie
 
@@ -271,7 +244,7 @@ def scontro_diretto(gruppo):
     return divisi, punti
 
 
-def _coi_ritirati_in_fondo(gruppi):
+def coi_ritirati_in_fondo(gruppi):
     """Gli stessi gruppi, gia' in ordine di classifica, con i ritirati dopo
     tutti gli altri che hanno i loro stessi punti."""
     ordinati = []
@@ -324,7 +297,7 @@ def classifica_del_girone(torneo, criteri):
             gruppi = [sottogruppo for gruppo in gruppi for sottogruppo in _dividi(gruppo, da_ordinare)]
         for chi, valore in del_criterio.items():
             valori[chi].append(valore)
-    gruppi = _coi_ritirati_in_fondo(gruppi)
+    gruppi = coi_ritirati_in_fondo(gruppi)
     if fuori:
         gruppi.append(fuori)
         valori.update({giocatore.get("id"): [0.0] * len(criteri) for giocatore in fuori})

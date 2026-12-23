@@ -84,6 +84,14 @@ LIMITE_MASSIMO = 5.0
 SOLTANTO_NELLO_SVIZZERO = frozenset({"BH", "AOB", "FB"})
 SOLTANTO_NEI_GIRONI = frozenset({"KS"})
 
+# Il solo criterio che si ordina dal piu' basso: il numero di abbinamento,
+# articolo 7.8, che nei gironi e' quello avuto al sorteggio.
+CRESCENTI = frozenset({"TPN"})
+
+# I modificatori che tolgono dei contributi, nell'ordine in cui il conto li
+# guarda: di un criterio ne vale uno solo.
+TAGLI = ("cut1", "cut2", "median1", "median2")
+
 
 # ---------------------------------------------------------------------------
 # Catalogo dei 20 criteri di spareggio FIDE: 19 nello svizzero, 17 nei gironi
@@ -411,6 +419,17 @@ def limite_del_koya(modifiers):
         return float((modifiers or {}).get("limit") or 0)
     except (TypeError, ValueError):
         return 0.0
+
+
+def con_un_taglio_solo(criterio):
+    """Lo stesso criterio con un taglio solo, il primo dei suoi: gli altri il
+    conto non li guarda, ma fino alla 12.0.0 la finestra permetteva di
+    accenderli insieme, e il nome li diceva tutti (issue 109)."""
+    modificatori = criterio.get("modifiers") or {}
+    accesi = [taglio for taglio in TAGLI if modificatori.get(taglio)]
+    if len(accesi) < 2:
+        return criterio
+    return {**criterio, "modifiers": {chiave: valore for chiave, valore in modificatori.items() if chiave not in accesi[1:]}}
 
 
 def _nota_dei_gironi(criterion_key):

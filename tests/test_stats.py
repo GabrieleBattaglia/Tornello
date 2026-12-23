@@ -874,18 +874,18 @@ class TestArticolo16:
         """Eccezione dell'articolo 16.5: con turni non disponibili al gioco si
         taglia il contributo piu' basso fra quelli, non il piu' basso in
         assoluto."""
-        from stats import _taglia_contributi
+        from stats import taglia_i_contributi
 
-        rimasti = _taglia_contributi([3.0, 1.0, 2.0], 1, [False, False, True])
+        rimasti = taglia_i_contributi([(3.0, 3.0, False), (1.0, 1.0, False), (2.0, 2.0, True)], 1)
 
-        assert sorted(valore for valore, _vur in rimasti) == [1.0, 3.0]
+        assert sorted(valore for _avversario, valore, _vur in rimasti) == [1.0, 3.0]
 
     def test_senza_turni_non_disponibili_il_cut1_toglie_il_minimo(self):
-        from stats import _taglia_contributi
+        from stats import taglia_i_contributi
 
-        rimasti = _taglia_contributi([3.0, 1.0, 2.0], 1, [False, False, False])
+        rimasti = taglia_i_contributi([(3.0, 3.0, False), (1.0, 1.0, False), (2.0, 2.0, False)], 1)
 
-        assert sorted(valore for valore, _vur in rimasti) == [2.0, 3.0]
+        assert sorted(valore for _avversario, valore, _vur in rimasti) == [2.0, 3.0]
 
 
 class TestArbitroNonNecessario:

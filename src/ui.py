@@ -1968,6 +1968,10 @@ def finalize_tournament(torneo, players_db, current_tournament_filename, avvisi=
     # e i giocatori non ne hanno.
     a_squadre = e_a_squadre(torneo)
     tiebreak_order_final = None if a_squadre else criteri_di_spareggio(torneo)
+    if torneo.get("tiebreaks") and not a_squadre:
+        # Nel file concluso restano proprio questi: di due tagli accesi
+        # insieme quello usato, che da' il nome alla colonna salvata.
+        torneo["tiebreaks"] = tiebreak_order_final
 
     # Resta None se l'ordinamento si ferma prima del salvataggio.
     torneo_salvato = None
@@ -1989,48 +1993,43 @@ def finalize_tournament(torneo, players_db, current_tournament_filename, avvisi=
             posizioni_finali = posizioni_con_i_pari_merito(
                 players_sorted, sort_key_final, lambda g: g.get("withdrawn", False)
             )
-            for p_item, posizione in zip(players_sorted, posizioni_finali, strict=True):
-                p_item["final_rank"] = "RIT" if posizione is None else posizione
             # I valori delle colonne di spareggio, come li mostra la classifica,
             # restano salvati nel giocatore: la classifica di un torneo concluso
             # li rilegge da qui invece di ricalcolarli con le regole di oggi
             # (decisione di Gabriele, 10.13.19). Fino alla 10.13.18 restavano
             # soltanto Buchholz, Buchholz Cut-1 e ARO.
-            from reports import spareggi_del_girone, valori_degli_spareggi
+            from reports import si_ordina_per_gruppi, spareggi_per_gruppi, valori_degli_spareggi
 
-            del_girone = spareggi_del_girone(torneo, tiebreak_order_final) if e_un_girone(torneo) else None
-            for p_item in players_sorted:
+            dei_gruppi = spareggi_per_gruppi(torneo, tiebreak_order_final) if si_ordina_per_gruppi(torneo, tiebreak_order_final) else None
+            if dei_gruppi is None:
+                dei_gruppi = {p["id"]: valori_degli_spareggi(p, torneo, tiebreak_order_final) for p in players_sorted}
+            # Si scrive soltanto quando i conti sono riusciti tutti.
+            for p_item, posizione in zip(players_sorted, posizioni_finali, strict=True):
+                p_item["final_rank"] = "RIT" if posizione is None else posizione
                 if p_item.get("withdrawn", False):
                     p_item.pop("final_tiebreaks", None)
                 else:
-                    p_item["final_tiebreaks"] = (
-                        valori_degli_spareggi(p_item, torneo, tiebreak_order_final)
-                        if del_girone is None
-                        else del_girone[p_item["id"]]
-                    )
+                    p_item["final_tiebreaks"] = dei_gruppi[p_item["id"]]
             torneo["players"] = players_sorted
         # Segna il torneo come concluso e salva lo stato su file prima di archiviarlo
         torneo["concluded"] = True
         torneo_salvato = save_tournament(torneo, filepath=percorso_del_torneo)
     except Exception as e_sort:
-        if a_squadre:
-            # Il database riceverebbe un piazzamento che non c'e': ci si
-            # ferma prima di toccare qualcosa.
-            traceback.print_exc()
-            torneo["concluded"] = False
-            avvisa(
-                _(
-                    "La classifica finale delle squadre non si è potuta calcolare: {error}. La finalizzazione si ferma qui, e il torneo, il database dei giocatori e l'archivio restano come erano."
-                ).format(error=e_sort)
-            )
-            return False
-        print(
-            _(
-                "Errore durante l'ordinamento dei giocatori per la classifica: {error}"
-            ).format(error=e_sort)
-        )
+        # Il database riceverebbe un piazzamento che non c'e': ci si ferma
+        # prima di toccare qualcosa. Fino alla 12.0.6 un torneo individuale
+        # andava avanti, e lo diceva soltanto sulla console (issue 111).
         traceback.print_exc()
-        # Non interrompere la finalizzazione, ma la classifica potrebbe non essere ordinata.
+        torneo["concluded"] = False
+        if a_squadre:
+            messaggio = _(
+                "La classifica finale delle squadre non si è potuta calcolare: {error}. La finalizzazione si ferma qui, e il torneo, il database dei giocatori e l'archivio restano come erano."
+            )
+        else:
+            messaggio = _(
+                "La classifica finale non si è potuta calcolare: {error}. La finalizzazione si ferma qui, e il torneo, il database dei giocatori e l'archivio restano come erano."
+            )
+        avvisa(messaggio.format(error=e_sort))
+        return False
 
     # Senza il file salvato ci si ferma prima di toccare il database e
     # l'archivio. Fino alla 10.8.8 si andava avanti: in archivio finiva il

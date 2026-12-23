@@ -11,7 +11,7 @@ from gui.settings import apply_visual_settings
 from reports import criteri_di_spareggio
 from spareggi_squadre import divisore_calcolato
 from squadre import PUNTI_PARTITA, PUNTI_SQUADRA, e_a_squadre
-from tiebreak_criteria import LIMITE_MASSIMO, limite_del_koya
+from tiebreak_criteria import LIMITE_MASSIMO, TAGLI, limite_del_koya
 from utils import play_sound
 
 _ = getattr(builtins, "_", lambda s: s)
@@ -500,8 +500,8 @@ class TiebreakConfigDialog(wx.Dialog):
             modifiers.pop(modifier_key, None)
         else:
             # Fra i tagli ne vale uno solo.
-            if self.a_squadre and modifier_key in criteri_a_squadre.TAGLI:
-                for taglio in criteri_a_squadre.TAGLI:
+            if modifier_key in TAGLI:
+                for taglio in TAGLI:
                     modifiers.pop(taglio, None)
             modifiers[modifier_key] = True
 

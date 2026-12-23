@@ -16,7 +16,7 @@ import builtins
 
 from gironi import SVIZZERO
 from squadre import PUNTI_PARTITA, PUNTI_SQUADRA
-from tiebreak_criteria import LIMITE_MASSIMO, limite_del_koya
+from tiebreak_criteria import LIMITE_MASSIMO, TAGLI, limite_del_koya
 from tiebreak_criteria import MODIFIERS as MODIFICATORI_INDIVIDUALI
 
 _ = getattr(builtins, "_", lambda s: s)
@@ -25,9 +25,6 @@ _ = getattr(builtins, "_", lambda s: s)
 # contengono nello svizzero (nota dell'articolo 8), il Koya nei gironi (9.2).
 SOLTANTO_NELLO_SVIZZERO = frozenset({"BH", "AOB", "FB", "SSSC"})
 SOLTANTO_NEI_GIRONI = frozenset({"KS"})
-
-# I tagli si escludono fra loro.
-TAGLI = ("cut1", "cut2", "median1", "median2")
 
 CRITERION_MODIFIERS = {
     "DE": ["score"],

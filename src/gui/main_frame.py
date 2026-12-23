@@ -9178,6 +9178,7 @@ class MainFrame(SquadreFrame, IncontriFrame, wx.Frame):
         self.set_status(_("Visualizzazione scheda di {name}.").format(name=p_name))
 
     def start_tournament_matchmaking(self):
+        from abbinamento_squadre import sorteggia_il_colore
         from tournament import abbinamento_esaurito, generate_pairings_for_round
 
         if not self._torneo_puo_partire(self.current_tournament):
@@ -9189,17 +9190,24 @@ class MainFrame(SquadreFrame, IncontriFrame, wx.Frame):
             self._avvia_lo_svizzero_a_squadre()
             return
 
-        matches = generate_pairings_for_round(self.current_tournament)
-        if matches is None:
-            if abbinamento_esaurito(self.current_tournament):
-                self._proponi_abbinamento_manuale(1)
-            else:
-                self._avvisa_abbinamento_fallito(self.current_tournament)
-            return
-
-        self._registra_nuovo_turno(
-            matches, 1, _("Torneo iniziato. Generati abbinamenti per il Turno 1.")
-        )
+        # Il colore casuale scelto dal ramo Dati si sorteggia qui, e nel torneo
+        # resta quello uscito; se il turno 1 non nasce torna casuale. Fino alla
+        # 12.0.5 non lo sorteggiava nessuno, e valeva sempre Nero (issue 110).
+        torneo = self.current_tournament
+        a_sorteggio = torneo.get("initial_board1_color_setting") == "random"
+        if a_sorteggio:
+            sorteggia_il_colore(torneo)
+        matches = generate_pairings_for_round(torneo)
+        if matches is not None:
+            self._registra_nuovo_turno(
+                matches, 1, _("Torneo iniziato. Generati abbinamenti per il Turno 1.")
+            )
+        elif abbinamento_esaurito(torneo):
+            self._proponi_abbinamento_manuale(1)
+        else:
+            self._avvisa_abbinamento_fallito(torneo)
+        if a_sorteggio and not torneo.get("rounds"):
+            torneo["initial_board1_color_setting"] = "random"
 
     def _avvia_il_girone(self):
         """L'avvio di un girone all'italiana (issue 92): la finestra del

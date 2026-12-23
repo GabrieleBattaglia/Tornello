@@ -1,5 +1,45 @@
 CHANGELOG DI TORNELLO
 
+12.0.8 (2026.12.23)
+	La voce scelta dell'albero si legge anche con gli occhi (issue 106).
+	+ Correzione: Coi colori di partenza, verde su nero, la voce scelta era nera su blu scurissimo, e spariva quando il fuoco passava altrove. Ora è bianca su blu, e nera su grigio chiaro senza il fuoco, nel Centro comandi e nel Database Locale. Per NVDA non cambia niente.
+
+12.0.7 (2026.12.23)
+	Se la classifica finale non si può calcolare, la finalizzazione si ferma (issue 111).
+	+ Correzione: Un errore nel calcolo si leggeva soltanto in console, e Tornello andava avanti: aggiornava gli Elo e archiviava il torneo senza posizioni. Ora si ferma prima di toccare database e archivio, e lo dice in una finestra.
+
+12.0.6 (2026.12.23)
+	Il colore casuale scelto dal ramo Dati si sorteggia davvero (issue 110).
+	+ Correzione: Scegliendo Casuale dopo aver creato il torneo, il giocatore più forte aveva sempre il Nero. Ora il colore si sorteggia calcolando il turno 1, e nel torneo resta scritto quello uscito.
+
+12.0.5 (2026.12.23)
+	Programmare di nuovo una partita rinviata (issue 104).
+	+ Correzione: Se la partita era programmata in un giorno passato, nella finestra Pianificazione Partita nessun giorno era scelto, e confermando la partita passava a oggi senza dirlo. Ora all'apertura è scelto oggi, come per una partita mai programmata.
+
+12.0.4 (2026.12.23)
+	Gli esiti del piè di pagina, F7, senza i bye (issue 103).
+	+ Correzione: Coi giocatori dispari VB, PA, VN, FB e FN erano più bassi del vero, perché contavano anche il bye.
+
+12.0.3 (2026.12.23)
+	La performance con la media a metà (issue 105).
+	+ Correzione: Quando la media degli avversari finisce per ,5 lo spareggio TPR e la colonna Perf a volte davano un punto in meno, e con loro l'APRO. Ora la media si arrotonda prima, come vuole il regolamento FIDE.
+
+12.0.2 (2026.12.23)
+	Gli spareggi degli svizzeri, seconda parte (issue 109). Quelli predefiniti, Buchholz Cut-1, Buchholz, ARO ed Elo, restano come prima. I tornei in corso passano subito al conto nuovo; quelli conclusi tengono i valori salvati.
+	+ Correzione: Il Sonneborn-Berger Cut-1 toglie il contributo dell'avversario con meno punti, e non più il prodotto più basso.
+	+ Correzione: Il Fore Buchholz conta come patte anche le partite dell'ultimo turno ancora da giocare.
+	+ Correzione: I Punti Standard contano il bye, secondo i suoi punti.
+	+ Correzione: La Media Buchholz Avversari non si arrotonda più all'intero, e si legge con due decimali.
+	+ Correzione: Nella finestra degli spareggi di Cut-1, Cut-2, Median-1 e Median-2 se ne accende uno per volta: prima si potevano accendere insieme, ma il conto ne usava uno solo.
+
+12.0.1 (2026.12.23)
+	Gli spareggi degli svizzeri, prima parte (issue 102).
+	+ Correzione: Lo Scontro Diretto non conta più i forfait, confronta soltanto chi è ancora pari dopo i criteri che lo precedono, si riapplica a chi resta pari, e quando manca un incontro separa soltanto chi sarebbe primo in ogni caso.
+	+ Correzione: REP, i turni che il giocatore ha scelto di giocare, conta anche le vittorie a forfait e il bye dell'abbinatore.
+	+ Correzione: I Punti Progressivi con Cut-1 tolgono soltanto il punteggio alla fine del primo turno.
+	+ Correzione: Col Numero di Sorteggio, TPN, viene prima chi ha il numero più basso: prima era il contrario.
+	+ Correzione: La colonna dei Punti Standard mostra il mezzo punto: 3,5 si leggeva 3.
+
 12.0.0 (2026.12.23)
 	I tornei a squadre (issue 92): Tornello non gestisce più soltanto i tornei individuali. Questa versione riunisce le tappe dalla 11.1.0 alla 11.5.2, descritte qui sotto, dopo la prova di Gabriele con NVDA. I tornei individuali, svizzeri e gironi, restano quelli di prima.
 	+ Nuovo: La voce Squadre, alla creazione di un torneo, con le regole dell'incontro: quante scacchiere, i punti per la vittoria, il punteggio primario, le preferenze di colore. Vale per gli svizzeri e per i gironi.

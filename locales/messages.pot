@@ -5043,6 +5043,13 @@ msgid ""
 "l'archivio restano come erano."
 msgstr ""
 
+#, python-brace-format
+msgid ""
+"La classifica finale non si è potuta calcolare: {error}. La "
+"finalizzazione si ferma qui, e il torneo, il database dei giocatori e "
+"l'archivio restano come erano."
+msgstr ""
+
 msgid ""
 "La colonna Elo Var. si legge n.d. perché il database dei giocatori non si"
 " è potuto leggere: senza le schede dei giocatori il fattore K della "

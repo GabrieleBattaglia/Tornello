@@ -30,6 +30,8 @@ from omonimi import (
 )
 from reports import (
     append_completed_round_to_history_file,
+    chiave_della_classifica,
+    criteri_di_spareggio,
     posizioni_con_i_pari_merito,
     save_current_tournament_round_file,
     save_standings_text,
@@ -42,13 +44,8 @@ from stats import (
     compute_aro,
     compute_buchholz,
     compute_buchholz_cut1,
-    compute_tiebreak_value,
     parse_time_control,
     partite_giocate_nel_torneo,
-)
-from tiebreak_criteria import (
-    get_default_tiebreaks,
-    migrate_old_tiebreaks,
 )
 from tournament import (
     abbinamento_esaurito,
@@ -1354,32 +1351,10 @@ class TournamentController:
         # Fase 3: Ordinamento dinamico basato sui criteri di spareggio configurati
         self.ui.show_message(_("Ordinamento classifica finale..."))
 
-        # Leggi i criteri di spareggio dal torneo con retrocompatibilità
-        raw_tiebreaks = torneo_dict.get("tiebreaks", None)
-        if raw_tiebreaks is None:
-            tiebreak_entries = get_default_tiebreaks()
-        elif raw_tiebreaks and isinstance(raw_tiebreaks[0], str):
-            tiebreak_entries = migrate_old_tiebreaks(raw_tiebreaks)
-        else:
-            tiebreak_entries = raw_tiebreaks
+        chiave = chiave_della_classifica(torneo_dict, criteri_di_spareggio(torneo_dict))
 
         def sort_key_final(player: Player):
-            points = float(player.points)
-            status_val = 0 if player.withdrawn else 1
-            sort_tuple = [-points, -status_val]
-
-            # Applica dinamicamente ogni criterio di spareggio configurato
-            for entry in tiebreak_entries:
-                if isinstance(entry, dict):
-                    key = entry.get("key", "")
-                    modifiers = entry.get("modifiers", {})
-                else:
-                    key = str(entry)
-                    modifiers = {}
-                val = compute_tiebreak_value(player.id, torneo_dict, key, modifiers)
-                sort_tuple.append(-(float(val) if val is not None else 0.0))
-
-            return tuple(sort_tuple)
+            return chiave(torneo_dict["players_dict"][player.id])
 
         players_sorted = sorted(self.tournament.players, key=sort_key_final)
         # Le posizioni con la regola di ui.finalize_tournament e della

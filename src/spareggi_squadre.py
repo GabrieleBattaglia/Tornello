@@ -25,6 +25,7 @@ import math
 from types import SimpleNamespace
 
 from gironi import ANDATA_E_RITORNO, e_un_girone, tipologia
+from spareggi_svizzero import divisi, separa
 from squadre import (
     PUNTI_DEL_RISULTATO,
     PUNTI_DELLA_PATTA,
@@ -42,7 +43,7 @@ from squadre import (
     squadre_fuori_classifica,
     valore_del_bye,
 )
-from stats import DP_FIDE, centesimi_della_tabella
+from stats import DP_FIDE, centesimi_della_tabella, taglia_i_contributi
 
 # Com'e' andato un turno di una squadra: per il 15.1 un incontro e' giocato se
 # lo e' almeno una sua partita.
@@ -208,35 +209,12 @@ def _contributi(p, chi, dell_avversaria, fatti=None):
     return contributi
 
 
-def _tagliati(contributi, modificatori):
-    """I contributi che restano dopo i tagli. Il meno significativo e' quello
-    dell'avversaria con meno punti, e fra piu' avversarie pari il piu' basso
-    (14.1.1 e 14.1.2). Con dei turni non giocati per scelta si toglie il piu'
-    alto fra quello e il piu' basso venuto da uno di quei turni; se gia'
-    quello viene da uno di loro, sono lo stesso (16.5). Ne resta sempre almeno
-    uno."""
-    bassi, alti = _quanti_tagli(modificatori)
-    restano = list(contributi)
-    for _volta in range(bassi):
-        if len(restano) < 2:
-            break
-        via = min(restano, key=lambda c: c[:2])
-        volontari = [c for c in restano if c[2]]
-        if volontari and not via[2]:
-            via = max(min(volontari, key=lambda c: c[1]), via, key=lambda c: c[1])
-        restano.remove(via)
-    for _volta in range(alti):
-        if len(restano) > 1:
-            restano.remove(max(restano, key=lambda c: c[:2]))
-    return restano
-
-
 def _quanti_tagli(modificatori):
     return next((quanti for nome, quanti in TAGLI.items() if modificatori.get(nome)), (0, 0))
 
 
 def _somma(contributi, modificatori):
-    return sum(contributo for _lei, contributo, _volontario in _tagliati(contributi, modificatori))
+    return sum(contributo for _lei, contributo, _volontario in taglia_i_contributi(contributi, *_quanti_tagli(modificatori)))
 
 
 def buchholz(p, chi, unita, modificatori=None):
@@ -524,32 +502,9 @@ def _fra_loro(p, gruppo, unita):
 
 
 def _separa(p, gruppo, unita):
-    """Una passata dello scontro diretto: i sottogruppi, dal primo.
-
-    Se si sono incontrate tutte decide la loro classifica (6.2). Se manca un
-    incontro, a girone in corso non si separa nessuna; nello svizzero e' prima
-    chi lo sarebbe da sola qualunque fosse l'esito degli incontri che mancano,
-    e cosi' via per la seconda (6.3)."""
-    fra_loro = _fra_loro(p, gruppo, unita)
-    punti = {chi: sum(fra_loro[chi].values()) for chi in gruppo}
-    mancano = {chi: len(gruppo) - 1 - len(fra_loro[chi]) for chi in gruppo}
-    if not any(mancano.values()):
-        return _divisi(gruppo, punti)
-    prime, resto = [], list(gruppo)
-    while not p.girone and len(resto) > 1:
-        prima = max(resto, key=punti.get)
-        if any(punti[chi] + mancano[chi] * p.vittoria[unita] >= punti[prima] for chi in resto if chi != prima):
-            break
-        prime.append([prima])
-        resto.remove(prima)
-    return [*prime, resto]
-
-
-def _divisi(gruppo, chiavi):
-    """Il gruppo diviso in sottogruppi della stessa chiave, dalla piu' alta;
-    dentro ognuno resta l'ordine di prima."""
-    ordinato = sorted(gruppo, key=chiavi.get, reverse=True)
-    return [list(pari) for _chiave, pari in itertools.groupby(ordinato, key=chiavi.get)]
+    """Una passata dello scontro diretto, con le regole di separa: il 6.3, per
+    gli incontri che mancano, e' soltanto dello svizzero."""
+    return separa(gruppo, _fra_loro(p, gruppo, unita), None if p.girone else p.vittoria[unita])
 
 
 def scontro_diretto(p, gruppo, unita):
@@ -571,7 +526,7 @@ def scontro_diretto_esteso(p, gruppo, variante="EDE"):
             return [sotto for parte in parti for sotto in scontro_diretto_esteso(p, parte, variante)]
     if len(gruppo) == 2 and all(_fra_loro(p, gruppo, p.primario).values()):
         for criterio in ELIMINATORIE[variante]:
-            parti = _divisi(gruppo, {chi: _a_scacchiere(criterio, punti_per_scacchiera(p, chi, contro))[1] for chi, contro in (gruppo, gruppo[::-1])})
+            parti = divisi(gruppo, {chi: _a_scacchiere(criterio, punti_per_scacchiera(p, chi, contro))[1] for chi, contro in (gruppo, gruppo[::-1])})
             if len(parti) > 1:
                 return parti
     return [list(gruppo)]
@@ -597,20 +552,20 @@ def classifica_a_squadre(torneo, criteri):
     conto = Criteri(torneo)
     p = conto.p
     valori = {chi: [] for chi in p.squadre}
-    gruppi = _divisi(list(p.squadre), {chi: totale[p.primario] for chi, totale in p.totale.items()})
+    gruppi = divisi(list(p.squadre), {chi: totale[p.primario] for chi, totale in p.totale.items()})
     for criterio in criteri:
         chiave, modificatori = criterio.get("key", ""), criterio.get("modifiers") or {}
         if chiave == "DE" or chiave in ELIMINATORIE:
             unita = modificatori.get("score") or p.primario
             del_criterio = dict.fromkeys(valori, 0.0)
-            divisi = []
+            dopo = []
             for gruppo in gruppi:
                 if len(gruppo) > 1:
                     del_criterio.update({chi: sum(punti.values()) for chi, punti in _fra_loro(p, gruppo, unita).items()})
-                    divisi += scontro_diretto(p, gruppo, unita) if chiave == "DE" else scontro_diretto_esteso(p, gruppo, chiave)
+                    dopo += scontro_diretto(p, gruppo, unita) if chiave == "DE" else scontro_diretto_esteso(p, gruppo, chiave)
                 else:
-                    divisi.append(gruppo)
-            gruppi = divisi
+                    dopo.append(gruppo)
+            gruppi = dopo
         else:
             di_tutte = conto.di_tutte(chiave, modificatori)
             del_criterio = {chi: valore for chi, (valore, _ordine) in di_tutte.items()}
@@ -619,7 +574,7 @@ def classifica_a_squadre(torneo, criteri):
                 sotto
                 for gruppo in gruppi
                 # Il Board Count vale soltanto a parita' di punti partita (12.1).
-                for sotto in ([gruppo] if chiave == "BC" and len({p.totale[chi][PUNTI_PARTITA] for chi in gruppo}) > 1 else _divisi(gruppo, ordine))
+                for sotto in ([gruppo] if chiave == "BC" and len({p.totale[chi][PUNTI_PARTITA] for chi in gruppo}) > 1 else divisi(gruppo, ordine))
             ]
         for chi, valore in del_criterio.items():
             valori[chi].append(valore)
@@ -633,6 +588,6 @@ def _con_le_ritirate_in_fondo(p, gruppi):
     for _punti, pari in itertools.groupby(gruppi, key=lambda gruppo: p.totale[gruppo[0]][p.primario]):
         pari = list(pari)
         for ritirate in (False, True):
-            divisi = ([chi for chi in gruppo if bool(p.squadre[chi].get("withdrawn")) is ritirate] for gruppo in pari)
-            ordinati += [gruppo for gruppo in divisi if gruppo]
+            dello_stato = ([chi for chi in gruppo if bool(p.squadre[chi].get("withdrawn")) is ritirate] for gruppo in pari)
+            ordinati += [gruppo for gruppo in dello_stato if gruppo]
     return ordinati

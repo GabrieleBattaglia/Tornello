@@ -14,6 +14,7 @@ from gironi import (
     punti_in_classifica,
     tipologia,
 )
+from spareggi_svizzero import classifica_dello_svizzero, dipende_dai_pari
 from squadre import e_a_squadre, numero_della_scacchiera
 from stats import (
     compute_aro,
@@ -30,6 +31,8 @@ from stats import (
     tempo_da_mostrare,
 )
 from tiebreak_criteria import (
+    CRESCENTI,
+    con_un_taglio_solo,
     get_column_header,
     get_criterion_display_name,
     get_default_tiebreaks,
@@ -976,9 +979,11 @@ def get_criterion_value(player_item, criterion, torneo):
 
 
 # I criteri di spareggio che danno un numero intero; gli altri, come BH, FB,
-# SB, PS e DE, si scrivono con un decimale.
+# SB, PS, DE e STD, si scrivono con un decimale, e la media AOB con due. Fino
+# alla 12.0.0 STD e AOB si scrivevano interi: 3,5 punti standard si leggevano
+# 3 (issue 102).
 CRITERI_INTERI = frozenset(
-    {"WIN", "WON", "BPG", "BWG", "REP", "STD", "TPN", "ARO", "TPR", "PTP", "APRO", "APPO", "RTNG", "AOB"}
+    {"WIN", "WON", "BPG", "BWG", "REP", "TPN", "ARO", "TPR", "PTP", "APRO", "APPO", "RTNG"}
 )
 
 
@@ -998,14 +1003,14 @@ def _valore_di_colonna(key, hdr, raw_val):
         return _("n.d.").rjust(larghezza)
     if key in CRITERI_INTERI:
         return f"{int(raw_val):{larghezza}d}"
-    return f"{float(raw_val):{larghezza}.1f}"
+    return f"{float(raw_val):{larghezza}.{2 if key == 'AOB' else 1}f}"
 
 
 # Nei gironi le colonne che possono avere i quarti di punto, il
 # Sonneborn-Berger e lo scontro diretto con la media di due partite, si
-# scrivono con due decimali, e i punti standard con uno: larghezza e
-# decimali. Le altre sono come nello svizzero.
-COLONNE_DEI_GIRONI = {"SB": (7, 2), "DE": (5, 2), "STD": (5, 1)}
+# scrivono con due decimali: larghezza e decimali. Le altre sono come nello
+# svizzero.
+COLONNE_DEI_GIRONI = {"SB": (7, 2), "DE": (5, 2)}
 
 
 def _colonna_del_girone(chiave, intestazione, valore):
@@ -1019,14 +1024,34 @@ def _colonna_del_girone(chiave, intestazione, valore):
     return intestazione.rjust(larghezza), scritto.rjust(larghezza)
 
 
-def spareggi_del_girone(torneo, criteri):
-    """Gli spareggi della classifica di un girone all'italiana, per
+def _colonna_dello_svizzero(chiave, intestazione, valore):
+    """Come _colonna_del_girone, per uno svizzero con lo scontro diretto."""
+    return intestazione.rjust(_larghezza_di_colonna(chiave, intestazione)), _valore_di_colonna(chiave, intestazione, valore)
+
+
+def si_ordina_per_gruppi(torneo, criteri):
+    """Vero se la classifica si costruisce dividendo i gruppi dei pari, e non
+    con una chiave per giocatore: in un girone all'italiana, e in uno svizzero
+    con lo scontro diretto fra i criteri (C.07, articolo 4.2)."""
+    return e_un_girone(torneo) or dipende_dai_pari(criteri)
+
+
+def _classifica_per_gruppi(torneo, criteri):
+    """I gruppi dei giocatori ancora pari dopo tutti i criteri, dal primo
+    posto, e per ogni giocatore il valore di ogni criterio."""
+    if e_un_girone(torneo):
+        from spareggi_gironi import classifica_del_girone
+
+        return classifica_del_girone(torneo, criteri)
+    return classifica_dello_svizzero(torneo, criteri)
+
+
+def spareggi_per_gruppi(torneo, criteri):
+    """Gli spareggi di una classifica che si ordina per gruppi, per
     identificativo del giocatore: per ogni colonna, dalla sua intestazione, il
     valore. E' quello che la finalizzazione salva in final_tiebreaks."""
-    from spareggi_gironi import classifica_del_girone
-
     intestazioni = intestazioni_delle_colonne(criteri)
-    _gruppi, valori = classifica_del_girone(torneo, criteri)
+    _gruppi, valori = _classifica_per_gruppi(torneo, criteri)
     return {chi: dict(zip(intestazioni, del_giocatore, strict=True)) for chi, del_giocatore in valori.items()}
 
 
@@ -1037,7 +1062,8 @@ def criteri_di_spareggio(torneo):
     fuori quelli che il regolamento non ammette nei gironi e le voci senza
     un criterio, che un file scritto a mano puo' avere; se non ne resta
     nessuno valgono i predefiniti dei gironi. Un torneo a squadre ha i suoi,
-    che sono in criteri_a_squadre.py."""
+    che sono in criteri_a_squadre.py. Di piu' tagli accesi insieme, in un
+    torneo non concluso resta quello che il conto usa."""
     raw_tiebreaks = torneo.get("tiebreaks", None)
     if e_a_squadre(torneo):
         return catena_valida(raw_tiebreaks, tipologia(torneo))
@@ -1048,7 +1074,10 @@ def criteri_di_spareggio(torneo):
     if raw_tiebreaks and e_un_girone(torneo):
         ammessi = [c for c in raw_tiebreaks if isinstance(c, dict) and c.get("key") and vale_per(c["key"], tipologia(torneo))]
         return ammessi or get_default_tiebreaks(tipologia(torneo))
-    return raw_tiebreaks
+    if torneo.get("concluded"):
+        # Le intestazioni ritrovano i valori salvati alla finalizzazione.
+        return raw_tiebreaks
+    return [con_un_taglio_solo(c) if isinstance(c, dict) else c for c in raw_tiebreaks]
 
 
 def _ha_una_colonna(criterio):
@@ -1090,9 +1119,11 @@ CAMPI_DELLE_VECCHIE_FINALIZZAZIONI = {
 }
 
 
-def _valore_salvato(player, criterio):
+def _valore_salvato(player, criterio, intestazione=None):
     """Il valore di una colonna di spareggio salvato alla finalizzazione,
-    come (trovato, valore). Prima final_tiebreaks, dalla 10.13.19; poi, per
+    come (trovato, valore). intestazione e' quella della colonna, se non e'
+    quella del criterio: il secondo scontro diretto e' DE-2. Prima
+    final_tiebreaks, dalla 10.13.19; poi, per
     i tornei finalizzati prima, i campi buchholz_cut1, buchholz e aro, che la
     finalizzazione scriveva gia'. L'Elo di partenza, RTNG, e' un dato del
     torneo e non un calcolo. Per ogni altra colonna di un torneo finalizzato
@@ -1100,7 +1131,7 @@ def _valore_salvato(player, criterio):
     if not isinstance(criterio, dict):
         return False, None
     chiave = criterio.get("key", "")
-    intestazione = get_column_header(chiave, criterio.get("modifiers", {}))
+    intestazione = intestazione or get_column_header(chiave, criterio.get("modifiers", {}))
     salvati = player.get("final_tiebreaks")
     if isinstance(salvati, dict) and intestazione in salvati:
         return True, salvati[intestazione]
@@ -1339,9 +1370,10 @@ def _e_l_elenco_iniziale(torneo, players, final=False):
 def _chiave_della_classifica(player_item, torneo, criteri):
     """La chiave di ordinamento della classifica con le regole di oggi:
     punti, giocatori in gioco prima dei ritirati, e poi i criteri di
-    spareggio, tutti decrescenti. torneo e' il torneo su cui calcolare gli
-    spareggi: per un torneo concluso e' una sua copia, che il calcolo puo'
-    toccare."""
+    spareggio, tutti decrescenti tranne il numero di sorteggio, che va dal
+    piu' basso (C.07, articolo 7.8): fino alla 12.0.0 andava dal piu' alto
+    (issue 102). torneo e' il torneo su cui calcolare gli spareggi: per un
+    torneo concluso e' una sua copia, che il calcolo puo' toccare."""
     # Criteri impliciti sempre attivi: punti (decrescente) e stato attivo/ritirato
     try:
         pts = float(player_item.get("points", 0.0))
@@ -1352,24 +1384,28 @@ def _chiave_della_classifica(player_item, torneo, criteri):
 
     # Criteri di spareggio configurati
     for criterion in criteri:
-        val = get_criterion_value(player_item, criterion, torneo)
-        # Aggiunge il valore invertito per l'ordinamento decrescente
-        sort_tuple.append(-val)
+        sort_tuple.append(_per_l_ordine(criterion, get_criterion_value(player_item, criterion, torneo)))
     return tuple(sort_tuple)
+
+
+def _per_l_ordine(criterio, valore):
+    """Il valore di un criterio come serve a ordinare: con il segno cambiato,
+    perche' viene prima il piu' alto, tranne in quelli crescenti."""
+    crescente = isinstance(criterio, dict) and criterio.get("key") in CRESCENTI
+    return valore if crescente else -valore
 
 
 def chiave_della_classifica(torneo, criteri):
     """La funzione che da' a ogni giocatore la sua chiave di ordinamento nella
-    classifica. Nello svizzero e' _chiave_della_classifica, un giocatore per
-    volta. In un girone all'italiana l'ordine dipende da chi e' ancora pari, e
-    la classifica si calcola una volta sola, per tutti: la chiave e' il numero
-    d'ordine del gruppo, uguale per chi resta pari dopo tutti i criteri."""
-    if not e_un_girone(torneo):
+    classifica. Di solito e' _chiave_della_classifica, un giocatore per volta.
+    In un girone all'italiana, e in uno svizzero con lo scontro diretto,
+    l'ordine dipende da chi e' ancora pari, e la classifica si calcola una
+    volta sola, per tutti: la chiave e' il numero d'ordine del gruppo, uguale
+    per chi resta pari dopo tutti i criteri."""
+    if not si_ordina_per_gruppi(torneo, criteri):
         return lambda giocatore: _chiave_della_classifica(giocatore, torneo, criteri)
 
-    from spareggi_gironi import classifica_del_girone
-
-    gruppi, _valori = classifica_del_girone(torneo, criteri)
+    gruppi, _valori = _classifica_per_gruppi(torneo, criteri)
     ordine = {giocatore.get("id"): (numero,) for numero, gruppo in enumerate(gruppi) for giocatore in gruppo}
     return lambda giocatore: ordine[giocatore.get("id")]
 
@@ -1666,10 +1702,10 @@ def get_standings_text(torneo, final=False, players_db=None, con_tabellone=False
     def chiave_dai_valori_salvati(p_item):
         """Punti e colonne di spareggio salvati, nell'ordine dei criteri,
         per ordinare un torneo concluso senza final_rank; None se ne manca
-        uno. Nei gironi sempre None: l'ordine di uno scontro diretto
-        riapplicato ai pari non sta in una colonna, e le posizioni si
-        calcolano con le regole di oggi."""
-        if e_un_girone(torneo):
+        uno. Nei gironi, e con lo scontro diretto, sempre None: l'ordine di
+        uno scontro diretto riapplicato ai pari non sta in una colonna, e le
+        posizioni si calcolano con le regole di oggi."""
+        if si_ordina_per_gruppi(torneo, tiebreak_order):
             return None
         try:
             chiave = [-float(p_item.get("points", 0.0))]
@@ -1680,7 +1716,7 @@ def get_standings_text(torneo, final=False, players_db=None, con_tabellone=False
                 continue
             trovato, valore = _valore_salvato(p_item, criterio)
             try:
-                chiave.append(-float(valore))
+                chiave.append(_per_l_ordine(criterio, float(valore)))
             except (ValueError, TypeError):
                 return None
             if not trovato:
@@ -1849,11 +1885,13 @@ def get_standings_text(torneo, final=False, players_db=None, con_tabellone=False
     dynamic_cols = [crit for crit in tiebreak_order_display if _ha_una_colonna(crit)]
 
     headers_list = []
-    if girone:
+    per_gruppi = si_ordina_per_gruppi(torneo, dynamic_cols)
+    if per_gruppi:
+        colonna = _colonna_del_girone if girone else _colonna_dello_svizzero
         intestazioni = intestazioni_delle_colonne(dynamic_cols)
-        spareggi = {} if concluso else spareggi_del_girone(torneo, dynamic_cols)
-        headers_list = [_colonna_del_girone(crit["key"], hdr, None)[0] for crit, hdr in zip(dynamic_cols, intestazioni, strict=True)]
-    for crit in () if girone else dynamic_cols:
+        spareggi = {} if concluso else spareggi_per_gruppi(torneo, dynamic_cols)
+        headers_list = [colonna(crit["key"], hdr, None)[0] for crit, hdr in zip(dynamic_cols, intestazioni, strict=True)]
+    for crit in () if per_gruppi else dynamic_cols:
         intestazione = _intestazione_di_colonna(crit, torneo)
         if intestazione:
             headers_list.append(intestazione)
@@ -1899,15 +1937,15 @@ def get_standings_text(torneo, final=False, players_db=None, con_tabellone=False
         line = f"{rank_display_str} {title_display_str} {name_display_str} {elo_ini_str} {pts_val:5.1f}"
 
         vals_list = []
-        if girone:
-            # A torneo concluso i valori salvati alla finalizzazione.
-            salvati = (player.get("final_tiebreaks") or {}) if concluso else spareggi[p_id]
+        if per_gruppi:
             for crit, intestazione in zip(dynamic_cols, intestazioni, strict=True):
-                valore = None if ritirato else salvati.get(intestazione)
-                if valore is None and not ritirato:
-                    valori_mancanti += 1
-                vals_list.append(_colonna_del_girone(crit["key"], intestazione, valore)[1])
-        for crit in () if girone else dynamic_cols:
+                valore = None
+                if not ritirato:
+                    # A torneo concluso i valori salvati alla finalizzazione.
+                    valore = _valore_salvato(player, crit, intestazione)[1] if concluso else spareggi[p_id][intestazione]
+                    valori_mancanti += valore is None
+                vals_list.append(colonna(crit["key"], intestazione, valore)[1])
+        for crit in () if per_gruppi else dynamic_cols:
             if not concluso:
                 col_res = get_column_data(crit, player, torneo)
                 if col_res:
