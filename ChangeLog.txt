@@ -1,5 +1,12 @@
 CHANGELOG DI TORNELLO
 
+12.0.0 (2026.12.23)
+	I tornei a squadre (issue 92): Tornello non gestisce più soltanto i tornei individuali. Questa versione riunisce le tappe dalla 11.1.0 alla 11.5.2, descritte qui sotto, dopo la prova di Gabriele con NVDA. I tornei individuali, svizzeri e gironi, restano quelli di prima.
+	+ Nuovo: La voce Squadre, alla creazione di un torneo, con le regole dell'incontro: quante scacchiere, i punti per la vittoria, il punteggio primario, le preferenze di colore. Vale per gli svizzeri e per i gironi.
+	+ Nuovo: Le squadre con le loro liste e le riserve, le formazioni di ogni incontro, gli incontri vinti a tavolino, le penalità e il ritiro.
+	+ Nuovo: Lo svizzero a squadre col motore di Tornello, che segue il regolamento FIDE C.04.6. Su 175.522 turni giocati a caso dà gli stessi abbinamenti di un altro programma, chesspairing, scritto da altri.
+	+ Nuovo: Gli spareggi FIDE per le squadre, la classifica per scacchiera, il tabellone, l'archivio e il medagliere di squadra. Il capitolo 14 del manuale spiega tutto dall'inizio alla fine.
+
 11.5.2 (2026.12.22)
 	I tornei a squadre, corretti dopo la revisione di tutto il lavoro (issue 92).
 	+ Correzione: Dopo una Time Machine fino alla preparazione la finestra Numeri delle squadre riproponeva i numeri di prima, e diceva che venivano dalla media Elo. Ora si ritrovano soltanto quelli cambiati a mano, e la finestra lo dice; gli altri si rifanno dalla media.

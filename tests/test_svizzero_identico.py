@@ -97,6 +97,7 @@ def _con_i_segnaposto(testo, cartella):
     for adesso, prima in BENVENUTO:
         testo = testo.replace(adesso, prima)
     testo = re.sub(r"(Data Report: ).*", r"\1ADESSO", testo)
+    testo = re.sub(r"(La data del mio ultimo rilascio è )[^\r\n\"\\]*", r"\1DATA_DELLA_VERSIONE", testo)
     testo = re.sub(r"(e oggi ho ).*( e sar)", r"\1ADESSO\2", testo)
     testo = re.sub(r"(Report Database Giocatori Tornello - )[^\r\n]*", r"\1ADESSO", testo)
     # Gli avversari di un giocatore sono un insieme, e l'ordine in cui si

@@ -1,5 +1,0 @@
-Collaudo dei tornei a squadre, Tornello, ramo squadre: un girone e uno svizzero, brevi.
-Dove: la copia in E:\git\tmp\tornello_squadre, che ha un database dei giocatori, un archivio e impostazioni suoi: volume e colori possono essere diversi dai tuoi. Il tuo Tornello non si tocca.
-Avvio: nel prompt dei comandi, cd /d E:\git\tmp\tornello_squadre e poi python tornello.py
-Prima: due tornei con nomi inventati sono già pronti nell'albero, Prova girone a squadre e Prova svizzero a squadre. Per rimetterli com'erano, a programma chiuso: python ..\tornello_squadre_materiali\strumenti\prepara_collaudo.py
-Come si risponde: cancella le righe che vanno bene, e scrivi dopo i due punti di quelle che non vanno.
