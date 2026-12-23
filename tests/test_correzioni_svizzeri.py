@@ -148,6 +148,10 @@ class TestColoreASorteggio:
         principale.creation_data.update(name="Altra", start_date="2026-11-01", end_date="2026-11-28", rounds=2, chief_arbiter="Gabry", color_board1="random")
         principale.create_tournament_from_wizard([{"id": c, "first_name": "Nome", "last_name": k, "current_elo": e} for c, k, e in GIOCATORI])
         assert _nel_file(principale)["initial_board1_color_setting"] == "random"
+        voce = canc._voce(principale, action="show_data", field_active="color_board1", filepath=principale.active_filename)
+        assert principale.tree_ctrl.GetItemText(voce) == "Colore al giocatore più forte: Casuale (scelto da Tornello)"
+        principale.show_tournament_data_verbose()
+        assert "scacchiera 1: Casuale (scelto da Tornello)" in principale.main_text.GetValue()
 
     @pytest.mark.parametrize(("scelta", "valore"), [(0, "white1"), (1, "black1"), (2, "random")])
     def test_scelto_dopo_una_time_machine_non_e_piu_sorteggiato(self, principale, monkeypatch, suoni, tmp_path, scelta, valore):

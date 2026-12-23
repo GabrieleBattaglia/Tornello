@@ -1073,12 +1073,12 @@ def criteri_di_spareggio(torneo):
         return get_default_tiebreaks(tipologia(torneo))
     if raw_tiebreaks and isinstance(raw_tiebreaks[0], str):
         raw_tiebreaks = migrate_old_tiebreaks(raw_tiebreaks, tipologia(torneo))
-    # Le voci senza un criterio, che un file scritto a mano puo' avere, non
-    # contano.
-    raw_tiebreaks = [c for c in raw_tiebreaks if not isinstance(c, dict) or c.get("key")]
     if raw_tiebreaks and e_un_girone(torneo):
         ammessi = [c for c in raw_tiebreaks if isinstance(c, dict) and c.get("key") and vale_per(c["key"], tipologia(torneo))]
         return ammessi or get_default_tiebreaks(tipologia(torneo))
+    # Le voci senza un criterio, che un file scritto a mano puo' avere, non
+    # contano nemmeno in uno svizzero.
+    raw_tiebreaks = [c for c in raw_tiebreaks if not isinstance(c, dict) or c.get("key")]
     if torneo.get("concluded"):
         # Le intestazioni ritrovano i valori salvati alla finalizzazione.
         return raw_tiebreaks

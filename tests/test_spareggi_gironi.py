@@ -316,6 +316,7 @@ class TestClassificaScritta:
         [
             ([{"key": "DE"}, "aro"], ["DE"]),
             ([{"key": "DE"}, {"modifiers": {}}], ["DE"]),
+            ([{"modifiers": {}}, {"key": ""}], ["DE", "WIN", "SB", "KS"]),
             (["points", "withdrawn"], ["DE", "WIN", "SB", "KS"]),
             (["boh"], ["DE", "WIN", "SB", "KS"]),
             ([{"key": "BH", "modifiers": {}}], ["DE", "WIN", "SB", "KS"]),
@@ -331,6 +332,19 @@ class TestClassificaScritta:
         quattro_pari["tiebreaks"] = scritti
         assert [c["key"] for c in criteri_di_spareggio(quattro_pari)] == attesi
         assert "CognomeA" in get_standings_text(quattro_pari, players_db={})
+
+    def test_un_valore_che_manca_in_un_girone_resta_nd(self, quattro_pari):
+        """I gironi salvano da sempre anche la seconda colonna: se manca, non
+        si prende il valore della prima, che puo' essere un altro."""
+        from reports import get_standings_text
+
+        quattro_pari["tiebreaks"] = [{"key": chiave, "modifiers": {}} for chiave in ("DE", "SB", "DE")]
+        quattro_pari["concluded"] = True
+        for posto, giocatore in enumerate(quattro_pari["players"], 1):
+            giocatore.update(final_rank=posto, final_tiebreaks={"DE": 9.0, "SB": 7.5}, performance_rating=1500, elo_change=0)
+        testo = get_standings_text(quattro_pari, players_db={})
+        assert testo.count(" 9.00    7.50  n.d.") == len(quattro_pari["players"])
+        assert "non erano salvati" in testo
 
     @pytest.mark.parametrize("criteri", [("DE", "WIN", "SB", "KS"), ("DE",), ("TPN",), ("DE", "SB", "DE")])
     def test_un_girone_concluso_senza_posizioni(self, quattro_pari, criteri):

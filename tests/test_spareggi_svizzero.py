@@ -328,11 +328,15 @@ class TestClassificaScritta:
 
     def test_una_voce_senza_criterio_non_conta(self, torneo):
         """In un file scritto a mano, accanto a uno scontro diretto."""
-        from reports import get_standings_text
+        from reports import criteri_di_spareggio, get_standings_text
 
         torneo["tiebreaks"] = [{"key": "DE", "modifiers": {}}, {"modifiers": {}}, {"key": "", "modifiers": {}}, {"key": "WIN"}]
+        assert [c["key"] for c in criteri_di_spareggio(torneo)] == ["DE", "WIN"]
         righe = get_standings_text(torneo, players_db={}).splitlines()
         assert next(riga for riga in righe if riga.startswith("Pos.")).split("Punti")[1].split()[:2] == ["DE", "WIN"]
+        # In mezzo ai criteri un nome del formato vecchio resta dov'e'.
+        torneo["tiebreaks"] = [{"key": "WIN"}, {"modifiers": {}}, "aro"]
+        assert criteri_di_spareggio(torneo) == [{"key": "WIN"}, "aro"]
 
     def test_la_media_dei_buchholz_sopra_cento(self):
         from reports import _larghezza_di_colonna, _valore_di_colonna
