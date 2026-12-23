@@ -116,6 +116,10 @@ def _file_scritti(cartella):
             percorso = os.path.join(radice, nome)
             relativo = _con_i_segnaposto(os.path.relpath(percorso, cartella).replace("\\", "/"), cartella)
             if relativo.startswith("backup/"):
+                # Stanno nella cartella dell'anno e del mese in cui nascono, che
+                # cambia: fino alla 12.0.0 le prove cadevano a ogni mese nuovo
+                # (issue 108).
+                relativo = re.sub(r"^backup/\d{4}/[^/]+/", "backup/MESE/", relativo)
                 trovati.setdefault("backup", []).append(re.sub(r"ADESSO_\d+\.", "ADESSO.", re.sub(r"\d{6,}", "ADESSO", relativo)))
                 continue
             with open(percorso, encoding="utf-8", newline="") as f:

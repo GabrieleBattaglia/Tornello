@@ -33,7 +33,6 @@ Tipologia c'era, e si confronta.
 
 import json
 import os
-import re
 from types import SimpleNamespace
 
 import pytest
@@ -70,14 +69,6 @@ def _voci(finestra, genitore=None, livello=0):
             yield livello, testo, voce
         yield from _voci(finestra, voce, livello + 1)
         voce, cookie = albero.GetNextChild(genitore, cookie)
-
-
-def _file_scritti(cartella):
-    """I file scritti. Le copie di sicurezza stanno nella cartella dell'anno e
-    del mese in cui nascono, che cambia: ci va un segnaposto."""
-    trovati = svizzero._file_scritti(cartella)
-    trovati["backup"] = [re.sub(r"^backup/\d{4}/[^/]+/", "backup/MESE/", nome) for nome in trovati.get("backup", [])]
-    return trovati
 
 
 class _Racconto(svizzero._Racconto):
@@ -231,7 +222,7 @@ class _Arbitro:
     def finalizza(self):
         """Quello che resta da confrontare, dopo la finalizzazione."""
         turni = svizzero._con_i_segnaposto(json.dumps(self.principale.current_tournament["rounds"], ensure_ascii=False), self.cartella)
-        a_torneo_aperto = _file_scritti(self.cartella)
+        a_torneo_aperto = svizzero._file_scritti(self.cartella)
         self.invio(self.voce("finalize_tournament_action"))
         assert self.principale.current_tournament is None
         assert self.domande.risposte == [], "una domanda che doveva ricevere un No non e' arrivata"
@@ -239,7 +230,7 @@ class _Arbitro:
         return {
             "turni": turni,
             "file a torneo aperto": a_torneo_aperto,
-            "file a torneo finalizzato": _file_scritti(self.cartella),
+            "file a torneo finalizzato": svizzero._file_scritti(self.cartella),
             "passi": self.racconto.passi,
         }
 
