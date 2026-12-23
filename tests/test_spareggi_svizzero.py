@@ -170,6 +170,12 @@ class TestScontroDiretto:
             divisi_dal_6_3 += bool(attesi)
         assert divisi_dal_6_3 > 30
 
+    def test_in_un_girone_in_corso_non_si_separa_nessuno(self):
+        """Il 6.3 vale soltanto nello svizzero: vittoria e' None."""
+        fra_loro = {"A": {"B": 2.0, "C": 2.0}, "B": {"A": 0.0}, "C": {"A": 0.0}}
+        assert separa(["A", "B", "C"], fra_loro, None) == [["A", "B", "C"]]
+        assert separa(["A", "B", "C"], fra_loro, 2.0) == [["A"], ["B", "C"]]
+
     def test_i_punti_sono_quelli_del_gruppo(self):
         torneo = _svizzero("ABC", ["AB 1-0", "AC 1-0"])
         storici = {g["id"]: g["results_history"] for g in torneo["players"]}
@@ -182,6 +188,11 @@ class TestCriteri:
         perde a forfait: 2. D si e' ritirato dopo il primo turno: 1."""
         torneo = _svizzero("ABCD", ["AB 1-F, CD 1-0", "CA 1-0, B bye", "A bye, CB 1-0"], ritirati="D")
         assert {chi: _valore(torneo, chi, "REP") for chi in "ABCD"} == {"A": 3, "B": 2, "C": 3, "D": 1}
+
+    def test_rep_a_torneo_in_corso(self):
+        """I turni ancora da fare contano come quelli fatti."""
+        torneo = _svizzero("AB", ["AB 1-F"], in_tutto=5)
+        assert (_valore(torneo, "A", "REP"), _valore(torneo, "B", "REP")) == (5, 4)
 
     def test_progressivi_cut_1(self):
         """Articolo 14.1.1: coi punteggi 1, 1, 2 esce il primo, e resta 3."""
@@ -275,12 +286,12 @@ class TestClassificaScritta:
         torneo["tiebreaks"] = [{"key": chiave, "modifiers": {}} for chiave in ("WIN", "DE", "STD", "AOB", "TPN", "DE")]
         righe = get_standings_text(torneo, players_db={}).splitlines()
         testata = next(i for i, riga in enumerate(righe) if riga.startswith("Pos."))
-        assert "WIN    DE   STD   AOB  TPN  DE-2" in righe[testata]
+        assert "WIN    DE   STD    AOB  TPN  DE-2" in righe[testata]
         colonne = {riga.split("Cognome")[1][0]: riga.split("] ")[1].split()[:7] for riga in righe[testata + 1 : testata + 5]}
         # Fra loro manca C-D, finita a forfait: A e B hanno 1,5, C e D mezzo
         # punto e 1,5, e nessuno e' primo da solo.
-        assert colonne["A"] == ["1.5", "1", "1.5", "1.5", "4.50", "1", "0.0"]
-        assert colonne["C"] == ["1.5", "1", "0.5", "1.5", colonne["C"][4], "3", "0.0"]
+        assert colonne["A"] == ["1.5", "1", "1.50", "1.5", "4.50", "1", "0.00"]
+        assert colonne["C"] == ["1.5", "1", "0.50", "1.5", colonne["C"][4], "3", "0.00"]
         assert [riga.split("Cognome")[1][0] for riga in righe[testata + 1 : testata + 5]] == list("ABCD")
         assert [g["display_rank"] for g in torneo["players"]] == [1, 2, 3, 4]
 
@@ -294,9 +305,41 @@ class TestClassificaScritta:
             giocatore.update(final_tiebreaks={**valori, "DE": 9.0, "DE-2": 7.0}, performance_rating=1500, elo_change=0)
         torneo["concluded"] = True
         testo = get_standings_text(torneo, players_db={})
-        assert testo.count("  9.0    ") == 4
-        assert testo.count("  7.0") == 4
+        assert testo.count(" 9.00    ") == 4
+        assert testo.count(" 7.00") == 4
         assert "n.d." not in testo
+
+    def test_un_concluso_di_prima_con_una_colonna_sola(self, torneo):
+        """Fino alla 12.0.0 un criterio che tornava uguale si salvava una
+        volta sola: il suo valore vale per tutte e due le colonne. Senza
+        nessun valore salvato c'e' la riga che lo spiega."""
+        from reports import get_standings_text
+
+        torneo["tiebreaks"] = [{"key": chiave, "modifiers": {}} for chiave in ("DE", "SB", "DE", "SB")]
+        torneo["concluded"] = True
+        for posto, giocatore in enumerate(torneo["players"], 1):
+            giocatore.update(final_rank=posto, final_tiebreaks={"DE": 9.0, "SB": 7.5}, performance_rating=1500, elo_change=0)
+        testo = get_standings_text(torneo, players_db={})
+        assert testo.count(" 9.00   7.5  9.00   7.5") == 4 and "n.d." not in testo
+        for giocatore in torneo["players"]:
+            del giocatore["final_tiebreaks"]
+        testo = get_standings_text(torneo, players_db={})
+        assert testo.count("n.d.  n.d.  n.d.  n.d.") == 4 and "non erano salvati" in testo
+
+    def test_una_voce_senza_criterio_non_conta(self, torneo):
+        """In un file scritto a mano, accanto a uno scontro diretto."""
+        from reports import get_standings_text
+
+        torneo["tiebreaks"] = [{"key": "DE", "modifiers": {}}, {"modifiers": {}}, {"key": "", "modifiers": {}}, {"key": "WIN"}]
+        righe = get_standings_text(torneo, players_db={}).splitlines()
+        assert next(riga for riga in righe if riga.startswith("Pos.")).split("Punti")[1].split()[:2] == ["DE", "WIN"]
+
+    def test_la_media_dei_buchholz_sopra_cento(self):
+        from reports import _larghezza_di_colonna, _valore_di_colonna
+
+        for valore in (4.5, 45.25, 242.06):
+            assert len(_valore_di_colonna("AOB", "AOB", valore)) == _larghezza_di_colonna("AOB", "AOB")
+        assert _valore_di_colonna("DE", "DE", 0.75) == " 0.75"
 
     def test_dalla_chiave_e_dai_gruppi_lo_stesso_ordine(self):
         """Senza lo scontro diretto la classifica per gruppi e quella con una

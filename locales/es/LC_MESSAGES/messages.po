@@ -1774,6 +1774,10 @@ msgstr "Blancas: {name} (Elo: {elo}, Fed: {fed})"
 msgid "Bianco (scelto dall'arbitro)"
 msgstr "Blancas (elección del árbitro)"
 
+#, python-brace-format
+msgid "Bianco (sorteggiato da {app})"
+msgstr "Blancas (sorteo de {app})"
+
 msgid "Bianco alla prima scacchiera del Turno 1?"
 msgstr "¿Blancas en el primer tablero de la Ronda 1?"
 
@@ -2874,11 +2878,13 @@ msgstr ""
 "publiquen disposiciones específicas antes del inicio (Artículo 10)."
 
 msgid ""
-"Determina la partecipazione attiva del giocatore, escludendo le assenze o i "
-"punti ottenuti senza giocare per motivi tecnici o disciplinari."
+"Determina la partecipazione attiva del giocatore, escludendo soltanto i "
+"turni che ha scelto di non giocare: le vittorie a forfait e il riposo "
+"assegnato dall'abbinatore contano."
 msgstr ""
-"Determina la participación activa del jugador, excluyendo las ausencias o "
-"los puntos obtenidos sin jugar por motivos técnicos o disciplinarios."
+"Determina la participación activa del jugador, excluyendo solo las rondas "
+"que ha elegido no jugar: las victorias por incomparecencia y el descanso "
+"asignado por el emparejamiento cuentan."
 
 msgid "Dettagli Giocatore FIDE:"
 msgstr "Detalles del jugador FIDE:"
@@ -6688,6 +6694,10 @@ msgstr "Negras: {name} (Elo: {elo}, Fed: {fed})"
 msgid "Nero (scelto dall'arbitro)"
 msgstr "Negras (elección del árbitro)"
 
+#, python-brace-format
+msgid "Nero (sorteggiato da {app})"
+msgstr "Negras (sorteo de {app})"
+
 msgid "Nero: BYE"
 msgstr "Negras: BYE"
 
@@ -7412,11 +7422,11 @@ msgstr ""
 "más fuertes, tantos como tableros (Artículo 10.6)."
 
 msgid ""
-"Ordinamento basato sul numero di accoppiamento finale, applicato in ordine "
-"ascendente o discendente secondo il regolamento specifico (Articolo 7.8)."
+"Ordinamento basato sul numero di accoppiamento finale: viene prima chi ha il"
+" numero più basso (Articolo 7.8)."
 msgstr ""
-"Ordenación según el número de emparejamiento final, aplicada en orden "
-"ascendente o descendente según el reglamento específico (Artículo 7.8)."
+"Ordenación según el número de emparejamiento final: va primero quien tiene "
+"el número más bajo (Artículo 7.8)."
 
 msgid "Ordinamento classifica finale..."
 msgstr "Ordenando la clasificación final..."

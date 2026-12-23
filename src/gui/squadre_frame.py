@@ -73,12 +73,14 @@ class SquadreFrame:
         return frase.format(colore)
 
     @staticmethod
-    def _nome_del_colore(valore):
-        nomi = {
-            "black1": _("Nero (scelto dall'arbitro)"),
-            "random": _("Casuale (scelto da {app})").format(app="Tornello"),
-        }
-        return nomi.get(valore, _("Bianco (scelto dall'arbitro)"))
+    def _nome_del_colore(valore, sorteggiato=False):
+        """Il colore del piu' forte in prima scacchiera, e chi lo ha scelto:
+        sorteggiato e' initial_board1_color_drawn del torneo."""
+        if valore == "random":
+            return _("Casuale (scelto da {app})").format(app="Tornello")
+        if sorteggiato:
+            return (_("Nero (sorteggiato da {app})") if valore == "black1" else _("Bianco (sorteggiato da {app})")).format(app="Tornello")
+        return _("Nero (scelto dall'arbitro)") if valore == "black1" else _("Bianco (scelto dall'arbitro)")
 
     @staticmethod
     def _voce_dell_iscrizione(dati):

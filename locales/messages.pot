@@ -1553,6 +1553,10 @@ msgstr ""
 msgid "Bianco (scelto dall'arbitro)"
 msgstr ""
 
+#, python-brace-format
+msgid "Bianco (sorteggiato da {app})"
+msgstr ""
+
 msgid "Bianco alla prima scacchiera del Turno 1?"
 msgstr ""
 
@@ -2496,8 +2500,9 @@ msgid ""
 msgstr ""
 
 msgid ""
-"Determina la partecipazione attiva del giocatore, escludendo le assenze o"
-" i punti ottenuti senza giocare per motivi tecnici o disciplinari."
+"Determina la partecipazione attiva del giocatore, escludendo soltanto i "
+"turni che ha scelto di non giocare: le vittorie a forfait e il riposo "
+"assegnato dall'abbinatore contano."
 msgstr ""
 
 msgid "Dettagli Giocatore FIDE:"
@@ -5734,6 +5739,10 @@ msgstr ""
 msgid "Nero (scelto dall'arbitro)"
 msgstr ""
 
+#, python-brace-format
+msgid "Nero (sorteggiato da {app})"
+msgstr ""
+
 msgid "Nero: BYE"
 msgstr ""
 
@@ -6397,9 +6406,8 @@ msgid ""
 msgstr ""
 
 msgid ""
-"Ordinamento basato sul numero di accoppiamento finale, applicato in "
-"ordine ascendente o discendente secondo il regolamento specifico "
-"(Articolo 7.8)."
+"Ordinamento basato sul numero di accoppiamento finale: viene prima chi ha"
+" il numero più basso (Articolo 7.8)."
 msgstr ""
 
 msgid "Ordinamento classifica finale..."

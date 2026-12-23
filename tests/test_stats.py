@@ -880,6 +880,19 @@ class TestArticolo16:
 
         assert sorted(valore for _avversario, valore, _vur in rimasti) == [1.0, 3.0]
 
+    def test_di_due_turni_non_disponibili_il_cut1_toglie_il_piu_basso(self):
+        from stats import taglia_i_contributi
+
+        rimasti = taglia_i_contributi([(1.5, 1.5, True), (2.0, 2.0, True), (1.0, 1.0, False), (1.0, 1.0, False)], 1)
+
+        assert sorted(valore for _avversario, valore, _vur in rimasti) == [1.0, 1.0, 2.0]
+
+    def test_un_contributo_solo_non_si_taglia(self):
+        from stats import taglia_i_contributi
+
+        assert taglia_i_contributi([(1.0, 1.0, False)], 1) == [(1.0, 1.0, False)]
+        assert taglia_i_contributi([(1.0, 1.0, False), (2.0, 2.0, False)], 2, 2) == [(2.0, 2.0, False)]
+
     def test_senza_turni_non_disponibili_il_cut1_toglie_il_minimo(self):
         from stats import taglia_i_contributi
 

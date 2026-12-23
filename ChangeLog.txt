@@ -1,5 +1,15 @@
 CHANGELOG DI TORNELLO
 
+12.0.9 (2026.12.23)
+	Le correzioni dalla 12.0.1 alla 12.0.8, ritoccate dopo la revisione.
+	+ Correzione: Il colore sorteggiato si legge come tale nell'albero e nei dati del torneo, per esempio Nero (sorteggiato da Tornello): prima diceva scelto dall'arbitro. Anche quello scelto nella procedura guidata si sorteggia quando si calcola il turno 1, come per le squadre, e fino ad allora si legge Casuale.
+	+ Correzione: Il colore casuale si sorteggia anche riprendendo in console un'iscrizione sospesa.
+	+ Correzione: Un torneo concluso che applicava due volte lo stesso criterio mostra di nuovo il valore salvato in tutte e due le colonne.
+	+ Correzione: Lo Scontro Diretto si scrive con due decimali anche negli svizzeri: due giocatori che si sono incontrati due volte possono avere 0,75. La colonna della Media Buchholz Avversari resta allineata anche sopra 100.
+	+ Correzione: Una voce senza criterio fra gli spareggi, in un file scritto a mano, non ferma la classifica.
+	+ Correzione: Nella finestra degli spareggi le spiegazioni di REP e TPN dicono come conta Tornello adesso.
+	+ Manuale, sezione 9.1: i criteri ci sono tutti e diciannove, con BPG e REP che mancavano.
+
 12.0.8 (2026.12.23)
 	La voce scelta dell'albero si legge anche con gli occhi (issue 106).
 	+ Correzione: Coi colori di partenza, verde su nero, la voce scelta era nera su blu scurissimo, e spariva quando il fuoco passava altrove. Ora è bianca su blu, e nera su grigio chiaro senza il fuoco, nel Centro comandi e nel Database Locale. Per NVDA non cambia niente.
@@ -36,7 +46,7 @@ CHANGELOG DI TORNELLO
 	Gli spareggi degli svizzeri, prima parte (issue 102).
 	+ Correzione: Lo Scontro Diretto non conta più i forfait, confronta soltanto chi è ancora pari dopo i criteri che lo precedono, si riapplica a chi resta pari, e quando manca un incontro separa soltanto chi sarebbe primo in ogni caso.
 	+ Correzione: REP, i turni che il giocatore ha scelto di giocare, conta anche le vittorie a forfait e il bye dell'abbinatore.
-	+ Correzione: I Punti Progressivi con Cut-1 tolgono soltanto il punteggio alla fine del primo turno.
+	+ Correzione: I Punti Progressivi con Cut-1 tolgono soltanto il punteggio alla fine del primo turno. A turno in corso, anche senza Cut-1, contano quel turno anche per chi deve ancora giocare.
 	+ Correzione: Col Numero di Sorteggio, TPN, viene prima chi ha il numero più basso: prima era il contrario.
 	+ Correzione: La colonna dei Punti Standard mostra il mezzo punto: 3,5 si leggeva 3.
 

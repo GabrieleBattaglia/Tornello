@@ -1775,6 +1775,10 @@ msgstr "Blancs (White) : {name} (Elo : {elo}, Féd : {fed})"
 msgid "Bianco (scelto dall'arbitro)"
 msgstr "Blancs (choix de l'arbitre)"
 
+#, python-brace-format
+msgid "Bianco (sorteggiato da {app})"
+msgstr "Blancs (tirage au sort par {app})"
+
 msgid "Bianco alla prima scacchiera del Turno 1?"
 msgstr "Les Blancs au premier échiquier de la ronde 1 ?"
 
@@ -2890,11 +2894,13 @@ msgstr ""
 "particulières publiées avant le début (article 10)."
 
 msgid ""
-"Determina la partecipazione attiva del giocatore, escludendo le assenze o i "
-"punti ottenuti senza giocare per motivi tecnici o disciplinari."
+"Determina la partecipazione attiva del giocatore, escludendo soltanto i "
+"turni che ha scelto di non giocare: le vittorie a forfait e il riposo "
+"assegnato dall'abbinatore contano."
 msgstr ""
-"Détermine la participation active du joueur, en excluant les absences ou les"
-" points obtenus sans jouer pour des raisons techniques ou disciplinaires."
+"Détermine la participation active du joueur, en excluant seulement les "
+"rondes qu'il a choisi de ne pas jouer : les victoires par forfait et "
+"l'exemption attribuée par l'appariement comptent."
 
 msgid "Dettagli Giocatore FIDE:"
 msgstr "Détails du joueur FIDE :"
@@ -6746,6 +6752,10 @@ msgstr "Noirs (Black) : {name} (Elo : {elo}, Féd : {fed})"
 msgid "Nero (scelto dall'arbitro)"
 msgstr "Noirs (choix de l'arbitre)"
 
+#, python-brace-format
+msgid "Nero (sorteggiato da {app})"
+msgstr "Noirs (tirage au sort par {app})"
+
 msgid "Nero: BYE"
 msgstr "Noirs : BYE"
 
@@ -7475,11 +7485,11 @@ msgstr ""
 "plus forts, autant que d'échiquiers (article 10.6)."
 
 msgid ""
-"Ordinamento basato sul numero di accoppiamento finale, applicato in ordine "
-"ascendente o discendente secondo il regolamento specifico (Articolo 7.8)."
+"Ordinamento basato sul numero di accoppiamento finale: viene prima chi ha il"
+" numero più basso (Articolo 7.8)."
 msgstr ""
-"Tri basé sur le numéro d'appariement final, appliqué par ordre croissant ou "
-"décroissant selon la réglementation spécifique (article 7.8)."
+"Tri basé sur le numéro d'appariement final : le joueur qui a le numéro le "
+"plus bas passe devant (article 7.8)."
 
 msgid "Ordinamento classifica finale..."
 msgstr "Tri du classement final..."

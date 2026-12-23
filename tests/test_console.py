@@ -493,6 +493,30 @@ class TestCartellaDellaCreazioneInConsole:
 
         return glob.glob(os.path.join(config.user_data_path("backup"), "**", "Tornello - Console_Prova_chiusura_torneo_*.json"), recursive=True)
 
+    @pytest.mark.parametrize("uscito", ["white1", "black1"])
+    def test_il_colore_casuale_si_sorteggia(self, monkeypatch, muto, tmp_path, uscito):
+        """Un'iscrizione sospesa in console, a cui la finestra ha dato il
+        colore Casuale: fino alla 12.0.8 valeva sempre Nero (issue 110)."""
+        import abbinamento_squadre
+        import config
+        from tournament import load_tournament
+
+        crea = _torneo_al_primo_turno
+
+        def a_sorteggio():
+            torneo = crea()
+            torneo.initial_board1_color_setting = "random"
+            return torneo
+
+        monkeypatch.setitem(globals(), "_torneo_al_primo_turno", a_sorteggio)
+        monkeypatch.setattr(abbinamento_squadre.random, "choice", lambda _due: uscito)
+        self._creazione(monkeypatch, tmp_path, [], [True, True])
+        salvato = load_tournament(config.user_data_path("Tornello - Console_Prova.json"))
+        assert (salvato["initial_board1_color_setting"], salvato["initial_board1_color_drawn"]) == (uscito, True)
+        piu_forte = max(salvato["players"], key=lambda g: g["initial_elo"])["id"]
+        lato = {"white1": "white_player_id", "black1": "black_player_id"}[uscito]
+        assert piu_forte in [partita[lato] for partita in salvato["rounds"][0]["matches"]]
+
     @pytest.mark.parametrize("scritta", ["per intero", "relativa"])
     def test_la_cartella_scelta_riceve_i_report(self, monkeypatch, muto, tmp_path, scritta):
         """No alla cartella proposta, e la cartella report, scritta per

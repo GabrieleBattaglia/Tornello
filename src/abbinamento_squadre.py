@@ -27,9 +27,11 @@ def numeri_delle_squadre(torneo):
 def sorteggia_il_colore(torneo):
     """Il colore iniziale e' quello scelto dall'arbitro, o a sorteggio prima
     del turno 1 (C.04.6, articolo 4.1): il colore sorteggiato si scrive nel
-    torneo, e vale per tutti i turni."""
+    torneo, e vale per tutti i turni. initial_board1_color_drawn ricorda che
+    non l'ha scelto l'arbitro."""
     if torneo.get("initial_board1_color_setting") not in (BIANCO_ALLA_PRIMA, NERO_ALLA_PRIMA):
         torneo["initial_board1_color_setting"] = random.choice((BIANCO_ALLA_PRIMA, NERO_ALLA_PRIMA))
+        torneo["initial_board1_color_drawn"] = True
 
 
 def colore_iniziale(torneo):

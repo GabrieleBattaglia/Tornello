@@ -16,7 +16,6 @@ I regolamenti sono il C.04.6 dell'Handbook FIDE per lo svizzero a squadre e il
 C.05, articoli 6.6, 7.1 e 7.2, per i ritiri e le formazioni.
 """
 
-import random
 from collections import Counter
 from types import SimpleNamespace
 
@@ -469,10 +468,6 @@ def cambia_la_modalita(torneo, da_parte):
                 giocatore["initial_elo"] = get_initial_elo_for_tournament(giocatore, cadenza)
         torneo["players"] = torneo["players"] + rientrati
         _il_bye_dei_giocatori(torneo, da_parte)
-        if torneo.get("initial_board1_color_setting") == "random":
-            # Per le squadre lo sorteggia l'avvio; il file per bbpPairings
-            # vuole un colore gia' deciso.
-            torneo["initial_board1_color_setting"] = random.choice(("white1", "black1"))
     else:
         usciti = chi_esce_con_le_squadre(torneo, da_parte)
         rimasti = {p["id"]: p for p in torneo.get("players", []) if p not in usciti}

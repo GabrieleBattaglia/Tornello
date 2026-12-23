@@ -114,6 +114,15 @@ class TestColoreASorteggio:
         principale.start_tournament_matchmaking()
         salvato = _nel_file(principale)
         assert salvato["initial_board1_color_setting"] == uscito
+        # Anche in memoria, e coi salvataggi che seguono.
+        _gioca_il_turno(principale)
+        assert _nel_file(principale)["initial_board1_color_setting"] == uscito
+        # L'albero e i dati del torneo dicono chi ha scelto il colore.
+        nome = {"white1": "Bianco", "black1": "Nero"}[uscito] + " (sorteggiato da Tornello)"
+        voce = canc._voce(principale, action="show_data", field_active="color_board1", filepath=principale.active_filename)
+        assert principale.tree_ctrl.GetItemText(voce) == "Colore al giocatore più forte: " + nome
+        principale.show_tournament_data_verbose()
+        assert "scacchiera 1: " + nome in principale.main_text.GetValue()
         assert any(partita[lato] == "ALF" for partita in salvato["rounds"][0]["matches"])
 
     @pytest.mark.parametrize("esaurito", [True, False])
@@ -130,6 +139,57 @@ class TestColoreASorteggio:
         # La composizione a mano parte dal colore uscito.
         assert len(visti) == 1 + esaurito and set(visti) <= {"white1", "black1"}
         assert principale.current_tournament["initial_board1_color_setting"] == "random"
+        assert "initial_board1_color_drawn" not in principale.current_tournament
+
+    def test_dalla_procedura_guidata_resta_casuale(self, principale, monkeypatch, suoni, tmp_path):
+        """Lo sorteggia l'avvio, come per le squadre."""
+        _in_preparazione(principale, monkeypatch, tmp_path)
+        principale.start_new_tournament_wizard()
+        principale.creation_data.update(name="Altra", start_date="2026-11-01", end_date="2026-11-28", rounds=2, chief_arbiter="Gabry", color_board1="random")
+        principale.create_tournament_from_wizard([{"id": c, "first_name": "Nome", "last_name": k, "current_elo": e} for c, k, e in GIOCATORI])
+        assert _nel_file(principale)["initial_board1_color_setting"] == "random"
+
+    @pytest.mark.parametrize(("scelta", "valore"), [(0, "white1"), (1, "black1"), (2, "random")])
+    def test_scelto_dopo_una_time_machine_non_e_piu_sorteggiato(self, principale, monkeypatch, suoni, tmp_path, scelta, valore):
+        """Il colore uscito resta, finche' l'arbitro non ne sceglie uno, anche
+        lo stesso."""
+        import wx
+
+        _in_preparazione(principale, monkeypatch, tmp_path, "white1")
+        principale.current_tournament["initial_board1_color_drawn"] = True
+        principale._save_state()
+        principale.populate_tree()
+
+        class Finta:
+            def __init__(self, *_a):
+                pass
+
+            def SetSelection(self, _i):
+                pass
+
+            def ShowModal(self):
+                return wx.ID_OK
+
+            def GetSelection(self):
+                return scelta
+
+            def Destroy(self):
+                pass
+
+        monkeypatch.setattr(wx, "SingleChoiceDialog", Finta)
+        voce = canc._voce(principale, action="show_data", field_active="color_board1", filepath=principale.active_filename)
+        principale.tree_ctrl.SelectItem(voce)
+        principale.on_active_field_activated(voce, "color_board1")
+        salvato = _nel_file(principale)
+        assert (salvato["initial_board1_color_setting"], "initial_board1_color_drawn" in salvato) == (valore, False)
+        assert "sorteggiato" not in principale.tree_ctrl.GetItemText(voce)
+
+    def test_il_modello_della_console_lo_conserva(self):
+        from models import Tournament
+
+        dati = {"name": "Prova", "initial_board1_color_setting": "black1", "initial_board1_color_drawn": True}
+        assert Tournament.from_dict(dati).to_dict()["initial_board1_color_drawn"] is True
+        assert "initial_board1_color_drawn" not in Tournament.from_dict({"name": "Prova"}).to_dict()
 
     def test_un_colore_scelto_non_si_sorteggia(self, principale, monkeypatch, suoni, tmp_path):
         import abbinamento_squadre
@@ -233,7 +293,10 @@ def test_la_voce_scelta_si_legge(app_grafica, testo, sfondo, fuoco):
         conto = collections.Counter(
             (foto.GetRed(x, y), foto.GetGreen(x, y), foto.GetBlue(x, y)) for x in range(zona.x, zona.right) for y in range(zona.y, zona.bottom)
         )
-        colori = [[canale / 255 * 100 for canale in colore] for colore, quanti in conto.most_common() if quanti >= 20]
-        assert max((rapporto_di_contrasto(colori[0], altro) for altro in colori[1:]), default=1) >= CONTRASTO_MINIMO_DEI_DIALOGHI, conto.most_common(5)
+        # Mezzo in piu', che pct_to_byte non perda un'unita'. Il blu della
+        # selezione di Windows col bianco fa 4,499, che si scrive 4,5.
+        colori = [[(canale + 0.5) / 255 * 100 for canale in colore] for colore, quanti in conto.most_common() if quanti >= 20]
+        contrasto = max((rapporto_di_contrasto(colori[0], altro) for altro in colori[1:]), default=1)
+        assert round(contrasto, 1) >= CONTRASTO_MINIMO_DEI_DIALOGHI, conto.most_common(5)
     finally:
         telaio.Destroy()

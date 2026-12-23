@@ -1758,6 +1758,10 @@ msgstr "White: {name} (Elo: {elo}, Fed: {fed})"
 msgid "Bianco (scelto dall'arbitro)"
 msgstr "White (chosen by the arbiter)"
 
+#, python-brace-format
+msgid "Bianco (sorteggiato da {app})"
+msgstr "White (drawn by {app})"
+
 msgid "Bianco alla prima scacchiera del Turno 1?"
 msgstr "White on the first board of Round 1?"
 
@@ -2855,11 +2859,12 @@ msgstr ""
 "provisions are published before the start (Article 10)."
 
 msgid ""
-"Determina la partecipazione attiva del giocatore, escludendo le assenze o i "
-"punti ottenuti senza giocare per motivi tecnici o disciplinari."
+"Determina la partecipazione attiva del giocatore, escludendo soltanto i "
+"turni che ha scelto di non giocare: le vittorie a forfait e il riposo "
+"assegnato dall'abbinatore contano."
 msgstr ""
-"Determines the player's active participation, excluding absences or points "
-"obtained without playing for technical or disciplinary reasons."
+"Determines the player's active participation, excluding only the rounds the "
+"player chose not to play: forfeit wins and the pairing-allocated bye count."
 
 msgid "Dettagli Giocatore FIDE:"
 msgstr "FIDE Player Details:"
@@ -6635,6 +6640,10 @@ msgstr "Black: {name} (Elo: {elo}, Fed: {fed})"
 msgid "Nero (scelto dall'arbitro)"
 msgstr "Black (chosen by the arbiter)"
 
+#, python-brace-format
+msgid "Nero (sorteggiato da {app})"
+msgstr "Black (drawn by {app})"
+
 msgid "Nero: BYE"
 msgstr "Black: BYE"
 
@@ -7352,11 +7361,11 @@ msgstr ""
 "players, as many as the boards (Article 10.6)."
 
 msgid ""
-"Ordinamento basato sul numero di accoppiamento finale, applicato in ordine "
-"ascendente o discendente secondo il regolamento specifico (Articolo 7.8)."
+"Ordinamento basato sul numero di accoppiamento finale: viene prima chi ha il"
+" numero più basso (Articolo 7.8)."
 msgstr ""
-"Sorting based on the final pairing number, applied in ascending or "
-"descending order according to the specific regulation (Article 7.8)."
+"Sorting based on the final pairing number: the player with the lowest number"
+" comes first (Article 7.8)."
 
 msgid "Ordinamento classifica finale..."
 msgstr "Sorting final standings..."

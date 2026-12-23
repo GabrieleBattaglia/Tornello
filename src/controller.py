@@ -3,6 +3,7 @@ import os
 from abc import ABC, abstractmethod
 from datetime import datetime
 
+from abbinamento_squadre import sorteggia_il_colore
 from config import (
     DATE_FORMAT_ISO,
     FIDE_DB_JSON_LEGACY,
@@ -923,6 +924,11 @@ class TournamentController:
         # Per la generazione passiamo il dizionario temporaneo del torneo per compatibilità con il vecchio motore
         # In seguito lo modificheremo in Fase 4 per accettare direttamente il modello dati.
         torneo_dict = self.tournament.to_dict()
+        if self.tournament.initial_board1_color_setting == "random":
+            # Un'iscrizione sospesa a cui la finestra ha dato il colore casuale.
+            sorteggia_il_colore(torneo_dict)
+            self.tournament.initial_board1_color_setting = torneo_dict["initial_board1_color_setting"]
+            self.tournament.initial_board1_color_drawn = True
         matches_r1_raw = generate_pairings_for_round(torneo_dict)
         if matches_r1_raw is None:
             self.ui.show_error(

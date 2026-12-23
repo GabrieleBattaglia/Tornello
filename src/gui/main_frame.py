@@ -2665,13 +2665,7 @@ class MainFrame(SquadreFrame, IncontriFrame, wx.Frame):
 
         # In un girone i colori li da' il sorteggio, e la voce non c'e'.
         if not e_un_girone(data):
-            col_raw = data.get("initial_board1_color_setting", "white1")
-            col_disp_map = {
-                "white1": _("Bianco (scelto dall'arbitro)"),
-                "black1": _("Nero (scelto dall'arbitro)"),
-                "random": _("Casuale (scelto da {app})").format(app="Tornello"),
-            }
-            col_val = col_disp_map.get(col_raw, _("Bianco (scelto dall'arbitro)"))
+            col_val = self._nome_del_colore(data.get("initial_board1_color_setting"), data.get("initial_board1_color_drawn"))
             col_item = self.tree_ctrl.AppendItem(
                 dati_node, self._voce_del_colore(data, col_val)
             )
@@ -3226,19 +3220,14 @@ class MainFrame(SquadreFrame, IncontriFrame, wx.Frame):
             _("Codice Federazione: {fed}").format(fed=t.get("federation_code", "ITA"))
         )
 
-        col_raw = t.get("initial_board1_color_setting", "white1")
-        col_disp_map = {
-            "white1": _("Bianco (scelto dall'arbitro)"),
-            "black1": _("Nero (scelto dall'arbitro)"),
-            "random": _("Casuale (scelto da {app})").format(app="Tornello"),
-        }
+        colore = self._nome_del_colore(t.get("initial_board1_color_setting"), t.get("initial_board1_color_drawn"))
         if e_a_squadre(t) and not e_un_girone(t):
-            info.append(self._voce_del_colore(t, self._nome_del_colore(col_raw)))
+            info.append(self._voce_del_colore(t, colore))
         elif not e_un_girone(t):
             info.append(
                 _(
                     "Colore assegnato al giocatore più forte in scacchiera 1: {color}"
-                ).format(color=col_disp_map.get(col_raw, _("Bianco (scelto dall'arbitro)")))
+                ).format(color=colore)
             )
         info.append(self._voce_del_bye(t) if e_a_squadre(t) else _("Valore del BYE: {val}").format(val=t.get("bye_value", 0.5)))
         info.append(
@@ -4675,13 +4664,6 @@ class MainFrame(SquadreFrame, IncontriFrame, wx.Frame):
             tc_parsed.get("minutes", 60), tc_parsed.get("increment", 0)
         )
 
-        # A squadre il colore casuale lo sorteggia l'avvio, dopo i numeri.
-        color_setting = self.creation_data["color_board1"]
-        if color_setting == "random" and not e_a_squadre(self.creation_data):
-            import random
-
-            color_setting = random.choice(["white1", "black1"])
-
         t_dict = {
             "name": self.creation_data["name"],
             "tournament_id": sanitized.upper(),
@@ -4695,7 +4677,7 @@ class MainFrame(SquadreFrame, IncontriFrame, wx.Frame):
             "chief_arbiter": self.creation_data["chief_arbiter"] or "N/D",
             "deputy_chief_arbiters": self.creation_data["deputy_chief_arbiters"] or "",
             "federation_code": self.creation_data["federation_code"] or "ITA",
-            "initial_board1_color_setting": color_setting,
+            "initial_board1_color_setting": self.creation_data["color_board1"],
             "round_dates": [
                 rd.to_dict() for rd in [RoundDate.from_dict(x) for x in round_dates_raw or []]
             ],
@@ -8539,7 +8521,8 @@ class MainFrame(SquadreFrame, IncontriFrame, wx.Frame):
                     val_raw = "black1"
                 elif sel == 2:
                     val_raw = "random"
-                if val_raw != self.current_tournament.get(
+                sorteggiato = self.current_tournament.pop("initial_board1_color_drawn", False)
+                if sorteggiato or val_raw != self.current_tournament.get(
                     "initial_board1_color_setting"
                 ):
                     self.current_tournament["initial_board1_color_setting"] = val_raw
@@ -9190,9 +9173,10 @@ class MainFrame(SquadreFrame, IncontriFrame, wx.Frame):
             self._avvia_lo_svizzero_a_squadre()
             return
 
-        # Il colore casuale scelto dal ramo Dati si sorteggia qui, e nel torneo
-        # resta quello uscito; se il turno 1 non nasce torna casuale. Fino alla
-        # 12.0.5 non lo sorteggiava nessuno, e valeva sempre Nero (issue 110).
+        # Il colore casuale si sorteggia qui, e nel torneo resta quello uscito;
+        # se il turno 1 non nasce torna casuale. Fino alla 12.0.5 quello scelto
+        # dal ramo Dati non lo sorteggiava nessuno, e valeva sempre Nero (issue
+        # 110); quello della procedura guidata si sorteggiava alla creazione.
         torneo = self.current_tournament
         a_sorteggio = torneo.get("initial_board1_color_setting") == "random"
         if a_sorteggio:
@@ -9208,6 +9192,7 @@ class MainFrame(SquadreFrame, IncontriFrame, wx.Frame):
             self._avvisa_abbinamento_fallito(torneo)
         if a_sorteggio and not torneo.get("rounds"):
             torneo["initial_board1_color_setting"] = "random"
+            del torneo["initial_board1_color_drawn"]
 
     def _avvia_il_girone(self):
         """L'avvio di un girone all'italiana (issue 92): la finestra del

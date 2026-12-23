@@ -979,18 +979,21 @@ def get_criterion_value(player_item, criterion, torneo):
 
 
 # I criteri di spareggio che danno un numero intero; gli altri, come BH, FB,
-# SB, PS, DE e STD, si scrivono con un decimale, e la media AOB con due. Fino
-# alla 12.0.0 STD e AOB si scrivevano interi: 3,5 punti standard si leggevano
-# 3 (issue 102).
+# SB, PS e STD, si scrivono con un decimale. Con due la media AOB, e lo scontro
+# diretto, che ha i quarti di punto quando due giocatori si sono incontrati due
+# volte. Fino alla 12.0.0 STD e AOB si scrivevano interi: 3,5 punti standard si
+# leggevano 3 (issue 102).
 CRITERI_INTERI = frozenset(
     {"WIN", "WON", "BPG", "BWG", "REP", "TPN", "ARO", "TPR", "PTP", "APRO", "APPO", "RTNG"}
 )
+CRITERI_CON_DUE_DECIMALI = frozenset({"AOB", "DE"})
 
 
 def _larghezza_di_colonna(chiave, intestazione):
     """I caratteri di una colonna di spareggio: quelli dell'intestazione, e
-    mai meno del valore piu' lungo, 4 per i numeri interi e 5 per gli altri."""
-    return max(len(intestazione), 4 if chiave in CRITERI_INTERI else 5)
+    mai meno del valore piu' lungo, 4 per i numeri interi, 6 per la media AOB,
+    che coi tornei lunghi passa 100, e 5 per gli altri."""
+    return max(len(intestazione), 4 if chiave in CRITERI_INTERI else 6 if chiave == "AOB" else 5)
 
 
 def _valore_di_colonna(key, hdr, raw_val):
@@ -1003,14 +1006,13 @@ def _valore_di_colonna(key, hdr, raw_val):
         return _("n.d.").rjust(larghezza)
     if key in CRITERI_INTERI:
         return f"{int(raw_val):{larghezza}d}"
-    return f"{float(raw_val):{larghezza}.{2 if key == 'AOB' else 1}f}"
+    return f"{float(raw_val):{larghezza}.{2 if key in CRITERI_CON_DUE_DECIMALI else 1}f}"
 
 
-# Nei gironi le colonne che possono avere i quarti di punto, il
-# Sonneborn-Berger e lo scontro diretto con la media di due partite, si
-# scrivono con due decimali: larghezza e decimali. Le altre sono come nello
+# Nei gironi il Sonneborn-Berger, che puo' avere i quarti di punto, si scrive
+# con due decimali: larghezza e decimali. Le altre colonne sono come nello
 # svizzero.
-COLONNE_DEI_GIRONI = {"SB": (7, 2), "DE": (5, 2)}
+COLONNE_DEI_GIRONI = {"SB": (7, 2)}
 
 
 def _colonna_del_girone(chiave, intestazione, valore):
@@ -1071,6 +1073,9 @@ def criteri_di_spareggio(torneo):
         return get_default_tiebreaks(tipologia(torneo))
     if raw_tiebreaks and isinstance(raw_tiebreaks[0], str):
         raw_tiebreaks = migrate_old_tiebreaks(raw_tiebreaks, tipologia(torneo))
+    # Le voci senza un criterio, che un file scritto a mano puo' avere, non
+    # contano.
+    raw_tiebreaks = [c for c in raw_tiebreaks if not isinstance(c, dict) or c.get("key")]
     if raw_tiebreaks and e_un_girone(torneo):
         ammessi = [c for c in raw_tiebreaks if isinstance(c, dict) and c.get("key") and vale_per(c["key"], tipologia(torneo))]
         return ammessi or get_default_tiebreaks(tipologia(torneo))
@@ -1943,6 +1948,11 @@ def get_standings_text(torneo, final=False, players_db=None, con_tabellone=False
                 if not ritirato:
                     # A torneo concluso i valori salvati alla finalizzazione.
                     valore = _valore_salvato(player, crit, intestazione)[1] if concluso else spareggi[p_id][intestazione]
+                    if valore is None and not girone:
+                        # Fino alla 12.0.0 uno svizzero salvava una volta sola
+                        # un criterio che tornava uguale, e lo mostrava in
+                        # tutte e due le colonne.
+                        valore = _valore_salvato(player, crit)[1]
                     valori_mancanti += valore is None
                 vals_list.append(colonna(crit["key"], intestazione, valore)[1])
         for crit in () if per_gruppi else dynamic_cols:

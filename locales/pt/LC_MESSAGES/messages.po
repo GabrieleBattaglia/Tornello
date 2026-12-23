@@ -1768,6 +1768,10 @@ msgstr "Brancas (White): {name} (Elo: {elo}, Fed: {fed})"
 msgid "Bianco (scelto dall'arbitro)"
 msgstr "Brancas (escolhidas pelo árbitro)"
 
+#, python-brace-format
+msgid "Bianco (sorteggiato da {app})"
+msgstr "Brancas (sorteadas por {app})"
+
 msgid "Bianco alla prima scacchiera del Turno 1?"
 msgstr "Brancas no primeiro tabuleiro da Rodada 1?"
 
@@ -2866,11 +2870,13 @@ msgstr ""
 "publicadas disposições específicas antes do início (Artigo 10)."
 
 msgid ""
-"Determina la partecipazione attiva del giocatore, escludendo le assenze o i "
-"punti ottenuti senza giocare per motivi tecnici o disciplinari."
+"Determina la partecipazione attiva del giocatore, escludendo soltanto i "
+"turni che ha scelto di non giocare: le vittorie a forfait e il riposo "
+"assegnato dall'abbinatore contano."
 msgstr ""
-"Determina a participação ativa do jogador, excluindo as ausências ou os "
-"pontos obtidos sem jogar por motivos técnicos ou disciplinares."
+"Determina a participação ativa do jogador, excluindo apenas as rodadas que "
+"ele escolheu não jogar: as vitórias por ausência e o bye atribuído pelo "
+"emparceiramento contam."
 
 msgid "Dettagli Giocatore FIDE:"
 msgstr "Detalhes do jogador FIDE:"
@@ -6650,6 +6656,10 @@ msgstr "Pretas (Black): {name} (Elo: {elo}, Fed: {fed})"
 msgid "Nero (scelto dall'arbitro)"
 msgstr "Pretas (escolhidas pelo árbitro)"
 
+#, python-brace-format
+msgid "Nero (sorteggiato da {app})"
+msgstr "Pretas (sorteadas por {app})"
+
 msgid "Nero: BYE"
 msgstr "Pretas: BYE"
 
@@ -7371,11 +7381,11 @@ msgstr ""
 "fortes, tantos quantos os tabuleiros (Artigo 10.6)."
 
 msgid ""
-"Ordinamento basato sul numero di accoppiamento finale, applicato in ordine "
-"ascendente o discendente secondo il regolamento specifico (Articolo 7.8)."
+"Ordinamento basato sul numero di accoppiamento finale: viene prima chi ha il"
+" numero più basso (Articolo 7.8)."
 msgstr ""
-"Ordenação baseada no número de emparceiramento final, aplicado em ordem "
-"crescente ou decrescente conforme o regulamento específico (Artigo 7.8)."
+"Ordenação baseada no número de emparceiramento final: vem primeiro quem tem "
+"o número mais baixo (Artigo 7.8)."
 
 msgid "Ordinamento classifica finale..."
 msgstr "Ordenando a classificação final..."

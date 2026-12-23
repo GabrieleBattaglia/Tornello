@@ -182,9 +182,9 @@ CRITERIA = {
         "name": _("Round Scelti per il Gioco"),
         "col_header": "REP",
         "description": _(
-            "Determina la partecipazione attiva del giocatore, escludendo le "
-            "assenze o i punti ottenuti senza giocare per motivi tecnici o "
-            "disciplinari."
+            "Determina la partecipazione attiva del giocatore, escludendo soltanto "
+            "i turni che ha scelto di non giocare: le vittorie a forfait e il "
+            "riposo assegnato dall'abbinatore contano."
         ),
         "formula": _(
             "Numero totale di round del torneo meno il numero di half-point-byes, "
@@ -212,9 +212,8 @@ CRITERIA = {
             "come criterio di classificazione finale."
         ),
         "formula": _(
-            "Ordinamento basato sul numero di accoppiamento finale, applicato in "
-            "ordine ascendente o discendente secondo il regolamento specifico "
-            "(Articolo 7.8)."
+            "Ordinamento basato sul numero di accoppiamento finale: viene prima "
+            "chi ha il numero più basso (Articolo 7.8)."
         ),
     },
     "BH": {

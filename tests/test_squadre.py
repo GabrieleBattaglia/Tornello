@@ -604,10 +604,11 @@ class TestModalita:
         cambia_la_modalita(torneo, da_parte)
         assert sorted(p["initial_elo"] for p in torneo["players"]) == [1501, 1502, 1503, 1504]
 
-    def test_il_colore_a_sorteggio_si_decide_tornando_ai_giocatori(self):
+    def test_il_colore_a_sorteggio_resta_tornando_ai_giocatori(self):
+        """Lo sorteggia l'avvio, per le squadre e per i giocatori."""
         torneo = torneo_a_squadre(2, 2, tipo=SVIZZERO, initial_board1_color_setting="random")
         cambia_la_modalita(torneo, {})
-        assert torneo["initial_board1_color_setting"] in ("white1", "black1")
+        assert torneo["initial_board1_color_setting"] == "random"
 
     def test_gli_spareggi_si_ritrovano(self):
         """Trovato dalla revisione: Squadre a no e poi a si' perdeva la catena

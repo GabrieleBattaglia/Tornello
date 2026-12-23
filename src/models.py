@@ -358,6 +358,8 @@ class Tournament:
     deputy_chief_arbiters: str = ""
     time_control: Any = "Standard"  # Issue #12: string or dict
     initial_board1_color_setting: str = "white1"
+    # Vero se il colore l'ha sorteggiato Tornello, dalla 12.0.9.
+    initial_board1_color_drawn: bool = False
     round_dates: list[RoundDate] = field(default_factory=list)
     players: list[Player] = field(default_factory=list)
     rounds: list[Round] = field(default_factory=list)
@@ -438,6 +440,8 @@ class Tournament:
         # hanno dentro il dizionario dei modificatori.
         if self.tiebreaks is not None:
             d["tiebreaks"] = copy.deepcopy(self.tiebreaks)
+        if self.initial_board1_color_drawn:
+            d["initial_board1_color_drawn"] = True
         if self.creation_suspended:
             d["creation_suspended"] = True
         if self.tournament_type != SVIZZERO:
@@ -473,6 +477,7 @@ class Tournament:
             initial_board1_color_setting=d.get(
                 "initial_board1_color_setting", "white1"
             ),
+            initial_board1_color_drawn=bool(d.get("initial_board1_color_drawn", False)),
             round_dates=round_dates,
             players=players,
             rounds=rounds,
