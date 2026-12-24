@@ -43,7 +43,7 @@ from squadre import (
     squadre_fuori_classifica,
     valore_del_bye,
 )
-from stats import DP_FIDE, centesimi_della_tabella, taglia_i_contributi
+from stats import DP_FIDE, centesimi_della_tabella, percentuale_per_la_tabella, taglia_i_contributi
 
 # Com'e' andato un turno di una squadra: per il 15.1 un incontro e' giocato se
 # lo e' almeno una sua partita.
@@ -329,7 +329,7 @@ def _performance(p, chi, unita):
     if not giocati:
         return _rating(p, chi)
     frazione = sum(voce.punti[unita] for voce in giocati) / (len(giocati) * p.vittoria[unita])
-    return _media([_rating(p, voce.contro) for voce in giocati]) + DP_FIDE[math.floor(round(frazione * 100, 6) + 0.5) / 100]
+    return _media([_rating(p, voce.contro) for voce in giocati]) + DP_FIDE[percentuale_per_la_tabella(frazione)]
 
 
 def _performance_perfetta(p, chi, unita):

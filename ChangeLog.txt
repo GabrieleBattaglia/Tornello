@@ -1,5 +1,10 @@
 CHANGELOG DI TORNELLO
 
+12.1.1 (2026.12.24)
+	Due correzioni ai valori che si leggono nella classifica (issue 112 e 113).
+	+ Correzione: Per la colonna Perf e per lo spareggio TPR una percentuale di punti a metà fra due interi sale sempre, come vuole il regolamento FIDE dei titoli per la stessa tabella: 5 punti su 8, il 62,5%, valgono 63. Prima a volte saliva e a volte scendeva. Cambia di qualche punto la Perf di chi ha, per esempio, il 12,5% o il 62,5%, e con lei TPR e APRO. Nei tornei individuali la classifica può cambiare solo se l'arbitro ha scelto uno di questi due spareggi; in quelli a squadre, nella classifica per scacchiera, possono scambiarsi di posto due giocatori con la stessa percentuale. La variazione Elo resta quella.
+	+ Correzione: Negli svizzeri il Sonneborn-Berger si scrive con due decimali, come nei gironi: 4,25 si leggeva 4.2 e 2,75 si leggeva 2.8. L'ordine della classifica era già giusto, e i tornei conclusi mostrano adesso il valore intero.
+
 12.1.0 (2026.12.24)
 	Chi vede sceglie quanto spazio dare all'albero, al testo e alla barra di stato (issue 107).
 	+ Novità: La larghezza dell'albero, dal 15 all'85% della finestra, e l'altezza della barra di stato, dalle sue tre righe al 30%, si cambiano trascinando i bordi col mouse, e Tornello le ricorda alla chiusura. Sono percentuali, e valgono su schermi diversi e con la finestra ridotta.

@@ -631,6 +631,17 @@ def performance_dalla_media(media, differenza):
     return math.floor(media + 0.5) + differenza
 
 
+def percentuale_per_la_tabella(frazione):
+    """La frazione dei punti fatti, al centesimo, col mezzo in su, per cercare
+    la differenza di rating in DP_FIDE. L'articolo 10.2 del C.07 rimanda alla
+    tabella senza dire come si arrotonda; per la stessa tabella lo dice il
+    regolamento dei titoli, B.01, articolo 1.4.9. Fino alla 12.1.0 i giocatori
+    usavano round, che a meta' a volte scende e a volte sale: 5 punti su 8, il
+    62,5%, valevano 62, e 7 su 8 valevano 88 (issue 112). Il primo arrotondamento
+    toglie gli errori della virgola mobile."""
+    return math.floor(round(frazione * 100, 6) + 0.5) / 100
+
+
 def calculate_performance_rating(player, tournament_players_dict):
     """Calcola la Performance Rating di un giocatore."""
     if not player or "results_history" not in player:
@@ -684,8 +695,7 @@ def calculate_performance_rating(player, tournament_players_dict):
     # Calcola percentuale punteggio
     score_percentage = total_score / games_played_for_perf
     dp_map = DP_FIDE
-    # Arrotonda la percentuale al centesimo più vicino per il lookup
-    lookup_p = round(score_percentage, 2)
+    lookup_p = percentuale_per_la_tabella(score_percentage)
     # Gestisce casi limite
     lookup_p = max(lookup_p, 0.0)
     lookup_p = min(lookup_p, 1.0)
@@ -1644,7 +1654,7 @@ def compute_tpr(player_id, torneo):
     score_percentage = total_score / games_played
 
     dp_map = _get_dp_map()
-    lookup_p = round(score_percentage, 2)
+    lookup_p = percentuale_per_la_tabella(score_percentage)
     lookup_p = max(0.0, min(1.0, lookup_p))
     dp = dp_map.get(lookup_p, 800 if lookup_p > 0.5 else -800)
 

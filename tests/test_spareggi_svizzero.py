@@ -269,6 +269,22 @@ class TestCriteri:
             torneo = _svizzero("ABC", ["AB 1-0", ultimo], elo={"A": 1600, "B": 1500, "C": 1501})
             assert _valore(torneo, "A", "TPR") == attesa
 
+    @pytest.mark.parametrize(
+        ("esiti", "differenza"),
+        [
+            (("1/2-1/2", "0-1", "0-1", "0-1"), -322),
+            (("1-0", "1/2-1/2", "0-1", "0-1"), -87),
+            (("1-0", "1-0", "1/2-1/2", "0-1"), 95),
+            (("1-0", "1-0", "1-0", "1/2-1/2"), 336),
+        ],
+    )
+    def test_la_percentuale_a_meta_sale(self, esiti, differenza):
+        """B.01, articolo 1.4.9 (issue 112): il 12,5, il 37,5, il 62,5 e
+        l'87,5% valgono 13, 38, 63 e 88 nella tabella dell'8.1.1 del B.02."""
+        torneo = _svizzero("ABCDE", [f"A{chi} {esito}" for chi, esito in zip("BCDE", esiti, strict=True)], elo=dict.fromkeys("ABCDE", 1600))
+        assert _valore(torneo, "A", "TPR") == 1600 + differenza
+        assert stats.calculate_performance_rating(torneo["players_dict"]["A"], torneo["players_dict"]) == 1600 + differenza
+
 
 class TestClassificaScritta:
     @pytest.fixture
@@ -320,11 +336,40 @@ class TestClassificaScritta:
         for posto, giocatore in enumerate(torneo["players"], 1):
             giocatore.update(final_rank=posto, final_tiebreaks={"DE": 9.0, "SB": 7.5}, performance_rating=1500, elo_change=0)
         testo = get_standings_text(torneo, players_db={})
-        assert testo.count(" 9.00   7.5  9.00   7.5") == 4 and "n.d." not in testo
+        assert testo.count(" 9.00    7.50  9.00    7.50") == 4 and "n.d." not in testo
         for giocatore in torneo["players"]:
             del giocatore["final_tiebreaks"]
         testo = get_standings_text(torneo, players_db={})
-        assert testo.count("n.d.  n.d.  n.d.  n.d.") == 4 and "non erano salvati" in testo
+        assert testo.count("n.d.    n.d.  n.d.    n.d.") == 4 and "non erano salvati" in testo
+
+    @pytest.mark.parametrize("criteri", [("SB", "WIN"), ("DE", "SB", "WIN")])
+    def test_il_sonneborn_berger_ha_i_quarti_di_punto(self, torneo, criteri):
+        """Due decimali, con e senza lo scontro diretto, in corso e a torneo
+        concluso (issue 113)."""
+        from reports import get_standings_text, spareggi_per_gruppi, valori_degli_spareggi
+
+        torneo["tiebreaks"] = [{"key": chiave, "modifiers": {}} for chiave in criteri]
+        dove = criteri.index("SB") + 1
+
+        def colonne():
+            righe = get_standings_text(torneo, players_db={}).splitlines()
+            testata = next(i for i, riga in enumerate(righe) if riga.startswith("Pos."))
+            fine = righe[testata].index("SB") + 2
+            for riga in righe[testata + 1 : testata + 5]:
+                # Il valore finisce sotto la fine della sua intestazione.
+                assert riga[fine - 1].isdigit() and riga[fine] == " "
+            return {riga.split("Cognome")[1][0]: riga.split("] ")[1].split()[dove] for riga in righe[testata + 1 : testata + 5]}
+
+        # A ha battuto B e pattato con C, che hanno 1,5 punti: 1,5 e 0,75.
+        attesi = colonne()
+        assert attesi["A"] == "2.25"
+        assert attesi == {g["id"]: f"{_valore(torneo, g['id'], 'SB'):.2f}" for g in torneo["players"]}
+        dei_gruppi = spareggi_per_gruppi(torneo, torneo["tiebreaks"]) if "DE" in criteri else None
+        for posto, giocatore in enumerate(torneo["players"], 1):
+            salvati = dei_gruppi[giocatore["id"]] if dei_gruppi else valori_degli_spareggi(giocatore, torneo)
+            giocatore.update(final_rank=posto, final_tiebreaks=salvati, performance_rating=1500, elo_change=0)
+        torneo["concluded"] = True
+        assert colonne() == attesi
 
     def test_una_voce_senza_criterio_non_conta(self, torneo):
         """In un file scritto a mano, accanto a uno scontro diretto."""

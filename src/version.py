@@ -1,4 +1,4 @@
-__version__ = "12.1.0"
+__version__ = "12.1.1"
 __date__ = "2026.12.24"
 __authors__ = "Gabriele Battaglia (IZ4APU) & ClaudIA (Claude Opus 5.6, UltraCode)"
 __bbp_info__ = "using BBP Pairings (v6.0.0), a Swiss-system chess tournament engine created by Bierema Boyz Programming."

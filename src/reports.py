@@ -979,21 +979,25 @@ def get_criterion_value(player_item, criterion, torneo):
 
 
 # I criteri di spareggio che danno un numero intero; gli altri, come BH, FB,
-# SB, PS e STD, si scrivono con un decimale. Con due la media AOB, e lo scontro
-# diretto, che ha i quarti di punto quando due giocatori si sono incontrati due
-# volte. Fino alla 12.0.0 STD e AOB si scrivevano interi: 3,5 punti standard si
-# leggevano 3 (issue 102).
+# PS e STD, si scrivono con un decimale. Con due la media AOB, il
+# Sonneborn-Berger, che puo' avere i quarti di punto, e lo scontro diretto, che
+# li ha quando due giocatori si sono incontrati due volte. Fino alla 12.0.0 STD
+# e AOB si scrivevano interi: 3,5 punti standard si leggevano 3 (issue 102).
+# Fino alla 12.1.0 il Sonneborn-Berger degli svizzeri aveva un decimale, e 4,25
+# si leggeva 4.2 (issue 113).
 CRITERI_INTERI = frozenset(
     {"WIN", "WON", "BPG", "BWG", "REP", "TPN", "ARO", "TPR", "PTP", "APRO", "APPO", "RTNG"}
 )
-CRITERI_CON_DUE_DECIMALI = frozenset({"AOB", "DE"})
+CRITERI_CON_DUE_DECIMALI = frozenset({"AOB", "DE", "SB"})
+LARGHEZZE_DI_COLONNA = {"AOB": 6, "SB": 7}
 
 
 def _larghezza_di_colonna(chiave, intestazione):
     """I caratteri di una colonna di spareggio: quelli dell'intestazione, e
     mai meno del valore piu' lungo, 4 per i numeri interi, 6 per la media AOB,
-    che coi tornei lunghi passa 100, e 5 per gli altri."""
-    return max(len(intestazione), 4 if chiave in CRITERI_INTERI else 6 if chiave == "AOB" else 5)
+    che coi tornei lunghi passa 100, 7 per il Sonneborn-Berger e 5 per gli
+    altri."""
+    return max(len(intestazione), 4 if chiave in CRITERI_INTERI else LARGHEZZE_DI_COLONNA.get(chiave, 5))
 
 
 def _valore_di_colonna(key, hdr, raw_val):
@@ -1009,25 +1013,10 @@ def _valore_di_colonna(key, hdr, raw_val):
     return f"{float(raw_val):{larghezza}.{2 if key in CRITERI_CON_DUE_DECIMALI else 1}f}"
 
 
-# Nei gironi il Sonneborn-Berger, che puo' avere i quarti di punto, si scrive
-# con due decimali: larghezza e decimali. Le altre colonne sono come nello
-# svizzero.
-COLONNE_DEI_GIRONI = {"SB": (7, 2)}
-
-
-def _colonna_del_girone(chiave, intestazione, valore):
-    """L'intestazione di una colonna di spareggio di un girone e il suo
-    valore, larghi uguale; n.d. se il valore manca."""
-    if chiave not in COLONNE_DEI_GIRONI:
-        return intestazione.rjust(_larghezza_di_colonna(chiave, intestazione)), _valore_di_colonna(chiave, intestazione, valore)
-    minimo, decimali = COLONNE_DEI_GIRONI[chiave]
-    larghezza = max(len(intestazione), minimo)
-    scritto = _("n.d.") if valore is None else f"{float(valore):.{decimali}f}"
-    return intestazione.rjust(larghezza), scritto.rjust(larghezza)
-
-
-def _colonna_dello_svizzero(chiave, intestazione, valore):
-    """Come _colonna_del_girone, per uno svizzero con lo scontro diretto."""
+def _colonna_dei_gruppi(chiave, intestazione, valore):
+    """L'intestazione di una colonna di spareggio e il suo valore, larghi
+    uguale, in una classifica che si ordina per gruppi: un girone, o uno
+    svizzero con lo scontro diretto. n.d. se il valore manca."""
     return intestazione.rjust(_larghezza_di_colonna(chiave, intestazione)), _valore_di_colonna(chiave, intestazione, valore)
 
 
@@ -1892,10 +1881,9 @@ def get_standings_text(torneo, final=False, players_db=None, con_tabellone=False
     headers_list = []
     per_gruppi = si_ordina_per_gruppi(torneo, dynamic_cols)
     if per_gruppi:
-        colonna = _colonna_del_girone if girone else _colonna_dello_svizzero
         intestazioni = intestazioni_delle_colonne(dynamic_cols)
         spareggi = {} if concluso else spareggi_per_gruppi(torneo, dynamic_cols)
-        headers_list = [colonna(crit["key"], hdr, None)[0] for crit, hdr in zip(dynamic_cols, intestazioni, strict=True)]
+        headers_list = [_colonna_dei_gruppi(crit["key"], hdr, None)[0] for crit, hdr in zip(dynamic_cols, intestazioni, strict=True)]
     for crit in () if per_gruppi else dynamic_cols:
         intestazione = _intestazione_di_colonna(crit, torneo)
         if intestazione:
@@ -1954,7 +1942,7 @@ def get_standings_text(torneo, final=False, players_db=None, con_tabellone=False
                         # tutte e due le colonne.
                         valore = _valore_salvato(player, crit)[1]
                     valori_mancanti += valore is None
-                vals_list.append(colonna(crit["key"], intestazione, valore)[1])
+                vals_list.append(_colonna_dei_gruppi(crit["key"], intestazione, valore)[1])
         for crit in () if per_gruppi else dynamic_cols:
             if not concluso:
                 col_res = get_column_data(crit, player, torneo)

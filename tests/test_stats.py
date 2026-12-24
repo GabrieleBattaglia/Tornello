@@ -1727,3 +1727,16 @@ class TestVariazioneEloSecondoIlRegolamento:
         assert calculate_elo_change(giocatore, avversari) == -2
         vince = dict(giocatore, results_history=[_voce_elo(1, "QUASI_PARI", "1/2-1/2", 0.5), _voce_elo(2, "PIU_DEBOLE", "1-0", 1.0)])
         assert calculate_elo_change(vince, avversari) == 2
+
+
+def test_la_percentuale_per_la_tabella_va_al_centesimo_col_mezzo_in_su():
+    """Tutti i punteggi possibili fino a 60 partite, confrontati col conto
+    fatto coi numeri interi: la virgola mobile non sposta nessun mezzo (B.01,
+    articolo 1.4.9, issue 112)."""
+    from stats import DP_FIDE, percentuale_per_la_tabella
+
+    for partite in range(1, 61):
+        for mezzi in range(2 * partite + 1):
+            trovata = percentuale_per_la_tabella(mezzi / 2 / partite)
+            assert trovata == ((200 * mezzi + 2 * partite) // (4 * partite)) / 100
+            assert trovata in DP_FIDE
