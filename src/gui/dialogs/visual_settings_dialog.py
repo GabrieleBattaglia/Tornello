@@ -6,6 +6,7 @@ from GBwx import STILE_ADATTABILE, adatta_finestra, pannello_scorrevole
 
 from config import resource_path
 from gui.accessibility import NomeAccessibile, NomeAccessibileTesto
+from gui.misure import ALBERO_MASSIMO, ALBERO_MINIMO, BARRA_MASSIMA, Misure
 from gui.settings import applica_tema_a_tutti, apply_visual_settings, dialoghi_leggibili
 from utils import invalida_volume_audio, play_sound
 from version import __version__
@@ -17,9 +18,12 @@ class VisualSettingsDialog(wx.Dialog):
     """
     Finestra di dialogo per la gestione delle impostazioni Audio, Video e Lingua.
     Suddivisa in Tab (wx.Notebook) con anteprima in tempo reale e accessibilità garantita.
+    Dalla 12.1.0 la scheda Disposizione ha la larghezza dell'albero e
+    l'altezza della barra di stato (issue 107): misure sono quelle della
+    finestra principale, in percentuale.
     """
 
-    def __init__(self, parent, current_settings):
+    def __init__(self, parent, current_settings, misure=None):
         title = _("Impostazioni (Audio/Video/Lingua)")
         # Dalla 10.6.3 la finestra si ridimensiona e prende la misura dal
         # contenuto, dentro lo schermo; quella che aveva al 100 per cento
@@ -28,6 +32,15 @@ class VisualSettingsDialog(wx.Dialog):
         super().__init__(parent, title=title, style=STILE_ADATTABILE)
 
         self.settings = current_settings.copy()
+        self.misure = misure or Misure()
+        # Vero dopo Ripristina le due misure o Reset Default: chi ha aperto la
+        # finestra rimette a posto l'albero anche se il valore salvato era
+        # gia' quello di fabbrica.
+        self.misure_ripristinate = False
+        # Per le due misure, la chiave dell'impostazione con quello che vale
+        # se il campo non si tocca: il valore salvato, che puo' avere un
+        # decimale, o None, quella di fabbrica, che non e' una percentuale.
+        self._misure_salvate = {chiave: self.settings.get(chiave) for chiave in ("tree_width_percent", "status_height_percent")}
         # Il volume da rimettere nel file se la finestra si annulla: il
         # cursore lo scrive a ogni scatto (10.13.26).
         self.volume_di_partenza = self.settings.get("volume", 50)
@@ -369,6 +382,49 @@ class VisualSettingsDialog(wx.Dialog):
         tab_bg.SetSizer(vbox_bg)
         self.notebook.AddPage(tab_bg, _("Colori di sfondo"))
 
+        # 5. TAB: DISPOSIZIONE
+        tab_misure = wx.Panel(self.notebook)
+        vbox_misure = wx.BoxSizer(wx.VERTICAL)
+        sb_misure = wx.StaticBox(tab_misure, label=_("Misure della finestra principale"))
+        sbs_misure = wx.StaticBoxSizer(sb_misure, wx.VERTICAL)
+        # I limiti stanno nell'etichetta, perche' un numero fuori dai limiti
+        # il campo lo cambia da se' nel piu' vicino.
+        sbs_misure.Add(
+            wx.StaticText(
+                sb_misure,
+                label=_("Larghezza del Centro comandi, in percentuale della finestra, da {minimo} a {massimo}:").format(
+                    minimo=ALBERO_MINIMO, massimo=ALBERO_MASSIMO
+                ),
+            ),
+            0,
+            wx.LEFT | wx.RIGHT | wx.TOP,
+            5,
+        )
+        self.spin_albero = wx.SpinCtrl(sb_misure, min=ALBERO_MINIMO, max=ALBERO_MASSIMO, initial=self.misure.albero)
+        sbs_misure.Add(self.spin_albero, 0, wx.EXPAND | wx.ALL, 5)
+        sbs_misure.Add(
+            wx.StaticText(
+                sb_misure,
+                label=_("Altezza della barra di stato, in percentuale della finestra, da {minimo} a {massimo}:").format(
+                    minimo=self.misure.barra_minima, massimo=BARRA_MASSIMA
+                ),
+            ),
+            0,
+            wx.LEFT | wx.RIGHT | wx.TOP,
+            5,
+        )
+        self.spin_barra = wx.SpinCtrl(sb_misure, min=self.misure.barra_minima, max=BARRA_MASSIMA, initial=self.misure.barra)
+        sbs_misure.Add(self.spin_barra, 0, wx.EXPAND | wx.ALL, 5)
+        # Il numero mostrato in ogni campo: finche' e' quello, vale il valore
+        # salvato.
+        self._mostrate = {"tree_width_percent": self.spin_albero.GetValue(), "status_height_percent": self.spin_barra.GetValue()}
+        btn_misure = wx.Button(sb_misure, label=_("Ripristina le due misure"))
+        btn_misure.Bind(wx.EVT_BUTTON, self.on_reset_misure)
+        sbs_misure.Add(btn_misure, 0, wx.ALL, 5)
+        vbox_misure.Add(sbs_misure, 0, wx.EXPAND | wx.ALL, 10)
+        tab_misure.SetSizer(vbox_misure)
+        self.notebook.AddPage(tab_misure, _("Disposizione"))
+
         main_vbox.Add(self.notebook, 1, wx.EXPAND | wx.ALL, 10)
 
         # --- BOTTONI ---
@@ -462,8 +518,28 @@ class VisualSettingsDialog(wx.Dialog):
         self.spin_dialog_bg.SetValue(self.default_dialog_rgb_back[1])
         self.spin_dialog_bb.SetValue(self.default_dialog_rgb_back[2])
 
+        self._ripristina_le_misure()
         self.on_volume_change(None)
         self._update_preview()
+
+    def _ripristina_le_misure(self):
+        """Le due misure di fabbrica. I campi ne mostrano la percentuale su
+        questa finestra, ma si salva che sono quelle di fabbrica."""
+        self.misure_ripristinate = True
+        self._misure_salvate = dict.fromkeys(self._misure_salvate)
+        self.spin_albero.SetValue(self.misure.albero_di_fabbrica)
+        self.spin_barra.SetValue(self.misure.barra_di_fabbrica)
+        self._mostrate = {"tree_width_percent": self.spin_albero.GetValue(), "status_height_percent": self.spin_barra.GetValue()}
+
+    def on_reset_misure(self, event):
+        """Il pulsante della scheda Disposizione: solo le due misure, mentre
+        Reset Default riporta tutto. Il fuoco va sul primo campo, e lo screen
+        reader ne legge il valore: se no non si sentirebbe niente."""
+        self._ripristina_le_misure()
+        self.spin_albero.SetFocus()
+
+    def _misura_scelta(self, chiave, campo):
+        return self._misure_salvate[chiave] if campo.GetValue() == self._mostrate[chiave] else campo.GetValue()
 
     def _get_current_values(self):
         size = self.spin_size.GetValue()
@@ -540,4 +616,6 @@ class VisualSettingsDialog(wx.Dialog):
             "dialog_rgb_back": dialog_back_rgb,
             "language": lang_val,
             "check_fide_at_startup": self.chk_fide.GetValue(),
+            "tree_width_percent": self._misura_scelta("tree_width_percent", self.spin_albero),
+            "status_height_percent": self._misura_scelta("status_height_percent", self.spin_barra),
         }

@@ -1,12 +1,14 @@
 import builtins
 import glob
 import json
+import math
 import os
 from contextlib import contextmanager
 
 import wx
 from GBwx import dentro_area_utile
 
+from gui import misure
 from gui.dialogs import AccessibleMsgDialog, VisualSettingsDialog
 from gui.incontri_frame import IncontriFrame
 from gui.settings import apply_visual_settings, salva_impostazione, save_settings
@@ -419,11 +421,34 @@ class MainFrame(SquadreFrame, IncontriFrame, wx.Frame):
 
         # Configurazione splitter
         self.splitter.SplitVertically(
-            self.left_pane, self.right_pane, self.FromDIP(700)
+            self.left_pane, self.right_pane, self.FromDIP(misure.TESTO_DI_FABBRICA)
         )
-        self.splitter.SetMinimumPaneSize(self.FromDIP(150))
+        self.splitter.SetMinimumPaneSize(self.FromDIP(misure.PANNELLO_MINIMO))
+        # Dalla 12.1.0 la larghezza dell'albero si puo' scegliere in
+        # percentuale, col mouse o nelle impostazioni, e resta alla chiusura
+        # (issue 107). Il passaggio per EVT_SPLITTER_SASH_POS_CHANGING dice
+        # che a muovere la barra e' il mouse: wx manda CHANGED anche quando la
+        # sposta lui, al cambio di misura della finestra.
+        self._barra_trascinata = False
+        self._barra_di_partenza = 0
+        self.splitter.Bind(wx.EVT_SPLITTER_SASH_POS_CHANGING, self._on_barra_in_movimento)
+        self.splitter.Bind(wx.EVT_SPLITTER_SASH_POS_CHANGED, self._on_barra_lasciata)
+        self.splitter.Bind(wx.EVT_MOUSE_CAPTURE_LOST, self._on_barra_perduta)
+        self.splitter.Bind(wx.EVT_SIZE, self._on_misura_dello_splitter)
 
-        main_layout.Add(self.splitter, 1, wx.EXPAND | wx.ALL, 5)
+        main_layout.Add(self.splitter, 1, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.TOP, 5)
+        # Al posto dei cinque punti di margine che c'erano sotto lo splitter.
+        self.bordo_della_barra = misure.BordoTrascinabile(
+            self.top_panel,
+            lambda: self.status_text.GetSize().height,
+            self._alza_la_barra_di_stato,
+            self._barra_di_stato_lasciata,
+        )
+        main_layout.Add(self.bordo_della_barra, 0, wx.EXPAND)
+        # La barra dei menu, qui sotto, cambia la misura del pannello prima
+        # che apply_theme abbia misurato il carattere.
+        self._tre_righe = 0
+        self.top_panel.Bind(wx.EVT_SIZE, self._on_misura_del_pannello)
 
         # Barra di Stato personalizzata in basso (con etichetta adiacente precedente)
         self.lbl_status = wx.StaticText(self.top_panel, label=_("Barra di stato"))
@@ -451,6 +476,7 @@ class MainFrame(SquadreFrame, IncontriFrame, wx.Frame):
 
         # Applica i colori e font salvati
         self.apply_theme()
+        self._disponi_l_albero()
 
         # Messaggio introduttivo iniziale
         self.show_intro_message()
@@ -688,8 +714,135 @@ class MainFrame(SquadreFrame, IncontriFrame, wx.Frame):
         fuori = self.status_text.GetSize().height - self.status_text.GetClientSize().height
         barra = wx.SystemSettings.GetMetric(wx.SYS_HSCROLL_Y, self.status_text)
         fuori = max(fuori, self.status_text.GetWindowBorderSize().height + barra)
-        self.status_text.SetMinSize(wx.Size(-1, riga * 3 + riga // 2 + fuori))
+        # Dalla 12.1.0 e' il minimo: chi vede puo' averla piu' alta (issue
+        # 107).
+        self._tre_righe = riga * 3 + riga // 2 + fuori
+        self.status_text.SetMinSize(wx.Size(-1, self._altezza_della_barra_di_stato()))
         self.top_panel.Layout()
+
+    # La larghezza dell'albero e l'altezza della barra di stato (issue 107).
+
+    def _larghezza_scelta(self):
+        return misure.scelta(self.settings, "tree_width_percent", misure.ALBERO_MINIMO, misure.ALBERO_MASSIMO)
+
+    def _spazio_dello_splitter(self):
+        """La larghezza dello splitter e lo spessore della sua barra."""
+        return self.splitter.GetClientSize().width, self.splitter.GetSashSize()
+
+    def _disponi_l_albero(self):
+        """Mette la barra fra testo e albero dove dice la percentuale scelta,
+        o i 700 punti di fabbrica. La percentuale si ricalcola a ogni cambio
+        di misura della finestra; con la misura di fabbrica fa tutto wx, come
+        prima della 12.1.0."""
+        scelta = self._larghezza_scelta()
+        if scelta is None:
+            self.splitter.SetMinimumPaneSize(self.FromDIP(misure.PANNELLO_MINIMO))
+            self.splitter.SetSashPosition(self.FromDIP(misure.TESTO_DI_FABBRICA))
+            return
+        larghezza, barra = self._spazio_dello_splitter()
+        self.splitter.SetMinimumPaneSize(self.FromDIP(misure.PANNELLO_MINIMO_SCELTO))
+        self.splitter.SetSashPosition(max(1, larghezza - barra - round(larghezza * scelta / 100)))
+
+    def _on_misura_dello_splitter(self, event):
+        # wx sposta la barra nel suo gestore, che viene dopo questo.
+        event.Skip()
+        if self._larghezza_scelta() is not None:
+            wx.CallAfter(self._ridisponi_l_albero)
+
+    def _ridisponi_l_albero(self):
+        if self and self._larghezza_scelta() is not None:
+            self._disponi_l_albero()
+
+    def _on_barra_in_movimento(self, event):
+        """Il mouse trascina la barra: l'albero resta fra il 15 e l'85 per
+        cento della finestra."""
+        if not self._barra_trascinata:
+            self._barra_trascinata = True
+            self._barra_di_partenza = self.splitter.GetSashPosition()
+            # Col minimo di fabbrica, in una finestra stretta l'albero non
+            # arriverebbe ai suoi limiti.
+            self.splitter.SetMinimumPaneSize(self.FromDIP(misure.PANNELLO_MINIMO_SCELTO))
+        larghezza, barra = self._spazio_dello_splitter()
+        meno = larghezza - barra - round(larghezza * misure.ALBERO_MASSIMO / 100)
+        piu = larghezza - barra - round(larghezza * misure.ALBERO_MINIMO / 100)
+        event.SetSashPosition(misure.entro(event.GetSashPosition(), max(1, meno), max(1, piu)))
+
+    def _on_barra_lasciata(self, event):
+        event.Skip()
+        if not self._barra_trascinata:
+            return
+        if event.GetSashPosition() == self._barra_di_partenza:
+            # Un clic senza spostamento: wx manda gli stessi eventi, ma non e'
+            # una scelta.
+            self._annulla_la_barra()
+            return
+        self._barra_trascinata = False
+        larghezza, barra = self._spazio_dello_splitter()
+        albero = misure.percentuale(larghezza - barra - event.GetSashPosition(), larghezza)
+        self._ricorda_la_misura("tree_width_percent", misure.entro(albero, misure.ALBERO_MINIMO, misure.ALBERO_MASSIMO))
+
+    def _on_barra_perduta(self, event):
+        """Windows ha tolto il mouse a meta': wx smette di trascinare senza
+        dirlo, e il prossimo cambio di misura sembrerebbe una scelta."""
+        event.Skip()
+        if self._barra_trascinata:
+            self._annulla_la_barra()
+
+    def _annulla_la_barra(self):
+        """La barra fra testo e albero torna dov'era prima del mouse."""
+        self._barra_trascinata = False
+        self.splitter.SetSashPosition(self._barra_di_partenza)
+        if self._larghezza_scelta() is None:
+            self.splitter.SetMinimumPaneSize(self.FromDIP(misure.PANNELLO_MINIMO))
+
+    def _altezza_della_barra_di_stato(self):
+        """Le tre righe di fabbrica, o la percentuale scelta se e' piu' alta."""
+        scelta = misure.scelta(self.settings, "status_height_percent", 0, misure.BARRA_MASSIMA)
+        if scelta is None:
+            return self._tre_righe
+        return max(self._tre_righe, round(self.top_panel.GetClientSize().height * scelta / 100))
+
+    def _on_misura_del_pannello(self, event):
+        # Prima della disposizione, che wx fa nel suo gestore, dopo questo.
+        event.Skip()
+        self.status_text.SetMinSize(wx.Size(-1, self._altezza_della_barra_di_stato()))
+
+    def _alza_la_barra_di_stato(self, altezza):
+        """Il mouse trascina il bordo: la barra va dalle sue tre righe al 30
+        per cento della finestra."""
+        massima = round(self.top_panel.GetClientSize().height * misure.BARRA_MASSIMA / 100)
+        altezza = misure.entro(altezza, self._tre_righe, max(self._tre_righe, massima))
+        self.status_text.SetMinSize(wx.Size(-1, altezza))
+        self.top_panel.Layout()
+
+    def _barra_di_stato_lasciata(self):
+        altezza = misure.percentuale(self.status_text.GetSize().height, self.top_panel.GetClientSize().height)
+        self._ricorda_la_misura("status_height_percent", min(altezza, misure.BARRA_MASSIMA))
+
+    def _ricorda_la_misura(self, chiave, valore):
+        """La scelta fatta col mouse vale subito e resta alla chiusura. Se il
+        file non si scrive lo dice error.log: qui non c'e' niente da
+        annunciare a chi non sta guardando la barra."""
+        self.settings[chiave] = valore
+        salva_impostazione(chiave, valore)
+
+    def misure_della_finestra(self):
+        """Le misure in percentuale, per la finestra delle impostazioni."""
+        larghezza, barra = self._spazio_dello_splitter()
+        altezza = self.top_panel.GetClientSize().height
+        testo = min(self.FromDIP(misure.TESTO_DI_FABBRICA), larghezza - barra - self.FromDIP(misure.PANNELLO_MINIMO))
+        minima = min(misure.BARRA_MASSIMA, math.ceil(100 * self._tre_righe / max(1, altezza)))
+
+        def dell_albero(largo):
+            return misure.entro(round(100 * largo / max(1, larghezza)), misure.ALBERO_MINIMO, misure.ALBERO_MASSIMO)
+
+        return misure.Misure(
+            albero=dell_albero(self.right_pane.GetSize().width),
+            albero_di_fabbrica=dell_albero(larghezza - barra - testo),
+            barra=misure.entro(round(100 * self.status_text.GetSize().height / max(1, altezza)), minima, misure.BARRA_MASSIMA),
+            barra_di_fabbrica=minima,
+            barra_minima=minima,
+        )
 
     def set_status(self, text):
         """Aggiorna il contenuto della barra di stato personalizzata in basso."""
@@ -7026,16 +7179,22 @@ class MainFrame(SquadreFrame, IncontriFrame, wx.Frame):
         # 10.13.37 lo rimetteva un rimedio qui, pensato per questa finestra
         # sola, mentre il fuoco restava sulla cornice, dove NVDA legge
         # soltanto il titolo, dopo ogni finestra costruita con GBwx.
-        dlg = VisualSettingsDialog(self, self.settings)
+        dlg = VisualSettingsDialog(self, self.settings, self.misure_della_finestra())
         if dlg.ShowModal() == wx.ID_OK:
             new_settings = dlg.get_settings()
             new_lang = new_settings.get("language", "it")
             # Le Preferenze conoscono solo le chiavi che mostrano: le altre,
             # come il rinvio dell'avviso sulle copie di sicurezza vecchie,
             # restano quelle di prima invece di sparire dal file.
+            larghezza_di_prima = self.settings.get("tree_width_percent")
             self.settings = {**self.settings, **new_settings}
             salvate = save_settings(self.settings)
             self.apply_theme()
+            # Solo se e' cambiata, o se si e' chiesto di ripristinarla: con la
+            # misura di fabbrica la barra puo' stare altrove, dopo una
+            # finestra ristretta, e un OK per altro non la sposta.
+            if dlg.misure_ripristinate or self.settings.get("tree_width_percent") != larghezza_di_prima:
+                self._disponi_l_albero()
             if salvate:
                 self.set_status(_("Impostazioni salvate ed applicate."))
             else:

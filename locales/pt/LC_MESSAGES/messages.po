@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tornello 8.3.0\n"
 "Report-Msgid-Bugs-To: gabriele.battaglia@gmail.com\n"
-"POT-Creation-Date: 2026-12-22 23:43+0100\n"
+"POT-Creation-Date: 2026-12-24 18:54+0100\n"
 "PO-Revision-Date: 2025-06-24 16:23+0200\n"
 "Last-Translator: Gabriele Battaglia <gabriele.battaglia@gmail.com>\n"
 "Language-Team: pt <LL@li.org>\n"
@@ -1489,6 +1489,10 @@ msgstr ""
 "No tabuleiro {board} faltam os dois jogadores, e a dupla ausência já está "
 "registrada."
 
+#, python-brace-format
+msgid "Altezza della barra di stato, in percentuale della finestra, da {minimo} a {massimo}:"
+msgstr "Altura da barra de status, em porcentagem da janela, de {minimo} a {massimo}:"
+
 msgid "Anagrafica"
 msgstr "Dados pessoais"
 
@@ -2913,6 +2917,9 @@ msgstr "Tamanho: {kb} KB"
 
 msgid "Disponibile la versione"
 msgstr "Está disponível a versão"
+
+msgid "Disposizione"
+msgstr "Disposição"
 
 msgid "Divisore"
 msgstr "Divisor"
@@ -6104,6 +6111,10 @@ msgstr ""
 "finalizações feitas antes da versão 10.13.4, e é retirada de lá: {numero} "
 "jogadores."
 
+#, python-brace-format
+msgid "Larghezza del Centro comandi, in percentuale della finestra, da {minimo} a {massimo}:"
+msgstr "Largura do Centro de Comando, em porcentagem da janela, de {minimo} a {massimo}:"
+
 msgid "Lasciare il campo vuoto per mantenere il valore attuale."
 msgstr "Deixe o campo em branco para manter o valor atual."
 
@@ -6449,6 +6460,9 @@ msgid ""
 msgstr ""
 "Mede a rapidez do sucesso durante o torneio somando a pontuação acumulada do"
 " jogador ao final de cada rodada."
+
+msgid "Misure della finestra principale"
+msgstr "Medidas da janela principal"
 
 msgid "Modifica Campo"
 msgstr "Editar campo"
@@ -8493,6 +8507,9 @@ msgstr "Descanso (bye)"
 #, python-brace-format
 msgid "Ripresa creazione torneo '{name}'..."
 msgstr "Retomando a criação do torneio '{name}'..."
+
+msgid "Ripristina le due misure"
+msgstr "Restaurar as duas medidas"
 
 #, python-brace-format
 msgid "Ripristinare la copia {momento}, del {data}?"

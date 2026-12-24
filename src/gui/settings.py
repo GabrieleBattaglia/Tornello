@@ -35,6 +35,10 @@ DEFAULT_SETTINGS = {
     "dialog_rgb_back": [0, 0, 0],
     "language": "it",
     "check_fide_at_startup": True,
+    # Le misure della finestra principale in percentuale, o None per quelle di
+    # fabbrica (issue 107, vedi gui/misure.py).
+    "tree_width_percent": None,
+    "status_height_percent": None,
 }
 
 

@@ -1,5 +1,11 @@
 CHANGELOG DI TORNELLO
 
+12.1.0 (2026.12.24)
+	Chi vede sceglie quanto spazio dare all'albero, al testo e alla barra di stato (issue 107).
+	+ Novità: La larghezza dell'albero, dal 15 all'85% della finestra, e l'altezza della barra di stato, dalle sue tre righe al 30%, si cambiano trascinando i bordi col mouse, e Tornello le ricorda alla chiusura. Sono percentuali, e valgono su schermi diversi e con la finestra ridotta.
+	+ Novità: Le stesse due misure si scrivono nelle impostazioni, nella scheda nuova Disposizione. Il pulsante Ripristina le due misure riporta quelle di fabbrica, e lo fa anche Reset Default. Chi non tocca niente vede la finestra di prima.
+	Per lo screen reader non cambia niente: il tabulatore non si ferma sui bordi, e trascinandoli il fuoco resta dov'è.
+
 12.0.10 (2026.12.23)
 	Un ritocco alla 12.0.9.
 	+ Correzione: Un girone che nel file ha soltanto voci senza criterio, scritte a mano, riprende gli spareggi di partenza dei gironi: con la 12.0.9 restava senza.

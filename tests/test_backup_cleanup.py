@@ -482,7 +482,9 @@ class TestRilevatoreAutomatico:
         scelte = dict(modulo_impostazioni.DEFAULT_SETTINGS, volume=80)
 
         class PreferenzeFinte:
-            def __init__(self, parent, settings):
+            misure_ripristinate = False
+
+            def __init__(self, parent, settings, misure=None):
                 pass
 
             def ShowModal(self):
@@ -497,6 +499,7 @@ class TestRilevatoreAutomatico:
         monkeypatch.setattr(mf, "VisualSettingsDialog", PreferenzeFinte)
         telaio.apply_theme = lambda: None
         telaio.set_status = lambda testo: None
+        telaio.misure_della_finestra = lambda: None
 
         mf.MainFrame.on_preferences(telaio, None)
 

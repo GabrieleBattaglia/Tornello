@@ -2797,7 +2797,9 @@ class TestImpostazioni:
         import gui.main_frame as mf
 
         class PreferenzeFinte:
-            def __init__(self, genitore, impostazioni):
+            misure_ripristinate = False
+
+            def __init__(self, genitore, impostazioni, misure=None):
                 self.impostazioni = dict(impostazioni)
 
             def ShowModal(self):
