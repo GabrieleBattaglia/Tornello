@@ -10,7 +10,6 @@ from collections import Counter
 
 from gironi import (
     ANDATA_E_RITORNO,
-    GIOCATE_SULLA_SCACCHIERA,
     andata_o_ritorno,
     e_un_girone,
     nome_della_tipologia,
@@ -36,7 +35,7 @@ from squadre import (
     numero,
     numero_della_scacchiera,
     partite_dell_incontro,
-    partite_fuori_classifica,
+    performance_per_scacchiera,
     posto_vuoto,
     primario_a_punti_partita,
     punti_partita,
@@ -275,27 +274,20 @@ def _note_della_classifica(torneo):
 def righe_per_scacchiera(torneo, players_db=None):
     """La classifica individuale di ogni scacchiera, dalla migliore
     percentuale. Performance e variazione Elo di un torneo concluso sono
-    quelle salvate dalla finalizzazione."""
+    quelle salvate dalla finalizzazione. Fino alla 12.1.1 la performance di
+    chi aveva incontrato una squadra fuori classifica non si salvava, e a
+    torneo concluso si calcolava con le regole del momento (issue 114): per
+    quei tornei si fa ancora cosi'."""
     from reports import aggiorna_i_numeri_in_corso
-    from stats import calculate_performance_rating
 
     illeggibile = not torneo.get("concluded") and aggiorna_i_numeri_in_corso(torneo, players_db)
-
-    senza_valore = partite_fuori_classifica(torneo)
-
-    def performance(giocatore):
-        """Nemmeno qui contano le partite con una squadra fuori
-        classifica."""
-        storia = giocatore.get("results_history") or []
-        valide = [v for v in storia if (giocatore["id"], v.get("round")) not in senza_valore]
-        if not any(v.get("result") in GIOCATE_SULLA_SCACCHIERA for v in valide):
-            return None
-        if len(valide) == len(storia):
-            return giocatore.get("performance_rating")
-        return calculate_performance_rating({**giocatore, "results_history": valide}, {p["id"]: p for p in torneo["players"]})
+    giocatori = torneo.get("players", [])
+    performance = {p.get("id"): p["final_board_performance"] for p in giocatori if "final_board_performance" in p} if torneo.get("concluded") else {}
+    if len(performance) < len(giocatori):
+        performance = {**performance_per_scacchiera(torneo), **performance}
 
     righe = [_("Classifica per scacchiera"), _("Per percentuale di punti, poi per performance. n.c.: meno partite della metà dei turni, senza contare le sconfitte a forfait.")]
-    classifica = classifica_per_scacchiera(torneo, performance)
+    classifica = classifica_per_scacchiera(torneo, lambda giocatore: performance[giocatore.get("id")])
     if not classifica:
         return [*righe, _("Ancora nessun risultato.")]
     for tavolo, voci in classifica.items():

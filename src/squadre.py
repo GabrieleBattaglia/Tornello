@@ -1190,3 +1190,26 @@ def classifica_per_scacchiera(torneo, performance=None):
         for riga, posizione in zip(sue, posizioni_con_i_pari_merito(sue, lambda r: (r.percentuale, r.performance), lambda r: not r.in_classifica), strict=True):
             riga.posizione = posizione
     return dict(sorted(righe.items()))
+
+
+def performance_per_scacchiera(torneo):
+    """La performance di ogni giocatore nella classifica per scacchiera, dal
+    suo identificativo. Le partite con una squadra fuori classifica non
+    contano nemmeno qui: per chi ne ha si calcola, e per gli altri e' la loro
+    performance_rating, di tutte le partite. None per chi non ha finito
+    sulla scacchiera nessuna partita che conta."""
+    from stats import calculate_performance_rating
+
+    senza_valore = partite_fuori_classifica(torneo)
+    tutti = {p.get("id"): p for p in torneo.get("players", [])}
+
+    def performance(giocatore):
+        storia = giocatore.get("results_history") or []
+        valide = [v for v in storia if (giocatore.get("id"), v.get("round")) not in senza_valore]
+        if not any(v.get("result") in GIOCATE_SULLA_SCACCHIERA for v in valide):
+            return None
+        if len(valide) == len(storia):
+            return giocatore.get("performance_rating")
+        return calculate_performance_rating({**giocatore, "results_history": valide}, tutti)
+
+    return {chi: performance(giocatore) for chi, giocatore in tutti.items()}

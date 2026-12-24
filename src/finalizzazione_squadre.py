@@ -14,17 +14,24 @@ davanti, e non puo' sapere se il giocatore ha giocato.
 
 from db_players import MEDAGLIE_DI_SQUADRA
 from gironi import GIOCATE_SULLA_SCACCHIERA
-from squadre import classifica_delle_squadre, squadra_del_giocatore, squadre
+from squadre import classifica_delle_squadre, performance_per_scacchiera, squadra_del_giocatore, squadre
 
 
 def assegna_le_posizioni_finali(torneo):
     """Scrive in ogni squadra la posizione, i punti e gli spareggi della
     classifica, da cui la rilegge un torneo concluso, e il suo posto
-    nell'elenco, che ordina le ritirate, senza una posizione. Si chiama prima di
-    segnare il torneo come concluso. Prima si calcola tutto e poi si scrive:
-    se il calcolo si ferma con un errore, nessuna squadra e' cambiata.
+    nell'elenco, che ordina le ritirate, senza una posizione. In ogni giocatore
+    scrive la performance della classifica per scacchiera, che senza le
+    partite con una squadra fuori classifica non e' la sua performance_rating.
+    Si chiama prima di segnare il torneo come concluso, con le performance
+    gia' calcolate. Prima si calcola tutto e poi si scrive: se il calcolo si
+    ferma con un errore, nessuna squadra e nessun giocatore e' cambiato.
     L'ordine di teams, quello di iscrizione, resta."""
-    for posto, riga in enumerate(classifica_delle_squadre(torneo), 1):
+    righe = classifica_delle_squadre(torneo)
+    performance = performance_per_scacchiera(torneo)
+    for giocatore in torneo.get("players", []):
+        giocatore["final_board_performance"] = performance[giocatore.get("id")]
+    for posto, riga in enumerate(righe, 1):
         riga.squadra.update(
             final_rank=riga.posizione,
             final_order=posto,

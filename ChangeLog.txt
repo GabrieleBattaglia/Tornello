@@ -1,5 +1,9 @@
 CHANGELOG DI TORNELLO
 
+12.1.2 (2026.12.24)
+	Finalizzando un torneo a squadre si salva anche la performance della classifica per scacchiera (issue 114).
+	+ Correzione: In un girone con una squadra ritirata presto, e quindi fuori classifica, la performance di chi l'aveva incontrata si calcolava ogni volta con le regole del momento, anche a torneo concluso, e con lei poteva cambiare l'ordine fra due giocatori con la stessa percentuale. Ora la finalizzazione la salva nel file del torneo, e la classifica la rilegge. Per i tornei finalizzati prima si calcola ancora.
+
 12.1.1 (2026.12.24)
 	Due correzioni ai valori che si leggono nella classifica (issue 112 e 113).
 	+ Correzione: Per la colonna Perf e per lo spareggio TPR una percentuale di punti a metà fra due interi sale sempre, come vuole il regolamento FIDE dei titoli per la stessa tabella: 5 punti su 8, il 62,5%, valgono 63. Prima a volte saliva e a volte scendeva. Cambia di qualche punto la Perf di chi ha, per esempio, il 12,5% o il 62,5%, e con lei TPR e APRO. Nei tornei individuali la classifica può cambiare solo se l'arbitro ha scelto uno di questi due spareggi; in quelli a squadre, nella classifica per scacchiera, possono scambiarsi di posto due giocatori con la stessa percentuale. La variazione Elo resta quella.

@@ -236,6 +236,60 @@ class TestPosizioniStoricoEMedaglie:
                 ha_la_medaglia = posizione != "RIT" and not giocatore.endswith("3")
                 assert voce.get("team_medal") == (f"team_{nomi[posizione]}" if ha_la_medaglia else None)
 
+    @pytest.mark.parametrize("ritiro", [None, 1, 2])
+    def test_la_performance_per_scacchiera_si_rilegge(self, banco, monkeypatch, ritiro):
+        """Anche con una squadra fuori classifica, quella ritirata dopo il
+        primo turno: la performance senza le sue partite non e' quella di
+        tutte, e a torneo concluso non si calcola piu' (issue 114)."""
+        import stats
+        from report_squadre import righe_per_scacchiera
+
+        messo = banco(ritiro=ritiro)
+        in_corso = _leggi(messo.percorso)
+        prima = righe_per_scacchiera(in_corso)
+        riuscita, _torneo, _avvisi = _finalizza(messo.percorso)
+        assert riuscita is True
+        archiviato = _leggi(_archiviati()[0])
+        diverse = {g["id"] for g in archiviato["players"] if g["final_board_performance"] not in (None, g["performance_rating"])}
+        # Alfa ha giocato soltanto con Delta: sono Delta 1 e 2 a cambiare.
+        assert diverse == ({"DEL01", "DEL02"} if ritiro == 1 else set())
+        # Le riserve non hanno giocato, e quelli di Alfa, fuori classifica,
+        # non hanno partite che contano.
+        senza = {g["id"] for g in archiviato["players"] if g["final_board_performance"] is None}
+        assert senza == {f"{s}03" for s in ("ALF", "BET", "GAM", "DEL")} | ({"ALF01", "ALF02"} if ritiro == 1 else set())
+
+        def altre_regole(*_argomenti):
+            raise AssertionError("la performance di un torneo concluso si rilegge")
+
+        monkeypatch.setattr(stats, "calculate_performance_rating", altre_regole)
+        assert righe_per_scacchiera(archiviato) == prima
+
+    def test_un_concluso_senza_la_performance_salvata(self, banco):
+        """I tornei finalizzati fino alla 12.1.1: si calcola, come allora.
+        Quella che c'e' si rilegge."""
+        from report_squadre import righe_per_scacchiera
+
+        assert _finalizza(banco(ritiro=1).percorso)[0] is True
+        archiviato = _leggi(_archiviati()[0])
+        giuste = righe_per_scacchiera(archiviato)
+        for giocatore in archiviato["players"]:
+            del giocatore["final_board_performance"]
+        assert righe_per_scacchiera(archiviato) == giuste
+        next(g for g in archiviato["players"] if g["id"] == "DEL01")["final_board_performance"] = 1234
+        cambiate = [riga for riga, giusta in zip(righe_per_scacchiera(archiviato), giuste, strict=True) if riga != giusta]
+        assert len(cambiate) == 1 and cambiate[0].split()[1] == "Delta1" and " 1234 " in cambiate[0]
+
+    def test_in_corso_la_performance_salvata_non_conta(self, banco):
+        """Resta nei giocatori se la finalizzazione si ferma dopo averla
+        scritta, e poi un risultato puo' cambiare."""
+        from report_squadre import righe_per_scacchiera
+
+        torneo = _leggi(banco(ritiro=1).percorso)
+        giuste = righe_per_scacchiera(torneo)
+        for giocatore in torneo["players"]:
+            giocatore["final_board_performance"] = 1234
+        assert righe_per_scacchiera(torneo) == giuste and not any("1234" in riga for riga in giuste)
+
     def test_chi_ha_soltanto_vinto_a_forfait_non_ha_la_medaglia(self):
         from finalizzazione_squadre import ha_giocato, piazzamento_nello_storico
 
@@ -247,7 +301,8 @@ class TestPosizioniStoricoEMedaglie:
 
 
 class TestSeQualcosaNonRiesce:
-    def test_un_errore_nella_classifica_ferma_tutto(self, banco, monkeypatch, capsys):
+    @pytest.mark.parametrize("quale", ["classifica_delle_squadre", "performance_per_scacchiera"])
+    def test_un_errore_nella_classifica_ferma_tutto(self, banco, monkeypatch, capsys, quale):
         """Un torneo individuale va avanti lo stesso; qui il database
         riceverebbe un piazzamento che non c'e'."""
         import config
@@ -260,13 +315,14 @@ class TestSeQualcosaNonRiesce:
             raise KeyError("S9")
 
         with monkeypatch.context() as guasto:
-            guasto.setattr(finalizzazione_squadre, "classifica_delle_squadre", guasta)
+            guasto.setattr(finalizzazione_squadre, quale, guasta)
             riuscita, torneo, avvisi = _finalizza(messo.percorso)
         assert riuscita is False and torneo["concluded"] is False
         assert len(avvisi) == 1
         assert avvisi[0].startswith("La classifica finale delle squadre non si è potuta calcolare: 'S9'.")
         assert [_byte(p) for p in (messo.percorso, config.PLAYER_DB_FILE, config.PLAYER_DB_TXT_FILE)] == prima
         assert _archiviati() == [] and not any("final_rank" in s for s in torneo["teams"])
+        assert not any("final_board_performance" in g for g in torneo["players"])
         # Passato il guasto, si finalizza.
         assert _finalizza(messo.percorso)[0] is True
 

@@ -1486,6 +1486,7 @@ def riporta_torneo_alla_preparazione(torneo, tieni_i_ritirati=False):
         giocatore["downfloat_count"] = 0
         # Il numero del sorteggio di un girone: il prossimo si rifa'.
         giocatore.pop("draw_number", None)
+        giocatore.pop("final_board_performance", None)
         _ricalcola_stato_giocatore_da_storico(giocatore)
     # In un girone chi si era ritirato non conta piu', e i turni cambiano.
     if e_un_girone(torneo):

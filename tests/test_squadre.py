@@ -694,7 +694,10 @@ class TestPreparazione:
         aggiungi_la_penalita(torneo, "S1", 1, PUNTI_SQUADRA, "x")
         squadra(torneo, "S1")["draw_number"] = 1
         squadra(torneo, "S4")["withdrawn"] = True
+        for giocatore in torneo["players"]:
+            giocatore["final_board_performance"] = 1800
         riporta_torneo_alla_preparazione(torneo, tieni_i_ritirati=tieni)
+        assert not any("final_board_performance" in p for p in torneo["players"])
         assert torneo["rounds"] == [] and len(torneo["teams"]) == (4 if tieni else 3) and len(torneo["players"]) == 2 * len(torneo["teams"])
         assert all(set(s) == {"id", "name", "captain", "players", "withdrawn"} and not s["withdrawn"] for s in torneo["teams"])
         assert not any(p["results_history"] for p in torneo["players"])
