@@ -12,6 +12,7 @@ import builtins
 import wx
 
 from gironi import GIOCATE_SULLA_SCACCHIERA, e_un_girone, numero_del_turno, resta_in_classifica
+from gui.orologic_frame import col_segno_di_orologic
 from report_squadre import (
     giocatori_di_una_scacchiera,
     nome_alla_scacchiera,
@@ -72,7 +73,7 @@ class IncontriFrame:
             voce = self.tree_ctrl.AppendItem(r_node, voce_dell_incontro(dati, turno, incontro))
             self.tree_ctrl.SetItemData(voce, {"action": "show_team_match", "filepath": filepath, "round": turno.get("round"), "team_match": incontro["id"]})
             for partita in partite_dell_incontro(turno, incontro):
-                foglia = self.tree_ctrl.AppendItem(voce, self._voce_della_scacchiera(dati, partita))
+                foglia = self.tree_ctrl.AppendItem(voce, col_segno_di_orologic(self._voce_della_scacchiera(dati, partita), filepath, partita))
                 self.tree_ctrl.SetItemData(
                     foglia,
                     {"action": "activate_match", "filepath": filepath, "match": partita, "round": turno.get("round"), "board_num": numero_della_scacchiera(partita)},

@@ -62,6 +62,9 @@ EVENTI_NUOVI = (
     "sorteggio",
     "numero_del_sorteggio",
     "numeri_tolti",
+    # Le partite arbitrate con Orologic, dalla 12.2.0 (issue 115).
+    "orologic_parte",
+    "orologic_risultato",
 )
 # Dove suonano i tre eventi della 10.13.62, che fino alla 10.13.61 suonavano
 # la campanella (issue 57).

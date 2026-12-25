@@ -1,5 +1,13 @@
 CHANGELOG DI TORNELLO
 
+12.2.0 (2026.12.25)
+	Le partite del torneo si arbitrano con Orologic (issue 115).
+	+ Novità: Dalla partita scelta nell'albero, con la voce Arbitra con Orologic del menu Torneo o con lo stesso pulsante della finestra del risultato, si apre Orologic con i giocatori, il turno e il tempo già scritti. Vale per svizzeri, gironi e tornei a squadre. Se Orologic è già aperto e fermo al menu principale riceve la partita senza riavviarsi; se è occupato Tornello lo dice, e non ne apre mai un secondo.
+	+ Novità: A partita finita il risultato e il PGN tornano in Tornello come proposta: la finestra del risultato si apre da sola appena si torna, dice che cosa propone Orologic, ha già il PGN nel campo e non sceglie nessuna voce. Una partita tornata senza mosse offre soltanto i tre forfait. Con un'altra finestra aperta Tornello non interrompe: suona e segna la partita nell'albero.
+	+ Novità: Tornello si può chiudere con una partita in Orologic: alla riapertura dice se il risultato è in attesa o se la partita è ancora aperta.
+	+ Novità: Tornello cerca Orologic da solo; se non lo trova, la voce Indica dov'è Orologic del menu Strumenti lo fa indicare una volta. Finché non c'è, il comando resta spento e niente cambia per chi non lo usa.
+	+ Manuale, capitolo 15: Arbitrare una partita con Orologic.
+
 12.1.2 (2026.12.24)
 	Finalizzando un torneo a squadre si salva anche la performance della classifica per scacchiera (issue 114).
 	+ Correzione: In un girone con una squadra ritirata presto, e quindi fuori classifica, la performance di chi l'aveva incontrata si calcolava ogni volta con le regole del momento, anche a torneo concluso, e con lei poteva cambiare l'ordine fra due giocatori con la stessa percentuale. Ora la finalizzazione la salva nel file del torneo, e la classifica la rilegge. Per i tornei finalizzati prima si calcola ancora.

@@ -488,6 +488,8 @@ class ResultDialog(wx.Dialog):
         turno=None,
         contesto="",
         con_ritiro=True,
+        proposta=None,
+        arbitrabile=False,
     ):
         """programmata dice se la partita ha gia' una programmazione: dalla
         10.15.0 la finestra di programmazione accende allora il pulsante
@@ -495,8 +497,15 @@ class ResultDialog(wx.Dialog):
         cui la finestra di programmazione prende i giorni da proporre.
         contesto e' una riga in piu' sopra i giocatori, che in un torneo a
         squadre dice l'incontro; senza con_ritiro il pulsante Ritira
-        Giocatore non c'e', perche' li' si ritira la squadra (issue 92)."""
+        Giocatore non c'e', perche' li' si ritira la squadra (issue 92).
+        Dalla 12.2.0 proposta e' il risultato mandato da Orologic, come lo da'
+        ponte_orologic.proposta: la finestra lo dice nel titolo e in un testo
+        in cima, che ha il fuoco all'apertura, ma non sceglie nessuna voce, e
+        una partita tornata senza mosse offre solo i tre forfait. arbitrabile
+        accende il pulsante Arbitra con Orologic (issue 115)."""
         title = _("Risultato Scacchiera {num}").format(num=board_num)
+        if proposta:
+            title = _("Risultato Scacchiera {num}, Orologic propone {risultato}").format(num=board_num, risultato=proposta["risultato"])
         super().__init__(
             parent,
             title=title,
@@ -517,8 +526,11 @@ class ResultDialog(wx.Dialog):
         self.turno = turno
         self.contesto = contesto
         self.con_ritiro = con_ritiro
+        self.proposta = proposta
+        self.arbitrabile = arbitrabile
 
-        # None (risultato), "schedule", "unschedule" dalla 10.15.0, "withdraw"
+        # None (risultato), "schedule", "unschedule" dalla 10.15.0,
+        # "withdraw", "orologic" dalla 12.2.0
         self.selected_action = None
         self.withdrawn_player_id = None
 
@@ -559,6 +571,9 @@ class ResultDialog(wx.Dialog):
         # commerciale, che in un'etichetta segna la lettera di scelta rapida.
         self.lbl_info = wx.StaticText(panel, label=wx.Control.EscapeMnemonics(match_info))
         vbox.Add(self.lbl_info, 0, wx.ALL | wx.EXPAND, 15)
+        self.txt_proposta = None
+        if self.proposta:
+            self._testo_della_proposta(panel, vbox)
 
         # --- OPZIONI RISULTATO (Nomi dei giocatori anziché generici) ---
         sb_options = wx.StaticBox(panel, label=_("Seleziona Risultato"))
@@ -584,6 +599,13 @@ class ResultDialog(wx.Dialog):
             ),
             ("0-0F", _("0 - 0F (non si è presentato nessuno dei due)")),
         ]
+        if self.txt_proposta is not None:
+            self.txt_proposta.ChangeValue(self._parole_della_proposta(dict(self.options)))
+        # Una partita tornata da Orologic senza mosse e' un forfait: le
+        # vittorie giocate cambierebbero Elo e spareggi (decisione 11.8 della
+        # issue 115).
+        if self.proposta and self.proposta["senza_mosse"]:
+            self.options = [voce for voce in self.options if "F" in voce[0]]
 
         # Dalla 10.6.4 i pulsanti sono figli del riquadro, come vuole
         # wxPython, e lo screen reader ne ricava il nome del gruppo (issue
@@ -641,6 +663,13 @@ class ResultDialog(wx.Dialog):
 
         vbox.Add(hbox_actions, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 15)
 
+        # Dalla 12.2.0, su una riga sua (issue 115).
+        self.btn_orologic = wx.Button(panel, label=_("Arbitra con Orologic"))
+        self.btn_orologic.Bind(wx.EVT_BUTTON, self.on_orologic)
+        self.btn_orologic.Bind(wx.EVT_SET_FOCUS, self.on_control_focus)
+        self.btn_orologic.Enable(bool(self.arbitrabile and not self.proposta))
+        vbox.Add(self.btn_orologic, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 15)
+
         # --- BOTTONI OK / ANNULLA ---
         btn_sizer = wx.BoxSizer(wx.HORIZONTAL)
         btn_cancel = wx.Button(panel, wx.ID_CANCEL, _("Annulla"))
@@ -664,6 +693,7 @@ class ResultDialog(wx.Dialog):
                 rb.Enable(False)
             self.btn_schedule.Enable(False)
             self.btn_withdraw.Enable(False)
+            self.btn_orologic.Enable(False)
 
         panel.SetSizer(vbox)
 
@@ -672,9 +702,40 @@ class ResultDialog(wx.Dialog):
         self.Bind(wx.EVT_KEY_DOWN, self.on_key_down)
         self.btn_schedule.Bind(wx.EVT_KEY_DOWN, self.on_key_down)
         self.btn_withdraw.Bind(wx.EVT_KEY_DOWN, self.on_key_down)
+        self.btn_orologic.Bind(wx.EVT_KEY_DOWN, self.on_key_down)
         self.btn_ok.Bind(wx.EVT_KEY_DOWN, self.on_key_down)
         btn_cancel.Bind(wx.EVT_KEY_DOWN, self.on_key_down)
         self.Bind(wx.EVT_CHAR_HOOK, self.on_char_hook)
+
+    def _testo_della_proposta(self, panel, vbox):
+        """Il risultato di Orologic in un campo in sola lettura, il primo della
+        finestra: chi legge con lo screen reader lo sente per intero, e una
+        freccia premuta mentre la finestra si apre da se' non sceglie un
+        risultato, come farebbe col fuoco sulle voci."""
+        etichetta = wx.StaticText(panel, label=_("Proposta di Orologic:"))
+        self.txt_proposta = wx.TextCtrl(panel, style=wx.TE_MULTILINE | wx.TE_READONLY, size=self.FromDIP(wx.Size(-1, 70)))
+        self.txt_proposta.Bind(wx.EVT_KEY_DOWN, self.on_key_down)
+        vbox.Add(etichetta, 0, wx.LEFT | wx.RIGHT, 15)
+        vbox.Add(self.txt_proposta, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 15)
+
+    def _parole_della_proposta(self, voci):
+        """Una frase per riga, dalla piu' importante."""
+        risultato = self.proposta["risultato"]
+        if self.proposta["senza_mosse"]:
+            righe = [_("{risultato}, ma senza nessuna mossa: è un forfait.").format(risultato=risultato), _("Scegli qui sotto chi non si è presentato.")]
+        else:
+            righe = [voci[risultato]]
+        if not self.proposta["confermato"]:
+            righe.append(_("Orologic si è chiuso prima della tua risposta alla domanda se salvare in Tornello."))
+        if not self.proposta["senza_mosse"]:
+            righe.append(_("Scegli il risultato qui sotto e conferma. Il PGN è già nel suo campo."))
+        return "\n".join(righe)
+
+    def on_orologic(self, event):
+        """La partita si arbitra con Orologic: la manda la finestra
+        principale, a questa finestra chiusa."""
+        self.selected_action = "orologic"
+        self.EndModal(wx.ID_OK)
 
     def on_char_hook(self, event):
         """INVIO con la conferma spenta, cioe' con un PGN non valido, fa

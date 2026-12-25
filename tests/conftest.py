@@ -284,7 +284,7 @@ def programma_con_le_parentesi(tmp_path, monkeypatch):
 # come il database FIDE, si riconoscono da misura e data invece che
 # dall'impronta, che costerebbe secondi a ogni esecuzione.
 SOGLIA_IMPRONTA = 20 * 1024 * 1024
-CARTELLE_SORVEGLIATE = ("Closed Tournaments", "bbppairings", "backup")
+CARTELLE_SORVEGLIATE = ("Closed Tournaments", "bbppairings", "backup", "scambio_orologic")
 
 
 def _file_sorvegliati():
@@ -589,6 +589,38 @@ def nessuna_finestra_vera(request, monkeypatch):
 # risponde da se' a cestino_disponibile, continua a fare quello che fa, e si
 # ferma soltanto una chiamata che arriverebbe davvero al cestino. La prova
 # cade, e il file resta dov'e'.
+
+
+# Orologic, dalla 12.2.0 (issue 115). Una prova non deve parlare con l'Orologic
+# che Gabriele ha aperto: la pipe e il mutex si vedono anche dal desktop
+# nascosto, e una partita finta gli arriverebbe davvero. Percio' prima di tutto
+# un nome di queste prove per pipe e mutex, che IstanzaUnica di GBUtils prende
+# da questa variabile; poi, prova per prova, l'Orologic vero non si trova e non
+# si lancia: chi lo vuole ne mette uno finto.
+os.environ["OROLOGIC_ISTANZA"] = f"tornello_prove_{os.getpid()}"
+
+
+@pytest.fixture(autouse=True)
+def nessun_orologic_vero(monkeypatch):
+    import subprocess
+
+    import ponte_orologic
+
+    guardia = Guardia()
+    vero = subprocess.Popen.__init__
+
+    def sorvegliato(self, comando, *argomenti, **opzioni):
+        parole = [comando] if isinstance(comando, str) else [str(parola) for parola in comando]
+        if any(os.path.basename(parola).lower() in ponte_orologic.FILE_DI_OROLOGIC for parola in parole):
+            guardia.ferma(f"La prova ha lanciato l'Orologic vero: {parole}. Va sostituito ponte_orologic.lancia.")
+        vero(self, comando, *argomenti, **opzioni)
+
+    monkeypatch.setattr(subprocess.Popen, "__init__", sorvegliato)
+    monkeypatch.setattr(ponte_orologic, "trova", lambda *_argomenti, **_opzioni: None)
+    monkeypatch.setitem(ponte_orologic.STATO, "orologic", None)
+    monkeypatch.setitem(ponte_orologic.STATO, "incarico", None)
+    yield
+    guardia.verifica(None)
 
 
 @pytest.fixture(scope="session", autouse=True)

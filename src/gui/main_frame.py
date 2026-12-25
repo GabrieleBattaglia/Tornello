@@ -11,6 +11,7 @@ from GBwx import dentro_area_utile
 from gui import misure
 from gui.dialogs import AccessibleMsgDialog, VisualSettingsDialog
 from gui.incontri_frame import IncontriFrame
+from gui.orologic_frame import OrologicFrame, col_segno_di_orologic
 from gui.settings import apply_visual_settings, salva_impostazione, save_settings
 from gui.squadre_frame import SquadreFrame
 from version import __authors__, __bbp_info__, __date__, __version__
@@ -18,6 +19,7 @@ from version import __authors__, __bbp_info__, __date__, __version__
 _ = getattr(builtins, "_", lambda s: s)
 
 
+import ponte_orologic
 from config import ARCHIVED_TOURNAMENTS_DIR, MAX_ROUNDS, user_data_path
 from gironi import (
     GIRONI,
@@ -242,7 +244,7 @@ def _seguito_dell_etichetta(etichetta, nome):
     return etichetta[len(nome):] if etichetta.startswith(f"{nome} (") else None
 
 
-class MainFrame(SquadreFrame, IncontriFrame, wx.Frame):
+class MainFrame(SquadreFrame, IncontriFrame, OrologicFrame, wx.Frame):
     """
     Finestra principale (MainFrame) di Tornello v9.0.
     Implementa la barra dei menu, l'area centrale dei report, l'albero di navigazione
@@ -365,6 +367,8 @@ class MainFrame(SquadreFrame, IncontriFrame, wx.Frame):
             wx.EVT_TIMER, self._on_timer_pie_di_pagina, self._timer_pie_di_pagina
         )
         self._timer_pie_di_pagina.Start(INTERVALLO_PIE_DI_PAGINA_MS)
+        # Dalla 12.2.0 le partite si arbitrano anche con Orologic (issue 115).
+        self._prepara_orologic()
         # Dalla 10.8.2 le domande sul database FIDE e sui backup non partono
         # da qui ma da _controlli_di_avvio, quando l'aggiornamento del
         # programma ha finito di parlare: prima si aprivano tutte insieme, e
@@ -532,6 +536,9 @@ class MainFrame(SquadreFrame, IncontriFrame, wx.Frame):
         self.item_finalize = torneo_menu.Append(
             wx.ID_ANY, _("&Finalizza Torneo\tCtrl+F")
         )
+        # Dalla 12.2.0 la partita scelta nell'albero si arbitra con Orologic:
+        # la voce e' accesa quando Tornello sa dov'e' (issue 115).
+        self.item_orologic = torneo_menu.Append(wx.ID_ANY, _("Arbitra con &Orologic"))
         self.menu_bar.Append(torneo_menu, _("&Torneo"))
 
         # Database
@@ -560,6 +567,7 @@ class MainFrame(SquadreFrame, IncontriFrame, wx.Frame):
         self.item_fide_update = tools_menu.Append(
             wx.ID_ANY, _("&Verifica Aggiornamenti FIDE")
         )
+        self.item_dove_orologic = tools_menu.Append(wx.ID_ANY, _("Indica dov'è &Orologic..."))
         tools_menu.Append(
             wx.ID_PREFERENCES, _("&Impostazioni (Audio/Video/Lingua)...\tCtrl+P")
         )
@@ -607,6 +615,8 @@ class MainFrame(SquadreFrame, IncontriFrame, wx.Frame):
         self.Bind(wx.EVT_MENU, self.on_view_standings, self.item_standings)
         self.Bind(wx.EVT_MENU, self.on_rollback_round, self.item_rollback)
         self.Bind(wx.EVT_MENU, self.on_finalize_tournament, self.item_finalize)
+        self.Bind(wx.EVT_MENU, self.on_arbitra_con_orologic, self.item_orologic)
+        self.Bind(wx.EVT_MENU, self.on_indica_orologic, self.item_dove_orologic)
         self.Bind(wx.EVT_MENU, self.on_view_central, self.item_view_central)
         self.Bind(wx.EVT_MENU, self.on_view_tree, self.item_view_tree)
         self.Bind(wx.EVT_MENU, self.on_view_status, self.item_view_status)
@@ -1238,7 +1248,12 @@ class MainFrame(SquadreFrame, IncontriFrame, wx.Frame):
         try:
             self._check_fide_db_on_startup()
         finally:
-            self._check_backup_on_startup()
+            try:
+                self._check_backup_on_startup()
+            finally:
+                # Dalla 12.2.0, per ultimo: un risultato di Orologic rimasto
+                # in attesa, o una partita ancora aperta li' (issue 115).
+                self._orologic_all_avvio()
 
     def _finestra_libera(self):
         """Vero se nessun dialogo modale e' aperto. Un dialogo modale di wx,
@@ -2630,6 +2645,7 @@ class MainFrame(SquadreFrame, IncontriFrame, wx.Frame):
                     )
                 else:
                     match_label = _("Scacchiera {}: {} vs {}").format(board_num, w_name, b_name)
+                match_label = col_segno_di_orologic(match_label, filepath, m)
                 m_node = self.tree_ctrl.AppendItem(
                     programmate_parent if programmata else da_programmare_parent,
                     match_label,
@@ -3767,6 +3783,7 @@ class MainFrame(SquadreFrame, IncontriFrame, wx.Frame):
             self.item_standings.Enable(False)
             self.item_rollback.Enable(False)
             self.item_finalize.Enable(False)
+            self.item_orologic.Enable(False)
             self.item_export_ics.Enable(False)
             return
 
@@ -3800,6 +3817,10 @@ class MainFrame(SquadreFrame, IncontriFrame, wx.Frame):
 
         # Turno corrente abilitato solo se iniziato
         self.item_round.Enable(is_started)
+
+        # Arbitra con Orologic: se la partita scelta non si puo' arbitrare, lo
+        # dice il comando.
+        self.item_orologic.Enable(is_started and not is_concluded and ponte_orologic.STATO["orologic"] is not None)
 
         # Rollback abilitato solo se iniziato e non concluso
         self.item_rollback.Enable(is_started and not is_concluded)
@@ -7591,6 +7612,9 @@ class MainFrame(SquadreFrame, IncontriFrame, wx.Frame):
         # Il timer del pie' di pagina si ferma per primo: un timer ancora
         # acceso dopo la chiusura scatterebbe su controlli ormai distrutti.
         self._timer_pie_di_pagina.Stop()
+        # Una partita ancora in Orologic non ferma la chiusura: il risultato
+        # resta nella cartella di scambio fino alla riapertura (issue 115).
+        self._timer_orologic.Stop()
         from utils import copie_di_chiusura, play_sound
 
         copie_di_chiusura(self.active_filename)
@@ -8758,6 +8782,12 @@ class MainFrame(SquadreFrame, IncontriFrame, wx.Frame):
         board_num = self.get_board_num(actual_match, actual_match.get("round", 1))
 
         pgn_text = actual_match.get("pgn", "")
+        # Dalla 12.2.0 la partita puo' avere un risultato di Orologic che
+        # aspetta la conferma: la finestra lo dice, col suo PGN, e non sceglie
+        # niente da se' (issue 115).
+        proposta = ponte_orologic.proposta(self.active_filename, actual_match)
+        if proposta:
+            pgn_text = proposta["pgn"]
 
         # Determinazione se il turno è concluso o il torneo è closed/concluded
         torneo = self.current_tournament
@@ -8812,6 +8842,8 @@ class MainFrame(SquadreFrame, IncontriFrame, wx.Frame):
             turno=round_num,
             # Di una squadra si ritira la squadra, non il giocatore.
             **({"contesto": self._contesto_della_scacchiera(round_obj, actual_match), "con_ritiro": False} if a_squadre else {}),
+            **({"proposta": proposta} if proposta else {}),
+            **({"arbitrabile": True} if ponte_orologic.STATO["orologic"] and actual_match.get("result") is None else {}),
         )
 
         if dlg.ShowModal() == wx.ID_OK:
@@ -8839,6 +8871,8 @@ class MainFrame(SquadreFrame, IncontriFrame, wx.Frame):
                 # Dalla 10.15.0, dal pulsante Togli programmazione della
                 # finestra di programmazione, dopo la sua domanda (issue 58).
                 self._registra_programmazione_tolta(actual_match, round_num, board_num)
+            elif dlg.selected_action == "orologic":
+                self._arbitra_con_orologic(actual_match, round_obj)
             elif dlg.selected_action == "withdraw":
                 # Dalla 10.13.1 anche questa strada passa dal controllo sul
                 # ritiro, con l'avviso quando i giocatori non bastano.
@@ -8908,14 +8942,8 @@ class MainFrame(SquadreFrame, IncontriFrame, wx.Frame):
                                     game.headers["Round"] = str(r_num)
 
                                     # Players
-                                    w_name_pgn = f"{w_p.get('last_name', '')}, {w_p.get('first_name', '')}".strip(
-                                        ", "
-                                    )
-                                    b_name_pgn = f"{b_p.get('last_name', '')}, {b_p.get('first_name', '')}".strip(
-                                        ", "
-                                    )
-                                    game.headers["White"] = w_name_pgn
-                                    game.headers["Black"] = b_name_pgn
+                                    game.headers["White"] = ponte_orologic.nome_nel_pgn(w_p)
+                                    game.headers["Black"] = ponte_orologic.nome_nel_pgn(b_p)
 
                                     # Result
                                     res_map = {
@@ -8938,10 +8966,10 @@ class MainFrame(SquadreFrame, IncontriFrame, wx.Frame):
                                     # null int() si sarebbe fermato qui,
                                     # ma fino alla 10.19.73 un torneo
                                     # cosi' nella finestra non si apriva.
-                                    elo_bianco = w_p.get("initial_elo")
-                                    elo_nero = b_p.get("initial_elo")
-                                    game.headers["WhiteElo"] = "-" if elo_bianco is None else str(elo_intero_da_scrivere(elo_bianco))
-                                    game.headers["BlackElo"] = "-" if elo_nero is None else str(elo_intero_da_scrivere(elo_nero))
+                                    # Dalla 12.2.0 la regola e' in
+                                    # elo_nel_pgn, che serve anche a Orologic.
+                                    game.headers["WhiteElo"] = ponte_orologic.elo_nel_pgn(w_p)
+                                    game.headers["BlackElo"] = ponte_orologic.elo_nel_pgn(b_p)
                                     if a_squadre:
                                         for nome, valore in self._intestazioni_pgn_a_squadre(round_obj, actual_match).items():
                                             game.headers[nome] = valore

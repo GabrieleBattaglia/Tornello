@@ -156,7 +156,10 @@ if __name__ == "__main__":
         controller = TournamentController(adapter)
         controller.start()
     else:
+        import ponte_orologic
         from gui import TornelloApp
 
+        # Orologic ci guarda per sapere se Tornello e' aperto (issue 115).
+        ponte_orologic.tieni_il_mutex()
         app = TornelloApp()
         app.MainLoop()

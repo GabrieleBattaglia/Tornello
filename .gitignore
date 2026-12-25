@@ -27,6 +27,9 @@ selected_language.json
 /Tornello - Settings.json
 /Tornello - *.txt
 /Tornello - *.ics
+# La cartella con cui Tornello e Orologic si passano le partite (issue 115):
+# vale per questo computer solo, e ha dentro nomi e PGN.
+/scambio_orologic/
 bbppairings/input_bbp.trf
 bbppairings/output_checklist.txt
 bbppairings/output_coppie.txt

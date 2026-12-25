@@ -31,9 +31,12 @@ ignore = [
     # finiscono non vengono dall'utente: sono nomi di colonna scelti dal codice
     # fra valori fissi, e i valori veri passano dai segnaposto.
     "S608",
-    # Il sottoprocesso e' l'abbinatore svizzero bbpPairings, chiamato con sette
-    # elementi tutti costanti e senza shell: niente di scritto dall'utente
-    # finisce nella riga di comando.
+    # I sottoprocessi sono due. L'abbinatore svizzero bbpPairings, chiamato con
+    # sette elementi tutti costanti e senza shell: niente di scritto
+    # dall'utente finisce nella riga di comando. E Orologic, dalla 12.2.0
+    # (issue 115), senza shell: il suo percorso lo indica l'arbitro e si
+    # accetta solo se si chiama orologic.exe o orologic.py; per i sorgenti si
+    # esamina un Python del PATH con un comando costante.
     "S603",
     # L'XML e' il database dei giocatori FIDE, scaricato dall'indirizzo
     # ufficiale scritto come costante in config.py, non un file che arriva da

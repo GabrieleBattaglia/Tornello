@@ -710,6 +710,11 @@ EVENTI = {
     "sorteggio": "mazzo_mescolato",
     "numero_del_sorteggio": "meteora_marker_avanti",
     "numeri_tolti": "meditimer_pulizia",
+    # Dalla 12.2.0 le partite arbitrate con Orologic: tre note che salgono
+    # quando la partita parte, e la chiamata di Star Trek, un messaggio che
+    # aspetta, quando torna il risultato (issue 115).
+    "orologic_parte": "menu_tripletta_su_10",
+    "orologic_risultato": "star_trek_call",
 }
 
 

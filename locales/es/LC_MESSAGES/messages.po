@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: gabriele.battaglia@gmail.com\n"
-"POT-Creation-Date: 2026-12-24 18:54+0100\n"
+"POT-Creation-Date: 2026-12-25 20:59+0100\n"
 "PO-Revision-Date: 2025-06-27 22:45+0200\n"
 "Last-Translator: Gabriele Battaglia <gabriele.battaglia@gmail.com>\n"
 "Language-Team: es <LL@li.org>\n"
@@ -1479,6 +1479,9 @@ msgstr ""
 "Algunos archivos no fueron eliminados:\n"
 "{files}"
 
+msgid "Alla scacchiera manca un giocatore."
+msgstr "En el tablero falta un jugador."
+
 #, python-brace-format
 msgid ""
 "Alla scacchiera {board} manca il giocatore di {squadra}, e il forfait è già "
@@ -1496,8 +1499,12 @@ msgstr ""
 "ya está registrada."
 
 #, python-brace-format
-msgid "Altezza della barra di stato, in percentuale della finestra, da {minimo} a {massimo}:"
-msgstr "Altura de la barra de estado, en porcentaje de la ventana, de {minimo} a {massimo}:"
+msgid ""
+"Altezza della barra di stato, in percentuale della finestra, da {minimo} a "
+"{massimo}:"
+msgstr ""
+"Altura de la barra de estado, en porcentaje de la ventana, de {minimo} a "
+"{massimo}:"
 
 msgid "Anagrafica"
 msgstr "Datos personales"
@@ -1572,6 +1579,12 @@ msgstr "Abrir torneo"
 
 msgid "Aprile"
 msgstr "Abril"
+
+msgid "Arbitra con &Orologic"
+msgstr "Arbitrar con &Orologic"
+
+msgid "Arbitra con Orologic"
+msgstr "Arbitrar con Orologic"
 
 msgid "Arbitro"
 msgstr "Árbitro"
@@ -1838,6 +1851,24 @@ msgstr "&Confirmar ronda"
 
 msgid "C&rediti\tF3"
 msgstr "&Créditos\tF3"
+
+msgid "C'è un Orologic aperto che non risponde: chiudilo e riprova."
+msgstr ""
+"Hay un Orologic abierto que no responde: ciérralo e inténtalo de nuevo."
+
+#, python-brace-format
+msgid ""
+"C'è un risultato di Orologic che aspetta la tua conferma: {partita}, {risultato}.\n"
+"\n"
+"Vuoi scartarlo e arbitrare un'altra partita? Il PGN resta in Orologic.\n"
+"\n"
+"Il pulsante predefinito è No."
+msgstr ""
+"Hay un resultado de Orologic que espera tu confirmación: {partita}, {risultato}.\n"
+"\n"
+"¿Quieres descartarlo y arbitrar otra partida? El PGN se queda en Orologic.\n"
+"\n"
+"El botón predeterminado es No."
 
 msgid ""
 "CANC lavora sulle voci di tornei, giocatori, turni, partite giocate e "
@@ -3582,6 +3613,9 @@ msgstr ""
 msgid "Fine: {data}"
 msgstr "Fin: {data}"
 
+msgid "Finisci prima di creare il torneo nuovo."
+msgstr "Termina primero de crear el torneo nuevo."
+
 msgid ""
 "Fino alla chiusura di Tornello i salvataggi non ci riprovano, e questo "
 "messaggio non si ripete. Quando il torneo ha di nuovo una partita in PGN, se"
@@ -4431,6 +4465,9 @@ msgstr ""
 "El archivo del torneo {path} ya está en la papelera de Windows, y de ahí se "
 "puede recuperar."
 
+msgid "Il file deve chiamarsi orologic.exe oppure orologic.py."
+msgstr "El archivo debe llamarse orologic.exe u orologic.py."
+
 msgid "Il file non si legge:"
 msgstr "El archivo no se puede leer:"
 
@@ -4911,6 +4948,19 @@ msgstr ""
 "retiraron del torneo con esta partida, y sin el resultado su retirada se "
 "quedaría sin la ronda desde la que vale."
 
+msgid "Il risultato di questa partita non si può cambiare."
+msgstr "El resultado de esta partida no se puede cambiar."
+
+#, python-brace-format
+msgid ""
+"Il risultato mandato da Orologic non torna, e non te lo propongo: {partita}."
+" Il PGN è nella cartella pgn di Orologic, e lo puoi incollare nella finestra"
+" del risultato."
+msgstr ""
+"El resultado enviado por Orologic no cuadra, y no te lo propongo: {partita}."
+" El PGN está en la carpeta pgn de Orologic, y puedes pegarlo en la ventana "
+"del resultado."
+
 msgid "Il risultato si scrive su ogni scacchiera."
 msgstr "El resultado se escribe en cada tablero."
 
@@ -4953,6 +5003,15 @@ msgid ""
 msgstr ""
 "Su encuentro de la ronda {round} no ha empezado: junto con la retirada lo "
 "pierde por decisión arbitral."
+
+msgid ""
+"Il tempo di riflessione del torneo non è scritto come minuti e incremento, "
+"per esempio 45+15, oppure Orologic non ha un orologio così lungo: la partita"
+" si arbitra aprendo Orologic a mano."
+msgstr ""
+"El tiempo de reflexión del torneo no está escrito como minutos e incremento,"
+" por ejemplo 45+15, o Orologic no tiene un reloj tan largo: la partida se "
+"arbitra abriendo Orologic a mano."
 
 msgid ""
 "Il termine di ricerca non può essere vuoto. Inserisci un nuovo termine."
@@ -5003,6 +5062,9 @@ msgstr "El torneo no se ha abierto: no hay ningún torneo abierto."
 #, python-brace-format
 msgid "Il torneo non si è aperto: resta aperto '{name}'."
 msgstr "El torneo no se ha abierto: sigue abierto '{name}'."
+
+msgid "Il torneo non si è salvato: prima va risolto quello."
+msgstr "El torneo no se ha guardado: primero hay que resolver eso."
 
 msgid "Il torneo non è ancora iniziato."
 msgstr "El torneo aún no ha comenzado."
@@ -5224,6 +5286,9 @@ msgstr ""
 "El torneo está concluido y archivado, pero no todo ha ido como de costumbre:"
 " lee los avisos de abajo."
 
+msgid "Il torneo è concluso."
+msgstr "El torneo ha terminado."
+
 msgid "Il torneo è già concluso e finalizzato."
 msgstr "El torneo ya está concluido y finalizado."
 
@@ -5417,6 +5482,26 @@ msgstr ""
 msgid "Impostazioni salvate ed applicate."
 msgstr "Configuración guardada y aplicada."
 
+#, python-brace-format
+msgid ""
+"In Orologic c'è già una partita: {partita}. Finiscila, o chiudi Orologic, e "
+"riprova."
+msgstr ""
+"En Orologic ya hay una partida: {partita}. Termínala, o cierra Orologic, e "
+"inténtalo de nuevo."
+
+#, python-brace-format
+msgid ""
+"In Orologic è ancora aperta una partita del torneo: {partita}. Quando "
+"finisce, il risultato arriva qui."
+msgstr ""
+"En Orologic sigue abierta una partida del torneo: {partita}. Cuando termine,"
+" el resultado llegará aquí."
+
+#, python-brace-format
+msgid "In Orologic, {voce}"
+msgstr "En Orologic, {voce}"
+
 msgid "In Preparazione"
 msgstr "En preparación"
 
@@ -5598,6 +5683,12 @@ msgstr "Encuentro {numero}: {coppia}"
 #, python-brace-format
 msgid "Incontro {numero}: {squadre}, {punteggio}"
 msgstr "Encuentro {numero}: {squadre}, {punteggio}"
+
+msgid "Indica dov'è &Orologic..."
+msgstr "&Indicar dónde está Orologic..."
+
+msgid "Indica dov'è Orologic: orologic.exe, oppure orologic.py"
+msgstr "Indica dónde está Orologic: orologic.exe, u orologic.py"
 
 msgid "Indietro"
 msgstr "Atrás"
@@ -6050,6 +6141,9 @@ msgstr ""
 " torneo queda como estaba, y el árbol ahora muestra sus partidas "
 "actualizadas."
 
+msgid "La partita ha già un risultato."
+msgstr "La partida ya tiene un resultado."
+
 msgid "La partita non ha un risultato da cancellare."
 msgstr "La partida no tiene un resultado que borrar."
 
@@ -6065,6 +6159,10 @@ msgid ""
 msgstr ""
 "La partida está por jugar y no está programada: SUPR no tiene nada que "
 "quitar."
+
+#, python-brace-format
+msgid "La partita è in Orologic: {partita}."
+msgstr "La partida está en Orologic: {partita}."
 
 msgid ""
 "La raccolta delle partite del torneo non è stata scritta: sposta quel file "
@@ -6147,8 +6245,12 @@ msgstr ""
 "{numero} jugadores."
 
 #, python-brace-format
-msgid "Larghezza del Centro comandi, in percentuale della finestra, da {minimo} a {massimo}:"
-msgstr "Anchura del Centro de mando, en porcentaje de la ventana, de {minimo} a {massimo}:"
+msgid ""
+"Larghezza del Centro comandi, in percentuale della finestra, da {minimo} a "
+"{massimo}:"
+msgstr ""
+"Anchura del Centro de mando, en porcentaje de la ventana, de {minimo} a "
+"{massimo}:"
 
 msgid "Lasciare il campo vuoto per mantenere il valore attuale."
 msgstr "Deja el campo vacío para mantener el valor actual."
@@ -6613,6 +6715,14 @@ msgstr ""
 #, python-brace-format
 msgid "Nel torneo c'è già una squadra che si chiama {nome}."
 msgstr "En el torneo ya hay un equipo que se llama {nome}."
+
+#, python-brace-format
+msgid ""
+"Nel torneo non c'è più la partita arbitrata con Orologic: {partita}. Il "
+"risultato non si registra; il PGN è nella cartella pgn di Orologic."
+msgstr ""
+"En el torneo ya no está la partida arbitrada con Orologic: {partita}. El "
+"resultado no se registra; el PGN está en la carpeta pgn de Orologic."
 
 #, python-brace-format
 msgid ""
@@ -7492,6 +7602,89 @@ msgstr "Oros por equipos: {}"
 msgid "Origine: {origine}"
 msgstr "Origen: {origine}"
 
+#, python-brace-format
+msgid ""
+"Orologic ha mandato il risultato di una partita di un altro torneo: "
+"{partita}. Apri quel torneo: nell'albero la partita è segnata, e con INVIO "
+"lo confermi."
+msgstr ""
+"Orologic ha enviado el resultado de una partida de otro torneo: {partita}. "
+"Abre ese torneo: en el árbol la partida está marcada, y con ENTER lo "
+"confirmas."
+
+#, python-brace-format
+msgid ""
+"Orologic non ha ancora risposto per questa partita: {partita}.\n"
+"\n"
+"Vuoi lasciarla perdere e provare di nuovo?\n"
+"\n"
+"Il pulsante predefinito è No."
+msgstr ""
+"Orologic todavía no ha respondido por esta partida: {partita}.\n"
+"\n"
+"¿Quieres dejarla y probar de nuevo?\n"
+"\n"
+"El botón predeterminado es No."
+
+#, python-brace-format
+msgid ""
+"Orologic non ha capito la partita: {partita}. Aggiorna i due programmi."
+msgstr ""
+"Orologic no ha entendido la partida: {partita}. Actualiza los dos programas."
+
+#, python-brace-format
+msgid ""
+"Orologic non ha mandato nessun risultato, e la partita resta da giocare: "
+"{partita}."
+msgstr ""
+"Orologic no ha enviado ningún resultado, y la partida sigue por jugar: "
+"{partita}."
+
+#, python-brace-format
+msgid ""
+"Orologic non ha risposto, e la partita resta da giocare: {partita}. Serve "
+"Orologic {versione}, o una versione più recente."
+msgstr ""
+"Orologic no ha respondido, y la partida sigue por jugar: {partita}. Hace "
+"falta Orologic {versione}, o una versión más reciente."
+
+#, python-brace-format
+msgid "Orologic non si apre: {errore}"
+msgstr "Orologic no se abre: {errore}"
+
+msgid "Orologic non è più dov'era. Indica dov'è dal menu Strumenti."
+msgstr ""
+"Orologic ya no está donde estaba. Indica dónde está desde el menú "
+"Herramientas."
+
+msgid ""
+"Orologic si è chiuso prima della tua risposta alla domanda se salvare in "
+"Tornello."
+msgstr ""
+"Orologic se cerró antes de que respondieras a la pregunta de si guardar en "
+"Tornello."
+
+#, python-brace-format
+msgid ""
+"Orologic si è chiuso senza dire com'è finita la partita: {partita}. In "
+"Tornello resta da giocare; se l'hai giocata, il PGN è nella cartella pgn di "
+"Orologic."
+msgstr ""
+"Orologic se cerró sin decir cómo terminó la partida: {partita}. En Tornello "
+"sigue por jugar; si la jugaste, el PGN está en la carpeta pgn de Orologic."
+
+#, python-brace-format
+msgid ""
+"Orologic è occupato: riportalo al menu principale e riprova. La partita: "
+"{partita}."
+msgstr ""
+"Orologic está ocupado: vuelve a llevarlo al menú principal e inténtalo de "
+"nuevo. La partida: {partita}."
+
+#, python-brace-format
+msgid "Orologic: {percorso}"
+msgstr "Orologic: {percorso}"
+
 msgid "Ottobre"
 msgstr "Octubre"
 
@@ -7517,6 +7710,10 @@ msgstr "Partida actualizada con PGN."
 
 msgid "Partita ancora aperta"
 msgstr "Partida aún abierta"
+
+#, python-brace-format
+msgid "Partita mandata a Orologic: {partita}."
+msgstr "Partida enviada a Orologic: {partita}."
 
 msgid "Partita non cambiata"
 msgstr "Partida sin cambios"
@@ -7792,6 +7989,14 @@ msgstr "Penalización no válida"
 #, python-brace-format
 msgid "Penalità: {penalita}"
 msgstr "Penalización: {penalita}"
+
+msgid ""
+"Per aprire il sorgente di Orologic serve un Python con le sue librerie, e su"
+" questo computer non l'ho trovato. Indica orologic.exe dal menu Strumenti."
+msgstr ""
+"Para abrir el código fuente de Orologic hace falta un Python con sus "
+"bibliotecas, y en este ordenador no lo he encontrado. Indica orologic.exe "
+"desde el menú Herramientas."
 
 msgid ""
 "Per correggere un risultato c'è invece CANC sulla sua partita, in qualunque "
@@ -8162,6 +8367,9 @@ msgstr "Listo. Torneo abierto: {nome}."
 msgid "Proposta automatica"
 msgstr "Propuesta automática"
 
+msgid "Proposta di Orologic:"
+msgstr "Propuesta de Orologic:"
+
 msgid "Proposta non disponibile"
 msgstr "Propuesta no disponible"
 
@@ -8357,6 +8565,12 @@ msgid ""
 msgstr ""
 "Estos criterios de desempate no valen para el tipo {tipologia}, y han salido de la lista del torneo:\n"
 "{criteri}"
+
+#, python-brace-format
+msgid "Questo Orologic è troppo vecchio: serve almeno la versione {versione}."
+msgstr ""
+"Este Orologic es demasiado antiguo: hace falta al menos la versión "
+"{versione}."
 
 msgid "Questo criterio non supporta modificatori."
 msgstr "Este criterio no admite modificadores."
@@ -8643,6 +8857,10 @@ msgstr "Resultado Registrado: {res}"
 msgid "Risultato Scacchiera {num}"
 msgstr "Resultado del tablero {num}"
 
+#, python-brace-format
+msgid "Risultato Scacchiera {num}, Orologic propone {risultato}"
+msgstr "Resultado del tablero {num}, Orologic propone {risultato}"
+
 msgid "Risultato cancellato e punteggi ricalcolati."
 msgstr "Resultado borrado y puntuaciones recalculadas."
 
@@ -8653,6 +8871,13 @@ msgid ""
 msgstr ""
 "Resultado borrado: el tablero {board} de la ronda {round} vuelve a las "
 "partidas por jugar."
+
+msgid "Risultato da Orologic"
+msgstr "Resultado de Orologic"
+
+#, python-brace-format
+msgid "Risultato da Orologic, {voce}"
+msgstr "Resultado de Orologic, {voce}"
 
 #, python-brace-format
 msgid "Risultato registrato: {res}."
@@ -8992,11 +9217,23 @@ msgstr "Descarga completada, preparando la actualización."
 msgid "Scarico l'aggiornamento."
 msgstr "Descargando la actualización."
 
+msgid "Scegli il risultato qui sotto e conferma. Il PGN è già nel suo campo."
+msgstr "Elige el resultado aquí abajo y confirma. El PGN ya está en su campo."
+
 msgid ""
 "Scegli la modalità (INVIO = Conferma singola | ESCAPE = Aggiorna in massa): "
 msgstr ""
 "Elige el modo (ENTER = Confirmación individual | ESCAPE = Actualización en "
 "masa): "
+
+msgid ""
+"Scegli prima nell'albero la partita da arbitrare, fra quelle da giocare."
+msgstr ""
+"Elige primero en el árbol la partida que vas a arbitrar, entre las que están"
+" por jugar."
+
+msgid "Scegli qui sotto chi non si è presentato."
+msgstr "Elige aquí abajo quién no se presentó."
 
 msgid ""
 "Scegli se aggiornare tutto in massa (gli omonimi multipli andranno risolti singolarmente)\n"
@@ -11681,6 +11918,10 @@ msgstr "torneo archivado"
 msgid "turni"
 msgstr "rondas"
 
+#, python-brace-format
+msgid "turno {turno}, scacchiera {scacchiera}, {bianco} contro {nero}"
+msgstr "ronda {turno}, tablero {scacchiera}, {bianco} contra {nero}"
+
 msgid "un incontro ha una squadra che il torneo non ha"
 msgstr "un encuentro tiene un equipo que el torneo no tiene"
 
@@ -12173,6 +12414,10 @@ msgid "{rank}°"
 msgstr "{rank}.º"
 
 #, python-brace-format
+msgid "{risultato}, ma senza nessuna mossa: è un forfait."
+msgstr "{risultato}, pero sin ninguna jugada: es una incomparecencia."
+
+#, python-brace-format
 msgid "{squadra} in questo turno riposa, e non c'è niente da registrare."
 msgstr "{squadra} descansa en esta ronda, y no hay nada que registrar."
 
@@ -12290,6 +12535,10 @@ msgid ""
 msgstr ""
 "Es al menos la mitad: sus resultados siguen siendo válidos en la "
 "clasificación, y las incomparecencias dan el punto a los adversarios."
+
+#, python-brace-format
+msgid "È arrivato un risultato da Orologic: {partita}, {risultato}."
+msgstr "Ha llegado un resultado de Orologic: {partita}, {risultato}."
 
 msgid ""
 "È il Buchholz calcolato come se tutti gli incontri dell'ultimo turno "

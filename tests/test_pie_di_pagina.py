@@ -539,6 +539,7 @@ class TestRegolaDiAggiornamento:
         monkeypatch.setattr(utils, "copie_di_chiusura", copie_rotte)
         telaio = SimpleNamespace(
             _timer_pie_di_pagina=SimpleNamespace(Stop=lambda: registro.append("stop")),
+            _timer_orologic=SimpleNamespace(Stop=lambda: registro.append("orologic")),
             active_filename=None,
             # Dalla 10.19.21 la chiusura chiede prima se si puo' lasciare il
             # torneo aperto: qui non ce n'e' uno.
@@ -546,7 +547,7 @@ class TestRegolaDiAggiornamento:
         )
         with pytest.raises(RuntimeError):
             main_frame.MainFrame.on_close(telaio, SimpleNamespace(CanVeto=lambda: True))
-        assert registro == ["stop"]
+        assert registro == ["stop", "orologic"]
 
 
 # Un manuale in miniatura, con la sezione degli acronimi fra altre due.

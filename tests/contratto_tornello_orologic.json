@@ -1,0 +1,93 @@
+{
+ "incarico": {
+  "formato": 1,
+  "tipo": "incarico",
+  "id": "20261225-210000-3f2a9c",
+  "programma": {"nome": "Tornello", "versione": "12.2.0"},
+  "quando": "2026-12-25T21:00:00",
+  "partita": {
+   "file": "Tornello - Città d'Autunno.json",
+   "torneo_id": "CITTA_D_AUTUNNO",
+   "inizio": "2026-11-02",
+   "turno": 3,
+   "id": 12,
+   "bianco_id": "ROSAN001",
+   "nero_id": "FIDE_552017923"
+  },
+  "tag": {
+   "Event": "Città d'Autunno",
+   "Site": "Online",
+   "Round": "3",
+   "White": "Rossi, Anna",
+   "Black": "Müller, Jörg",
+   "WhiteElo": "1505",
+   "BlackElo": "-"
+  },
+  "cadenza": {"minuti": 45, "incremento": 15},
+  "scacchiera": "2.1",
+  "contesto": "Incontro 2, Bianco Alfieri & Torri, Nero Pedoni",
+  "programmazione": {"data": "2026-12-26", "ora": "18:00", "sala": "WhatsApp", "arbitro": "Gabry"}
+ },
+ "presa": {
+  "formato": 1,
+  "tipo": "presa",
+  "id": "20261225-210000-3f2a9c",
+  "programma": {"nome": "Orologic", "versione": "9.26.0"},
+  "quando": "2026-12-25T21:00:04",
+  "processo": 4321,
+  "finestra": 65550
+ },
+ "esito": {
+  "formato": 1,
+  "tipo": "esito",
+  "id": "20261225-210000-3f2a9c",
+  "programma": {"nome": "Orologic", "versione": "9.26.0"},
+  "quando": "2026-12-25T22:10:00",
+  "partita": {
+   "file": "Tornello - Città d'Autunno.json",
+   "torneo_id": "CITTA_D_AUTUNNO",
+   "inizio": "2026-11-02",
+   "turno": 3,
+   "id": 12,
+   "bianco_id": "ROSAN001",
+   "nero_id": "FIDE_552017923"
+  },
+  "risultato": "0-1",
+  "pgn": "[Event \"Città d'Autunno\"]\n[Site \"Online\"]\n[Date \"2026.12.25\"]\n[Round \"3\"]\n[White \"Rossi, Anna\"]\n[Black \"Müller, Jörg\"]\n[Result \"0-1\"]\n[WhiteElo \"1505\"]\n[BlackElo \"-\"]\n[TimeControl \"2700+15\"]\n\n1. f3 e5 2. g4 Qh4# 0-1\n",
+  "semimosse": 4,
+  "confermato": true
+ },
+ "chiuso": {
+  "formato": 1,
+  "tipo": "chiuso",
+  "id": "20261225-210000-3f2a9c",
+  "programma": {"nome": "Orologic", "versione": "9.26.0"},
+  "quando": "2026-12-25T21:02:00",
+  "partita": {
+   "file": "Tornello - Città d'Autunno.json",
+   "torneo_id": "CITTA_D_AUTUNNO",
+   "inizio": "2026-11-02",
+   "turno": 3,
+   "id": 12,
+   "bianco_id": "ROSAN001",
+   "nero_id": "FIDE_552017923"
+  },
+  "motivo": "rinuncia"
+ },
+ "ricevuto": {
+  "formato": 1,
+  "tipo": "ricevuto",
+  "id": "20261225-210000-3f2a9c",
+  "programma": {"nome": "Tornello", "versione": "12.2.0"},
+  "quando": "2026-12-25T22:10:01",
+  "finestra": 65552
+ },
+ "annullato": {
+  "formato": 1,
+  "tipo": "annullato",
+  "id": "20261225-210000-3f2a9c",
+  "programma": {"nome": "Tornello", "versione": "12.2.0"},
+  "quando": "2026-12-25T21:30:00"
+ },
+ "motivi": ["occupato", "rinuncia", "interrotta", "non_salvata", "senza_risultato", "non_valido"]
+}

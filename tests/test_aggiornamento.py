@@ -465,9 +465,10 @@ class TestOrdineDellAvvio:
         telaio = SimpleNamespace(
             _check_fide_db_on_startup=registro.passo("fide"),
             _check_backup_on_startup=registro.passo("backup"),
+            _orologic_all_avvio=registro.passo("orologic"),
         )
         main_frame.MainFrame._controlli_di_avvio(telaio)
-        assert registro == [("fide",), ("backup",)]
+        assert registro == [("fide",), ("backup",), ("orologic",)]
 
     def test_un_guasto_della_domanda_fide_non_salta_i_backup(self, main_frame):
         """La domanda sui backup arriva, e il guasto prosegue verso la
@@ -477,10 +478,12 @@ class TestOrdineDellAvvio:
         def guasta():
             raise OSError("database FIDE illeggibile")
 
-        telaio = SimpleNamespace(_check_fide_db_on_startup=guasta, _check_backup_on_startup=registro.passo("backup"))
+        telaio = SimpleNamespace(
+            _check_fide_db_on_startup=guasta, _check_backup_on_startup=registro.passo("backup"), _orologic_all_avvio=registro.passo("orologic")
+        )
         with pytest.raises(OSError, match="illeggibile"):
             main_frame.MainFrame._controlli_di_avvio(telaio)
-        assert registro == [("backup",)]
+        assert registro == [("backup",), ("orologic",)]
 
     def test_senza_aggiornamento_arrivano_le_domande(self, main_frame):
         registro = _Registro()

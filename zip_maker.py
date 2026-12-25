@@ -29,6 +29,7 @@ from GBUtils import crea_archivio_release
 FUORI = [
     "Closed Tournaments/",
     "backup/",
+    "scambio_orologic/",
     "Tornello - *.json",
     "Tornello - *.txt",
     "selected_language.json",
