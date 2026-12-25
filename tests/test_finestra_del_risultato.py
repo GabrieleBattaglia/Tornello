@@ -253,3 +253,60 @@ class TestInvioConUnRisultato:
             assert codice != CHIUSA_DALLA_RETE
         finally:
             dlg.Destroy()
+
+
+PROPOSTA = {"risultato": "0-1", "pgn": "1. f3 e5 2. g4 Qh4# 0-1", "senza_mosse": False, "confermato": True}
+
+
+class TestLaPropostaDiOrologic:
+    """La finestra con la proposta di Orologic, dalla 12.2.0 (issue 115): si
+    apre da se', magari mentre l'arbitro sta premendo un tasto."""
+
+    def _aperta(self, genitore, **cambi):
+        from gui.dialogs.result_dialog import ResultDialog
+
+        proposta = {**PROPOSTA, **cambi}
+        return ResultDialog(genitore, "Bianchi Luca", "Russo Marco", "GIO001", "GIO002", 3, None, {}, genitore.settings, pgn_text=proposta["pgn"], proposta=proposta)
+
+    def test_all_apertura_il_fuoco_e_sul_testo_e_invio_non_registra(self, genitore, suoni):
+        """Senza una voce scelta INVIO suona l'errore, e la finestra resta."""
+        aperti = []
+        dlg = self._aperta(genitore)
+        try:
+            codice = _apri_e_premi(dlg, "invio", lambda f: f.txt_proposta, prima=lambda f: (aperti.append(f.FindFocus() is f.txt_proposta), suoni.clear()))
+            assert aperti == [True]
+            assert codice == RIMASTA_APERTA and dlg.get_selected_result() is None
+            assert suoni[0] == "errore"
+        finally:
+            dlg.Destroy()
+
+    def test_con_la_voce_scelta_invio_conferma_dal_testo(self, genitore, suoni):
+        import wx
+
+        dlg = self._aperta(genitore)
+        try:
+            assert _apri_e_premi(dlg, "invio", lambda f: f.txt_proposta, prima=lambda f: f.radio_buttons[1][1].SetValue(True)) == wx.ID_OK
+            assert dlg.get_selected_result() == "0-1" and suoni[-1] == "conferma"
+        finally:
+            dlg.Destroy()
+
+    def test_coi_soli_forfait_la_barra_sceglie(self, genitore, suoni):
+        dlg = self._aperta(genitore, senza_mosse=True, pgn="")
+        try:
+            assert _apri_e_premi(dlg, "spazio", _prima_voce) == RIMASTA_APERTA
+            assert dlg.get_selected_result() == "1-F"
+        finally:
+            dlg.Destroy()
+
+    def test_il_pulsante_di_orologic_si_preme_con_invio_anche_con_un_risultato_scelto(self, genitore, suoni):
+        """La misura 9.7 del banco, sul pulsante nuovo."""
+        import wx
+
+        from gui.dialogs.result_dialog import ResultDialog
+
+        dlg = ResultDialog(genitore, "Bianchi Luca", "Russo Marco", "GIO001", "GIO002", 3, None, {}, genitore.settings, arbitrabile=True)
+        try:
+            assert _apri_e_premi(dlg, "invio", lambda f: f.btn_orologic, prima=lambda f: f.radio_buttons[0][1].SetValue(True)) == wx.ID_OK
+            assert dlg.selected_action == "orologic" and "conferma" not in suoni
+        finally:
+            dlg.Destroy()
