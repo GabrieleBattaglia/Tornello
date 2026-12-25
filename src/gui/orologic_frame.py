@@ -63,6 +63,16 @@ class OrologicFrame:
         self.Bind(wx.EVT_TIMER, self._guarda_orologic, self._timer_orologic)
         self.Bind(wx.EVT_ACTIVATE, self._all_attivazione)
         self._cerca_orologic()
+        self._ritrova_l_incarico()
+
+    def _ritrova_l_incarico(self):
+        """Un incarico rimasto dalla volta prima si conosce da subito: l'albero
+        lo segna, e il comando ne tiene conto. I messaggi, e la finestra del
+        risultato, aspettano la fine dei controlli dell'avvio."""
+        rimasti = ponte.pendenti()
+        self._incarico_rimasto = ponte.STATO["incarico"] = rimasti[0] if rimasti else None
+        if self._incarico_rimasto is not None:
+            self._incarico_rimasto.aggiorna()
 
     def _cerca_orologic(self):
         ponte.STATO["orologic"] = ponte.trova(self.settings.get(CHIAVE_DEL_PERCORSO))
@@ -140,20 +150,27 @@ class OrologicFrame:
         incarico = ponte.STATO["incarico"]
         if incarico is None:
             return True
-        incarico.aggiorna()
+        stato = incarico.aggiorna()
         chi = self._partita_a_parole(incarico)
-        if incarico.stato == "presa":
+        if stato == "presa":
             self._dialogo_informativo(_("Arbitra con Orologic"), _("In Orologic c'è già una partita: {partita}. Finiscila, o chiudi Orologic, e riprova.").format(partita=chi))
             return False
-        if incarico.stato == "esito":
+        if stato == "esito":
             domanda = _("C'è un risultato di Orologic che aspetta la tua conferma: {partita}, {risultato}.\n\nVuoi scartarlo e arbitrare un'altra partita? Il PGN resta in Orologic.\n\nIl pulsante predefinito è No.")
             if not self._si_o_no(_("Arbitra con Orologic"), domanda.format(partita=chi, risultato=incarico.esito.get("risultato"))):
                 return False
-        elif incarico.stato == "attesa":
+        elif stato == "attesa":
             domanda = _("Orologic non ha ancora risposto per questa partita: {partita}.\n\nVuoi lasciarla perdere e provare di nuovo?\n\nIl pulsante predefinito è No.")
             if not self._si_o_no(_("Arbitra con Orologic"), domanda.format(partita=chi)):
+                # Con la domanda aperta il timer non gli ha dato il primo piano.
+                if incarico.aggiorna() == "presa":
+                    self._orologic_ha_la_partita(incarico)
                 return False
-        self._finisci_l_incarico(annulla=True)
+        # Mentre l'arbitro leggeva la domanda Orologic puo' avere preso la
+        # partita, o averla finita: il si' valeva per lo stato di prima.
+        if ponte.STATO["incarico"] is not incarico or incarico.aggiorna() != stato:
+            return self._si_lascia_l_incarico()
+        self._finisci_l_incarico(annulla=True, passa_al_prossimo=False)
         return True
 
     def _arbitra_con_orologic(self, partita, turno):
@@ -182,7 +199,7 @@ class OrologicFrame:
         dati = ponte.componi(self.current_tournament, self.active_filename, partita, self.get_board_num(partita, numero), contesto)
         incarico = None
         try:
-            incarico = ponte.Incarico.nuovo(dati)
+            incarico = ponte.Incarico.nuovo(dati, self.active_filename)
             problema = self._consegna_a_orologic(incarico, orologic)
         except OSError as errore:
             problema = _("Orologic non si apre: {errore}").format(errore=errore)
@@ -191,7 +208,7 @@ class OrologicFrame:
                 self._scrivi_senza_cadere(incarico.concludi)
             self._dialogo_informativo(titolo, problema)
             return
-        incarico.stato = "attesa"
+        incarico.stato = incarico.visto = "attesa"
         ponte.STATO["incarico"] = incarico
         self._rifai_il_segno()
         from utils import play_sound
@@ -221,32 +238,80 @@ class OrologicFrame:
     # L'attesa.
 
     def _guarda_orologic(self, event=None):
-        """Il timer. Un guasto si scrive in error.log una volta sola: a ogni
-        scatto aprirebbe la finestra dell'errore imprevisto."""
+        """Il timer. Un guasto che dura si scrive in error.log una volta sola:
+        a ogni scatto aprirebbe la finestra dell'errore imprevisto. La finestra
+        del risultato si apre qui fuori: un errore mentre si registra si deve
+        sentire, come sempre."""
+        partita = None
         try:
-            self._guarda_orologic_adesso()
+            partita = self._guarda_orologic_adesso()
+            self._guasto_di_orologic = False
         except Exception as errore:  # noqa: BLE001 - un guasto dell'attesa non deve fermare Tornello
             if not self._guasto_di_orologic:
                 self._guasto_di_orologic = True
                 _registra(f"Attesa di Orologic: {errore}")
+        if partita is not None:
+            self.on_activate_match(partita)
+            self._guarda_orologic()
+
+    def _stato_di_orologic(self, testo):
+        """Una riga nella barra di stato che arriva da se', mentre l'arbitro fa
+        altro: se la sta leggendo, il testo non gli cambia sotto il cursore, e
+        si vede al prossimo aggiornamento della barra. Con Tornello dietro
+        nessuno la legge, e si scrive."""
+        if self.status_text.HasFocus():
+            self.last_status_msg = testo
+        else:
+            self.set_status(testo)
 
     def _guarda_orologic_adesso(self):
+        """Un giro dell'attesa; la partita per cui aprire la finestra del
+        risultato, o None."""
         incarico = ponte.STATO["incarico"]
         if incarico is None:
             self._timer_orologic.Stop()
-            return
-        prima = incarico.stato
-        stato = incarico.aggiorna()
+            return None
+        if incarico.finito:
+            self._finito_da_un_altro(incarico)
+            return None
+        # Due giri di fila: annullare non si disfa, e un altro programma, per
+        # esempio git, puo' togliere il file per un istante e riscriverlo.
+        if incarico.torneo_sparito:
+            if incarico.sparito_da_un_giro:
+                self._torneo_sparito(incarico)
+            incarico.sparito_da_un_giro = True
+            return None
+        incarico.sparito_da_un_giro = False
+        prima, stato = incarico.visto, incarico.aggiorna()
+        incarico.visto = stato
         if stato == "esito":
             if prima != "esito":
-                self._e_arrivato_l_esito(incarico)
-            elif not self._incarico_registrato(incarico):
-                self._forse_apri_la_proposta(incarico)
+                return self._e_arrivato_l_esito(incarico)
+            if not self._incarico_registrato(incarico):
+                return self._proposta_da_aprire(incarico)
         elif stato == "presa":
             if prima != "presa":
                 self._orologic_ha_la_partita(incarico)
         elif stato != "attesa":
             self._niente_esito(incarico)
+        return None
+
+    def _finito_da_un_altro(self, incarico):
+        """Un secondo Tornello aperto ha gia' registrato, o scartato, questo
+        risultato: riproporlo qui, sul torneo com'era prima, coprirebbe quello
+        che l'altro ha salvato."""
+        ponte.STATO["incarico"] = None
+        self._timer_orologic.Stop()
+        self._rifai_il_segno(incarico)
+        testo = _("Di questa partita arbitrata con Orologic si è già occupato un altro Tornello aperto: {partita}. Qui il torneo è quello di prima: chiudi uno dei due, e riapri il torneo.")
+        self._quando_libera(self._dialogo_informativo, _("Risultato da Orologic"), testo.format(partita=self._partita_a_parole(incarico)))
+
+    def _torneo_sparito(self, incarico):
+        """Il torneo e' stato eliminato o finalizzato mentre la partita era in
+        Orologic: annullato, Orologic lo dice a chi la sta arbitrando."""
+        self._finisci_l_incarico(annulla=True)
+        testo = _("Il torneo {torneo} non è più fra quelli in corso, e la partita arbitrata con Orologic non si può registrare: {partita}. Se è stata giocata, il PGN è nella cartella pgn di Orologic.")
+        self._quando_libera(self._dialogo_informativo, _("Risultato da Orologic"), testo.format(torneo=incarico.tag.get("Event"), partita=self._partita_a_parole(incarico)))
 
     def _orologic_ha_la_partita(self, incarico):
         """La presa in carico: il primo piano passa a Orologic, se e' ancora
@@ -254,7 +319,7 @@ class OrologicFrame:
         Orologic si apriva."""
         if self.IsActive() and self._finestra_libera():
             ponte.porta_davanti(incarico.finestra_di_orologic())
-        self.set_status(_("La partita è in Orologic: {partita}.").format(partita=self._partita_a_parole(incarico)))
+        self._stato_di_orologic(_("La partita è in Orologic: {partita}.").format(partita=self._partita_a_parole(incarico)))
         self._rifai_il_segno()
 
     def _niente_esito(self, incarico):
@@ -272,64 +337,69 @@ class OrologicFrame:
             avviso = _("Orologic non ha capito la partita: {partita}. Aggiorna i due programmi.")
         else:
             avviso = None
-        self._finisci_l_incarico()
+        # Un Orologic lento, fermo per esempio alla scelta della lingua, puo'
+        # ancora trovare l'incarico: annullato, non lo comincia, e non dice
+        # all'arbitro che Tornello trovera' il risultato.
+        self._finisci_l_incarico(annulla=incarico.stato == "muto")
         if avviso is None:
-            self.set_status(_("Orologic non ha mandato nessun risultato, e la partita resta da giocare: {partita}.").format(partita=chi))
+            self._stato_di_orologic(_("Orologic non ha mandato nessun risultato, e la partita resta da giocare: {partita}.").format(partita=chi))
             return
         testo = avviso.format(partita=chi, versione=".".join(map(str, ponte.OROLOGIC_MINIMO)))
         self._quando_libera(self._dialogo_informativo, _("Arbitra con Orologic"), testo)
 
     def _e_arrivato_l_esito(self, incarico):
         """Prima la ricevuta, che Orologic aspetta; poi i controlli, il suono
-        e il segno nell'albero. La finestra si apre in
-        _forse_apri_la_proposta."""
+        e il segno nell'albero. La partita per cui aprire subito la finestra
+        del risultato, o None."""
         self._scrivi_senza_cadere(incarico.ricevi, int(self.GetHandle()))
         chi = self._partita_a_parole(incarico)
         # La partita puo' avere gia' un risultato: quello della sessione di
         # prima, o uno messo a mano mentre si giocava.
         if self._incarico_registrato(incarico):
-            return
+            return None
         if ponte.che_cosa_non_torna(incarico) is not None:
             self._finisci_l_incarico()
             testo = _("Il risultato mandato da Orologic non torna, e non te lo propongo: {partita}. Il PGN è nella cartella pgn di Orologic, e lo puoi incollare nella finestra del risultato.")
             self._quando_libera(self._dialogo_informativo, _("Risultato da Orologic"), testo.format(partita=chi))
-            return
+            return None
         from utils import accoda_suono
 
         accoda_suono("orologic_risultato", self.current_tournament)
-        self.set_status(_("È arrivato un risultato da Orologic: {partita}, {risultato}.").format(partita=chi, risultato=incarico.esito["risultato"]))
+        if incarico.esito.get("semimosse"):
+            self._stato_di_orologic(_("È arrivato un risultato da Orologic: {partita}, {risultato}.").format(partita=chi, risultato=incarico.esito["risultato"]))
+        else:
+            self._stato_di_orologic(_("È tornata da Orologic una partita senza mosse: {partita}.").format(partita=chi))
         if not self._torneo_dell_incarico(incarico):
             # Aprendo poi il torneo la partita e' segnata: passandoci con le
             # frecce non deve aprirsi niente.
             self._proposte_mostrate.add(incarico.id)
-            testo = _("Orologic ha mandato il risultato di una partita di un altro torneo: {partita}. Apri quel torneo: nell'albero la partita è segnata, e con INVIO lo confermi.")
-            self._quando_libera(self._dialogo_informativo, _("Risultato da Orologic"), testo.format(partita=chi))
-            return
+            testo = _("Orologic ha mandato il risultato di una partita del torneo {torneo}: {partita}. Apri quel torneo: nell'albero la partita è segnata, e con INVIO lo confermi.")
+            self._quando_libera(self._dialogo_informativo, _("Risultato da Orologic"), testo.format(torneo=incarico.tag.get("Event"), partita=chi))
+            return None
         self._rifai_il_segno()
         if not self._finestra_libera() or self.creation_mode:
             self._proposte_mostrate.add(incarico.id)
-            return
-        self._forse_apri_la_proposta(incarico)
+            return None
+        return self._proposta_da_aprire(incarico)
 
-    def _forse_apri_la_proposta(self, incarico):
-        """La finestra del risultato si apre da se' appena si e' in Tornello,
-        una volta sola per proposta."""
-        if incarico.id in self._proposte_mostrate or not self.IsActive() or self.IsIconized():
-            return
+    def _proposta_da_aprire(self, incarico):
+        """La partita, se e' il momento di aprirne la finestra del risultato:
+        appena si e' in Tornello, una volta sola per proposta; se no None."""
+        if incarico.id in self._proposte_mostrate or not self.IsActive() or self.IsIconized() or ponte.menu_aperto():
+            return None
         partita = self._partita_dell_incarico(incarico)
         if partita is None:
-            return
+            return None
         self._proposte_mostrate.add(incarico.id)
-        if self._finestra_libera() and not self.creation_mode:
-            self.on_activate_match(partita)
-            self._guarda_orologic()
+        return partita if self._finestra_libera() and not self.creation_mode else None
 
     def _all_attivazione(self, event):
         """Si torna in Tornello, per esempio da Orologic: il risultato si
         guarda subito, senza aspettare il timer. Durante l'evento wx non ha
         ancora rimesso il fuoco, e la finestra non si apre qui dentro."""
         event.Skip()
-        if event.GetActive() and ponte.STATO["incarico"] is not None:
+        # L'incarico rimasto dalla volta prima aspetta i controlli dell'avvio.
+        if event.GetActive() and ponte.STATO["incarico"] not in (None, self._incarico_rimasto):
             wx.CallAfter(self._guarda_se_c_e_ancora)
 
     def _guarda_se_c_e_ancora(self):
@@ -338,22 +408,20 @@ class OrologicFrame:
 
     def _orologic_all_avvio(self):
         """L'ultimo controllo dell'avvio: un incarico rimasto dalla volta
-        prima (decisione 11.11)."""
+        prima (decisione 11.11). I controlli dell'avvio finiscono dopo quello
+        degli aggiornamenti, che nel pacchetto chiede alla rete: se intanto
+        l'arbitro ha gia' mandato una partita, l'incarico e' il suo."""
         ponte.riordina()
-        rimasti = ponte.pendenti()
-        # Uno per volta: di piu' ce ne sono solo se due Tornello erano aperti.
-        for vecchio in rimasti[1:]:
-            if vecchio.aggiorna() not in ("esito", "presa"):
-                self._scrivi_senza_cadere(vecchio.concludi)
-        if not rimasti:
+        incarico, self._incarico_rimasto = self._incarico_rimasto, None
+        if incarico is None or ponte.STATO["incarico"] is not incarico:
             return
-        incarico = ponte.STATO["incarico"] = rimasti[0]
+        # Il timer prima dei messaggi: con uno aperto, un risultato che arriva
+        # intanto ha lo stesso la sua ricevuta.
+        self._timer_orologic.Start(INTERVALLO_DI_OROLOGIC_MS)
         self._guarda_orologic()
-        if incarico.stato in ("presa", "attesa") and ponte.STATO["incarico"] is incarico:
-            testo = _("In Orologic è ancora aperta una partita del torneo: {partita}. Quando finisce, il risultato arriva qui.")
-            self._quando_libera(self._dialogo_informativo, _("Arbitra con Orologic"), testo.format(partita=self._partita_a_parole(incarico)))
-        if ponte.STATO["incarico"] is not None:
-            self._timer_orologic.Start(INTERVALLO_DI_OROLOGIC_MS)
+        if incarico.stato == "presa" and ponte.STATO["incarico"] is incarico:
+            testo = _("In Orologic è ancora aperta una partita del torneo {torneo}: {partita}. Quando finisce, il risultato arriva qui.")
+            self._quando_libera(self._dialogo_informativo, _("Arbitra con Orologic"), testo.format(torneo=incarico.tag.get("Event"), partita=self._partita_a_parole(incarico)))
 
     # La partita dell'incarico.
 
@@ -385,19 +453,33 @@ class OrologicFrame:
         coi_suoi = partita is not None and ponte.e_la_partita(incarico, self.active_filename, {**partita, "result": None})
         if coi_suoi and self._ha_modifiche_soltanto_in_memoria():
             return False
-        chi = self._partita_a_parole(incarico)
+        chi, mandato = self._partita_a_parole(incarico), incarico.esito.get("risultato")
         self._finisci_l_incarico()
+        testo = None
         if not coi_suoi:
             testo = _("Nel torneo non c'è più la partita arbitrata con Orologic: {partita}. Il risultato non si registra; il PGN è nella cartella pgn di Orologic.")
-            self._quando_libera(self._dialogo_informativo, _("Risultato da Orologic"), testo.format(partita=chi))
+        elif not incarico.proposto and (partita["result"] != mandato or (incarico.esito.get("semimosse") and not partita.get("pgn"))):
+            # Un ritiro, un tavolino o un risultato scritto a mano mentre si
+            # giocava: quello di Orologic non si perde in silenzio.
+            testo = _("La partita arbitrata con Orologic ha già un risultato in Tornello: {partita}. Orologic manda {mandato}, e in Tornello resta {registrato}. Il PGN è nella cartella pgn di Orologic.")
+        if testo:
+            self._quando_libera(self._dialogo_informativo, _("Risultato da Orologic"), testo.format(partita=chi, mandato=mandato, registrato=(partita or {}).get("result")))
         return True
 
-    def _finisci_l_incarico(self, annulla=False):
+    def _finisci_l_incarico(self, annulla=False, passa_al_prossimo=True):
+        """Finito un incarico, se ne resta un altro ancora aperto, mandato per
+        esempio prima che l'avvio finisse, si passa a quello."""
         incarico, ponte.STATO["incarico"] = ponte.STATO["incarico"], None
         self._timer_orologic.Stop()
-        if incarico is not None:
-            self._scrivi_senza_cadere(incarico.annulla if annulla else incarico.concludi)
-            self._rifai_il_segno(incarico)
+        if incarico is None:
+            return
+        self._scrivi_senza_cadere(incarico.annulla if annulla else incarico.concludi)
+        self._rifai_il_segno(incarico)
+        # Non di nuovo questo, se la sua chiusura non si e' potuta scrivere.
+        rimasti = [altro for altro in ponte.pendenti() if altro.id != incarico.id] if passa_al_prossimo else []
+        if rimasti:
+            ponte.STATO["incarico"] = rimasti[0]
+            self._timer_orologic.Start(INTERVALLO_DI_OROLOGIC_MS)
 
     @staticmethod
     def _scrivi_senza_cadere(scrivi, *argomenti):

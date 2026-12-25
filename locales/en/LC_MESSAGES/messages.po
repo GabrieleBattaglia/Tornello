@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tornello 8.3.0\n"
 "Report-Msgid-Bugs-To: gabriele.battaglia@gmail.com\n"
-"POT-Creation-Date: 2026-12-25 20:59+0100\n"
+"POT-Creation-Date: 2026-12-25 21:15+0100\n"
 "PO-Revision-Date: 2025-07-07 07:45+0200\n"
 "Last-Translator: Gabriele Battaglia <gabriele.battaglia@gmail.com>\n"
 "Language-Team: en <LL@li.org>\n"
@@ -2921,6 +2921,16 @@ msgstr ""
 msgid "Dettaglio del turno {round_num} concluso\n"
 msgstr "Details of completed round {round_num}\n"
 
+#, python-brace-format
+msgid ""
+"Di questa partita arbitrata con Orologic si è già occupato un altro Tornello"
+" aperto: {partita}. Qui il torneo è quello di prima: chiudi uno dei due, e "
+"riapri il torneo."
+msgstr ""
+"Another open Tornello has already dealt with this game arbitrated with "
+"Orologic: {partita}. The tournament here is the earlier one: close one of "
+"the two, and reopen the tournament."
+
 msgid "Dicembre"
 msgstr "December"
 
@@ -5243,6 +5253,16 @@ msgstr ""
 "The tournament {nome}, in the file {file}, would go back to how it was in "
 "the backup."
 
+#, python-brace-format
+msgid ""
+"Il torneo {torneo} non è più fra quelli in corso, e la partita arbitrata con"
+" Orologic non si può registrare: {partita}. Se è stata giocata, il PGN è "
+"nella cartella pgn di Orologic."
+msgstr ""
+"The tournament {torneo} is no longer among those in progress, and the game "
+"arbitrated with Orologic cannot be recorded: {partita}. If it was played, "
+"the PGN is in Orologic's pgn folder."
+
 msgid ""
 "Il torneo è concluso e archiviato, ma non tutto è andato come al solito: "
 "leggi gli avvisi qui sotto."
@@ -5453,11 +5473,11 @@ msgstr ""
 
 #, python-brace-format
 msgid ""
-"In Orologic è ancora aperta una partita del torneo: {partita}. Quando "
-"finisce, il risultato arriva qui."
+"In Orologic è ancora aperta una partita del torneo {torneo}: {partita}. "
+"Quando finisce, il risultato arriva qui."
 msgstr ""
-"A tournament game is still open in Orologic: {partita}. When it ends, the "
-"result will arrive here."
+"A game of the tournament {torneo} is still open in Orologic: {partita}. When"
+" it ends, the result will arrive here."
 
 #, python-brace-format
 msgid "In Orologic, {voce}"
@@ -6078,6 +6098,16 @@ msgstr ""
 "The language has been changed. Restart the application for the changes to "
 "take effect."
 
+#, python-brace-format
+msgid ""
+"La partita arbitrata con Orologic ha già un risultato in Tornello: "
+"{partita}. Orologic manda {mandato}, e in Tornello resta {registrato}. Il "
+"PGN è nella cartella pgn di Orologic."
+msgstr ""
+"The game arbitrated with Orologic already has a result in Tornello: "
+"{partita}. Orologic sends {mandato}, and Tornello keeps {registrato}. The "
+"PGN is in Orologic's pgn folder."
+
 msgid "La partita con BYE non richiede inserimento risultati."
 msgstr "A game with a BYE does not require entering a result."
 
@@ -6113,6 +6143,9 @@ msgstr ""
 #, python-brace-format
 msgid "La partita è in Orologic: {partita}."
 msgstr "The game is in Orologic: {partita}."
+
+msgid "La partita è tornata senza nessuna mossa: è un forfait."
+msgstr "The game came back without any moves: it is a forfeit."
 
 msgid ""
 "La raccolta delle partite del torneo non è stata scritta: sposta quel file "
@@ -7543,13 +7576,13 @@ msgstr "Source: {origine}"
 
 #, python-brace-format
 msgid ""
-"Orologic ha mandato il risultato di una partita di un altro torneo: "
+"Orologic ha mandato il risultato di una partita del torneo {torneo}: "
 "{partita}. Apri quel torneo: nell'albero la partita è segnata, e con INVIO "
 "lo confermi."
 msgstr ""
-"Orologic has sent the result of a game from another tournament: {partita}. "
-"Open that tournament: the game is marked in the tree, and ENTER lets you "
-"confirm it."
+"Orologic has sent the result of a game of the tournament {torneo}: "
+"{partita}. Open that tournament: the game is marked in the tree, and with "
+"ENTER you confirm it."
 
 #, python-brace-format
 msgid ""
@@ -8775,6 +8808,15 @@ msgstr "Board {num} Result"
 #, python-brace-format
 msgid "Risultato Scacchiera {num}, Orologic propone {risultato}"
 msgstr "Board {num} Result, Orologic proposes {risultato}"
+
+#, python-brace-format
+msgid ""
+"Risultato Scacchiera {num}, Orologic propone {risultato}, non confermato"
+msgstr "Board {num} Result, Orologic proposes {risultato}, not confirmed"
+
+#, python-brace-format
+msgid "Risultato Scacchiera {num}, da Orologic senza mosse"
+msgstr "Board {num} Result, from Orologic without moves"
 
 msgid "Risultato cancellato e punteggi ricalcolati."
 msgstr "Result deleted and scores recalculated."
@@ -12294,10 +12336,6 @@ msgid "{rank}°"
 msgstr "#{rank}"
 
 #, python-brace-format
-msgid "{risultato}, ma senza nessuna mossa: è un forfait."
-msgstr "{risultato}, but without any moves: it is a forfeit."
-
-#, python-brace-format
 msgid "{squadra} in questo turno riposa, e non c'è niente da registrare."
 msgstr "{squadra} has the bye in this round, and there is nothing to record."
 
@@ -12491,3 +12529,7 @@ msgstr ""
 "Do you want to open the Backups window now? The backup older than 18 months will already be selected.\n"
 "\n"
 "Note: if you choose 'No', you will not be offered this check again for another 18 months, and the file stays as it is."
+
+#, python-brace-format
+msgid "È tornata da Orologic una partita senza mosse: {partita}."
+msgstr "A game without moves has come back from Orologic: {partita}."

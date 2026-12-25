@@ -76,6 +76,7 @@ class Banco:
         pathlib.Path(incarico.file(tipo)).write_text(json.dumps(dati), encoding="utf-8")
 
     def presa(self, incarico):
+        self.aperto = True
         self.risponde(incarico, "presa", processo=os.getpid(), finestra=77)
 
     def esito(self, incarico, risultato="0-1", pgn=PGN, semimosse=4, confermato=True):
@@ -215,6 +216,29 @@ class TestUnaPerVolta:
         assert banco.arbitra() is primo
         assert "c'è già una partita" in banco.informativi[0][1] and len(banco.mandati) == 1
 
+    def test_un_si_a_una_domanda_ormai_vecchia_non_annulla(self, banco, monkeypatch):
+        """Mentre l'arbitro la legge, Orologic prende la partita."""
+        banco.apre()
+        primo = banco.arbitra()
+        chieste = []
+        monkeypatch.setattr(banco.finestra, "_si_o_no", lambda _titolo, testo: chieste.append(testo) or banco.presa(primo) or True)
+        assert banco.arbitra() is primo
+        assert "non ha ancora risposto" in chieste[0] and len(chieste) == 1
+        assert "c'è già una partita" in banco.informativi[0][1]
+        assert not os.path.exists(primo.file("annullato")) and len(banco.mandati) == 1
+
+    def test_un_no_a_una_domanda_ormai_vecchia_porta_davanti_orologic(self, banco, monkeypatch):
+        """Il timer, con la domanda aperta, non l'aveva potuto fare."""
+        banco.apre()
+        primo = banco.arbitra()
+        monkeypatch.setattr(banco.finestra, "_si_o_no", lambda *_a: bool(banco.presa(primo)))
+        monkeypatch.setattr(banco.finestra, "IsActive", lambda: True)
+        davanti = []
+        monkeypatch.setattr(ponte, "porta_davanti", davanti.append)
+        assert banco.arbitra() is primo
+        assert davanti == [77] and banco.informativi == []
+        assert not os.path.exists(primo.file("annullato"))
+
     def test_un_risultato_in_attesa_si_scarta_solo_con_si(self, banco, monkeypatch):
         import wx
 
@@ -281,6 +305,14 @@ class TestLAttesa:
         banco.scatta()
         assert "senza dire com'è finita" in banco.informativi[0][1]
         assert ponte.STATO["incarico"] is None
+
+    def test_un_orologic_che_non_risponde_non_trova_piu_l_incarico(self, banco, monkeypatch):
+        banco.apre()
+        incarico = banco.arbitra()
+        monkeypatch.setattr(ponte, "ATTESA_DELLA_PRESA", 0)
+        banco.scatta()
+        assert "non ha risposto" in banco.informativi[0][1] and "9.26.0" in banco.informativi[0][1]
+        assert os.path.exists(incarico.file("annullato"))
 
     def test_un_guasto_si_scrive_una_volta_sola(self, banco, monkeypatch):
         scritti = []
@@ -358,6 +390,18 @@ class TestIlRisultatoCheTorna:
         banco.finestra.on_activate_match(banco.partita)
         assert len(aperte) == 1
 
+    def test_con_un_menu_aperto_aspetta_che_si_chiuda(self, banco, monkeypatch):
+        aperte = banco.risultato_finto()
+        banco.apre()
+        incarico = banco.arbitra()
+        monkeypatch.setattr(ponte, "menu_aperto", lambda: True)
+        banco.esito(incarico)
+        banco.scatta()
+        assert aperte == []
+        monkeypatch.setattr(ponte, "menu_aperto", lambda: False)
+        banco.scatta()
+        assert len(aperte) == 1
+
     def test_con_un_altro_torneo_aperto(self, banco):
         """Si dice, e aprendo il torneo giusto la partita e' segnata, senza
         finestre che si aprono passandoci con le frecce."""
@@ -372,20 +416,112 @@ class TestIlRisultatoCheTorna:
         banco.finestra.load_tournament(altro)
         banco.esito(incarico)
         banco.scatta()
-        assert "un altro torneo" in banco.informativi[0][1] and aperte == []
+        assert "partita del torneo Canc" in banco.informativi[0][1] and aperte == []
         banco.finestra.load_tournament(giusto)
         banco.scatta()
         assert aperte == [] and banco.voce().startswith("Risultato da Orologic")
 
-    def test_il_risultato_messo_a_mano_nel_frattempo(self, banco):
+    @pytest.mark.parametrize(("a_mano", "pgn", "si_dice"), [("1-0", PGN, True), ("0-1", None, True), ("1-F", None, True), ("0-1", PGN, False)])
+    def test_il_risultato_messo_a_mano_nel_frattempo(self, banco, a_mano, pgn, si_dice):
+        """Un ritiro, un tavolino, un risultato scritto a mano: resta quello
+        di Tornello, ma quello di Orologic non si perde in silenzio."""
         aperte = banco.risultato_finto()
         banco.apre()
         incarico = banco.arbitra()
-        banco.finestra.apply_match_result(banco.partita, "1-0")
+        if pgn:
+            banco.partita["pgn"] = pgn
+        if a_mano == "1-F":
+            # Come lo scrive un tavolino: dalla finestra chiederebbe il ritiro.
+            banco.partita["result"] = a_mano
+        else:
+            banco.finestra.apply_match_result(banco.partita, a_mano)
         banco.esito(incarico)
         banco.scatta()
         assert aperte == [] and ponte.STATO["incarico"] is None
-        assert banco.partita["result"] == "1-0"
+        assert banco.partita["result"] == a_mano
+        assert len(banco.informativi) == si_dice
+        if si_dice:
+            assert "Orologic manda 0-1" in banco.informativi[0][1] and f"resta {a_mano}" in banco.informativi[0][1]
+
+    def test_un_risultato_diverso_scelto_sapendolo_non_si_commenta(self, banco):
+        """L'arbitro ha davanti la proposta e ne registra un altro."""
+        banco.risultato_finto("1/2-1/2")
+        banco.apre()
+        incarico = banco.arbitra()
+        banco.esito(incarico)
+        banco.scatta()
+        assert banco.partita["result"] == "1/2-1/2" and banco.informativi == []
+        assert ponte.pendenti() == []
+
+    def test_il_torneo_eliminato_o_finalizzato(self, banco):
+        """L'incarico si annulla, e Orologic lo dice a chi arbitra; se no
+        tornerebbe a ogni avvio."""
+        banco.apre()
+        incarico = banco.arbitra()
+        banco.presa(incarico)
+        os.rename(banco.percorso, banco.percorso + ".via")
+        banco.scatta()
+        # Per un giro solo puo' essere un programma che lo sta riscrivendo.
+        assert banco.informativi == [] and ponte.STATO["incarico"] is incarico
+        banco.scatta()
+        assert "Il torneo Canc non è più fra quelli in corso" in banco.informativi[0][1]
+        assert os.path.exists(incarico.file("annullato")) and ponte.pendenti() == []
+
+    def test_la_chiusura_che_non_si_scrive_non_ricomincia_da_capo(self, banco, monkeypatch):
+        """A disco pieno l'incarico finito resta fra i pendenti: il messaggio
+        esce una volta, e il timer si ferma."""
+        banco.apre()
+        incarico = banco.arbitra()
+
+        def _disco_pieno(*_argomenti):
+            raise OSError("disco pieno")
+
+        monkeypatch.setattr(incarico, "concludi", _disco_pieno)
+        banco.risponde(incarico, "chiuso", motivo="occupato")
+        for _giro in range(3):
+            banco.scatta()
+        assert len(banco.informativi) == 1 and "occupato" in banco.informativi[0][1]
+        assert ponte.STATO["incarico"] is None and not banco.finestra._timer_orologic.IsRunning()
+
+    def test_un_altro_tornello_ha_gia_registrato(self, banco):
+        """Con due Tornello aperti, riproporre qui coprirebbe quello che
+        l'altro ha salvato."""
+        aperte = banco.risultato_finto("0-1")
+        banco.apre()
+        incarico = banco.arbitra()
+        banco.esito(incarico)
+        incarico.concludi()
+        banco.scatta()
+        assert aperte == [] and "un altro Tornello" in banco.informativi[0][1]
+        assert ponte.STATO["incarico"] is None and banco.partita["result"] is None
+
+    def test_un_errore_mentre_si_registra_si_sente(self, banco, monkeypatch):
+        """Non finisce in silenzio nel registro dell'attesa."""
+        banco.apre()
+        incarico = banco.arbitra()
+        monkeypatch.setattr(banco.finestra, "on_activate_match", lambda _partita: 1 / 0)
+        banco.esito(incarico)
+        with pytest.raises(ZeroDivisionError):
+            banco.finestra._guarda_orologic()
+
+    def test_chi_legge_la_barra_di_stato_non_se_la_vede_cambiare(self, banco, monkeypatch):
+        banco.risultato_finto()
+        banco.apre()
+        incarico = banco.arbitra()
+        scritto = banco.finestra.status_text.GetValue()
+        monkeypatch.setattr(banco.finestra.status_text, "HasFocus", lambda: True)
+        banco.presa(incarico)
+        banco.scatta()
+        assert banco.finestra.status_text.GetValue() == scritto
+        assert "La partita è in Orologic" in banco.finestra.last_status_msg
+
+    def test_senza_mosse_non_si_annuncia_un_vincitore(self, banco):
+        banco.risultato_finto()
+        banco.apre()
+        incarico = banco.arbitra()
+        banco.esito(incarico, risultato="1-0", pgn=PGN.replace("1. f3 e5 2. g4 Qh4# ", ""), semimosse=0)
+        banco.scatta()
+        assert "senza mosse" in banco.finestra.last_status_msg and "1-0" not in banco.finestra.last_status_msg
 
     def test_la_partita_non_c_e_piu(self, banco):
         """Dopo la Time Machine lo stesso turno e lo stesso id possono avere
@@ -423,19 +559,31 @@ class TestIlRisultatoCheTorna:
 
 
 class TestLaRiapertura:
-    def _riapre(self, banco, incarico):
+    def _riapre(self, banco):
         """Come se Tornello si fosse chiuso e riaperto."""
         ponte.STATO["incarico"] = None
         banco.finestra._timer_orologic.Stop()
         banco.finestra._proposte_mostrate.clear()
+        banco.finestra._ritrova_l_incarico()
+        banco.finestra.populate_tree()
+
+    def test_prima_che_l_avvio_finisca_la_partita_e_gia_segnata(self, banco):
+        """E il comando lo sa: non ne manda un'altra sopra il risultato."""
+        aperte = banco.risultato_finto()
+        banco.apre()
+        banco.esito(banco.arbitra())
+        self._riapre(banco)
+        assert banco.voce().startswith("Risultato da Orologic") and aperte == [] and banco.informativi == []
         banco.finestra._orologic_all_avvio()
+        assert len(aperte) == 1
 
     def test_un_risultato_arrivato_a_tornello_chiuso(self, banco):
         aperte = banco.risultato_finto()
         banco.apre()
         incarico = banco.arbitra()
         banco.esito(incarico, confermato=False)
-        self._riapre(banco, incarico)
+        self._riapre(banco)
+        banco.finestra._orologic_all_avvio()
         assert len(aperte) == 1 and aperte[0]["proposta"]["confermato"] is False
         assert banco.finestra._timer_orologic.IsRunning()
 
@@ -443,9 +591,26 @@ class TestLaRiapertura:
         banco.apre()
         incarico = banco.arbitra()
         banco.presa(incarico)
-        self._riapre(banco, incarico)
-        assert "ancora aperta una partita" in banco.informativi[0][1]
+        self._riapre(banco)
+        banco.finestra._orologic_all_avvio()
+        assert "ancora aperta una partita del torneo Canc" in banco.informativi[0][1]
         assert ponte.STATO["incarico"].id == incarico.id
+
+    def test_un_incarico_mai_preso_non_e_una_partita_aperta(self, banco):
+        banco.apre()
+        banco.arbitra()
+        self._riapre(banco)
+        banco.finestra._orologic_all_avvio()
+        assert banco.informativi == [] and banco.finestra._timer_orologic.IsRunning()
+
+    def test_una_partita_mandata_prima_che_l_avvio_finisca(self, banco):
+        """Trovato col pacchetto compilato: il controllo degli aggiornamenti
+        chiede alla rete, e l'arbitro era gia' in Orologic."""
+        banco.apre()
+        incarico = banco.arbitra()
+        banco.presa(incarico)
+        banco.finestra._orologic_all_avvio()
+        assert ponte.STATO["incarico"] is incarico and banco.informativi == []
 
     def test_senza_incarichi_non_succede_niente(self, banco):
         banco.apre()
@@ -531,7 +696,9 @@ class TestLaFinestraDelRisultato:
         try:
             assert [val for val, _rb in dlg.radio_buttons] == ["1-F", "F-1", "0-0F"]
             assert dlg.get_selected_result() is None
-            assert "senza nessuna mossa" in dlg.txt_proposta.GetValue()
+            # Nessun vincitore, nemmeno nel titolo.
+            assert dlg.GetTitle() == "Risultato Scacchiera 2, da Orologic senza mosse"
+            assert "senza nessuna mossa" in dlg.txt_proposta.GetValue() and "1-0" not in dlg.txt_proposta.GetValue()
         finally:
             dlg.Destroy()
 
@@ -539,6 +706,7 @@ class TestLaFinestraDelRisultato:
         dlg = self._dialogo(principale, proposta=self._proposta(confermato=False))
         try:
             assert "si è chiuso prima della tua risposta" in dlg.txt_proposta.GetValue()
+            assert dlg.GetTitle().endswith("Orologic propone 0-1, non confermato")
         finally:
             dlg.Destroy()
 

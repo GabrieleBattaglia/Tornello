@@ -169,27 +169,27 @@ def interprete(ricordato=None):
     processo per candidato: si fa solo al lancio, e la risposta si ricorda."""
     if not e_compilato():
         return sys.executable
-    if isinstance(ricordato, str) and os.path.isfile(ricordato):
-        return ricordato
+    candidati = [os.path.join(posto, nome) for posto in os.environ.get("PATH", "").split(os.pathsep) if posto for nome in ("python.exe", "python.bat", "py.exe")]
+    # Anche quello ricordato si riesamina: puo' avere perso le librerie.
+    if isinstance(ricordato, str):
+        candidati.insert(0, ricordato)
     visti = set()
-    for posto in os.environ.get("PATH", "").split(os.pathsep):
-        for nome in ("python.exe", "python.bat", "py.exe"):
-            candidato = os.path.join(posto, nome)
-            if not posto or os.path.normcase(candidato) in visti or not os.path.isfile(candidato):
-                continue
-            visti.add(os.path.normcase(candidato))
-            try:
-                with _senza_le_mie_dll():
-                    esito = subprocess.run(
-                        [candidato, "-c", ESAME_DI_PYTHON],
-                        capture_output=True, text=True, timeout=20, check=False, env=ambiente_pulito(), creationflags=subprocess.CREATE_NO_WINDOW,
-                    )
-            except (OSError, ValueError, subprocess.SubprocessError):
-                continue
-            righe = esito.stdout.strip().splitlines()
-            vero = righe[-1].strip() if righe else ""
-            if os.path.isfile(vero):
-                return vero
+    for candidato in candidati:
+        if os.path.normcase(candidato) in visti or not os.path.isfile(candidato):
+            continue
+        visti.add(os.path.normcase(candidato))
+        try:
+            with _senza_le_mie_dll():
+                esito = subprocess.run(
+                    [candidato, "-c", ESAME_DI_PYTHON],
+                    capture_output=True, text=True, timeout=20, check=False, env=ambiente_pulito(), creationflags=subprocess.CREATE_NO_WINDOW,
+                )
+        except (OSError, ValueError, subprocess.SubprocessError):
+            continue
+        righe = esito.stdout.strip().splitlines()
+        vero = righe[-1].strip() if righe else ""
+        if os.path.isfile(vero):
+            return vero
     return None
 
 
@@ -228,12 +228,16 @@ def lancia(orologic, incarico, python=None):
     """Apre Orologic con la partita dell'incarico, e restituisce il processo.
     Solleva OSError se non parte. CREATE_NO_WINDOW da' ai sorgenti una console
     loro, nascosta: con quella di Tornello, chiudere il terminale ucciderebbe
-    Orologic a partita in corso (misurato al banco)."""
-    comando = [python, orologic] if orologic.lower().endswith(".py") else [orologic]
+    Orologic a partita in corso (misurato al banco). L'eseguibile di oggi non
+    ha console, e quella nuova la ignora; uno di prima della 9.0.0, che non
+    capisce l'incarico, cosi' almeno si vede e si puo' chiudere."""
+    dai_sorgenti = orologic.lower().endswith(".py")
+    comando = [python, orologic] if dai_sorgenti else [orologic]
     with _senza_le_mie_dll():
         processo = subprocess.Popen(
             [*comando, "--incarico", incarico],
-            cwd=os.path.dirname(orologic), env=ambiente_pulito(), close_fds=True, creationflags=subprocess.CREATE_NO_WINDOW,
+            cwd=os.path.dirname(orologic), env=ambiente_pulito(), close_fds=True,
+            creationflags=subprocess.CREATE_NO_WINDOW if dai_sorgenti else subprocess.CREATE_NEW_CONSOLE,
         )
     # Il primo piano e' di Tornello, che lo lascia prendere a Orologic.
     with contextlib.suppress(OSError, AttributeError):
@@ -292,8 +296,35 @@ def porta_davanti(maniglia):
     if not isinstance(maniglia, int) or maniglia <= 0 or sys.platform != "win32":
         return False
     user32 = ctypes.WinDLL("user32")
-    user32.IsWindow.argtypes = user32.SetForegroundWindow.argtypes = [ctypes.c_void_p]
-    return bool(user32.IsWindow(maniglia) and user32.SetForegroundWindow(maniglia))
+    for funzione in (user32.IsWindow, user32.SetForegroundWindow, user32.GetLastActivePopup):
+        funzione.argtypes = [ctypes.c_void_p]
+    user32.GetLastActivePopup.restype = ctypes.c_void_p
+    # Orologic puo' avere gia' aperto la creazione dell'orologio: davanti ci va
+    # quella, perche' la finestra principale sotto e' spenta.
+    return bool(user32.IsWindow(maniglia) and user32.SetForegroundWindow(user32.GetLastActivePopup(maniglia)))
+
+
+def menu_aperto():
+    """Vero se un menu di Tornello e' aperto: lo dice Windows. Il timer scatta
+    anche li' dentro, e una finestra non ci si apre sopra."""
+    if sys.platform != "win32":
+        return False
+    from ctypes import wintypes
+
+    class Informazioni(ctypes.Structure):
+        """GUITHREADINFO."""
+
+        _fields_ = [
+            ("cbSize", wintypes.DWORD),
+            ("flags", wintypes.DWORD),
+            *((nome, wintypes.HWND) for nome in ("hwndActive", "hwndFocus", "hwndCapture", "hwndMenuOwner", "hwndMoveSize", "hwndCaret")),
+            ("rcCaret", wintypes.RECT),
+        ]
+
+    info = Informazioni(cbSize=ctypes.sizeof(Informazioni))
+    filo = ctypes.WinDLL("kernel32").GetCurrentThreadId()
+    # GUI_INMENUMODE, GUI_SYSTEMMENUMODE e GUI_POPUPMENUMODE.
+    return bool(ctypes.WinDLL("user32").GetGUIThreadInfo(filo, ctypes.byref(info)) and info.flags & 0x1C)
 
 
 # I file.
@@ -436,20 +467,38 @@ class Incarico:
         self.partita = dati["partita"]
         self.tag = dati["tag"]
         self.scacchiera = dati.get("scacchiera", "")
-        # Lo stato visto l'ultima volta, l'esito e il motivo della chiusura.
+        # Lo stato di adesso, quello di cui la finestra si e' gia' occupata,
+        # l'esito e il motivo della chiusura.
         self.stato = None
+        self.visto = None
         self.esito = None
         self.motivo = None
         # Il processo di Orologic, se l'ha lanciato questo Tornello.
         self.processo = None
+        # Vero quando l'arbitro ha avuto davanti la proposta: il risultato
+        # registrato dopo, anche un altro, l'ha deciso sapendolo.
+        self.proposto = False
+        self.sparito_da_un_giro = False
         self.nato = time.monotonic()
 
     @classmethod
-    def nuovo(cls, dati):
-        """Scrive l'incarico nella cartella di scambio. Solleva OSError."""
+    def nuovo(cls, dati, file_del_torneo=None):
+        """Scrive l'incarico nella cartella di scambio, e accanto, solo per
+        Tornello, dove sta il file del torneo. Solleva OSError."""
         percorso = os.path.join(cartella(), dati["id"] + SEGNO_DELL_INCARICO)
         scrivi_una_volta(percorso, dati)
-        return cls(percorso, dati)
+        incarico = cls(percorso, dati)
+        if file_del_torneo:
+            incarico._scrivi("torneo", percorso=os.path.abspath(file_del_torneo))
+        return incarico
+
+    @property
+    def torneo_sparito(self):
+        """Vero se il file del torneo non c'e' piu', perche' il torneo e' stato
+        eliminato o finalizzato. Una cartella che manca, come una chiavetta
+        tolta, non dice niente."""
+        dove = (leggi_json(self.file("torneo")) or {}).get("percorso")
+        return isinstance(dove, str) and os.path.isdir(os.path.dirname(dove)) and not os.path.exists(dove)
 
     def file(self, tipo):
         return f"{self.percorso[: -len(SEGNO_DELL_INCARICO)]}.{tipo}.json"
@@ -506,7 +555,9 @@ class Incarico:
         presa = leggi_json(self.file("presa"))
         if presa is not None:
             processo = presa.get("processo")
-            if isinstance(processo, int) and not IstanzaUnica.aspetta_l_uscita(processo, 0):
+            # Anche il mutex: dopo un salto di corrente Windows puo' dare quel
+            # numero a un altro programma.
+            if isinstance(processo, int) and not IstanzaUnica.aspetta_l_uscita(processo, 0) and orologic_aperto():
                 return "presa"
             # Finito: la risposta puo' essere arrivata un attimo fa.
             return self._risposta() or "caduto"
@@ -615,8 +666,9 @@ def e_la_partita(incarico, percorso, partita):
 
 
 def e_il_torneo(incarico, percorso, torneo):
-    """Vero se il torneo aperto e' quello dell'incarico: il file, e
-    l'edizione, perche' il nome del file si puo' riusare."""
+    """Vero se il torneo aperto e' quello dell'incarico, dal file e
+    dall'identificativo. Un'altra edizione con lo stesso nome li ha uguali:
+    per quella l'incarico si annulla quando il file sparisce."""
     sua = identita(torneo or {}, percorso, {})
     return bool(torneo) and sua["file"].lower() == str(incarico.partita.get("file", "")).lower() and sua["torneo_id"] == incarico.partita.get("torneo_id")
 

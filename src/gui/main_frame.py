@@ -8788,6 +8788,7 @@ class MainFrame(SquadreFrame, IncontriFrame, OrologicFrame, wx.Frame):
         proposta = ponte_orologic.proposta(self.active_filename, actual_match)
         if proposta:
             pgn_text = proposta["pgn"]
+            ponte_orologic.STATO["incarico"].proposto = True
 
         # Determinazione se il turno è concluso o il torneo è closed/concluded
         torneo = self.current_tournament

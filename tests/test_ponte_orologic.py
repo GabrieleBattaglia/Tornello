@@ -78,9 +78,10 @@ def test_l_incarico_si_scrive_come_nel_contratto():
     assert ":\\" not in json.dumps(dati)
 
 
-def test_le_risposte_del_contratto_si_leggono(incarico):
+def test_le_risposte_del_contratto_si_leggono(incarico, monkeypatch):
     assert incarico.aggiorna() == "attesa"
     _risponde(incarico, "presa", processo=os.getpid())
+    monkeypatch.setattr(ponte, "orologic_aperto", lambda: True)
     assert incarico.aggiorna() == "presa" and incarico.finestra_di_orologic() == 65550
     _risponde(incarico, "esito")
     assert incarico.aggiorna() == "esito"
@@ -187,6 +188,27 @@ def test_un_orologic_finito_senza_rispondere_e_caduto(incarico):
     figlio.wait()
     _risponde(incarico, "presa", processo=figlio.pid)
     assert incarico.aggiorna() == "caduto"
+
+
+def test_un_numero_di_processo_riusato_non_e_orologic(incarico):
+    """Dopo un salto di corrente quel numero puo' essere di un altro
+    programma: senza il mutex di Orologic la partita non e' piu' li'."""
+    _risponde(incarico, "presa", processo=os.getpid())
+    assert incarico.aggiorna() == "caduto"
+
+
+def test_il_file_del_torneo_sparito(tmp_path):
+    torneo = tmp_path / "posto" / "Tornello - X.json"
+    torneo.parent.mkdir()
+    torneo.write_text("{}", encoding="utf-8")
+    incarico = ponte.Incarico.nuovo(copy.deepcopy(_esempio()["incarico"]), str(torneo))
+    assert not incarico.torneo_sparito
+    # Dove sta il torneo resta un fatto di Tornello, fuori dall'incarico.
+    assert str(tmp_path) not in pathlib.Path(incarico.percorso).read_text(encoding="utf-8")
+    torneo.unlink()
+    assert incarico.torneo_sparito
+    torneo.parent.rmdir()
+    assert not incarico.torneo_sparito
 
 
 def test_chi_non_risponde_mai_e_muto(incarico, monkeypatch):
@@ -376,10 +398,10 @@ def test_il_lancio_dell_eseguibile_e_dei_sorgenti(lanciati):
     ponte.lancia(r"E:\git\orologic\orologic.py", "x.incarico.json", r"C:\Python\python.exe")
     assert lanciati[0][0] == [r"C:\Programmi\Orologic\orologic.exe", "--incarico", r"C:\una cartella\x.incarico.json"]
     assert lanciati[1][0] == [r"C:\Python\python.exe", r"E:\git\orologic\orologic.py", "--incarico", "x.incarico.json"]
-    for _comando, opzioni in lanciati:
-        # Con la console di Tornello, chiudere il terminale lo ucciderebbe.
-        assert opzioni["creationflags"] == subprocess.CREATE_NO_WINDOW
-        assert "shell" not in opzioni
+    # Con la console di Tornello, chiudere il terminale lo ucciderebbe; un
+    # eseguibile vecchio, di quando Orologic era solo nel terminale, si vede.
+    assert [opzioni["creationflags"] for _comando, opzioni in lanciati] == [subprocess.CREATE_NEW_CONSOLE, subprocess.CREATE_NO_WINDOW]
+    assert not any("shell" in opzioni for _comando, opzioni in lanciati)
     assert lanciati[0][1]["cwd"] == r"C:\Programmi\Orologic"
 
 
@@ -397,9 +419,12 @@ def test_dal_pacchetto_l_ambiente_si_ripulisce(monkeypatch, tmp_path):
 def test_dai_sorgenti_il_python_e_quello_di_tornello(monkeypatch, tmp_path):
     assert ponte.interprete() == sys.executable
     monkeypatch.setattr(ponte, "e_compilato", lambda: True)
-    ricordato = str(tmp_path / "python.exe")
-    pathlib.Path(ricordato).write_text("", encoding="utf-8")
-    assert ponte.interprete(ricordato) == ricordato
+    monkeypatch.setenv("PATH", "")
+    assert os.path.samefile(ponte.interprete(sys.executable), sys.executable)
+    # Quello ricordato che non va piu' non si riusa.
+    rotto = tmp_path / "python.exe"
+    rotto.write_text("", encoding="utf-8")
+    assert ponte.interprete(str(rotto)) is None
 
 
 def test_dal_pacchetto_si_cerca_un_python_con_le_librerie(monkeypatch, tmp_path):
@@ -425,6 +450,10 @@ def test_il_mutex_di_tornello_e_quello_di_orologic(monkeypatch):
     # Il nome vero e' deviato dal conftest: l'Orologic di Gabriele non conta.
     assert ponte.orologic_aperto() is False
     assert ponte.manda("x") is False
+
+
+def test_senza_menu_aperti_non_c_e_un_menu():
+    assert ponte.menu_aperto() is False
 
 
 def test_nessun_messaggio_arriva_all_orologic_vero():

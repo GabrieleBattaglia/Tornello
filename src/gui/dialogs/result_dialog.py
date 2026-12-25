@@ -505,7 +505,16 @@ class ResultDialog(wx.Dialog):
         accende il pulsante Arbitra con Orologic (issue 115)."""
         title = _("Risultato Scacchiera {num}").format(num=board_num)
         if proposta:
-            title = _("Risultato Scacchiera {num}, Orologic propone {risultato}").format(num=board_num, risultato=proposta["risultato"])
+            # Senza mosse non si propone nessun vincitore (decisione 11.8 della
+            # issue 115). Il titolo e' la prima cosa che si sente: dice anche
+            # se alla domanda di Orologic non c'era stata risposta.
+            if proposta["senza_mosse"]:
+                title = _("Risultato Scacchiera {num}, da Orologic senza mosse")
+            elif proposta["confermato"]:
+                title = _("Risultato Scacchiera {num}, Orologic propone {risultato}")
+            else:
+                title = _("Risultato Scacchiera {num}, Orologic propone {risultato}, non confermato")
+            title = title.format(num=board_num, risultato=proposta["risultato"])
         super().__init__(
             parent,
             title=title,
@@ -709,9 +718,9 @@ class ResultDialog(wx.Dialog):
 
     def _testo_della_proposta(self, panel, vbox):
         """Il risultato di Orologic in un campo in sola lettura, il primo della
-        finestra: chi legge con lo screen reader lo sente per intero, e una
-        freccia premuta mentre la finestra si apre da se' non sceglie un
-        risultato, come farebbe col fuoco sulle voci."""
+        finestra: all'apertura si sente la prima riga, le altre si leggono con
+        le frecce, e una freccia premuta mentre la finestra si apre da se' non
+        sceglie un risultato, come farebbe col fuoco sulle voci."""
         etichetta = wx.StaticText(panel, label=_("Proposta di Orologic:"))
         self.txt_proposta = wx.TextCtrl(panel, style=wx.TE_MULTILINE | wx.TE_READONLY, size=self.FromDIP(wx.Size(-1, 70)))
         self.txt_proposta.Bind(wx.EVT_KEY_DOWN, self.on_key_down)
@@ -720,15 +729,11 @@ class ResultDialog(wx.Dialog):
 
     def _parole_della_proposta(self, voci):
         """Una frase per riga, dalla piu' importante."""
-        risultato = self.proposta["risultato"]
-        if self.proposta["senza_mosse"]:
-            righe = [_("{risultato}, ma senza nessuna mossa: è un forfait.").format(risultato=risultato), _("Scegli qui sotto chi non si è presentato.")]
-        else:
-            righe = [voci[risultato]]
+        senza_mosse = self.proposta["senza_mosse"]
+        righe = [_("La partita è tornata senza nessuna mossa: è un forfait.") if senza_mosse else voci[self.proposta["risultato"]]]
         if not self.proposta["confermato"]:
             righe.append(_("Orologic si è chiuso prima della tua risposta alla domanda se salvare in Tornello."))
-        if not self.proposta["senza_mosse"]:
-            righe.append(_("Scegli il risultato qui sotto e conferma. Il PGN è già nel suo campo."))
+        righe.append(_("Scegli qui sotto chi non si è presentato.") if senza_mosse else _("Scegli il risultato qui sotto e conferma. Il PGN è già nel suo campo."))
         return "\n".join(righe)
 
     def on_orologic(self, event):
