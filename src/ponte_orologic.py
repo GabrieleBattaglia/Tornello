@@ -475,8 +475,8 @@ class Incarico:
         self.motivo = None
         # Il processo di Orologic, se l'ha lanciato questo Tornello.
         self.processo = None
-        # Vero quando l'arbitro ha avuto davanti la proposta: il risultato
-        # registrato dopo, anche un altro, l'ha deciso sapendolo.
+        # Vero quando l'arbitro ha confermato un risultato dalla finestra con
+        # la proposta: anche se e' un altro, l'ha deciso sapendolo.
         self.proposto = False
         self.sparito_da_un_giro = False
         self.nato = time.monotonic()
@@ -486,10 +486,12 @@ class Incarico:
         """Scrive l'incarico nella cartella di scambio, e accanto, solo per
         Tornello, dove sta il file del torneo. Solleva OSError."""
         percorso = os.path.join(cartella(), dati["id"] + SEGNO_DELL_INCARICO)
-        scrivi_una_volta(percorso, dati)
         incarico = cls(percorso, dati)
+        # L'incarico per ultimo: e' il file che pendenti cerca, e se una delle
+        # due scritture non riesce non ne resta uno mai mandato.
         if file_del_torneo:
             incarico._scrivi("torneo", percorso=os.path.abspath(file_del_torneo))
+        scrivi_una_volta(percorso, dati)
         return incarico
 
     @property

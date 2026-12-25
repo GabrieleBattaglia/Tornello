@@ -508,8 +508,10 @@ class ResultDialog(wx.Dialog):
             # Senza mosse non si propone nessun vincitore (decisione 11.8 della
             # issue 115). Il titolo e' la prima cosa che si sente: dice anche
             # se alla domanda di Orologic non c'era stata risposta.
-            if proposta["senza_mosse"]:
+            if proposta["senza_mosse"] and proposta["confermato"]:
                 title = _("Risultato Scacchiera {num}, da Orologic senza mosse")
+            elif proposta["senza_mosse"]:
+                title = _("Risultato Scacchiera {num}, da Orologic senza mosse, non confermato")
             elif proposta["confermato"]:
                 title = _("Risultato Scacchiera {num}, Orologic propone {risultato}")
             else:

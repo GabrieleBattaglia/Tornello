@@ -688,7 +688,7 @@ A fine partita Orologic chiede se salvare in Tornello. Con sì, Tornello suona, 
 - Se in quel momento in Tornello c'è un'altra finestra aperta, non viene interrotta: si sente il suono, la partita è segnata, e la proposta la apri tu con INVIO.
 - Una partita tornata senza nessuna mossa è un forfait: il titolo non propone nessun vincitore, e la finestra offre soltanto i tre risultati a tavolino, perché una vittoria giocata cambierebbe Elo e spareggi. Il campo del PGN resta vuoto.
 - Se Orologic si è chiuso a partita finita, prima della tua risposta alla sua domanda, il risultato arriva lo stesso, e il titolo finisce con "non confermato".
-- Se intanto la partita ha già avuto un risultato in Tornello, per un ritiro, per un incontro a tavolino o perché lo hai scritto tu, resta quello: Tornello dice che cosa manda Orologic, e dov'è il PGN.
+- Se intanto la partita, con le sue mosse, ha già avuto un risultato in Tornello, per un ritiro, per un incontro a tavolino o perché lo hai scritto tu, resta quello: Tornello dice che cosa manda Orologic, e dov'è il PGN.
 - Prima di proporlo Tornello controlla che giocatori, risultato e mosse tornino con il PGN e con la partita del torneo. Se qualcosa non torna non propone niente e lo dice: il PGN è comunque nella cartella pgn di Orologic.
 
 15.4 QUANDO IL RISULTATO NON ARRIVA

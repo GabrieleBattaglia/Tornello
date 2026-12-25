@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-25 21:15+0100\n"
+"POT-Creation-Date: 2026-12-25 21:46+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -7681,6 +7681,10 @@ msgstr ""
 
 #, python-brace-format
 msgid "Risultato Scacchiera {num}, da Orologic senza mosse"
+msgstr ""
+
+#, python-brace-format
+msgid "Risultato Scacchiera {num}, da Orologic senza mosse, non confermato"
 msgstr ""
 
 msgid "Risultato cancellato e punteggi ricalcolati."

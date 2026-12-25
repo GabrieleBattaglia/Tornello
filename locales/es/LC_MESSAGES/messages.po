@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: gabriele.battaglia@gmail.com\n"
-"POT-Creation-Date: 2026-12-25 21:15+0100\n"
+"POT-Creation-Date: 2026-12-25 21:46+0100\n"
 "PO-Revision-Date: 2025-06-27 22:45+0200\n"
 "Last-Translator: Gabriele Battaglia <gabriele.battaglia@gmail.com>\n"
 "Language-Team: es <LL@li.org>\n"
@@ -7643,7 +7643,7 @@ msgid ""
 msgstr ""
 "Orologic ha enviado el resultado de una partida del torneo {torneo}: "
 "{partita}. Abre ese torneo: en el árbol la partida está señalada, y con "
-"INTRO lo confirmas."
+"ENTER lo confirmas."
 
 #, python-brace-format
 msgid ""
@@ -8903,6 +8903,10 @@ msgstr ""
 #, python-brace-format
 msgid "Risultato Scacchiera {num}, da Orologic senza mosse"
 msgstr "Resultado del tablero {num}, de Orologic sin jugadas"
+
+#, python-brace-format
+msgid "Risultato Scacchiera {num}, da Orologic senza mosse, non confermato"
+msgstr "Resultado del tablero {num}, de Orologic sin jugadas, sin confirmar"
 
 msgid "Risultato cancellato e punteggi ricalcolati."
 msgstr "Resultado borrado y puntuaciones recalculadas."

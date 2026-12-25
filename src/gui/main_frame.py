@@ -8786,9 +8786,11 @@ class MainFrame(SquadreFrame, IncontriFrame, OrologicFrame, wx.Frame):
         # aspetta la conferma: la finestra lo dice, col suo PGN, e non sceglie
         # niente da se' (issue 115).
         proposta = ponte_orologic.proposta(self.active_filename, actual_match)
+        incarico = ponte_orologic.STATO["incarico"] if proposta else None
         if proposta:
             pgn_text = proposta["pgn"]
-            ponte_orologic.STATO["incarico"].proposto = True
+            # Aperta con Invio non si riapre poi da se'.
+            self._proposte_mostrate.add(incarico.id)
 
         # Determinazione se il turno è concluso o il torneo è closed/concluded
         torneo = self.current_tournament
@@ -8991,6 +8993,10 @@ class MainFrame(SquadreFrame, IncontriFrame, OrologicFrame, wx.Frame):
                             actual_match.pop("pgn", None)
 
                         ritirati_prima = sum(bool(p.get("withdrawn")) for p in torneo.get("players", []))
+                        # Il risultato l'ha scelto l'arbitro, con la proposta
+                        # davanti: un forfait nato da un ritiro invece no.
+                        if incarico is not None and not forfait:
+                            incarico.proposto = True
                         self.apply_match_result(
                             actual_match, res, is_pgn_only=disable_result_change
                         )

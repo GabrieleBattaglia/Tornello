@@ -190,6 +190,22 @@ def test_un_orologic_finito_senza_rispondere_e_caduto(incarico):
     assert incarico.aggiorna() == "caduto"
 
 
+def test_un_incarico_scritto_a_meta_non_resta(monkeypatch):
+    """Se una scrittura non riesce non ne resta uno mai mandato, che il
+    passaggio al prossimo raccoglierebbe."""
+    prima = len(ponte.pendenti())
+    dati = copy.deepcopy(_esempio()["incarico"])
+    dati["id"] += "-meta"
+
+    def _disco_pieno(*_argomenti, **_altri):
+        raise OSError("disco pieno")
+
+    monkeypatch.setattr(ponte.Incarico, "_scrivi", _disco_pieno)
+    with pytest.raises(OSError, match="disco pieno"):
+        ponte.Incarico.nuovo(dati, "E:/x/Tornello - X.json")
+    assert len(ponte.pendenti()) == prima
+
+
 def test_un_numero_di_processo_riusato_non_e_orologic(incarico):
     """Dopo un salto di corrente quel numero puo' essere di un altro
     programma: senza il mutex di Orologic la partita non e' piu' li'."""

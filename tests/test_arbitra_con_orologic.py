@@ -453,6 +453,51 @@ class TestIlRisultatoCheTorna:
         assert banco.partita["result"] == "1/2-1/2" and banco.informativi == []
         assert ponte.pendenti() == []
 
+    def test_dopo_un_esc_il_ritiro_non_cancella_in_silenzio(self, banco):
+        """La proposta vista e chiusa con Esc non e' una scelta."""
+        aperte = banco.risultato_finto()
+        banco.apre()
+        incarico = banco.arbitra()
+        banco.esito(incarico)
+        banco.scatta()
+        assert len(aperte) == 1
+        banco.partita["result"] = "F-1"
+        banco.scatta()
+        assert "Orologic manda 0-1" in banco.informativi[0][1] and "resta F-1" in banco.informativi[0][1]
+
+    def test_senza_mosse_e_gia_a_tavolino_non_si_annuncia_un_vincitore(self, banco):
+        banco.risultato_finto()
+        banco.apre()
+        incarico = banco.arbitra()
+        banco.partita["result"] = "1-F"
+        banco.esito(incarico, risultato="0-1", pgn=PGN.replace("1. f3 e5 2. g4 Qh4# ", ""), semimosse=0)
+        banco.scatta()
+        assert banco.informativi == [] and ponte.STATO["incarico"] is None
+        assert "senza mosse" in banco.finestra.last_status_msg
+
+    def test_l_attesa_scaduta_con_la_domanda_aperta(self, banco, monkeypatch):
+        """Dopo il si' il messaggio del vecchio incarico non arriva sopra la
+        partita nuova, e Orologic viene davanti."""
+        libera = [True]
+        monkeypatch.setattr(banco.finestra, "_finestra_libera", lambda: libera[0])
+        banco.apre()
+        primo = banco.arbitra()
+
+        def _domanda(_titolo, _testo):
+            libera[0] = False
+            monkeypatch.setattr(ponte, "ATTESA_DELLA_PRESA", 0)
+            banco.scatta()
+            monkeypatch.setattr(ponte, "ATTESA_DELLA_PRESA", 60)
+            libera[0] = True
+            return True
+
+        monkeypatch.setattr(banco.finestra, "_si_o_no", _domanda)
+        secondo = banco.arbitra()
+        assert secondo is not primo and banco.informativi == []
+        banco.presa(secondo)
+        banco.scatta()
+        assert banco.davanti == [77] and banco.informativi == []
+
     def test_il_torneo_eliminato_o_finalizzato(self, banco):
         """L'incarico si annulla, e Orologic lo dice a chi arbitra; se no
         tornerebbe a ogni avvio."""
@@ -596,6 +641,76 @@ class TestLaRiapertura:
         assert "ancora aperta una partita del torneo Canc" in banco.informativi[0][1]
         assert ponte.STATO["incarico"].id == incarico.id
 
+    def test_aperta_con_invio_prima_della_fine_dell_avvio_non_si_riapre(self, banco):
+        aperte = banco.risultato_finto()
+        banco.apre()
+        banco.esito(banco.arbitra())
+        self._riapre(banco)
+        banco.finestra.on_activate_match(banco.partita)
+        banco.finestra._orologic_all_avvio()
+        banco.scatta()
+        assert len(aperte) == 1
+
+    def test_confermata_prima_della_fine_dell_avvio_non_si_chiede_di_scartarla(self, banco, monkeypatch):
+        banco.risultato_finto("0-1")
+        banco.apre()
+        banco.esito(banco.arbitra())
+        self._riapre(banco)
+        banco.finestra.on_activate_match(banco.partita)
+        monkeypatch.setattr(banco.finestra, "_si_o_no", lambda *_a: pytest.fail("nessuna domanda"))
+        assert banco.finestra._si_lascia_l_incarico() is True
+        assert ponte.pendenti() == [] and banco.informativi == []
+
+    def test_la_ricevuta_parte_anche_con_una_domanda_dell_avvio_aperta(self, banco):
+        """Quella sul database FIDE puo' restare aperta per minuti."""
+        aperte = banco.risultato_finto()
+        banco.apre()
+        incarico = banco.arbitra()
+        banco.presa(incarico)
+        self._riapre(banco)
+        assert banco.finestra._timer_orologic.IsRunning()
+        banco.esito(incarico)
+        banco.accodati.clear()
+        banco.scatta()
+        assert os.path.exists(incarico.file("ricevuto"))
+        assert aperte == [] and banco.accodati == [] and banco.informativi == []
+        banco.finestra._orologic_all_avvio()
+        assert len(aperte) == 1
+
+    def test_la_partita_ancora_in_orologic_non_gli_da_il_primo_piano(self, banco, monkeypatch):
+        """E se il risultato arriva mentre il messaggio e' aperto, la finestra
+        della proposta si apre appena si chiude."""
+        aperte = banco.risultato_finto()
+        libera = [True]
+        monkeypatch.setattr(banco.finestra, "_finestra_libera", lambda: libera[0])
+        banco.apre()
+        incarico = banco.arbitra()
+        banco.presa(incarico)
+        self._riapre(banco)
+
+        def _messaggio(_titolo, testo):
+            assert "ancora aperta" in testo and banco.davanti == []
+            libera[0] = False
+            banco.esito(incarico)
+            banco.scatta()
+            assert aperte == []
+            libera[0] = True
+
+        monkeypatch.setattr(banco.finestra, "_dialogo_informativo", _messaggio)
+        banco.finestra._orologic_all_avvio()
+        assert len(aperte) == 1
+
+    def test_all_avvio_col_torneo_sparito_un_messaggio_solo(self, banco):
+        banco.apre()
+        incarico = banco.arbitra()
+        banco.presa(incarico)
+        self._riapre(banco)
+        os.rename(banco.percorso, banco.percorso + ".via")
+        banco.finestra._orologic_all_avvio()
+        assert banco.informativi == []
+        banco.scatta()
+        assert len(banco.informativi) == 1 and "non è più fra quelli in corso" in banco.informativi[0][1]
+
     def test_un_incarico_mai_preso_non_e_una_partita_aperta(self, banco):
         banco.apre()
         banco.arbitra()
@@ -688,6 +803,13 @@ class TestLaFinestraDelRisultato:
             # freccia non sceglie un risultato.
             primo = next(f for f in dlg.pannello.GetChildren() if f.AcceptsFocus())
             assert primo is dlg.txt_proposta
+        finally:
+            dlg.Destroy()
+
+    def test_senza_mosse_e_senza_risposta_il_titolo_dice_tutt_e_due(self, principale):  # noqa: F811
+        dlg = self._dialogo(principale, proposta=self._proposta(risultato="0-1", pgn="", senza_mosse=True, confermato=False))
+        try:
+            assert dlg.GetTitle() == "Risultato Scacchiera 2, da Orologic senza mosse, non confermato"
         finally:
             dlg.Destroy()
 

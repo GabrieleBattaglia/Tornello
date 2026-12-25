@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tornello 8.3.0\n"
 "Report-Msgid-Bugs-To: gabriele.battaglia@gmail.com\n"
-"POT-Creation-Date: 2026-12-25 21:15+0100\n"
+"POT-Creation-Date: 2026-12-25 21:46+0100\n"
 "PO-Revision-Date: 2025-07-07 07:45+0200\n"
 "Last-Translator: Gabriele Battaglia <gabriele.battaglia@gmail.com>\n"
 "Language-Team: en <LL@li.org>\n"
@@ -8817,6 +8817,10 @@ msgstr "Board {num} Result, Orologic proposes {risultato}, not confirmed"
 #, python-brace-format
 msgid "Risultato Scacchiera {num}, da Orologic senza mosse"
 msgstr "Board {num} Result, from Orologic without moves"
+
+#, python-brace-format
+msgid "Risultato Scacchiera {num}, da Orologic senza mosse, non confermato"
+msgstr "Board {num} Result, from Orologic without moves, not confirmed"
 
 msgid "Risultato cancellato e punteggi ricalcolati."
 msgstr "Result deleted and scores recalculated."
