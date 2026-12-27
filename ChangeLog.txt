@@ -1,6 +1,6 @@
 CHANGELOG DI TORNELLO
 
-12.3.0 (2026.12.27)
+12.3.0 (2026.12.27), pubblicata su GitHub il 27 dicembre 2026
 	Tornello ha un installatore, accanto allo zip di sempre (issue 93).
 	+ Novità: Tornello-Setup.exe installa Tornello per l'utente che lo lancia, senza chiedere i permessi di amministratore, con la voce nel menu Start e in App installate. Parla italiano, inglese, spagnolo, francese e portoghese. Chi preferisce lo zip continua a usarlo come prima.
 	+ Novità: Chi ha già Tornello in una sua cartella la indica all'installatore, che la riconosce, lo dice, e sostituisce soltanto il programma. Tornei, archivio, copie di sicurezza, database e impostazioni restano come sono.
