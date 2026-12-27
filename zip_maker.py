@@ -12,8 +12,10 @@ provava l'eseguibile prima di comprimere si ritrovava nel pacchetto
 pubblico i propri tornei, l'archivio giocatori e le impostazioni. Oltre
 alle cartelle dei dati dell'utente, che la funzione salta da se', qui si
 lasciano fuori i tornei chiusi, le copie di sicurezza, i file che
-Tornello scrive accanto all'eseguibile e il database FIDE, che l'utente
-si scarica da solo e pesa parecchio.
+Tornello scrive accanto all'eseguibile, le raccolte delle partite e il
+database FIDE, che l'utente si scarica da solo e pesa parecchio. Sono gli
+stessi che Tornello.iss lascia fuori dall'installatore: una prova confronta i
+due elenchi, e i nomi che Tornello scrive davvero.
 
 I file di lavoro del motore degli abbinamenti stanno invece dentro _internal,
 dove le esclusioni non arrivano: chi abbina un turno provando l'eseguibile li
@@ -30,10 +32,10 @@ FUORI = [
     "Closed Tournaments/",
     "backup/",
     "scambio_orologic/",
-    "Tornello - *.json",
-    "Tornello - *.txt",
+    "Tornello - *",
+    "*.pgn",
     "selected_language.json",
-    "fide_ratings.db",
+    "fide_ratings*",
 ]
 
 

@@ -146,8 +146,20 @@ if __name__ == "__main__":
             print(_("bbpPairings potrebbe non funzionare correttamente."))
             sys.exit(1)
 
+    import installazione
+
+    # La versione in App installate, ferma a quella dell'installatore dopo un
+    # aggiornamento automatico (issue 93).
+    installazione.all_avvio()
+
     # Avvia controller con CLI adapter se --cli è presente, altrimenti avvia la GUI
     if "--cli" in sys.argv:
+        import ponte_orologic
+
+        # Lo cerca l'installatore, per non togliere i file da sotto (issue 93).
+        # Il nome non e' quello della finestra: Orologic guarda quello per
+        # sapere se il risultato arriva subito, e qui non arriverebbe.
+        ponte_orologic.tieni_il_mutex("TornelloConsole")
         check_updates()
         from config import lingua_rilevata
 

@@ -1,5 +1,14 @@
 CHANGELOG DI TORNELLO
 
+12.3.0 (2026.12.27)
+	Tornello ha un installatore, accanto allo zip di sempre (issue 93).
+	+ Novità: Tornello-Setup.exe installa Tornello per l'utente che lo lancia, senza chiedere i permessi di amministratore, con la voce nel menu Start e in App installate. Parla italiano, inglese, spagnolo, francese e portoghese. Chi preferisce lo zip continua a usarlo come prima.
+	+ Novità: Chi ha già Tornello in una sua cartella la indica all'installatore, che la riconosce, lo dice, e sostituisce soltanto il programma. Tornei, archivio, copie di sicurezza, database e impostazioni restano come sono.
+	+ Novità: Disinstallando si toglie soltanto il programma: i dati restano sempre, e la disinstallazione dice in quale cartella.
+	+ Novità: Dopo un aggiornamento automatico la versione scritta in App installate è quella nuova.
+	+ Correzione: Dallo zip restano fuori anche i calendari, le raccolte delle partite e i file di appoggio del database FIDE, se una prova del programma compilato li ha lasciati nella cartella.
+	+ Manuale: le sezioni 11.4 e 11.5 parlano dell'installatore.
+
 12.2.0 (2026.12.25)
 	Le partite del torneo si arbitrano con Orologic (issue 115).
 	+ Novità: Dalla partita scelta nell'albero, con la voce Arbitra con Orologic del menu Torneo o con lo stesso pulsante della finestra del risultato, si apre Orologic con i giocatori, il turno e il tempo già scritti. Vale per svizzeri, gironi e tornei a squadre. Se Orologic è già aperto e fermo al menu principale riceve la partita senza riavviarsi; se è occupato Tornello lo dice, e non ne apre mai un secondo.

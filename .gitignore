@@ -3,6 +3,8 @@ fide_ratings_local.json
 fide_ratings.db
 *.xml
 *.zip
+# L'installatore, che setup_maker.py scrive accanto allo zip.
+/Tornello-Setup.exe
 dist/
 build/
 test/
