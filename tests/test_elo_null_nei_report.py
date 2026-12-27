@@ -5,7 +5,7 @@ Un file di torneo scritto a mano puo' avere l'Elo di partenza di un
 iscritto null, "initial_elo": null; i file del programma non lo hanno.
 Fino alla 10.19.73 il turno corrente e la classifica, Tornello - nome -
 Turno corrente.txt e Tornello - nome - Classifica.txt, non si scrivevano:
-restavano quelli di prima, o mancavano, e nel prompt dei comandi usciva
+restavano quelli di prima, o mancavano, e si stampava
 "Errore imprevisto in save_current_tournament_round_file: int() argument
 must be ..." e "Errore inatteso durante save_standings_text: float()
 argument must be ...". Succedeva dopo il ripristino di una copia di
@@ -25,7 +25,7 @@ avversari lasciavano fuori la partita.
 Il torneo e' Canc di test_canc_nell_albero, al turno 2: l'Elo di Neri e di
 Bianchi, che riposa, null; quello di Verdi con il punto zero, come lo tiene
 un torneo nato nella finestra; Ferrari ha 1300.5, con i decimali, che
-Players_DB.py puo' dare e che si scrive 1300, troncato come faceva int(), e
+una modifica a mano puo' dare e che si scrive 1300, troncato come faceva int(), e
 gli altri 1500. Le prove
 della finestra girano sulla finestra principale vera, mai mostrata, con i
 messaggi finti e i suoni annotati. Tutto sta nella cartella temporanea
@@ -147,8 +147,7 @@ class TestITesti:
 
     def test_i_due_file(self, cestino_finto):
         """save_current_tournament_round_file e save_standings_text, come a
-        ogni salvataggio: i due file si scrivono interi, senza errori nel
-        prompt dei comandi."""
+        ogni salvataggio: i due file si scrivono interi, senza errori."""
         from reports import save_current_tournament_round_file, save_standings_text
 
         torneo = _torneo_con_l_elo_null()
@@ -272,8 +271,7 @@ class TestIConti:
         # decisione di Gabriele del 21 dicembre 2026, per l'Elo del giocatore
         # stesso: fino ad allora calculate_elo_change scriveva "Warning: Elo
         # iniziale non valido (None) per giocatore NER. Usato 1399.0].", che
-        # la console, che dalla stessa decisione tiene l'Elo null, avrebbe
-        # mostrato a ogni salvataggio.
+        # sarebbe uscito a ogni salvataggio.
         assert [r for r in uscita.getvalue().splitlines() if "Warning" in r] == []
 
     def test_la_classifica_come_con_1399_scritto(self):
@@ -372,7 +370,7 @@ class TestNellaFinestra:
         """Aperto il torneo, la voce Classifica e la voce del Turno 2
         mostrano nell'area centrale la classifica e il turno, con ? per gli
         Elo null; il salvataggio della finestra scrive i due file, senza
-        errori nel prompt dei comandi."""
+        errori."""
         percorso = _scrivi(_torneo_con_l_elo_null())
         domande = _domande(monkeypatch)
         principale.load_tournament(percorso)
@@ -398,7 +396,7 @@ class TestNellaFinestra:
         """_report_del_torneo_ripristinato, come dopo il ripristino della
         copia del torneo con un altro torneo aperto, o dentro la procedura
         guidata: il turno corrente e la classifica del torneo ripristinato si
-        scrivono interi, senza errori nel prompt dei comandi."""
+        scrivono interi, senza errori."""
         percorso = _scrivi(_torneo_con_l_elo_null())
         assert _report() == {"Turno corrente": None, "Classifica": None}
         domande = _domande(monkeypatch)
@@ -418,7 +416,7 @@ class TestNellaFinestra:
 
 
 def test_la_finalizzazione_della_finestra(tmp_path, monkeypatch):
-    """La finalizzazione della finestra, ui.finalize_tournament, nel banco
+    """La finalizzazione della finestra, finalizzazione.finalize_tournament, nel banco
     di test_finalizzazione: G1, 1800, batte G2, con l'Elo di partenza
     null, che nel database ha 1700; G3 e G4 pattano. Il database viene
     uguale a quello del torneo con 1399 scritto per esteso: G1 arriva a 1803

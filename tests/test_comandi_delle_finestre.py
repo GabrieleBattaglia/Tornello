@@ -40,13 +40,13 @@ def _chiudi(dlg):
 
 def _descrizione_dell_errore(testo):
     """La descrizione del motivo che da' il sistema, dal testo intero che
-    la console stampa per un OSError, come [WinError 5] Accesso negato:
+    error.log ha per un OSError, come [WinError 5] Accesso negato:
     'a' -> 'b' per un file bloccato alla sostituzione, o [Errno 13]
     Permission denied: 'c' per uno bloccato all'apertura: dalla revisione
     della 10.19.19 i messaggi Torneo non salvato e Raccolta delle partite non
     scritta dicono soltanto quella, perche' il percorso del file lo dicono
     gia' (decisione di Gabriele del 5 novembre 2026). Il testo intero resta
-    in console."""
+    in error.log."""
     import re
 
     trovato = re.fullmatch(r"\[(?:WinError|Errno) \d+\] (.+?): '.*'", testo)
@@ -1261,8 +1261,8 @@ class TestEliminazioneDelTorneoSenzaFile:
         usciva un wx.MessageBox senza suono, Impossibile leggere il file del
         torneo, con il testo intero dell'errore. Dalla 10.19.36 lo stesso
         vale per un file che non ha la forma di un torneo, come una lista:
-        fino alla 10.19.35 CANC si fermava con un errore che si vedeva
-        soltanto in console. Nessun controllo chiede il fuoco."""
+        fino alla 10.19.35 CANC si fermava con un errore che la finestra
+        non diceva. Nessun controllo chiede il fuoco."""
         import wx
 
         from config import user_data_path
@@ -1554,7 +1554,7 @@ class TestAlberoETorneoAttivo:
         lo dicono; il ripristino della copia di prima della finalizzazione
         riapre Alfa. Fino alla 10.13.9 restava aperto l'ultimo torneo
         dell'albero, e il ripristino non riapriva Alfa."""
-        import ui
+        import finalizzazione
         from config import ARCHIVED_TOURNAMENTS_DIR
 
         percorsi = self._prepara("Alfa", "Beta", "Gamma", finiti=("Alfa",))
@@ -1573,7 +1573,7 @@ class TestAlberoETorneoAttivo:
             os.remove(percorso)
             return True
 
-        monkeypatch.setattr(ui, "finalize_tournament", finalizza)
+        monkeypatch.setattr(finalizzazione, "finalize_tournament", finalizza)
         registro.caricati.clear()
 
         self._dal_menu(principale, principale.item_finalize.GetId())
@@ -2138,7 +2138,7 @@ class TestAlberoETorneoAttivo:
         barra di stato dice il suo esito e poi l'avviso, e l'area centrale
         ha la riga del file. Prima la finalizzazione riscriveva subito barra
         e area centrale, e la segnalazione spariva per tutta la sessione."""
-        import ui
+        import finalizzazione
         from config import ARCHIVED_TOURNAMENTS_DIR, user_data_path
 
         percorsi = self._prepara("Alfa", "Beta", finiti=("Alfa",))
@@ -2155,7 +2155,7 @@ class TestAlberoETorneoAttivo:
             os.remove(percorso)
             return True
 
-        monkeypatch.setattr(ui, "finalize_tournament", finalizza)
+        monkeypatch.setattr(finalizzazione, "finalize_tournament", finalizza)
         with open(user_data_path("Tornello - Rovinato.json"), "w", encoding="utf-8") as f:
             f.write("{rovinato")
 
@@ -2419,8 +2419,9 @@ class TestAlberoETorneoAttivo:
         ferma tutto con un messaggio, e database e torneo restano come
         sono. Letto vuoto, la finalizzazione avrebbe creato tutti gli
         iscritti, e il database sul disco avrebbe perso gli altri soci."""
-        import config
         from test_db import _database_con_giocatori, lettura_bloccata
+
+        import config
 
         percorsi = self._prepara("Alfa", finiti=("Alfa",))
         principale.populate_tree()
@@ -2625,10 +2626,11 @@ class TestDatabaseCheNonSiLeggeNelleFinestre:
         return finestre
 
     def test_le_finestre_del_database_non_si_aprono(self, principale, suoni, monkeypatch):
+        from test_db import _database_con_giocatori, lettura_bloccata
+
         import config
         import gui.dialogs as finestre_di_dialogo
         from gui.dialogs import fide_query_dialog, players_db_dialog, sync_database_dialog
-        from test_db import _database_con_giocatori, lettura_bloccata
 
         aperte = []
 
@@ -3539,12 +3541,12 @@ class TestNomeDelTorneoNuovo:
 
         import wx
 
-        import ui
+        import finalizzazione
         from config import PLAYER_DB_FILE, user_data_path
         from utils import cartella_per_data
 
         messaggi = []
-        monkeypatch.setattr(ui, "play_sound", lambda *a, **k: None)
+        monkeypatch.setattr(finalizzazione, "play_sound", lambda *a, **k: None)
         monkeypatch.setattr(wx, "MessageBox", lambda *a, **k: messaggi.append(a))
         schede = [
             {"id": codice, "first_name": nome, "last_name": cognome, "current_elo": 1500.0, "initial_elo": 1500.0, "games_played": 10, "medals": {"gold": 0, "silver": 0, "bronze": 0, "wood": 0}, "tournaments_played": []}
@@ -3573,7 +3575,7 @@ class TestNomeDelTorneoNuovo:
                     letti[nome] = f.read()
             return letti
 
-        mese = cartella_per_data(ui.ARCHIVED_TOURNAMENTS_DIR, datetime(2026, 10, 1), crea=False)
+        mese = cartella_per_data(finalizzazione.ARCHIVED_TOURNAMENTS_DIR, datetime(2026, 10, 1), crea=False)
         cartella_prima = os.path.join(mese, "Primavera_2")
         edizione("2026-10-01", "2026-10-10")
         assert [f.titolo for f in finestre if f.domanda] == ["Finalizza Torneo"]
@@ -3669,11 +3671,11 @@ class TestRaccoltaDellePartiteDelleEdizioni:
 
         import wx
 
-        import ui
+        import finalizzazione
         from config import user_data_path
         from utils import cartella_per_data
 
-        monkeypatch.setattr(ui, "play_sound", lambda *a, **k: None)
+        monkeypatch.setattr(finalizzazione, "play_sound", lambda *a, **k: None)
         monkeypatch.setattr(wx, "MessageBox", lambda *a, **k: pytest.fail(f"MessageBox: {a}"))
         self._database_dei_giocatori()
         finestre = TestNomeDelTorneoNuovo._domande(monkeypatch)
@@ -3689,7 +3691,7 @@ class TestRaccoltaDellePartiteDelleEdizioni:
         principale.on_finalize_tournament(None)
 
         assert principale.current_tournament is None
-        mese = cartella_per_data(ui.ARCHIVED_TOURNAMENTS_DIR, datetime(2026, 10, 1), crea=False)
+        mese = cartella_per_data(finalizzazione.ARCHIVED_TOURNAMENTS_DIR, datetime(2026, 10, 1), crea=False)
         in_archivio = os.path.join(mese, "Primavera_2", "Primavera_2 - raccolta partite.pgn")
         with open(in_archivio, "rb") as f:
             assert f.read() == contenuto
@@ -3843,8 +3845,8 @@ class TestRaccoltaAlSalvataggioNellaFinestra:
     """Correzione della revisione della 10.19.7 (issue 66): ogni salvataggio
     della finestra mette in salvo la raccolta di un'edizione archiviata che
     trova al posto di quella del torneo, prima di sostituirla o di
-    cancellarla. Il caso e' quello di una nuova edizione nata in console,
-    che non scrive la raccolta e non passa dalla procedura guidata: aperta
+    cancellarla. Il caso e' quello di una nuova edizione scritta a mano o
+    con una versione di prima, senza la procedura guidata: aperta
     nella finestra, il suo primo salvataggio cancellava per sempre con
     os.remove la raccolta lasciata da un'edizione archiviata prima della
     10.19.7, o la sostituiva con la sua. Ogni altra raccolta, come quella
@@ -3873,8 +3875,8 @@ class TestRaccoltaAlSalvataggioNellaFinestra:
         return archiviato, lasciata, contenuto
 
     @staticmethod
-    def _nata_in_console(principale, con_pgn=False):
-        """La nuova edizione di Primavera 2 come la scrive la console, con
+    def _nata_fuori_dalla_finestra(principale, con_pgn=False):
+        """La nuova edizione di Primavera 2 nata fuori dalla finestra, con
         l'identificativo con l'ora, aperta nella finestra; con con_pgn la
         seconda partita ha un PGN, come dopo un Salva PGN nella finestra."""
         from config import user_data_path
@@ -3907,7 +3909,7 @@ class TestRaccoltaAlSalvataggioNellaFinestra:
         from config import user_data_path
 
         archiviato, lasciata, contenuto = self._archiviata_con_la_raccolta_lasciata()
-        self._nata_in_console(principale, con_pgn)
+        self._nata_fuori_dalla_finestra(principale, con_pgn)
         finestre = TestNomeDelTorneoNuovo._domande(monkeypatch)
         suoni.clear()
         rimossi = self._rimozioni(monkeypatch)
@@ -3949,12 +3951,12 @@ class TestRaccoltaAlSalvataggioNellaFinestra:
         si salva lo stesso."""
         import json
 
-        import ui
+        import finalizzazione
         from config import user_data_path
 
         archiviato, lasciata, contenuto = self._archiviata_con_la_raccolta_lasciata()
-        percorso = self._nata_in_console(principale, con_pgn=True)
-        monkeypatch.setattr(ui, "_copia_verificata", lambda *a, **k: False)
+        percorso = self._nata_fuori_dalla_finestra(principale, con_pgn=True)
+        monkeypatch.setattr(finalizzazione, "_copia_verificata", lambda *a, **k: False)
         cestino_finto.prende = False
         finestre = TestNomeDelTorneoNuovo._domande(monkeypatch)
         suoni.clear()
@@ -3989,7 +3991,7 @@ class TestRaccoltaAlSalvataggioNellaFinestra:
 
         self._archiviata_con_la_raccolta_lasciata()
         os.remove(user_data_path("Primavera_2 - raccolta partite.pgn"))
-        self._nata_in_console(principale, con_pgn=True)
+        self._nata_fuori_dalla_finestra(principale, con_pgn=True)
         finestre = TestNomeDelTorneoNuovo._domande(monkeypatch)
         principale._save_state()
         raccolta = user_data_path("Primavera_2 - raccolta partite.pgn")
@@ -4045,7 +4047,7 @@ class TestRaccoltaAlSalvataggioNellaFinestra:
         from config import user_data_path
 
         archiviato, lasciata, contenuto = self._archiviata_con_la_raccolta_lasciata()
-        self._nata_in_console(principale, con_pgn)
+        self._nata_fuori_dalla_finestra(principale, con_pgn)
         cestino_finto.prende = False
         finestre = TestNomeDelTorneoNuovo._domande(monkeypatch)
 
@@ -4453,11 +4455,11 @@ class TestNomeEDataDiInizioDaDati:
 
         import wx
 
-        import ui
+        import finalizzazione
         from config import PLAYER_DB_FILE
         from utils import cartella_per_data
 
-        monkeypatch.setattr(ui, "play_sound", lambda *a, **k: None)
+        monkeypatch.setattr(finalizzazione, "play_sound", lambda *a, **k: None)
         monkeypatch.setattr(wx, "MessageBox", lambda *a, **k: pytest.fail(f"MessageBox: {a}"))
         TestRaccoltaDellePartiteDelleEdizioni._database_dei_giocatori()
         finestre = TestNomeDelTorneoNuovo._domande(monkeypatch)
@@ -4481,7 +4483,7 @@ class TestNomeEDataDiInizioDaDati:
         for codice, _cognome, _nome in GIOCATORI_DEI_TORNEI:
             assert [v["date_started"] for v in database[codice]["tournaments_played"]] == ["2026-10-01", "2026-10-15"], codice
             assert database[codice]["games_played"] == 12, codice
-        mese = cartella_per_data(ui.ARCHIVED_TOURNAMENTS_DIR, datetime(2026, 10, 1), crea=False)
+        mese = cartella_per_data(finalizzazione.ARCHIVED_TOURNAMENTS_DIR, datetime(2026, 10, 1), crea=False)
         with open(os.path.join(mese, "Primavera_2_2026-10-15", "Tornello - Primavera_2.json"), encoding="utf-8") as f:
             assert json.load(f)["start_date"] == "2026-10-15"
         assert not any("già finalizzato e archiviato" in f.testo for f in finestre)
@@ -4550,10 +4552,10 @@ class TestNomeEDataDiInizioDaDati:
 
         import wx
 
-        import ui
+        import finalizzazione
         from config import PLAYER_DB_FILE
 
-        monkeypatch.setattr(ui, "play_sound", lambda *a, **k: None)
+        monkeypatch.setattr(finalizzazione, "play_sound", lambda *a, **k: None)
         monkeypatch.setattr(wx, "MessageBox", lambda *a, **k: pytest.fail(f"MessageBox: {a}"))
         TestRaccoltaDellePartiteDelleEdizioni._database_dei_giocatori()
         finestre = TestNomeDelTorneoNuovo._domande(monkeypatch)
@@ -5072,12 +5074,12 @@ class TestNomeEDataDiInizioDaDati:
         ripulisce: si sente il suono dell'errore, il messaggio Nome del
         torneo mancante dice che il nome resta quello di prima, e il nome, il
         file, il titolo della finestra e tutte le voci dell'albero restano
-        come prima, con il cursore sulla voce Nome torneo; la console non
-        dice niente. Poi il nome Gamma si accetta: il file, il titolo, la
+        come prima, con il cursore sulla voce Nome torneo; niente si
+        stampa. Poi il nome Gamma si accetta: il file, il titolo, la
         voce Nome torneo e la voce del torneo dicono Gamma, anche se prima
         l'albero si ricostruisce, come dopo un turno nuovo. Fino alla
         10.19.16, e gia' nella 10.0.0, il nome vuoto si accettava, e da quel
-        momento ogni salvataggio non riusciva, con una riga in console. Nella
+        momento ogni salvataggio non riusciva. Nella
         prima stesura della 10.19.16, con il nome vuoto accettato e una
         ricostruzione dell'albero, la voce del torneo diventava GammaAlfa."""
         percorso = self._apri(principale, "Alfa")
@@ -5339,7 +5341,7 @@ class TestNomeScrittoNelJson:
     def test_la_guardia_riconosce_la_raccolta_dell_edizione_rinominata(self, principale, suoni, monkeypatch, cestino_finto):
         """L'edizione archiviata nel file di Alfa, prima della 10.19.7, ha
         lasciato la sua raccolta nella cartella del programma; la nuova Coppa
-        Prova, nata in console, la trova al primo salvataggio nella finestra:
+        Prova, nata fuori dalla finestra, la trova al primo salvataggio nella finestra:
         va nella cartella d'archivio dell'edizione rinominata, con una copia
         riletta, e l'originale nel cestino. Fino alla 10.19.10 la guardia non
         la riconosceva, e il salvataggio la cancellava per sempre."""
@@ -5792,7 +5794,7 @@ class TestRaccoltaSenzaPartiteNelCestino:
 
     def test_dopo_una_chiusura_la_raccolta_di_un_altra_edizione_segue_la_guardia(self, principale, suoni, monkeypatch, dopo_una_chiusura, cestino_finto):
         """Revisione della 10.19.13. Al posto della raccolta della nuova
-        edizione di Primavera 2, nata in console e senza partite in PGN, c'e'
+        edizione di Primavera 2, nata fuori dalla finestra e senza partite in PGN, c'e'
         quella lasciata da Primavera 2 archiviata, identica a quella che il
         suo file scriverebbe: la guardia la copia nella cartella d'archivio
         di quell'edizione, il cestino non la prende, e il messaggio lo dice.
@@ -5805,7 +5807,7 @@ class TestRaccoltaSenzaPartiteNelCestino:
 
         T = TestRaccoltaAlSalvataggioNellaFinestra
         archiviato, lasciata, contenuto = T._archiviata_con_la_raccolta_lasciata()
-        percorso = T._nata_in_console(principale)
+        percorso = T._nata_fuori_dalla_finestra(principale)
         cestino_finto.prende = False
         finestre = TestNomeDelTorneoNuovo._domande(monkeypatch)
         principale._save_state()
@@ -6005,17 +6007,17 @@ class TestRaccoltaSenzaPartiteNelCestino:
             assert f.read() == _raccolta_come_la_scrive_la_finestra(self.ALTRO_PGN)
         assert [(f.titolo, f.testo) for f in finestre] == attesi
 
-    def test_la_finalizzazione_in_console_dopo_una_copia_non_riuscita_fa_la_copia(self, principale, suoni, monkeypatch, cestino_finto):
+    def test_la_finalizzazione_dopo_una_copia_non_riuscita_fa_la_copia(self, principale, suoni, monkeypatch, cestino_finto):
         """Revisione della 10.19.13 (decisione di Gabriele del 4 novembre
-        2026). Come sopra, ma dopo la chiusura il torneo si finalizza nella
-        versione a riga di comando, che non ha raccolte rimaste da
-        ricordare: _raccolta_del_torneo_scritta di ui.py usa la regola
+        2026). Come sopra, ma dopo la chiusura il torneo si finalizza senza
+        raccolte rimaste da
+        ricordare: _raccolta_del_torneo_scritta di finalizzazione.py usa la regola
         dell'apertura nella finestra, e la raccolta, che ha partite che il
         torneo non ha, va nella cartella backup prima di essere sostituita,
         senza avvisi. Fino ad allora la sostituiva senza copia."""
         import json
 
-        import ui
+        import finalizzazione
         import utils
 
         raccolta, contenuto = self._senza_piu_pgn(principale)
@@ -6030,7 +6032,7 @@ class TestRaccoltaSenzaPartiteNelCestino:
             torneo = json.load(f)
         avvisi = []
 
-        assert ui._raccolta_del_torneo_scritta(torneo, principale.active_filename, avvisi.append) is True
+        assert finalizzazione._raccolta_del_torneo_scritta(torneo, principale.active_filename, avvisi.append) is True
 
         copie = self._copie_della_raccolta()
         assert len(copie) == 1
@@ -6081,7 +6083,7 @@ class TestRaccoltaSenzaPartiteNelCestino:
 
     @pytest.mark.parametrize(
         "fra_le_sessioni",
-        ["niente", "una partita giocata in console", "una partita in meno nella raccolta", "il risultato tolto con CANC", "il risultato tolto con CANC, con un a capo in meno"],
+        ["niente", "una partita giocata altrove", "una partita in meno nella raccolta", "il risultato tolto con CANC", "il risultato tolto con CANC, con un a capo in meno"],
     )
     def test_un_torneo_normale_riaperto_e_salvato_non_fa_copie(self, principale, suoni, monkeypatch, dopo_una_chiusura, fra_le_sessioni):
         """Revisione della 10.19.13 (decisione di Gabriele del 4 novembre
@@ -6091,8 +6093,8 @@ class TestRaccoltaSenzaPartiteNelCestino:
         ogni volta il torneo si apre e si salva, alla fine anche con un PGN
         nuovo: nessuna copia va nella cartella backup, e nessun messaggio.
         Fra la prima sessione e le altre il torneo puo' avere un risultato
-        giocato nella versione a riga di comando, che non tocca i PGN e la
-        raccolta non la scrive; la raccolta puo' avere una partita in meno
+        scritto fuori dalla finestra, che non tocca i PGN e la
+        raccolta; la raccolta puo' avere una partita in meno
         del torneo, come dopo una raccolta che non si e' potuta scrivere; e
         la prima partita puo' avere il risultato tolto, che nel PGN diventa
         un asterisco, come dopo CANC, mentre la raccolta ha ancora 1-0: e'
@@ -6114,7 +6116,7 @@ class TestRaccoltaSenzaPartiteNelCestino:
         with open(raccolta, "rb") as f:
             assert f.read() == _raccolta_come_la_scrive_la_finestra(prima, PGN_VALIDO)
         finestre = TestNomeDelTorneoNuovo._domande(monkeypatch)
-        if fra_le_sessioni == "una partita giocata in console":
+        if fra_le_sessioni == "una partita giocata altrove":
             dati["rounds"][0]["matches"][0]["result"] = "1-0"
             TestNomeDelTorneoNuovo._scrivi(percorso, dati)
         elif fra_le_sessioni == "una partita in meno nella raccolta":
@@ -6266,14 +6268,14 @@ class TestRaccoltaSenzaPartiteNelCestino:
             "Forse un altro programma la tiene aperta. Il torneo è salvato, e la raccolta si riscrive al prossimo salvataggio.",
         )
 
-    RIGA_DELLA_CONSOLE = "Errore durante il salvataggio della raccolta PGN: "
+    RIGA_STAMPATA = "Errore durante il salvataggio della raccolta PGN: "
 
     @classmethod
-    def _errori_in_console(cls, capsys):
+    def _errori_stampati(cls, capsys):
         """I motivi degli errori della raccolta che i salvataggi hanno
-        stampato in console, una riga per salvataggio, come sempre."""
+        stampato, una riga per salvataggio."""
         righe = capsys.readouterr().out.splitlines()
-        return [r[len(cls.RIGA_DELLA_CONSOLE) :] for r in righe if r.startswith(cls.RIGA_DELLA_CONSOLE)]
+        return [r[len(cls.RIGA_STAMPATA) :] for r in righe if r.startswith(cls.RIGA_STAMPATA)]
 
     @pytest.mark.skipif(sys.platform != "win32", reason="il blocco di un altro programma e' quello di Windows")
     def test_la_raccolta_che_non_si_riscrive_va_nella_cartella_backup_una_volta(self, principale, suoni, monkeypatch, capsys, dopo_una_chiusura):
@@ -6290,8 +6292,8 @@ class TestRaccoltaSenzaPartiteNelCestino:
         Dalla decisione di Gabriele del 5 novembre 2026 il primo salvataggio
         dice con un messaggio, e con il suono dell'errore, che la raccolta
         non si e' potuta scrivere, con il motivo che da' il sistema, e i due
-        dopo non lo ripetono; la console stampa l'errore a ogni salvataggio,
-        come prima. Fino ad allora c'era soltanto la riga in console."""
+        dopo non lo ripetono; la riga dell'errore c'e' a ogni salvataggio.
+        Fino ad allora la finestra non lo diceva."""
         import json
 
         from config import user_data_path
@@ -6331,7 +6333,7 @@ class TestRaccoltaSenzaPartiteNelCestino:
         assert len(copie) == 1
         with open(copie[0], "rb") as f:
             assert f.read() == contenuto
-        errori = self._errori_in_console(capsys)
+        errori = self._errori_stampati(capsys)
         assert len(errori) == 3
         assert errori[0]
         messaggio = self._messaggio_della_raccolta_non_scritta(_descrizione_dell_errore(errori[0]))
@@ -6344,7 +6346,7 @@ class TestRaccoltaSenzaPartiteNelCestino:
         with open(raccolta, "rb") as f:
             assert f.read() == _raccolta_come_la_scrive_la_finestra(self.ALTRO_PGN, PGN_VALIDO)
         assert [(f.titolo, f.testo) for f in finestre] == [messaggio]
-        assert self._errori_in_console(capsys) == []
+        assert self._errori_stampati(capsys) == []
 
     @pytest.mark.skipif(sys.platform != "win32", reason="il blocco di un altro programma e' quello di Windows")
     def test_la_raccolta_rimasta_che_non_si_legge_non_si_sostituisce(self, principale, suoni, monkeypatch, capsys, dopo_una_chiusura):
@@ -6401,7 +6403,7 @@ class TestRaccoltaSenzaPartiteNelCestino:
         with open(raccolta, "rb") as f:
             assert f.read() == contenuto
         assert self._copie_della_raccolta() == []
-        errori = self._errori_in_console(capsys)
+        errori = self._errori_stampati(capsys)
         assert len(errori) == 3
         assert errori[0]
         messaggio = self._messaggio_della_raccolta_non_scritta(_descrizione_dell_errore(errori[0]))
@@ -6473,7 +6475,7 @@ class TestRaccoltaSenzaPartiteNelCestino:
         with open(raccolta, "rb") as f:
             assert f.read() == contenuto
         assert self._copie_della_raccolta() == []
-        errori = self._errori_in_console(capsys)
+        errori = self._errori_stampati(capsys)
         assert len(errori) == 3
         assert errori[0]
         messaggio = self._messaggio_della_raccolta_non_scritta(_descrizione_dell_errore(errori[0]))
@@ -6494,7 +6496,7 @@ class TestRaccoltaSenzaPartiteNelCestino:
         tiene aperta la sua raccolta, e la lascia leggere ma non scrivere: il
         salvataggio con un PGN nuovo non la scrive, e il messaggio lo dice,
         con il suono dell'errore e con il motivo che da' il sistema, lo
-        stesso della riga in console. Tolto il blocco, il salvataggio la
+        stesso della riga stampata. Tolto il blocco, il salvataggio la
         scrive. Bloccata di nuovo, i due salvataggi dopo, con un altro
         risultato nel PGN, non la scrivono, e il messaggio non torna: si dice
         una volta per quella raccolta, fino alla chiusura di Tornello. Dopo
@@ -6516,7 +6518,7 @@ class TestRaccoltaSenzaPartiteNelCestino:
             sblocca()
 
         assert ancora == contenuto
-        errori = self._errori_in_console(capsys)
+        errori = self._errori_stampati(capsys)
         assert len(errori) == 1
         assert errori[0]
         messaggio = self._messaggio_della_raccolta_non_scritta(_descrizione_dell_errore(errori[0]))
@@ -6537,7 +6539,7 @@ class TestRaccoltaSenzaPartiteNelCestino:
             principale._save_state()
             with open(raccolta, "rb") as f:
                 ancora = f.read()
-            assert len(self._errori_in_console(capsys)) == 2
+            assert len(self._errori_stampati(capsys)) == 2
             assert [(f.titolo, f.testo) for f in finestre] == [messaggio]
             assert suoni.count("errore") == 1
 
@@ -6549,7 +6551,7 @@ class TestRaccoltaSenzaPartiteNelCestino:
             sblocca()
 
         assert ancora == scritta
-        assert len(self._errori_in_console(capsys)) == 2
+        assert len(self._errori_stampati(capsys)) == 2
         assert [(f.titolo, f.testo) for f in finestre] == [messaggio] * 2
         assert suoni.count("errore") == 2
         assert self._copie_della_raccolta() == []
@@ -6582,7 +6584,7 @@ class TestRaccoltaSenzaPartiteNelCestino:
         finally:
             sblocca()
 
-        errori = self._errori_in_console(capsys)
+        errori = self._errori_stampati(capsys)
         assert len(errori) == 1
         assert errori[0]
         primo = self._messaggio_della_raccolta_non_scritta(_descrizione_dell_errore(errori[0]))
@@ -6615,7 +6617,7 @@ class TestRaccoltaSenzaPartiteNelCestino:
         finally:
             sblocca()
 
-        errori = self._errori_in_console(capsys)
+        errori = self._errori_stampati(capsys)
         assert len(errori) == 2
         assert errori[0]
         assert [(f.titolo, f.testo) for f in finestre] == [primo, self._messaggio_della_raccolta_non_scritta(_descrizione_dell_errore(errori[0]), file)]
@@ -6647,7 +6649,7 @@ class TestRaccoltaSenzaPartiteNelCestino:
             principale._save_state()
         finally:
             sblocca()
-        errori = self._errori_in_console(capsys)
+        errori = self._errori_stampati(capsys)
         principale._save_state()
         principale._save_state()
 
@@ -6664,9 +6666,9 @@ class TestRaccoltaSenzaPartiteNelCestino:
         assert suoni.count("errore") == 3
 
     @pytest.mark.skipif(sys.platform != "win32", reason="il blocco di un altro programma e' quello di Windows")
-    def test_la_finalizzazione_in_console_con_la_raccolta_che_non_si_legge(self, suoni, capsys):
+    def test_la_finalizzazione_con_la_raccolta_che_non_si_legge(self, suoni, capsys):
         """Correzione della revisione della 10.19.13. Lo stesso torneo
-        normale si finalizza nella versione a riga di comando, mentre un
+        normale si finalizza mentre un
         altro programma tiene aperta la raccolta, senza lasciarla ne'
         leggere ne' scrivere: la raccolta resta com'era, nessuna copia va
         nella cartella backup, e l'avviso dice che non si e' potuta
@@ -6674,10 +6676,10 @@ class TestRaccoltaSenzaPartiteNelCestino:
         aveva partite che il torneo non ha, e che la copia nella cartella
         backup non era riuscita. Dalla proposta 6 del nono giro l'avviso
         dice dell'errore soltanto la descrizione, perche' nomina gia' il
-        file e la cartella; il testo intero resta in console."""
+        file e la cartella; il testo intero resta in error.log."""
         import json
 
-        import ui
+        import finalizzazione
 
         percorso, raccolta, contenuto = self._torneo_normale()
         with open(percorso, encoding="utf-8") as f:
@@ -6687,13 +6689,13 @@ class TestRaccoltaSenzaPartiteNelCestino:
 
         sblocca = self._bloccata(raccolta, 0)
         try:
-            scritta = ui._raccolta_del_torneo_scritta(torneo, percorso, avvisi.append)
+            scritta = finalizzazione._raccolta_del_torneo_scritta(torneo, percorso, avvisi.append)
         finally:
             sblocca()
 
         assert scritta is False
         cartella = os.path.dirname(os.path.abspath(raccolta))
-        della_raccolta = self._errori_in_console(capsys)
+        della_raccolta = self._errori_stampati(capsys)
         assert len(della_raccolta) == 1
         assert len(avvisi) == 1
         assert avvisi[0].split("\n")[0] == (
@@ -6719,20 +6721,20 @@ class TestTorneoCheNonSiSalva:
     riapre dal suo file o nessun torneo resta aperto (correzione della
     revisione della 10.19.19). Mentre il torneo non si salva, il messaggio della
     raccolta non scritta, che direbbe che il torneo e' salvato, non esce.
-    Fino alla 10.19.18, e gia' nella 10.0.0, lo diceva soltanto la riga in
-    console, che resta com'era. I blocchi sono veri, con CreateFileW, come
+    Fino alla 10.19.18, e gia' nella 10.0.0, la finestra non lo diceva.
+    I blocchi sono veri, con CreateFileW, come
     nelle prove della raccolta non scritta: il file del torneo si lascia
     leggere, ma non sostituire. Le finestre di messaggio sono finte."""
 
-    RIGA_DELLA_CONSOLE = "Errore durante il salvataggio del torneo ({percorso}): "
+    RIGA_STAMPATA = "Errore durante il salvataggio del torneo ({percorso}): "
 
     @classmethod
-    def _errori_in_console(cls, capsys, percorso):
-        """I motivi degli errori che i salvataggi hanno stampato in console,
+    def _errori_stampati(cls, capsys, percorso):
+        """I motivi degli errori che i salvataggi hanno stampato,
         una riga per salvataggio, come sempre: quelli del file del torneo
         percorso e quelli della raccolta delle partite."""
-        prefisso = cls.RIGA_DELLA_CONSOLE.format(percorso=percorso)
-        della_raccolta = TestRaccoltaSenzaPartiteNelCestino.RIGA_DELLA_CONSOLE
+        prefisso = cls.RIGA_STAMPATA.format(percorso=percorso)
+        della_raccolta = TestRaccoltaSenzaPartiteNelCestino.RIGA_STAMPATA
         righe = capsys.readouterr().out.splitlines()
         return (
             [r[len(prefisso) :] for r in righe if r.startswith(prefisso)],
@@ -6776,7 +6778,7 @@ class TestTorneoCheNonSiSalva:
     def test_il_messaggio_una_volta_finche_un_salvataggio_non_riesce(self, principale, suoni, monkeypatch, capsys):
         """Primavera 2 cambia luogo, e un altro programma tiene aperto il suo
         file: dei tre salvataggi soltanto il primo dice il messaggio, con il
-        suono dell'errore e lo stesso motivo della riga in console, che c'e'
+        suono dell'errore e lo stesso motivo della riga stampata, che c'e'
         a ogni salvataggio. Il file resta com'era, e il luogo nuovo resta in
         memoria. Tolto il blocco, il salvataggio scrive il luogo nuovo, senza
         messaggi: Tornello riprova davvero. Bloccato di nuovo, il messaggio
@@ -6793,7 +6795,7 @@ class TestTorneoCheNonSiSalva:
         with open(percorso, "rb") as f:
             assert f.read() == prima
         assert principale.current_tournament["site"] == "Roma"
-        errori, della_raccolta = self._errori_in_console(capsys, percorso)
+        errori, della_raccolta = self._errori_stampati(capsys, percorso)
         assert len(errori) == 3
         assert errori[0].startswith("[WinError ")
         assert repr(percorso) in errori[0]
@@ -6807,13 +6809,13 @@ class TestTorneoCheNonSiSalva:
         principale._save_state()
 
         assert TestNomeEDataDiInizioDaDati._nel_file(percorso)["site"] == "Roma"
-        assert self._errori_in_console(capsys, percorso) == ([], [])
+        assert self._errori_stampati(capsys, percorso) == ([], [])
         assert [(f.titolo, f.testo) for f in finestre] == [messaggio]
         assert suoni.count("errore") == 1
 
         self._salvataggi_bloccati(principale, percorso)
 
-        errori, _della_raccolta = self._errori_in_console(capsys, percorso)
+        errori, _della_raccolta = self._errori_stampati(capsys, percorso)
         assert len(errori) == 3
         assert [(f.titolo, f.testo) for f in finestre] == [messaggio, self._messaggio(percorso, _descrizione_dell_errore(errori[0]))]
         assert suoni.count("errore") == 2
@@ -6883,9 +6885,9 @@ class TestTorneoCheNonSiSalva:
         concluso, e salvarlo ne riscriverebbe i report."""
         import wx
 
-        import ui
+        import finalizzazione
 
-        monkeypatch.setattr(ui, "play_sound", lambda *a, **k: None)
+        monkeypatch.setattr(finalizzazione, "play_sound", lambda *a, **k: None)
         monkeypatch.setattr(wx, "MessageBox", lambda *a, **k: pytest.fail(f"MessageBox: {a}"))
         TestRaccoltaDellePartiteDelleEdizioni._database_dei_giocatori()
         TestNomeDelTorneoNuovo._domande(monkeypatch)
@@ -6926,8 +6928,8 @@ class TestTorneoCheNonSiSalva:
         """Primavera 2 ha un PGN nuovo, e un altro programma tiene aperti il
         suo file e la sua raccolta: dei tre salvataggi il primo dice soltanto
         Torneo non salvato, e il messaggio della raccolta non scritta, che
-        direbbe che il torneo e' salvato, non esce; la console stampa i due
-        errori a ogni salvataggio, come prima. Tolto il blocco del file del
+        direbbe che il torneo e' salvato, non esce; le righe dei due
+        errori ci sono a ogni salvataggio. Tolto il blocco del file del
         torneo, il salvataggio lo scrive, e il messaggio della raccolta non
         scritta esce allora, una volta, perche' adesso e' vero. Fino alla
         10.19.18 il primo salvataggio diceva soltanto che la raccolta non si
@@ -6939,7 +6941,7 @@ class TestTorneoCheNonSiSalva:
 
         self._salvataggi_bloccati(principale, percorso, raccolta)
 
-        errori, della_raccolta = self._errori_in_console(capsys, percorso)
+        errori, della_raccolta = self._errori_stampati(capsys, percorso)
         assert len(errori) == 3
         assert len(della_raccolta) == 3
         messaggio = self._messaggio(percorso, _descrizione_dell_errore(errori[0]))
@@ -6948,7 +6950,7 @@ class TestTorneoCheNonSiSalva:
 
         self._salvataggi_bloccati(principale, raccolta, volte=2)
 
-        errori, della_raccolta = self._errori_in_console(capsys, percorso)
+        errori, della_raccolta = self._errori_stampati(capsys, percorso)
         assert errori == []
         assert len(della_raccolta) == 2
         assert TestNomeEDataDiInizioDaDati._nel_file(percorso)["rounds"][0]["matches"][1]["pgn"] == PGN_VALIDO
@@ -6972,7 +6974,7 @@ class TestTorneoCheNonSiSalva:
         assert TestNomeEDataDiInizioDaDati._nel_file(percorso)["rounds"] == []
         self._salvataggi_bloccati(principale, percorso, volte=2)
 
-        errori, _della_raccolta = self._errori_in_console(capsys, percorso)
+        errori, _della_raccolta = self._errori_stampati(capsys, percorso)
         assert len(errori) == 3
         non_salvato = [(f.titolo, f.testo) for f in finestre if f.titolo == "Torneo non salvato"]
         assert non_salvato == [self._messaggio(percorso, _descrizione_dell_errore(errori[0])), self._messaggio(percorso, _descrizione_dell_errore(errori[1]))]
@@ -6992,12 +6994,12 @@ class TestTorneoCheNonSiSalva:
         capsys.readouterr()
 
         self._salvataggi_bloccati(principale, primavera, volte=2)
-        errori_primavera, _della_raccolta = self._errori_in_console(capsys, primavera)
+        errori_primavera, _della_raccolta = self._errori_stampati(capsys, primavera)
         principale.load_tournament(estate)
         assert principale._e_il_torneo_aperto(estate)
         estate = principale.active_filename
         self._salvataggi_bloccati(principale, estate, volte=2)
-        errori_estate, _della_raccolta = self._errori_in_console(capsys, estate)
+        errori_estate, _della_raccolta = self._errori_stampati(capsys, estate)
 
         assert len(errori_primavera) == 2
         assert len(errori_estate) == 2
@@ -7010,8 +7012,8 @@ class TestTorneoCheNonSiSalva:
     def test_un_file_con_il_nome_vuoto(self, principale, suoni, monkeypatch, capsys):
         """Un file di torneo scritto a mano con il nome vuoto, che dal ramo
         Dati dalla 10.19.17 non si puo' piu' dare, si apre, e i suoi
-        salvataggi non riescono: la frase esce in console a ogni salvataggio,
-        come prima, e il messaggio esce una volta. Dalla 10.20.3 (issue 74)
+        salvataggi non riescono: la frase si stampa a ogni salvataggio,
+        e il messaggio esce una volta. Dalla 10.20.3 (issue 74)
         dice il rimedio vero, il nome dal ramo Dati: fino alla 10.20.2 diceva
         di chiudere un altro programma, con due spazi al posto del nome."""
         from config import user_data_path
@@ -7040,7 +7042,7 @@ class TestTorneoCheNonSiSalva:
         """Correzione della revisione della 10.19.19. Un errore che non viene
         dal sistema, come un insieme in un campo del torneo, che il JSON non
         sa scrivere: il messaggio dice lo stesso motivo della riga Errore
-        imprevisto in console, e il file resta com'era. Fino alla revisione
+        imprevisto, e il file resta com'era. Fino alla revisione
         nessuna prova guardava il motivo di questo errore."""
         percorso, _raccolta, finestre = self._aperto(principale, monkeypatch)
         with open(percorso, "rb") as f:
@@ -7064,7 +7066,7 @@ class TestTorneoCheNonSiSalva:
         """Revisione della 10.19.19. Un OSError senza descrizione, come
         quello che una libreria solleva con il solo messaggio: per Gabriele,
         senza strerror il motivo e' il testo intero, e il messaggio Torneo
-        non salvato dice disco pieno, come la riga in console. La scrittura
+        non salvato dice disco pieno, come la riga stampata. La scrittura
         del file del torneo e' finta. Fino alla revisione del nono giro
         nessuna prova guardava questo ripiego, e senza il ripiego
         _save_state cadeva con TypeError."""
@@ -7080,7 +7082,7 @@ class TestTorneoCheNonSiSalva:
         monkeypatch.setattr(tournament, "scrivi_json_atomico", senza_descrizione)
         principale._save_state()
 
-        errori, _della_raccolta = self._errori_in_console(capsys, percorso)
+        errori, _della_raccolta = self._errori_stampati(capsys, percorso)
         assert errori == ["disco pieno"]
         assert [(f.titolo, f.testo) for f in finestre] == [self._messaggio(percorso, "disco pieno")]
         assert suoni.count("errore") == 1
@@ -7090,7 +7092,7 @@ class TestTorneoCheNonSiSalva:
         partite di Primavera 2, che ha un PGN nuovo, solleva un OSError senza
         descrizione: il torneo si salva, e il messaggio Raccolta delle
         partite non scritta dice disco pieno, il testo intero, come la riga
-        in console. Fino alla revisione del nono giro nessuna prova guardava
+        stampata. Fino alla revisione del nono giro nessuna prova guardava
         questo ripiego, e senza il ripiego il messaggio non usciva."""
         import builtins
 
@@ -7111,7 +7113,7 @@ class TestTorneoCheNonSiSalva:
         principale._save_state()
 
         assert TestNomeEDataDiInizioDaDati._nel_file(percorso)["rounds"][0]["matches"][1]["pgn"] == PGN_VALIDO
-        errori, della_raccolta = self._errori_in_console(capsys, percorso)
+        errori, della_raccolta = self._errori_stampati(capsys, percorso)
         assert errori == []
         assert della_raccolta == ["disco pieno"]
         assert [(f.titolo, f.testo) for f in finestre] == [TestRaccoltaSenzaPartiteNelCestino._messaggio_della_raccolta_non_scritta("disco pieno")]
@@ -7146,7 +7148,7 @@ class TestTorneoCheNonSiSalva:
         finally:
             bloccata()
 
-        errori, _della_raccolta = self._errori_in_console(capsys, primavera)
+        errori, _della_raccolta = self._errori_stampati(capsys, primavera)
         assert len(errori) == 3
         assert [(f.titolo, f.testo) for f in finestre] == [self._messaggio(primavera, _descrizione_dell_errore(errori[0])), self._messaggio(primavera, _descrizione_dell_errore(errori[1]))]
         assert suoni.count("errore") == 2
@@ -7286,7 +7288,7 @@ class TestTorneoCheNonSiSalva:
         assert nel_file == json.loads(json.dumps(attesi))
         assert nel_file["site"] == "Bologna"
         assert [p["id"] for p in nel_file["players"]] == [g[0] for g in GIOCATORI_DEI_TORNEI]
-        assert self._errori_in_console(capsys, percorso) == ([], [])
+        assert self._errori_stampati(capsys, percorso) == ([], [])
         assert len(finestre) == 1
         assert suoni.count("errore") == 1
         copie = [f for _radice, _cartelle, file in os.walk(user_data_path("backup")) for f in file]
@@ -7296,8 +7298,8 @@ class TestTorneoCheNonSiSalva:
         """10.19.20. Un salvataggio che non riesce davvero, senza finte: il
         nome del torneo e' cosi' lungo che il nome del suo file supera il
         limite di Windows, e il sistema lo rifiuta. Il messaggio Torneo non
-        salvato dice la descrizione del motivo, la stessa della riga in
-        console, e il torneo nuovo resta aperto, con i quattro iscritti; il
+        salvato dice la descrizione del motivo, la stessa della riga
+        stampata, e il torneo nuovo resta aperto, con i quattro iscritti; il
         salvataggio dopo non riesce di nuovo, senza un altro messaggio.
         Fino alla 10.19.19 il torneo nuovo usciva dalla memoria, con il
         messaggio Errore nel caricamento del torneo."""
@@ -7316,7 +7318,7 @@ class TestTorneoCheNonSiSalva:
         principale._save_state()
 
         percorso = user_data_path(f"Tornello - Coppa_{'x' * 245}.json")
-        errori, _della_raccolta = self._errori_in_console(capsys, percorso)
+        errori, _della_raccolta = self._errori_stampati(capsys, percorso)
         assert len(errori) == 2
         assert [(f.titolo, f.testo) for f in finestre] == [self._messaggio(percorso, _descrizione_dell_errore(errori[0]), nome=nome)]
         assert suoni.count("errore") == 1
@@ -7354,7 +7356,7 @@ class TestTorneoCheNonSiSalva:
         principale.current_tournament["site"] = "Milano"
         self._salvataggi_bloccati(principale, percorso, volte=2)
 
-        errori, _della_raccolta = self._errori_in_console(capsys, percorso)
+        errori, _della_raccolta = self._errori_stampati(capsys, percorso)
         assert len(errori) == 3
         assert [f.titolo for f in finestre] == ["Torneo non salvato", "Conferma Rimozione Giocatore", "Torneo non salvato"]
         non_salvato = [(f.titolo, f.testo) for f in finestre if f.titolo == "Torneo non salvato"]
@@ -7564,7 +7566,7 @@ class TestTorneoNonSalvatoDaLasciare:
         capsys.readouterr()
         principale.current_tournament["site"] = "Roma"
         principale._save_state()
-        errori, _della_raccolta = TestTorneoCheNonSiSalva._errori_in_console(capsys, primavera)
+        errori, _della_raccolta = TestTorneoCheNonSiSalva._errori_stampati(capsys, primavera)
         assert len(errori) == 1
         descrizione = _descrizione_dell_errore(errori[0])
         assert [f.titolo for f in finestre] == ["Torneo non salvato"]
@@ -7616,7 +7618,7 @@ class TestTorneoNonSalvatoDaLasciare:
         assert registro.selezioni == []
         assert principale.tree_ctrl.GetSelection() == bloccata.luogo
         self._primavera_com_era(principale, bloccata)
-        errori, _della_raccolta = TestTorneoCheNonSiSalva._errori_in_console(capsys, bloccata.primavera)
+        errori, _della_raccolta = TestTorneoCheNonSiSalva._errori_stampati(capsys, bloccata.primavera)
         assert len(errori) == 1
 
         bloccata.sblocca()
@@ -7764,7 +7766,7 @@ class TestTorneoNonSalvatoDaLasciare:
 
         principale.on_close(evento)
 
-        errori, _della_raccolta = TestTorneoCheNonSiSalva._errori_in_console(capsys, bloccata.primavera)
+        errori, _della_raccolta = TestTorneoCheNonSiSalva._errori_stampati(capsys, bloccata.primavera)
         assert len(errori) == 1
         if risposta == "senza veto":
             assert finestre == []
@@ -7839,7 +7841,7 @@ class TestTorneoNonSalvatoDaLasciare:
         assert principale.active_filename == bloccata.primavera
         assert TestAlberoETorneoAttivo._dati_della_selezione(principale) == {"action": "select_tournament", "filepath": bloccata.primavera}
         assert principale.last_status_msg == "Il torneo 'Primavera 2' è già aperto, e resta com'è: Tornello non lo rilegge dal suo file."
-        errori, _della_raccolta = TestTorneoCheNonSiSalva._errori_in_console(capsys, bloccata.primavera)
+        errori, _della_raccolta = TestTorneoCheNonSiSalva._errori_stampati(capsys, bloccata.primavera)
         assert errori == []
 
         bloccata.sblocca()
@@ -7872,7 +7874,7 @@ class TestTorneoNonSalvatoDaLasciare:
         self._primavera_com_era(principale, bloccata)
         assert principale.tree_ctrl.GetSelection() == bloccata.luogo
         assert principale.last_status_msg == barra
-        errori, _della_raccolta = TestTorneoCheNonSiSalva._errori_in_console(capsys, bloccata.primavera)
+        errori, _della_raccolta = TestTorneoCheNonSiSalva._errori_stampati(capsys, bloccata.primavera)
         assert errori == []
 
     @pytest.mark.skipif(sys.platform != "win32", reason="il blocco di un altro programma e' quello di Windows")
@@ -7890,7 +7892,7 @@ class TestTorneoNonSalvatoDaLasciare:
         aperta lo stesso, con le modifiche che la domanda aveva detto perse.
         Dalla correzione della 10.19.29 vale anche per un json annidato oltre
         il limite di Python, che json.load rifiuta con RecursionError: fino ad
-        allora Apri Torneo finiva senza messaggio, con l'errore in console.
+        allora Apri Torneo finiva senza messaggio.
         Dalla 10.19.33 il file rovinato e quello troppo annidato li dice il
         messaggio Apertura non riuscita, nella finestra accessibile e con il
         suono dell'errore, con il file e il testo dell'errore: fino alla
@@ -7933,7 +7935,7 @@ class TestTorneoNonSalvatoDaLasciare:
         self._primavera_com_era(principale, bloccata)
         assert principale.tree_ctrl.GetSelection() == bloccata.luogo
         assert principale.last_status_msg == "Il torneo non si è aperto: resta aperto 'Primavera 2'."
-        errori, _della_raccolta = TestTorneoCheNonSiSalva._errori_in_console(capsys, bloccata.primavera)
+        errori, _della_raccolta = TestTorneoCheNonSiSalva._errori_stampati(capsys, bloccata.primavera)
         assert errori == []
 
         bloccata.sblocca()
@@ -7991,7 +7993,7 @@ class TestTorneoNonSalvatoDaLasciare:
         self._primavera_com_era(principale, bloccata)
         assert principale.tree_ctrl.GetSelection() == bloccata.luogo
         assert principale.last_status_msg == "Il torneo non si è aperto: resta aperto 'Primavera 2'."
-        errori, _della_raccolta = TestTorneoCheNonSiSalva._errori_in_console(capsys, bloccata.primavera)
+        errori, _della_raccolta = TestTorneoCheNonSiSalva._errori_stampati(capsys, bloccata.primavera)
         assert errori == []
 
         bloccata.sblocca()
@@ -8072,7 +8074,7 @@ class TestTorneoNonSalvatoDaLasciare:
         assert registro.fuoco[-1:] == ["tree_ctrl"]
         assert principale.main_text.GetValue().startswith("Torneo: Primavera 2")
         assert principale.last_status_msg == "Il torneo 'Primavera 2' è già aperto, e resta com'è: Tornello non lo rilegge dal suo file."
-        errori, _della_raccolta = TestTorneoCheNonSiSalva._errori_in_console(capsys, bloccata.primavera)
+        errori, _della_raccolta = TestTorneoCheNonSiSalva._errori_stampati(capsys, bloccata.primavera)
         assert errori == []
 
         bloccata.sblocca()
@@ -8753,7 +8755,7 @@ class TestCancSuUnIscrittoDelTorneoAperto:
             sblocca()
 
         rimasti = [g[0] for g in GIOCATORI_DEI_TORNEI if g[0] != tolto]
-        errori, _della_raccolta = TestTorneoCheNonSiSalva._errori_in_console(capsys, percorso)
+        errori, _della_raccolta = TestTorneoCheNonSiSalva._errori_stampati(capsys, percorso)
         assert len(errori) == 1
         assert scatole == []
         assert [(f.titolo, f.testo) for f in finestre] == [
@@ -8833,7 +8835,7 @@ class TestCancSuUnIscrittoDelTorneoAperto:
         finally:
             sblocca()
 
-        errori, _della_raccolta = TestTorneoCheNonSiSalva._errori_in_console(capsys, percorso)
+        errori, _della_raccolta = TestTorneoCheNonSiSalva._errori_stampati(capsys, percorso)
         assert len(errori) == 1
         assert scatole == []
         assert [(f.titolo, f.testo) for f in finestre] == [
@@ -8880,8 +8882,8 @@ class TestCancSuUnIscrittoDelTorneoAperto:
         un wx.MessageBox senza suono, Impossibile leggere il file del torneo,
         con il testo intero dell'errore. Dalla 10.19.36 lo stesso vale per un
         file che non ha la forma di un torneo, come una lista: fino alla
-        10.19.35 CANC si fermava con un errore che si vedeva soltanto in
-        console. Nessun controllo chiede il fuoco."""
+        10.19.35 CANC si fermava con un errore che la finestra non
+        diceva. Nessun controllo chiede il fuoco."""
         import wx
 
         alfa, percorso, nome_del_giocatore = self._alfa_aperta_e_gamma(principale)
@@ -9960,7 +9962,7 @@ class TestCancSuUnaVoceCheNonCePiu:
         iscritti, e Alfa e la barra di stato restano com'erano. Nella
         10.19.35, prima della correzione, la ricerca dell'iscritto, uscita
         dal try e messa prima della domanda, fermava CANC con un errore che
-        si vedeva soltanto in console; fino alla 10.19.34 uscivano la domanda
+        la finestra non diceva; fino alla 10.19.34 uscivano la domanda
         e, dopo il Si', lo stesso messaggio."""
         import wx
 

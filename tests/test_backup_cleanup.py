@@ -883,7 +883,7 @@ class TestDataDellaCopia:
 class TestCopieMaiSovrascritte:
     """Due copie dello stesso file e dello stesso contesto nello stesso
     secondo avevano lo stesso nome, e la seconda cancellava la prima. Succedeva
-    alle due pre_finalize_db della console. Dalla 10.8.11 la seconda prende il
+    a due pre_finalize_db di fila. Dalla 10.8.11 la seconda prende il
     suffisso _2, la terza _3."""
 
     def test_la_stessa_copia_nello_stesso_secondo_prende_un_suffisso(

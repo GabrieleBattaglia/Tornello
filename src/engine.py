@@ -3,8 +3,7 @@ import subprocess
 import traceback
 from datetime import datetime
 
-from GBUtils import key
-
+from avvisi import guasto
 from config import (
     BBP_EXE_PATH,
     BBP_INPUT_TRF,
@@ -14,74 +13,6 @@ from config import (
     DATE_FORMAT_ISO,
 )
 from utils import elo_nei_conti
-
-
-def handle_bbpairings_failure(torneo, round_number, error_message, esaurito=False):
-    """
-    Gestisce i fallimenti di bbpPairings. Stampa un messaggio e chiede all'utente cosa fare.
-    Restituisce una stringa che indica l'azione scelta dall'utente ('time_machine' o 'terminate').
-    esaurito dice che il motore ha risposto che non esiste un abbinamento
-    valido: dalla 10.13.3 il messaggio lo spiega e rimanda alla finestra, dove
-    il turno si compone a mano (issue 38). Fino alla 10.13.2 parlava sempre di
-    errori di formato del file TRF, anche quando i giocatori avevano soltanto
-    esaurito le coppie.
-    """
-    is_gui = False
-    try:
-        import wx
-
-        if wx.GetApp() is not None:
-            is_gui = True
-    except ImportError:
-        pass
-
-    if is_gui:
-        raise RuntimeError(
-            _(
-                "Fallimento generazione abbinamenti automatici (Turno {round_num}):\n{error}"
-            ).format(round_num=round_number, error=error_message)
-        )
-
-    print(
-        _("FALLIMENTO GENERAZIONE ABBINAMENTI AUTOMATICI (Turno {round_num})").format(
-            round_num=round_number
-        )
-    )
-    print(error_message)
-    if esaurito:
-        print(
-            _(
-                "Causa: con i giocatori rimasti nessun abbinamento rispetta i criteri assoluti del sistema svizzero, per esempio perché ogni coppia ripeterebbe un incontro già giocato."
-            )
-        )
-        print(
-            _(
-                "Il regolamento lascia allora la decisione all'arbitro, che compone il turno a mano. La composizione manuale c'è solo nella finestra di Tornello: chiudi la versione a riga di comando, avvia Tornello senza l'opzione --cli e calcola il turno {round_num}, e la finestra ti proporrà di comporlo a mano."
-            ).format(round_num=round_number)
-        )
-    else:
-        print(_("Causa: bbpPairings.exe non è riuscito a generare gli abbinamenti."))
-        print(
-            _(
-                "Azione richiesta: Verificare il file 'input_bbp.trf' nella sottocartella 'bbppairings' per possibili errori di formato."
-            )
-        )
-        print(
-            _(
-                "Oppure, un risultato potrebbe essere stato inserito in modo errato nel turno precedente."
-            )
-        )
-
-    while True:
-        prompt = _(
-            "\nCosa vuoi fare? (T)orna indietro con la Time Machine per correggere, (U)sci dal programma: "
-        ).format(round_num=round_number)
-        choice = key(prompt).strip().lower()
-        if choice == "t":
-            return "time_machine"
-        if choice == "u":
-            return "terminate"
-        print(_("Scelta non valida. Inserisci 't' o 'u'."))
 
 
 def genera_stringa_trf_per_bbpairings(
@@ -310,7 +241,7 @@ def genera_stringa_trf_per_bbpairings(
                                 opp_id_tornello
                             )
                             if opponent_start_rank is None:
-                                print(
+                                guasto(
                                     _(
                                         "AVVISO CRITICO: ID avversario storico {opponent_id} non trovato in mappa per giocatore {player_id} al turno {round_num}"
                                     ).format(
@@ -369,12 +300,11 @@ def genera_stringa_trf_per_bbpairings(
             trf_lines.append(final_line + "\n")
         return "".join(trf_lines)
     except Exception as e:
-        print(
+        guasto(
             _(
                 "Errore catastrofico in genera_stringa_trf_per_bbpairings: {error}"
             ).format(error=e)
         )
-        traceback.print_exc()
         return None
 
 
@@ -395,11 +325,6 @@ def run_bbpairings_engine(trf_content_string):
     if not os.path.exists(BBP_SUBDIR):
         try:
             os.makedirs(BBP_SUBDIR)
-            print(
-                _(
-                    "Info: Creata sottocartella '{subdir}' per i file di bbpPairings."
-                ).format(subdir=BBP_SUBDIR)
-            )
         except OSError as e:
             return (
                 False,
@@ -447,6 +372,8 @@ def run_bbpairings_engine(trf_content_string):
         result = subprocess.run(
             command,
             capture_output=True,
+            # Senza, il pacchetto aprirebbe una finestra nera a ogni turno.
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
             text=True,
             check=False,
             encoding="utf-8",
@@ -535,14 +462,14 @@ def parse_bbpairings_couples_output(coppie_raw_content, mappa_start_rank_a_id):
     lines = coppie_raw_content.strip().splitlines()
 
     if not lines:
-        print(_("Warning: File output coppie vuoto o illeggibile."))
+        guasto(_("Warning: File output coppie vuoto o illeggibile."))
         return None  # O lista vuota, da decidere
     try:
         pair_lines = lines[1:]  # Le righe effettive degli abbinamenti
         for line_num, line in enumerate(pair_lines):
             parts = line.strip().split()
             if len(parts) != 2:
-                print(
+                guasto(
                     _(
                         "Warning: Riga abbinamento malformata: '{line}' (saltata)"
                     ).format(line=line)
@@ -554,7 +481,7 @@ def parse_bbpairings_couples_output(coppie_raw_content, mappa_start_rank_a_id):
                 start_rank1 = int(start_rank1_str)
                 start_rank2 = int(start_rank2_str)  # Può essere 0 per il BYE
             except ValueError:
-                print(
+                guasto(
                     _(
                         "Warning: ID non numerici nella riga abbinamento: '{line}' (saltata)"
                     ).format(line=line)
@@ -564,7 +491,7 @@ def parse_bbpairings_couples_output(coppie_raw_content, mappa_start_rank_a_id):
             player1_id_tornello = mappa_start_rank_a_id.get(start_rank1)
 
             if player1_id_tornello is None:
-                print(
+                guasto(
                     _(
                         "Warning: StartRank {rank} non trovato nella mappa giocatori (riga: '{line}')."
                     ).format(rank=start_rank1, line=line)
@@ -583,7 +510,7 @@ def parse_bbpairings_couples_output(coppie_raw_content, mappa_start_rank_a_id):
             else:
                 player2_id_tornello = mappa_start_rank_a_id.get(start_rank2)
                 if player2_id_tornello is None:
-                    print(
+                    guasto(
                         _(
                             "Warning: StartRank avversario {rank} non trovato nella mappa (riga: '{line}')."
                         ).format(rank=start_rank2, line=line)
@@ -600,7 +527,7 @@ def parse_bbpairings_couples_output(coppie_raw_content, mappa_start_rank_a_id):
                 )
         return parsed_matches
     except Exception as e:
-        print(
+        guasto(
             _(
                 "Errore durante il parsing dell'output delle coppie: {error}\n{traceback}"
             ).format(error=e, traceback=traceback.format_exc())

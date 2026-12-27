@@ -4,6 +4,7 @@ from collections import Counter
 from datetime import datetime
 from itertools import accumulate
 
+from avvisi import guasto
 from config import DATE_FORMAT_ISO, DEFAULT_ELO, DEFAULT_K_FACTOR
 from gironi import e_un_girone
 from squadre import e_a_squadre, scacchiere, squadre_in_gioco
@@ -430,7 +431,7 @@ def calculate_expected_score(player_elo, opponent_elo, category="standard"):
     try:
         return centesimi_attesi(player_elo, opponent_elo, category) / 100
     except (ValueError, TypeError):
-        print(
+        guasto(
             _(
                 "Warning: Elo non valido ({player_elo} o {opponent_elo}) nel calcolo atteso."
             ).format(player_elo=player_elo, opponent_elo=opponent_elo)
@@ -497,11 +498,10 @@ def partite_valide_per_elo(player, tournament_players_dict, avvisa=None, categor
             # scritto a mano puo' avere, o uno che non e' un numero, vale
             # DEFAULT_ELO, come nello start rank e come l'Elo del giocatore
             # stesso. Con il codice fino alla 10.19.73 la partita sarebbe
-            # rimasta fuori, con un Warning nel prompt dei comandi, dalla
+            # rimasta fuori, con un Warning, dalla
             # variazione Elo e dalle partite giocate dell'avversario, ma un
-            # Elo null qui non arrivava: la finestra non apriva il torneo, e
-            # la console lo cambiava aprendolo, fino alla stessa versione
-            # (models.Player.from_dict). Lo stesso vale per la performance,
+            # Elo null qui non arrivava: la finestra non apriva il torneo. Lo
+            # stesso vale per la performance,
             # l'ARO, il TPR, il PTP e l'APRO.
             opponent_elo = _elo_di_partenza(opponent)
             score = float(score)
@@ -533,7 +533,7 @@ def partite_giocate_nel_torneo(player, tournament_players_dict, category="standa
     rating (B.02, dal 1 marzo 2024), e allo stesso modo l'articolo 4.1 di
     quello rapid e blitz. Fino alla 10.13.52 contavano, e un giocatore
     arrivava prima alle trenta partite dopo le quali il fattore K scende da
-    40 a 20. La finestra e la console passano tutte e due da qui.
+    40 a 20.
     category e' la cadenza del torneo: dalla 10.19.5 (issue 73) nei rapid e
     nei blitz una partita che la regola dei 600 punti non valuta non conta."""
     return len(partite_valide_per_elo(player, tournament_players_dict, category=category))
@@ -550,9 +550,9 @@ def calculate_elo_change(player, tournament_players_dict, category="standard"):
     arrotondata all'intero con lo 0,5 che si allontana dallo zero (articoli
     8.3.4 e 7.3.4). Il conto si fa in centesimi, esatto. Fino alla 10.19.0 il
     punteggio atteso veniva dalla formula logistica, con la soglia dei 400
-    per tutti. La finestra e la console passano tutte e due da qui."""
+    per tutti."""
     if not player or "results_history" not in player:
-        print(
+        guasto(
             _(
                 "Warning: Dati giocatore incompleti per calcolo Elo ({player_id})."
             ).format(player_id=player.get("id", _("ID Mancante")))
@@ -572,15 +572,15 @@ def calculate_elo_change(player, tournament_players_dict, category="standard"):
     initial_elo = player.get("initial_elo")
     try:
         # Un Elo di partenza null vale DEFAULT_ELO senza l'avviso, come per
-        # gli avversari: dalla correzione della issue 83 la console lo tiene
-        # null, come la finestra, e l'avviso sarebbe uscito a ogni
+        # gli avversari: dalla correzione della issue 83 resta null,
+        # e l'avviso sarebbe uscito a ogni
         # salvataggio, che ricalcola la colonna Elo Var. Un valore che non e'
         # un numero ha l'avviso come prima.
         if initial_elo is None:
             initial_elo = DEFAULT_ELO
         initial_elo = float(initial_elo)
     except (ValueError, TypeError):
-        print(
+        guasto(
             _(
                 "Warning: Elo iniziale non valido ({elo}) per giocatore {player_id}. Usato {default_elo}."
             ).format(
@@ -663,7 +663,7 @@ def calculate_performance_rating(player, tournament_players_dict):
             continue
         opponent = tournament_players_dict.get(opponent_id)
         if not opponent:
-            print(
+            guasto(
                 _(
                     "Warning: Avversario {opponent_id} non trovato o Elo mancante per calcolo Performance."
                 ).format(opponent_id=opponent_id)
@@ -677,7 +677,7 @@ def calculate_performance_rating(player, tournament_players_dict):
             opponent_elos.append(opponent_elo)
             games_played_for_perf += 1
         except (ValueError, TypeError):
-            print(
+            guasto(
                 _(
                     "Warning: Dati non validi (Elo avversario {elo}) o score ({score}) per partita vs {opponent_id} nel calcolo performance."
                 ).format(
@@ -1039,7 +1039,7 @@ def campo_elo_della_cadenza(category) -> str:
     categoria mancante vale standard, come li'. Fino alla 10.13.3 la
     variazione andava sempre su current_elo, anche nei rapid e nei blitz;
     dalla 10.13.4 va sull'Elo della cadenza, per decisione di Gabriele come
-    arbitro, nella finestra e nella console. La finalizzazione scrive il
+    arbitro. La finalizzazione scrive il
     campo nella voce dello storico, elo_field, e lo storno della riapertura
     la toglie da li'."""
     categoria = str(category or "standard").lower()

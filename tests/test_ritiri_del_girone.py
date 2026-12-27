@@ -530,7 +530,7 @@ class TestFinalizza:
     @pytest.mark.parametrize("giocate", [1, 3])
     def test_con_un_ritirato(self, principale, suoni, monkeypatch, cestino_finto, giocate):  # noqa: F811
         """Fuori classifica o no: posizioni, storico e partite per l'Elo."""
-        import ui
+        import finalizzazione
         from db_players import load_players_db
 
         _apri(principale, _avviato(6))
@@ -546,7 +546,7 @@ class TestFinalizza:
         principale.on_finalize_tournament(None)
 
         assert principale.current_tournament is None
-        (archiviato,) = glob.glob(os.path.join(ui.ARCHIVED_TOURNAMENTS_DIR, "**", "Tornello - Girone*.json"), recursive=True)
+        (archiviato,) = glob.glob(os.path.join(finalizzazione.ARCHIVED_TOURNAMENTS_DIR, "**", "Tornello - Girone*.json"), recursive=True)
         finito = _nel_file(archiviato)
         assert _punti(finito) == punti
         posizioni = {p["id"]: p["final_rank"] for p in finito["players"]}
@@ -554,7 +554,7 @@ class TestFinalizza:
         database = load_players_db()
         assert database[chi]["games_played"] == giocate
         assert sum(database[p]["games_played"] for p in posizioni) == 5 * 4 + giocate
-        (classifica,) = glob.glob(os.path.join(ui.ARCHIVED_TOURNAMENTS_DIR, "**", "*Classifica*.txt"), recursive=True)
+        (classifica,) = glob.glob(os.path.join(finalizzazione.ARCHIVED_TOURNAMENTS_DIR, "**", "*Classifica*.txt"), recursive=True)
         with open(classifica, encoding="utf-8-sig") as file:
             testo = file.read()
         assert ("fuori classifica" in testo) == (giocate == 1)

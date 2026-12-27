@@ -1,10 +1,10 @@
 """Il 31 dicembre 9999, l'ultimo giorno che datetime sa scrivere, come data
 di inizio e di fine di un torneo nuovo, dalla correzione della issue 76.
 
-Nella versione a riga di comando la data di fine proposta, sessanta giorni
+La data di fine proposta, sessanta giorni
 dopo l'inizio, non va oltre il 31 dicembre 9999: con l'inizio al 99991231 la
 proposta e' lo stesso giorno. Fino alla 10.19.73 il conto stava fuori dal
-blocco try, e la console si fermava con OverflowError: date value out of
+blocco try, e si fermava con OverflowError: date value out of
 range, prima ancora della domanda della data di fine. calculate_dates da' il
 calendario con la fine al 9999-12-31 da qualunque inizio: fino alla 10.19.73
 calcolava il giorno dopo l'ultimo turno, che non c'e', e dava None. Anche chi
@@ -12,29 +12,25 @@ legge il calendario sa arrivare all'ultimo giorno: il pie' di pagina, che
 conta fino alla mezzanotte dopo la data di fine, e la finestra della
 programmazione, che propone i giorni fino a tre giorni dopo la fine del
 turno; fino alla 10.19.73 andavano in OverflowError. Con tutte e due le date
-al 9999-12-31 il torneo nasce, nella console e nella finestra.
+al 9999-12-31 il torneo nasce.
 Tutto sta nella cartella temporanea della prova."""
 
 import datetime
 import itertools
 
 import pytest
-import test_console as console
 import test_numeri_nel_file as numeri
-from test_console import Copione, _adattatore
-from test_prompt_della_console import _leggi
 from test_turni_nello_stesso_giorno import _calendario, _turni
 
-# Le fixture delle altre prove: la console muta, la finestra principale mai
+# Le fixture delle altre prove: la finestra principale mai
 # mostrata e le sue finestre di messaggio annotate.
-muto = console.muto
 suoni = numeri.suoni
 finestre = numeri.finestre
 principale = numeri.principale
 _dal_file = numeri._dal_file
 
 ULTIMO_GIORNO = "9999-12-31"
-# La data di inizio, con la data di fine che la console propone: sessanta
+# La data di inizio, con la data di fine proposta: sessanta
 # giorni dopo, ma non oltre il 31 dicembre 9999.
 FINE_PROPOSTA = {
     "2026-11-08": "Giovedì 7 gennaio 2027",
@@ -44,54 +40,6 @@ FINE_PROPOSTA = {
     "99991231": "Venerdì 31 dicembre 9999",
     "9999-12-31": "Venerdì 31 dicembre 9999",
 }
-
-
-class TestNellaConsole:
-    @pytest.mark.parametrize("inizio", list(FINE_PROPOSTA))
-    def test_la_fine_proposta(self, monkeypatch, muto, inizio):
-        """La data di inizio, poi INVIO alla data di fine: la domanda propone
-        la fine dentro l'anno 9999, INVIO la tiene, e si arriva alla domanda
-        dei turni. Fino alla 10.19.73, dal 9999-11-02 in poi, OverflowError
-        prima della domanda."""
-        from controller import TournamentController
-
-        class AiTurni(Exception):
-            pass
-
-        def ai_turni(*a, **k):
-            raise AiTurni
-
-        copione = Copione(monkeypatch, tasti=["Libero", inizio, ""])
-        adattatore = _adattatore(copione)
-        adattatore.input_int = ai_turni
-
-        with pytest.raises(AiTurni):
-            TournamentController(adattatore)._create_new_tournament()
-
-        fine = [d for d in copione.domande if d.startswith("Inserisci data fine")]
-        assert fine == [f"Inserisci data fine (AAAA-MM-GG) [Default: {FINE_PROPOSTA[inizio]}]: "]
-        assert (copione.tasti, adattatore.messaggi) == ([], ["Creazione Nuovo Torneo"])
-
-    def test_tutte_e_due_le_date_all_ultimo_giorno(self, monkeypatch, muto, cestino_finto, capsys):
-        """Inizio 99991231, INVIO alla fine proposta, tre turni, INVIO alle
-        altre domande, nessun giocatore e s: il torneo nasce sospeso, dal 31
-        al 31 dicembre 9999, con i tre turni in quel giorno, e la console
-        esce con il codice 0 della sospensione."""
-        import config
-        from controller import TournamentController
-
-        copione = Copione(monkeypatch, tasti=["Libero", "99991231", "", "3", "", "", "", "", "", "", "s"], conferme=[True])
-
-        with pytest.raises(SystemExit) as uscita:
-            TournamentController(_adattatore(copione))._create_new_tournament()
-
-        assert uscita.value.code == 0
-        assert copione.tasti == [] and copione.conferme == []
-        libero = _leggi(config.user_data_path("Tornello - Libero.json"))
-        assert (libero["start_date"], libero["end_date"], libero["creation_suspended"]) == (ULTIMO_GIORNO, ULTIMO_GIORNO, True)
-        assert libero["round_dates"] == _turni(ULTIMO_GIORNO, ULTIMO_GIORNO, ULTIMO_GIORNO)
-        assert "Errore" not in capsys.readouterr().out
-        assert cestino_finto.tentativi == []
 
 
 class TestIlCalendarioFinoAllUltimoGiorno:

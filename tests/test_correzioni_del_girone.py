@@ -24,9 +24,9 @@ from test_numeri_nel_file import (  # noqa: F401 - fixture
 )
 from test_risultati_del_girone import _avviato, _dettagli, _gioca, _partite, _punti
 
-# ui prende create_backup da utils quando si importa: si importa adesso, prima
+# finalizzazione prende create_backup da utils quando si importa: si importa adesso, prima
 # che una prova sostituisca quella di utils, o le resterebbe la finta.
-import ui
+import finalizzazione
 
 NO_PREDEFINITO = "Il pulsante predefinito è No."
 
@@ -311,7 +311,7 @@ class TestFinalizza:
 
         assert domande.aperte[0].titolo == "Finalizza Torneo"
         assert principale.current_tournament is None
-        (archiviato,) = glob.glob(os.path.join(ui.ARCHIVED_TOURNAMENTS_DIR, "**", "Tornello - Girone*.json"), recursive=True)
+        (archiviato,) = glob.glob(os.path.join(finalizzazione.ARCHIVED_TOURNAMENTS_DIR, "**", "Tornello - Girone*.json"), recursive=True)
         finito = _nel_file(archiviato)
         assert finito["concluded"] and finito["tournament_type"] == tipo and _punti(finito) == punti
         database = load_players_db()

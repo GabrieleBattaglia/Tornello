@@ -4,9 +4,9 @@ from types import SimpleNamespace
 
 import pytest
 
-# ui prende create_backup da utils quando si importa: si importa adesso, prima
+# finalizzazione prende create_backup da utils quando si importa: si importa adesso, prima
 # che una prova sostituisca quella di utils, o le resterebbe la finta.
-import ui  # noqa: F401
+import finalizzazione  # noqa: F401
 
 
 class TestRitornoAllaPreparazione:

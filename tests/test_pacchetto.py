@@ -26,7 +26,8 @@ def analisi(monkeypatch):
         chiesto.update(opzioni, script=script)
         return types.SimpleNamespace(pure=[], zipped_data=[], scripts=[], binaries=[], zipfiles=[], datas=[])
 
-    finte = {nome: (lambda *_a, **_o: None) for nome in ("PYZ", "EXE", "COLLECT")}
+    finte = {nome: (lambda *_a, **_o: None) for nome in ("PYZ", "COLLECT")}
+    finte["EXE"] = lambda *_a, **opzioni: chiesto.update(eseguibile=opzioni)
     runpy.run_path(os.path.join(RADICE, "tornello.spec"), init_globals={"SPECPATH": RADICE, "Analysis": annota, **finte})
     return chiesto
 
@@ -44,6 +45,10 @@ class TestSpec:
     def test_ci_sono_i_quattro_cataloghi(self, analisi):
         lingue = {dove.replace("\\", "/") for sorgente, dove in analisi["datas"] if sorgente.endswith(".mo")}
         assert lingue == {f"locales/{lingua}/LC_MESSAGES" for lingua in ("en", "es", "fr", "pt")}
+
+    def test_non_apre_la_finestra_nera(self, analisi):
+        """Dalla 13.0.0 (issue 100): quello che diceva sta in avvisi."""
+        assert analisi["eseguibile"]["console"] is False
 
     def test_non_si_nominano_moduli_che_non_si_usano(self, analisi):
         assert analisi["hiddenimports"] == []

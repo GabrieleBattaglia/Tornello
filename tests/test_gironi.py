@@ -1,10 +1,10 @@
-"""I gironi all'italiana (issue 92): le tabelle di Berger, il calendario, la
-tipologia nel json e il rifiuto della versione a riga di comando."""
+"""I gironi all'italiana (issue 92): le tabelle di Berger, il calendario e
+la tipologia nel json."""
 
 import json
 
 import pytest
-from test_console import Copione, _adattatore, _torneo_al_primo_turno, muto  # noqa: F401 - muto e' una fixture
+from tornei import torneo_al_primo_turno
 
 import gironi
 
@@ -205,7 +205,7 @@ class TestTipologiaNelModello:
     def test_uno_svizzero_non_ha_la_chiave(self):
         from models import Tournament
 
-        dati = _torneo_al_primo_turno().to_dict()
+        dati = torneo_al_primo_turno().to_dict()
         assert "tournament_type" not in dati
         assert all("draw_number" not in g for g in dati["players"])
         assert gironi.tipologia(dati) == gironi.tipologia(Tournament.from_dict(dati)) == gironi.SVIZZERO
@@ -215,7 +215,7 @@ class TestTipologiaNelModello:
     def test_un_girone_la_tiene_con_i_numeri_del_sorteggio(self, valore):
         from models import Tournament
 
-        dati = _torneo_al_primo_turno().to_dict()
+        dati = torneo_al_primo_turno().to_dict()
         dati["tournament_type"] = valore
         for numero, giocatore in enumerate(dati["players"], 1):
             giocatore["draw_number"] = numero
@@ -235,94 +235,3 @@ class TestTipologiaNelModello:
     def test_ogni_tipologia_ha_un_nome(self):
         nomi = [gironi.nome_della_tipologia(t) for t in gironi.TIPOLOGIE]
         assert nomi == ["svizzero", "italiana di andata", "italiana di andata e ritorno"]
-
-
-class TestIlGironeInConsole:
-    """La versione a riga di comando rifiuta un girone, dice di aprirlo dalla
-    finestra e non ne tocca il file (decisione di Gabriele del 22 dicembre
-    2026)."""
-
-    @staticmethod
-    def _messaggio(nome):
-        return f"{nome} è un girone all'italiana, e la versione a riga di comando non lo gestisce: aprilo dalla finestra di Tornello, che si avvia senza --cli. Il file non è stato toccato."
-
-    @staticmethod
-    def _scrivi(nome, **altro):
-        import config
-
-        torneo = _torneo_al_primo_turno().to_dict()
-        torneo.update(name=nome, **altro)
-        percorso = config.user_data_path(f"Tornello - {nome}.json")
-        with open(percorso, "w", encoding="utf-8") as f:
-            json.dump(torneo, f)
-        return percorso
-
-    @staticmethod
-    def _byte(percorso):
-        with open(percorso, "rb") as f:
-            return f.read()
-
-    def test_l_unico_torneo_e_un_girone(self, monkeypatch, muto):  # noqa: F811
-        from controller import TournamentController
-
-        percorso = self._scrivi("Girone", tournament_type=gironi.ANDATA)
-        prima = self._byte(percorso)
-        copione = Copione(monkeypatch, tasti=[""], conferme=[False])
-        adattatore = _adattatore(copione)
-        guida = TournamentController(adattatore)
-
-        with pytest.raises(SystemExit) as uscita:
-            guida._select_or_create_tournament()
-
-        assert uscita.value.code == 0
-        assert self._messaggio("Girone") in adattatore.messaggi
-        assert copione.domande[-1] == "Vuoi creare un nuovo torneo?"
-        assert guida.tournament is None and guida.active_filename is None
-        assert self._byte(percorso) == prima
-
-    def test_scelto_dall_elenco_si_torna_all_elenco(self, monkeypatch, muto):  # noqa: F811
-        """Alfa e' uno svizzero, Girone un girone: scelto Girone, il
-        messaggio e di nuovo l'elenco; poi Alfa si apre."""
-        from controller import TournamentController
-
-        self._scrivi("Alfa")
-        percorso = self._scrivi("Girone", tournament_type=gironi.ANDATA_E_RITORNO)
-        prima = self._byte(percorso)
-        copione = Copione(monkeypatch, tasti=["2", "1"])
-        adattatore = _adattatore(copione)
-        guida = TournamentController(adattatore)
-
-        guida._select_or_create_tournament()
-
-        assert copione.tasti == []
-        assert adattatore.messaggi.count(self._messaggio("Girone")) == 1
-        assert guida.tournament.name == "Alfa"
-        assert self._byte(percorso) == prima
-
-    def test_un_girone_sospeso_non_si_riprende(self, monkeypatch, muto):  # noqa: F811
-        """L'iscrizione sospesa in console, poi la tipologia cambiata nella
-        finestra: la console non propone di riprenderla."""
-        from controller import TournamentController
-
-        self._scrivi("Alfa")
-        self._scrivi("Girone", tournament_type=gironi.ANDATA, creation_suspended=True, rounds=[])
-        copione = Copione(monkeypatch, tasti=["1"])
-        adattatore = _adattatore(copione)
-        guida = TournamentController(adattatore)
-
-        guida._select_or_create_tournament()
-
-        assert "\nTrovati tornei con la creazione sospesa:" not in adattatore.messaggi
-        assert guida.tournament.name == "Alfa"
-
-    def test_un_file_che_non_si_legge_resta_affare_di_chi_lo_apre(self, monkeypatch, tmp_path):
-        from controller import TournamentController
-
-        guida = TournamentController(_adattatore(Copione(monkeypatch)))
-        rotto = tmp_path / "rotto.json"
-        rotto.write_text("[1, 2", encoding="utf-8")
-        lista = tmp_path / "lista.json"
-        lista.write_text("[1, 2]", encoding="utf-8")
-        assert not guida._rifiuta_il_girone(str(rotto))
-        assert not guida._rifiuta_il_girone(str(lista))
-        assert not guida._rifiuta_il_girone(str(tmp_path / "non c'e'.json"))

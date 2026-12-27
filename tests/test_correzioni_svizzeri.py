@@ -24,13 +24,13 @@ GIOCATORI = (("ALF", "Alfieri", 2010), ("BAR", "Barbieri", 1955), ("CAR", "Carus
 def _in_preparazione(principale, monkeypatch, tmp_path, colore="white1", quanti=5):
     """Uno svizzero nato dalla procedura guidata, e il colore scelto poi nel
     ramo Dati."""
+    import finalizzazione
     import gui.main_frame as mf
-    import ui
     from config import PLAYER_DB_FILE
 
     domande = canc._Domande()
     monkeypatch.setattr(mf, "AccessibleMsgDialog", domande)
-    monkeypatch.setattr(ui, "play_sound", lambda *a, **k: None)
+    monkeypatch.setattr(finalizzazione, "play_sound", lambda *a, **k: None)
     schede = [
         {"id": c, "first_name": "Nome", "last_name": k, "current_elo": float(e), "initial_elo": float(e), "games_played": 40, "medals": {"gold": 0, "silver": 0, "bronze": 0, "wood": 0}, "tournaments_played": []}
         for c, k, e in GIOCATORI
@@ -188,7 +188,7 @@ class TestColoreASorteggio:
         assert (salvato["initial_board1_color_setting"], "initial_board1_color_drawn" in salvato) == (valore, False)
         assert "sorteggiato" not in principale.tree_ctrl.GetItemText(voce)
 
-    def test_il_modello_della_console_lo_conserva(self):
+    def test_il_modello_lo_conserva(self):
         from models import Tournament
 
         dati = {"name": "Prova", "initial_board1_color_setting": "black1", "initial_board1_color_drawn": True}
@@ -208,10 +208,10 @@ class TestFinalizzazione:
     @pytest.mark.parametrize("guasta", ["chiave_della_classifica", "valori_degli_spareggi"])
     def test_un_errore_nella_classifica_ferma_tutto(self, principale, monkeypatch, suoni, tmp_path, cestino_finto, guasta):
         """Fino alla 12.0.6 si andava avanti: gli Elo cambiavano, il torneo
-        finiva in archivio non concluso, e lo diceva soltanto la console."""
+        finiva in archivio non concluso, senza che la finestra lo dicesse."""
         import config
+        import finalizzazione
         import reports
-        import ui
         from db_players import load_players_db
 
         _in_preparazione(principale, monkeypatch, tmp_path)
@@ -229,7 +229,7 @@ class TestFinalizzazione:
         torneo, avvisi = copy.deepcopy(principale.current_tournament), []
         with monkeypatch.context() as guasto:
             guasto.setattr(reports, guasta, rotta)
-            assert ui.finalize_tournament(torneo, load_players_db(), percorso, avvisi) is False
+            assert finalizzazione.finalize_tournament(torneo, load_players_db(), percorso, avvisi) is False
         assert len(avvisi) == 1
         assert avvisi[0].startswith("La classifica finale non si è potuta calcolare: 'S9'. La finalizzazione si ferma qui")
         assert torneo["concluded"] is False
@@ -237,12 +237,12 @@ class TestFinalizzazione:
         assert [p.read_bytes() for p in file] == prima
         assert not list(tmp_path.glob("Closed Tournaments/**/*.json"))
         # Passato il guasto, si finalizza.
-        assert ui.finalize_tournament(torneo, load_players_db(), percorso, []) is True
+        assert finalizzazione.finalize_tournament(torneo, load_players_db(), percorso, []) is True
 
     def test_nel_file_concluso_resta_il_taglio_usato(self, principale, monkeypatch, suoni, tmp_path, cestino_finto):
         """Con due tagli accesi insieme la colonna salvata ha il nome di
         quello che il conto usa, e la classifica conclusa la ritrova."""
-        import ui
+        import finalizzazione
         from db_players import load_players_db
         from reports import get_standings_text
 
@@ -254,7 +254,7 @@ class TestFinalizzazione:
         _gioca_il_turno(principale)
         torneo = copy.deepcopy(principale.current_tournament)
         in_corso = get_standings_text(copy.deepcopy(torneo), players_db=load_players_db())
-        assert ui.finalize_tournament(torneo, load_players_db(), principale.active_filename, []) is True
+        assert finalizzazione.finalize_tournament(torneo, load_players_db(), principale.active_filename, []) is True
         assert torneo["tiebreaks"][0] == {"key": "BH", "modifiers": {"cut1": True}}
         assert all(set(g["final_tiebreaks"]) == {"BH-C1", "DE"} for g in torneo["players"])
         concluso = get_standings_text(torneo, players_db=load_players_db())

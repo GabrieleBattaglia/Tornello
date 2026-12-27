@@ -3,13 +3,14 @@ import builtins
 import wx
 from GBwx import STILE_ADATTABILE, adatta_finestra, pannello_scorrevole
 
-from db_players import load_players_db, save_players_db, valore_di_prima
+from db_players import cambi_dal_fide, load_players_db, save_players_db, valore_di_prima
 from fide_db import (
     fide_db_exists,
     get_player_by_fide_id,
     search_players_by_name,
 )
 from gui.dialogs.accessible_msg_dialog import AccessibleMsgDialog
+from gui.dialogs.players_db_dialog import nome_del_campo
 from gui.settings import apply_visual_settings
 from utils import play_sound
 
@@ -36,7 +37,7 @@ class SyncDatabaseDialog(wx.Dialog):
         self.fide_db_available = fide_db_exists()
 
         self.changes = []
-        self.stats = {"id_associations": 0, "elo_updates": 0, "other_updates": 0}
+        self.stats = {"id_associations": 0, "elo_updates": 0, "fide_updates": 0, "other_updates": 0}
 
         self._collect_changes()
         self._init_ui()
@@ -73,24 +74,13 @@ class SyncDatabaseDialog(wx.Dialog):
                     elif len(matches) > 1:
                         is_ambiguous = True
 
-            updates = {}
-            if fide_record:
-                # Standard ELO
-                fide_elo = fide_record.get("elo_standard", 0)
-                if fide_elo > 0 and fide_elo != local_player.get("current_elo"):
-                    updates["current_elo"] = fide_elo
+            updates = cambi_dal_fide(local_player, fide_record) if fide_record else {}
+            for campo in updates:
+                if "elo" in campo:
                     self.stats["elo_updates"] += 1
-
-                # Titolo FIDE
-                fide_title = fide_record.get("title", "")
-                if fide_title and not local_player.get("fide_title"):
-                    updates["fide_title"] = fide_title
-                    self.stats["other_updates"] += 1
-
-                # Anno Nascita
-                fide_birth = fide_record.get("birth_year")
-                if fide_birth and not local_player.get("birth_date"):
-                    updates["birth_date"] = f"{fide_birth}-01-01"
+                elif campo.startswith("fide_") and campo != "fide_title":
+                    self.stats["fide_updates"] += 1
+                else:
                     self.stats["other_updates"] += 1
 
             if new_fide_id:
@@ -135,6 +125,8 @@ class SyncDatabaseDialog(wx.Dialog):
                 + _("nuovi ID FIDE da associare\n")
                 + f" - {self.stats['elo_updates']} "
                 + _("aggiornamenti di punteggio Elo\n")
+                + f" - {self.stats['fide_updates']} "
+                + _("aggiornamenti di fattori K e partite FIDE\n")
                 + f" - {self.stats['other_updates']} "
                 + _("aggiornamenti di dati anagrafici/titoli\n\n")
                 + _(
@@ -274,12 +266,7 @@ class SyncDatabaseDialog(wx.Dialog):
 
                 # Associa ID e aggiorna
                 local_p["fide_id_num_str"] = str(selected_match["id_fide"])
-                if selected_match.get("elo_standard", 0) > 0:
-                    local_p["current_elo"] = selected_match["elo_standard"]
-                if selected_match.get("birth_year"):
-                    local_p["birth_date"] = f"{selected_match['birth_year']}-01-01"
-                if selected_match.get("title"):
-                    local_p["fide_title"] = selected_match["title"]
+                local_p.update(cambi_dal_fide(local_p, selected_match))
 
             dlg.Destroy()
 
@@ -338,32 +325,7 @@ class SyncDatabaseDialog(wx.Dialog):
 
                     # Associa ID e aggiorna
                     local_p["fide_id_num_str"] = str(selected_match["id_fide"])
-                    if selected_match.get("elo_standard", 0) > 0:
-                        local_p["current_elo"] = selected_match["elo_standard"]
-                    if selected_match.get("birth_year"):
-                        local_p["birth_date"] = f"{selected_match['birth_year']}-01-01"
-                    if selected_match.get("title"):
-                        local_p["fide_title"] = selected_match["title"]
-                    # Altri campi FIDE
-                    for k_fide, k_local in [
-                        ("elo_rapid", "elo_rapid"),
-                        ("elo_blitz", "elo_blitz"),
-                        ("k_factor", "fide_k_factor"),
-                        ("games", "fide_standard_games"),
-                        ("rapid_games", "fide_rapid_games"),
-                        ("rapid_k", "fide_rapid_k"),
-                        ("blitz_games", "fide_blitz_games"),
-                        ("blitz_k", "fide_blitz_k"),
-                        ("w_title", "w_title"),
-                        ("o_title", "o_title"),
-                        ("foa_title", "foa_title"),
-                        ("flag", "flag"),
-                    ]:
-                        val_f = selected_match.get(k_fide)
-                        if val_f is not None and val_f != "":
-                            if "elo" in k_fide and val_f == 0:
-                                continue
-                            local_p[k_local] = val_f
+                    local_p.update(cambi_dal_fide(local_p, selected_match))
 
                     applied_count += 1
                     play_sound("successivo")
@@ -382,18 +344,10 @@ class SyncDatabaseDialog(wx.Dialog):
                         )
                     )
 
-                field_names = {
-                    "current_elo": _("ELO Standard"),
-                    "fide_title": _("Titolo FIDE"),
-                    "birth_date": _("Data di nascita"),
-                    "fide_k_factor": _("K-Factor"),
-                    "elo_rapid": _("ELO Rapid"),
-                    "elo_blitz": _("ELO Blitz"),
-                }
 
                 for k, v in change["updates"].items():
                     old_val = valore_di_prima(local_p, k)
-                    f_name = field_names.get(k, k)
+                    f_name = _("Data di nascita") if k == "birth_date" else nome_del_campo(k)
                     summary.append(f" - {f_name}: {old_val} -> {v}")
 
                 summary_str = "\n".join(summary)

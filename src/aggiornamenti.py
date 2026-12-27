@@ -1,15 +1,10 @@
-"""L'aggiornamento automatico di Tornello, comune alle sue due facce. Issue 37.
+"""L'aggiornamento automatico di Tornello. Issue 37.
 
 Il giro intero lo conduce gestisci_aggiornamento di GBUtils: controllo della
 release, proposta con le note, scaricamento e avvio dello script che
-sostituisce l'installazione. Qui restano i dati di Tornello, cioe' da dove
-si legge la release e con che nome firmare file temporanei e log, e la
-versione da console. Quella con le finestre sta in MainFrame, che le passa le
-sue funzioni proponi e avanzamento.
-Fino alla 10.6.5 le due facce chiamavano update_checker e perform_update
-ciascuna per conto suo, con l'indirizzo della release scritto due volte, e
-nessuna delle due mostrava le note della versione nuova, che update_checker
-restituisce da sempre.
+sostituisce l'installazione. La finestra, in MainFrame, le passa le sue
+funzioni proponi e avanzamento; qui restano i dati di Tornello, cioe' da dove
+si legge la release e con che nome firmare file temporanei e log.
 """
 
 from config import _
@@ -52,30 +47,3 @@ FRASI_AGGIORNAMENTO_GBUTILS = (
     _("Aggiornamento pronto, il programma si chiude per applicarlo."),
     _("Aggiornamento non riuscito, si prosegue con questa versione."),
 )
-
-
-def aggiorna_da_console():
-    """L'aggiornamento della versione a riga di comando, tornello.py --cli.
-
-    Senza avvisa gestisci_aggiornamento parla con print, e le note della
-    release passano da manuale di GBUtils, che le impagina e si ferma a ogni
-    pagina: e' la scelta di Gabriele del 4 settembre 2026, scritta nella
-    issue. La domanda la fa la conferma della console, con INVIO per Si' ed
-    ESCAPE per No e la guida tradotta, come ogni altra domanda di Tornello da
-    riga di comando. Da sorgente non succede niente, perche' l'aggiornamento
-    si applica soltanto al programma compilato.
-    Restituisce vero quando il programma deve chiudersi perche' lo script che
-    applica l'aggiornamento e' gia' partito e aspetta la sua uscita.
-    """
-    from GBUtils import gestisci_aggiornamento
-
-    from cli_adapter import CLIAdapter
-    from version import __version__
-
-    return gestisci_aggiornamento(
-        NOME_APP,
-        __version__,
-        API_RELEASE,
-        chiedi=CLIAdapter().confirm,
-        traduci=_,
-    )

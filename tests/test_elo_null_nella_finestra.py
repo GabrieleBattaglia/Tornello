@@ -64,7 +64,7 @@ def _senza_elo(giocatore, chiave="initial_elo"):
 def _torneo_con_l_elo_null():
     """Il torneo Canc con l'Elo di partenza e l'Elo attuale di Neri null,
     come in un file scritto a mano, l'Elo di Verdi con il punto zero e
-    quello di Ferrari con i decimali, che Players_DB.py puo' dare."""
+    quello di Ferrari con i decimali, che una modifica a mano puo' dare."""
     torneo = _torneo()
     neri = torneo["players_dict"]["NER"]
     _senza_elo(neri)

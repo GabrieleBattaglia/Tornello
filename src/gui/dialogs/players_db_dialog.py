@@ -31,12 +31,14 @@ ANAGRAFICA = (
     "games_played",
     "games_played_rapid",
     "games_played_blitz",
+    "experienced",
     "registration_date",
 )
 ELO_E_TITOLI = (
     "current_elo",
     "elo_rapid",
     "elo_blitz",
+    "elo_club",
     "fide_title",
     "fide_id_num_str",
     "fide_k_factor",
@@ -54,14 +56,14 @@ MEDAGLIE = ("gold", "silver", "bronze", "wood")
 # Quelle dei tornei a squadre, nello stesso dizionario della scheda: la chiave
 # c'e' soltanto quando la medaglia c'e' (issue 92).
 DI_SQUADRA = tuple(MEDAGLIE_DI_SQUADRA.values())
-ELO = ("current_elo", "elo_rapid", "elo_blitz")
+ELO = ("current_elo", "elo_rapid", "elo_blitz", "elo_club")
 FATTORI_K = ("fide_k_factor", "fide_rapid_k", "fide_blitz_k")
 PARTITE = ("games_played", "games_played_rapid", "games_played_blitz", "fide_standard_games", "fide_rapid_games", "fide_blitz_games")
 INTERI = ELO + FATTORI_K + PARTITE + MEDAGLIE + DI_SQUADRA
-VALORI_CHE_MANCANO = {"current_elo": 1399, "elo_rapid": 0, "elo_blitz": 0, "federation": "ITA", **dict.fromkeys(PARTITE + MEDAGLIE + DI_SQUADRA, 0)}
+VALORI_CHE_MANCANO = {"current_elo": 1399, "elo_rapid": 0, "elo_blitz": 0, "elo_club": 0, "federation": "ITA", **dict.fromkeys(PARTITE + MEDAGLIE + DI_SQUADRA, 0)}
 
 
-def _nome_del_campo(campo):
+def nome_del_campo(campo):
     """Il nome di un campo, come lo dice la finestra della modifica."""
     return {
         "last_name": _("Cognome"),
@@ -73,10 +75,12 @@ def _nome_del_campo(campo):
         "games_played": _("Partite Locali Giocate"),
         "games_played_rapid": _("Partite Locali Rapid"),
         "games_played_blitz": _("Partite Locali Blitz"),
+        "experienced": _("Giocatore esperto"),
         "registration_date": _("Data Registrazione"),
         "current_elo": _("ELO Standard"),
         "elo_rapid": _("ELO Rapid"),
         "elo_blitz": _("ELO Blitz"),
+        "elo_club": _("Elo Club"),
         "fide_title": _("Titolo FIDE"),
         "fide_id_num_str": _("ID FIDE"),
         "fide_k_factor": _("FIDE Standard K"),
@@ -125,6 +129,8 @@ def _voce_del_campo(p, campo):
         valore = elo_intero_da_scrivere(valore)
     elif campo == "birth_date":
         valore = valore or _("N/D")
+    elif campo == "experienced":
+        valore = _("Sì") if valore else _("No")
     elif valore is None:
         valore = 0 if campo in PARTITE + MEDAGLIE + DI_SQUADRA else ""
     elif campo in INTERI:
@@ -142,10 +148,12 @@ def _voce_del_campo(p, campo):
         # da qui (issue 65). Le Partite Locali Giocate restano il totale.
         "games_played_rapid": _("Partite Locali Rapid: {}"),
         "games_played_blitz": _("Partite Locali Blitz: {}"),
+        "experienced": _("Giocatore esperto: {}"),
         "registration_date": _("Data Registrazione: {}"),
         "current_elo": _("ELO Standard: {}"),
         "elo_rapid": _("ELO Rapid: {}"),
         "elo_blitz": _("ELO Blitz: {}"),
+        "elo_club": _("Elo Club: {}"),
         "fide_title": _("Titolo FIDE: {}"),
         "fide_id_num_str": _("ID FIDE: {}"),
         "fide_k_factor": _("FIDE Standard K: {}"),
@@ -347,11 +355,9 @@ class PlayersDbDialog(wx.Dialog):
         history = p.get("tournaments_played", [])
         for idx, entry in enumerate(history):
             # Dalla correzione della issue 87 una data di fine null, o vuota,
-            # si scrive N/D come una che manca: Players_DB.py da allora salva
-            # null il torneo aggiunto con INVIO alla data, e la voce diceva
-            # (None), in inglese. Dalla correzione della issue 98 vale lo stesso
-            # per la posizione, che Players_DB.py salva vuota con INVIO: la voce
-            # diceva Pos. /12.
+            # si scrive N/D come una che manca: la voce diceva (None), in
+            # inglese. Dalla correzione della issue 98 vale lo stesso
+            # per una posizione vuota: la voce diceva Pos. /12.
             label = _("{}: Pos. {}/{} ({})").format(
                 entry.get("tournament_name", _("Torneo")),
                 entry.get("rank") or _("N/D"),
@@ -398,6 +404,9 @@ class PlayersDbDialog(wx.Dialog):
 
         p = self.players_db[self.selected_player_id]
         campo = data["key"]
+        if campo == "experienced":
+            self._cambia_l_esperienza(item, p)
+            return
         # Un valore null, che un database scritto a mano puo' avere, per
         # esempio un Elo, propone il campo vuoto, dalla correzione della
         # issue 79: fino alla 10.19.73 il campo proponeva None. Dalla
@@ -410,7 +419,7 @@ class PlayersDbDialog(wx.Dialog):
 
         dlg = wx.TextEntryDialog(
             self,
-            _("Modifica valore per '{field}':").format(field=_nome_del_campo(campo)),
+            _("Modifica valore per '{field}':").format(field=nome_del_campo(campo)),
             _("Modifica Campo"),
             proposto,
         )
@@ -473,6 +482,29 @@ class PlayersDbDialog(wx.Dialog):
             sel = self.list_players.GetSelection()
             if sel != wx.NOT_FOUND:
                 self.list_players.SetString(sel, _voce_dell_elenco(self.players_map[sel], p))
+
+    def _cambia_l_esperienza(self, voce, p):
+        """INVIO su Giocatore esperto: si sceglie fra Sì e No, con quello di
+        adesso già scelto. Chi e' esperto non ha il K 40 di chi ha meno di
+        trenta partite (get_k_factor). Fino alla 12.3.0 lo cambiava soltanto
+        il programma a parte del database (issue 100)."""
+        dlg = wx.SingleChoiceDialog(
+            self,
+            _("Ha un'esperienza significativa di gioco da prima di entrare nel database? Un giocatore esperto non ha il fattore K 40 di chi ha meno di trenta partite."),
+            _("Giocatore esperto"),
+            [_("Sì"), _("No")],
+        )
+        dlg.SetSelection(0 if p.get("experienced") else 1)
+        confermato = dlg.ShowModal() == wx.ID_OK
+        esperto = dlg.GetSelection() == 0
+        dlg.Destroy()
+        if not confermato:
+            return
+        if esperto != bool(p.get("experienced")):
+            p["experienced"] = esperto
+            save_players_db(self.players_db)
+            self.tree_ctrl.SetItemText(voce, _voce_del_campo(p, "experienced"))
+        play_sound("timbratura")
 
     def on_tree_key_down(self, event):
         key_code = event.GetKeyCode()

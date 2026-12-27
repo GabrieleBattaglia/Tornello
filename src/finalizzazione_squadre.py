@@ -3,7 +3,7 @@ quella di un torneo individuale (issue 92, tappa 11): le posizioni sono delle
 squadre, e nel database ogni giocatore riceve il piazzamento della sua.
 
 Elo, partite giocate, schede nuove e archivio non cambiano strada: li fa
-ui.finalize_tournament, che chiama queste funzioni.
+finalize_tournament, che chiama queste funzioni.
 
 La posizione della squadra non sta in rank, che e' quella individuale: chi
 toglie una voce dallo storico ne ricava la medaglia da togliere. La voce di un

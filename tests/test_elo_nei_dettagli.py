@@ -4,8 +4,7 @@
 Il file Tornello - nome - Turno N Dettagli.txt scrive l'Elo di partenza dei
 giocatori intero, [1844], anche quando il torneo lo tiene con il punto zero,
 1844.0. Cosi' lo tengono i tornei nati nella finestra, che lo prendono dal
-database con get_initial_elo_for_tournament, e i tornei che la versione a
-riga di comando salva, che passano da Player di models; un giocatore senza
+database con get_initial_elo_for_tournament, e quindi da Player di models; un giocatore senza
 Elo ha 1399.0, l'Elo che Tornello gli da'. Fino alla 10.19.56 l'Elo usciva
 com'era nel torneo, [1844.0] nel Turno 3 di Autunneo2 e [1600.0] nel Turno 3
 di Prova time machine, sul banco del collaudo, e la colonna si allargava di
@@ -23,8 +22,7 @@ turno: unsupported format string passed to NoneType.__format__. Succedeva
 alla conclusione del turno e al ripristino di una copia del torneo.
 Le prove della finestra girano sulla finestra principale vera, mai
 mostrata, con i suoni annotati e la finestra del risultato finta di
-test_scacchiere_nei_dettagli; quelle della console con il controller vero e
-le risposte a copione. Tutto sta nella cartella temporanea della prova."""
+test_scacchiere_nei_dettagli. Tutto sta nella cartella temporanea della prova."""
 
 import io
 import os
@@ -32,14 +30,11 @@ from contextlib import redirect_stdout
 from types import SimpleNamespace
 
 import test_canc_sui_turni as turni
-import test_console as console
 import test_scacchiere_nei_dettagli as scacchiere
 from test_canc_nell_albero import _voce_della_partita
-from test_console import Copione, _adattatore, _controller, _torneo_al_primo_turno
 
 principale = turni.principale
 suoni = turni.suoni
-muto = console.muto
 
 INTESTAZIONE_DELLE_PARTITE = "\tSc | ID  | Bianco                   [ Elo] (Pt  ) - Nero                     [ Elo] (Pt  ) | Risultato\n"
 
@@ -142,7 +137,7 @@ def test_il_file_scrive_l_elo_intero(tmp_path, cestino_finto):
         append_completed_round_to_history_file(torneo, 1)
 
     percorso = file_dei_dettagli_del_turno(torneo, 1)
-    assert uscita.getvalue().splitlines() == [f"Dettaglio Turno Concluso 1 salvato nel file separato '{percorso}'"]
+    assert uscita.getvalue() == ""
     assert os.listdir(cartella) == ["Tornello - Elo_intero - Turno 1 Dettagli.txt"]
     assert _leggi(percorso) == "".join(RIGHE_DEL_TURNO_1) + _versione()
     assert cestino_finto.tentativi == []
@@ -216,7 +211,7 @@ def test_l_elo_null_si_scrive_con_il_punto_interrogativo(tmp_path, cestino_finto
         append_completed_round_to_history_file(torneo, 1)
 
     percorso = file_dei_dettagli_del_turno(torneo, 1)
-    assert uscita.getvalue().splitlines() == [f"Dettaglio Turno Concluso 1 salvato nel file separato '{percorso}'"]
+    assert uscita.getvalue() == ""
     assert os.listdir(cartella) == ["Tornello - Elo_intero - Turno 1 Dettagli.txt"]
     assert _leggi(percorso) == "".join(RIGHE_DEL_TURNO_1_CON_L_ELO_NULL) + _versione()
     assert cestino_finto.tentativi == []
@@ -249,7 +244,7 @@ def test_il_ripristino_di_una_copia_con_l_elo_null(tmp_path, cestino_finto):
     assert esito.riuscito, esito.righe
     assert esito.righe[0] == "Ripristino riuscito: Tornello - Elo_intero.json è com'era nella copia."
     percorso = file_dei_dettagli_del_turno(torneo, 1)
-    assert uscita.getvalue().splitlines() == [f"Dettaglio Turno Concluso 1 salvato nel file separato '{percorso}'"]
+    assert uscita.getvalue() == ""
     assert os.listdir(cartella) == ["Tornello - Elo_intero - Turno 1 Dettagli.txt"]
     assert _leggi(percorso) == "".join(RIGHE_DEL_TURNO_1_CON_L_ELO_NULL) + _versione()
     # Il torneo tiene l'Elo null com'era.
@@ -285,7 +280,7 @@ class TestDopoIlRipristino:
             rimasti = allinea_i_dettagli_dei_turni(torneo, cestino_finto)
 
         assert rimasti == [] and cestino_finto.tentativi == []
-        assert uscita.getvalue().splitlines() == [f"Dettaglio Turno Concluso 1 salvato nel file separato '{percorso}'"]
+        assert uscita.getvalue() == ""
         assert os.listdir(cartella) == ["Tornello - Elo_intero - Turno 1 Dettagli.txt"]
         assert _leggi(percorso) == "".join(RIGHE_DEL_TURNO_1) + _versione()
 
@@ -344,59 +339,6 @@ class TestNellaFinestra:
                 "\t2  | 10  | Fabio Ferri              [1750] (1   ) - Elena Esposito           [1800] (2   ) | 0-1\n",
                 "\t3  | 11  | Bruno Barbieri           [1950] (1   ) - Dario Delfini            [1850] (1   ) | 1/2-1/2\n",
                 "\tbye| 12  | Carla Caruso             [1900] (1   ) - BYE                                    | BYE\n",
-            ]
-        ) + _versione()
-        assert cestino_finto.tentativi == []
-
-
-class TestInConsole:
-    """Il torneo di quattro giocatori della console, con l'Elo con il punto
-    zero, come lo tiene Player di models: nel turno 1 vincono G3 e G4, nel
-    turno 2 vince il bianco della scacchiera 1 e la 2 e' patta. La console
-    conclude i due turni, e scrive i due file."""
-
-    def test_la_console_scrive_l_elo_intero(self, monkeypatch, muto, capsys, cestino_finto):
-        import config
-
-        copione = Copione(
-            monkeypatch,
-            tasti=["1", "0-1", "2", "1-0", "", "1", "1-0", "2", "1/2", ""],
-            conferme=[True, True, True, True, True, True, True, False],
-        )
-        torneo = _torneo_al_primo_turno()
-        # Il caso c'e': Player tiene l'Elo con il punto zero.
-        assert all(isinstance(g.initial_elo, float) for g in torneo.players)
-        guida = _controller(_adattatore(copione), torneo)
-
-        guida._main_loop()
-
-        assert copione.tasti == [] and copione.conferme == []
-        uscita = capsys.readouterr().out.splitlines()
-        dettagli = {n: os.path.abspath(config.user_data_path(f"Tornello - Console_Prova - Turno {n} Dettagli.txt")) for n in (1, 2)}
-        for n in (1, 2):
-            assert f"Dettaglio Turno Concluso {n} salvato nel file separato '{dettagli[n]}'" in uscita
-        cartella = os.path.dirname(dettagli[1])
-        assert sorted(n for n in os.listdir(cartella) if n.endswith("Dettagli.txt")) == [os.path.basename(dettagli[n]) for n in (1, 2)]
-        assert _leggi(dettagli[1]) == "".join(
-            [
-                "Torneo: Console_Prova\n",
-                "Sito: Online, Data Inizio Torneo: Martedì 1 settembre 2026\n",
-                "Dettaglio del turno 1 concluso\n",
-                "\tPeriodo del Turno: Date non trovate\n",
-                INTESTAZIONE_DELLE_PARTITE,
-                "\t1  | 1   | NomeG1 CognomeG1         [1800] (0   ) - NomeG3 CognomeG3         [1600] (1   ) | 0-1\n",
-                "\t2  | 2   | NomeG4 CognomeG4         [1500] (1   ) - NomeG2 CognomeG2         [1700] (0   ) | 1-0\n",
-            ]
-        ) + _versione()
-        assert _leggi(dettagli[2]) == "".join(
-            [
-                "Torneo: Console_Prova\n",
-                "Sito: Online, Data Inizio Torneo: Martedì 1 settembre 2026\n",
-                "Dettaglio del turno 2 concluso\n",
-                "\tPeriodo del Turno: Date non trovate\n",
-                INTESTAZIONE_DELLE_PARTITE,
-                "\t1  | 3   | NomeG3 CognomeG3         [1600] (2   ) - NomeG4 CognomeG4         [1500] (1   ) | 1-0\n",
-                "\t2  | 4   | NomeG2 CognomeG2         [1700] (0.5 ) - NomeG1 CognomeG1         [1800] (0.5 ) | 1/2-1/2\n",
             ]
         ) + _versione()
         assert cestino_finto.tentativi == []

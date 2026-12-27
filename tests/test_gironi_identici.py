@@ -119,8 +119,8 @@ class _Arbitro:
     def __init__(self, principale, monkeypatch, suoni, cartella):
         import wx
 
+        import finalizzazione
         import gui.main_frame as mf
-        import ui
         from gui.dialogs import result_dialog, sorteggio_dialog
 
         self.principale, self.cartella = principale, cartella
@@ -128,7 +128,7 @@ class _Arbitro:
         self.racconto = _Racconto(principale, suoni, self.domande, cartella)
         self.risposta_del_risultato = {}
         monkeypatch.setattr(mf, "AccessibleMsgDialog", self.domande)
-        monkeypatch.setattr(ui, "play_sound", lambda nome, *a, **k: suoni.append(nome))
+        monkeypatch.setattr(finalizzazione, "play_sound", lambda nome, *a, **k: suoni.append(nome))
         monkeypatch.setattr(wx, "MessageBox", lambda *a, **k: pytest.fail(f"MessageBox: {a}"))
         monkeypatch.setattr(sorteggio_dialog, "SorteggioDialog", _SorteggioFinto)
         monkeypatch.setattr(_SorteggioFinto, "risposta", None)

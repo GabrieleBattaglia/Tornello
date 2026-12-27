@@ -2,8 +2,7 @@
 # procedura guidata e nel ramo Dati (issue 77 e 96).
 # Autori: Gabriele Battaglia (IZ4APU) & ClaudIA (Claude Opus 5.6, UltraCode).
 
-"""Dalla 10.20.0 la finestra segue le regole della console: le date si
-scrivono AAAA-MM-GG o AAAAMMGG e si salvano sempre con gli zeri, la fine non
+"""Dalla 10.20.0 le regole sono queste: le date si scrivono AAAA-MM-GG o AAAAMMGG e si salvano sempre con gli zeri, la fine non
 viene prima dell'inizio, i turni vanno da 1 a 99, e la fine proposta segue
 l'inizio. Nel ramo Dati c'e' anche il numero dei turni, che si cambia finche'
 il torneo e' in preparazione, e il calendario si rifa'. Ogni rifiuto ha il
@@ -18,7 +17,6 @@ from test_numeri_nel_file import (  # noqa: F401 - fixture
     principale,
     suoni,
 )
-from test_prompt_della_console import DATE_DI_FINE, DATE_DI_INIZIO
 
 SBAGLIATA = "Formato data non valido. Usa AAAA-MM-GG o AAAAMMGG."
 FINE_PRIMA = "La data di fine non può essere precedente alla data di inizio."
@@ -36,10 +34,49 @@ TURNI_SBAGLIATI = {
     "²": NON_INTERO,
     "9" * 4301: NON_INTERO,
 }
-# La vuota in console tiene la data proposta; nella finestra il campo ha gia'
-# la data dentro, e vuoto e' una data sbagliata.
-FINI = {scritta: esiti[1] for scritta, esiti in DATE_DI_FINE.items() if scritta}
-INIZI = {scritta: esito or SBAGLIATA for scritta, esito in DATE_DI_INIZIO.items() if scritta}
+# Le date di inizio e quelle di fine, con l'inizio al 2026-11-08: per ognuna la
+# data che si salva, o il messaggio del rifiuto.
+INIZI = {
+    "": SBAGLIATA,
+    "2026-11-08": "2026-11-08",
+    "20261108": "2026-11-08",
+    "2026-1-5": "2026-01-05",
+    " 2026-11-08 ": "2026-11-08",
+    "99991231": "9999-12-31",
+    "2026-02-30": SBAGLIATA,
+    "08/11/2026": SBAGLIATA,
+    "8-11-2026": SBAGLIATA,
+    "2026/11/08": SBAGLIATA,
+    "261108": SBAGLIATA,
+    "x": SBAGLIATA,
+    "2026-11-08x": SBAGLIATA,
+}
+FINI = {
+    "": SBAGLIATA,
+    "2026-12-31": "2026-12-31",
+    "2026-12-05": "2026-12-05",
+    "2026-12-5": "2026-12-05",
+    "2027-1-1": "2027-01-01",
+    " 2026-12-31 ": "2026-12-31",
+    "2026-11-08": "2026-11-08",
+    "9999-12-31": "9999-12-31",
+    "20261231": "2026-12-31",
+    "20261205": "2026-12-05",
+    "20261108": "2026-11-08",
+    "99991231": "9999-12-31",
+    "20261107": FINE_PRIMA,
+    "2026-11-01": FINE_PRIMA,
+    "20261301": SBAGLIATA,
+    "261231": SBAGLIATA,
+    "2026123": SBAGLIATA,
+    "2026-02-30": SBAGLIATA,
+    "31/12/2026": SBAGLIATA,
+    "2026/12/31": SBAGLIATA,
+    "2026.12.31": SBAGLIATA,
+    "+2026-12-31": SBAGLIATA,
+    "2026-12-31x": SBAGLIATA,
+    "x": SBAGLIATA,
+}
 
 
 def _scritto(principale, monkeypatch, campo, testo):  # noqa: F811
@@ -76,7 +113,7 @@ def procedura(principale, suoni, finestre):  # noqa: F811
 
 class TestProceduraGuidata:
     @pytest.mark.parametrize("scritta", FINI)
-    def test_le_date_di_fine_come_in_console(self, procedura, finestre, suoni, monkeypatch, scritta):  # noqa: F811
+    def test_le_date_di_fine(self, procedura, finestre, suoni, monkeypatch, scritta):  # noqa: F811
         _scritto(procedura, monkeypatch, "end_date", scritta)
         attesa = FINI[scritta]
         if attesa in (SBAGLIATA, FINE_PRIMA):
@@ -87,7 +124,7 @@ class TestProceduraGuidata:
             assert (finestre, suoni) == ([], ["apertura", "conferma"])
 
     @pytest.mark.parametrize("scritta", INIZI)
-    def test_le_date_di_inizio_come_in_console(self, procedura, finestre, suoni, monkeypatch, scritta):  # noqa: F811
+    def test_le_date_di_inizio(self, procedura, finestre, suoni, monkeypatch, scritta):  # noqa: F811
         procedura.creation_data["end_date"] = "9999-12-31"
         _scritto(procedura, monkeypatch, "start_date", scritta)
         attesa = INIZI[scritta]
@@ -99,7 +136,7 @@ class TestProceduraGuidata:
             assert (finestre, suoni) == ([], ["apertura", "conferma"])
 
     def test_la_fine_proposta_segue_l_inizio(self, procedura, finestre, monkeypatch):  # noqa: F811
-        """Come in console, sessanta giorni dopo l'inizio scelto. Fino alla
+        """Sessanta giorni dopo l'inizio scelto. Fino alla
         10.19.79 restava a sessanta giorni da oggi, e con un inizio piu'
         lontano il torneo nasceva senza calendario."""
         procedura.start_new_tournament_wizard()
@@ -131,8 +168,7 @@ class TestProceduraGuidata:
         assert (finestre, suoni) == ([], ["apertura", "conferma"])
 
     def test_senza_calendario_il_torneo_nasce_e_lo_dice(self, procedura, finestre, suoni, monkeypatch, tmp_path):  # noqa: F811
-        """Coi campi controllati non dovrebbe succedere: e' il riparo della
-        console dalla 10.19.74."""
+        """Coi campi controllati non dovrebbe succedere: e' un riparo."""
         import tournament
         from config import user_data_path
 

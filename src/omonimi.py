@@ -10,10 +10,8 @@ nome di un torneo nuovo, o cambiato da Dati, nella cartella del programma
 (edizioni_nell_archivio), e la raccolta delle partite di un altro torneo
 trovata al posto di quella del torneo (raccolta_altrui_in_salvo e
 aggiorna_la_raccolta_pgn). La finestra principale li usa con le sue finestre
-di messaggio, la finalizzazione, nella finestra e in console, con le righe
-che stampa.
-Fino alla 10.19.10 stavano in gui/main_frame.py, dove la console non li
-poteva usare, e guardavano soltanto il nome dei file. Un torneo rinominato
+di messaggio, la finalizzazione con i suoi avvisi.
+Fino alla 10.19.10 stavano in gui/main_frame.py, e guardavano soltanto il nome dei file. Un torneo rinominato
 dal ramo Dati tiene pero' il file di prima: Beta, nel file Tornello -
 Alfa.json, sfuggiva ai controlli, e un torneo nuovo chiamato Beta ne
 avrebbe sostituito i report e la raccolta delle partite. Dalla 10.19.13
@@ -27,6 +25,7 @@ import re
 import time
 from typing import NamedTuple
 
+from avvisi import guasto
 from config import ARCHIVED_TOURNAMENTS_DIR, user_data_path
 from utils import format_date_locale, sanitize_filename
 
@@ -72,7 +71,7 @@ class NuovaEdizione(NamedTuple):
     quali edizioni ci sono e dove, spiegazione perche' il nome si puo'
     usare, ed e' None quando fra i Tornei Conclusi un torneo con quel nome
     non c'e', domanda e' la domanda, senza le parole sul pulsante
-    predefinito, che la finestra aggiunge e la console no (10.19.53)."""
+    predefinito, che aggiunge la finestra (10.19.53)."""
 
     rifiuto: str | None = None
     premessa: str = ""
@@ -113,7 +112,7 @@ class RaccoltaAggiornata(NamedTuple):
     denied, perche' il messaggio dice gia' la cartella e il file; senza
     descrizione e' il testo intero, come prima. Dalla proposta 6 del nono
     giro la dice cosi' anche la frase in non_scritta, della finalizzazione,
-    che nomina gia' il file e la cartella; la console tiene il testo
+    che nomina gia' il file e la cartella; error.log tiene il testo
     intero."""
 
     rimasta: str | None = None
@@ -147,19 +146,16 @@ def _ha_la_forma_di_un_torneo(dati):
 class FileNonTorneo(ValueError):
     """Un file JSON che non e' un torneo di Tornello, per esempio il database
     dei giocatori o le impostazioni. Il messaggio e' la frase da mostrare.
-    Fino alla 10.19.46 stava in gui/main_frame.py; dalla 10.19.47 la usa
-    anche la console, che la importa da qui."""
+    Fino alla 10.19.46 stava in gui/main_frame.py; dalla 10.19.47 sta
+    qui."""
 
 
 def con_la_forma_di_un_torneo(dati, percorso):
     """I dati letti dal file percorso, se hanno la forma di un torneo di
     Tornello, come la chiede _ha_la_forma_di_un_torneo; altrimenti solleva
     FileNonTorneo, con la frase del messaggio Non è un torneo, che nomina il
-    file senza la cartella. La chiedono l'apertura di un torneo nella
-    finestra, in _leggi_il_torneo, e dalla 10.19.47 quella della console, in
-    load_tournament di tournament.py: un solo controllo della forma, e una
-    sola frase, per tutte e due (decisione di Gabriele dell'8 novembre
-    2026)."""
+    file senza la cartella. La chiede l'apertura di un torneo, in
+    _leggi_il_torneo (decisione di Gabriele dell'8 novembre 2026)."""
     if not _ha_la_forma_di_un_torneo(dati):
         raise FileNonTorneo(
             _("Il file {name} non è un torneo di Tornello, e non si apre.").format(
@@ -369,9 +365,7 @@ def frase_del_nome_in_uso(nome, coincidenza, da_dati=False):
     Dati, dove il file del torneo non cambia nome: un nome che coincide con
     un file e' allora riservato (10.19.15). Fino alla 10.19.47 i testi
     stavano in _nome_del_torneo_libero di gui/main_frame.py, che li mostra
-    nel messaggio Nome del torneo gia' in uso; dalla 10.19.48 li usa anche
-    la console, che rifiuta gli stessi nomi della procedura guidata
-    (decisione di Gabriele dell'8 novembre 2026)."""
+    nel messaggio Nome del torneo gia' in uso (decisione di Gabriele dell'8 novembre 2026)."""
     if coincidenza.del_file and da_dati:
         testo = _(
             "Il nome {nome} non si può usare: è riservato, perché il file di un torneo nuovo con questo nome si chiamerebbe {file}, {coincidenza}.\n"
@@ -492,9 +486,7 @@ def nuova_edizione_nell_archivio(nome, inizio, escluso=None, da_dati=False, nome
     Fino alla 10.19.52 i testi stavano in _nome_del_torneo_libero e in
     _nuova_edizione_confermata di gui/main_frame.py, che li mostrano nei
     messaggi Nome del torneo gia' in uso e Nuova edizione di un torneo
-    concluso; dalla 10.19.53 li usa anche la console, che dopo la data di
-    inizio fa la stessa domanda e lo stesso rifiuto della procedura guidata
-    (decisione di Gabriele dell'8 novembre 2026)."""
+    concluso (decisione di Gabriele dell'8 novembre 2026)."""
     edizioni = edizioni_nell_archivio(nome, escluso)
     if not edizioni:
         return None
@@ -802,8 +794,7 @@ def raccolta_altrui_in_salvo(torneo, file_del_torneo, solo_archiviate=False, ces
     cartella di lavoro esterna dopo la finalizzazione.
     cestino e' la funzione che manda un percorso nel cestino e risponde vero
     se ci e' riuscita; senza, quella del programma. Fino alla 10.19.10 la
-    guardia stava in MainFrame, e la finalizzazione in console non la
-    faceva.
+    guardia stava in MainFrame, e la finalizzazione non la faceva.
     La copia va nella cartella d'archivio dell'edizione con il nome della
     sua raccolta, quello che le da' il nome scritto nel suo json: fino alla
     revisione della 10.19.13 prendeva quello della raccolta del torneo, e con
@@ -824,8 +815,8 @@ def raccolta_altrui_in_salvo(torneo, file_del_torneo, solo_archiviate=False, ces
     una raccolta rimasta."""
     from GBUtils import nel_cestino
 
+    from finalizzazione import _copia_verificata
     from reports import byte_della_raccolta_pgn, file_della_raccolta_pgn, nome_della_raccolta_pgn
-    from ui import _copia_verificata
     from utils import stessi_byte
 
     cestino = cestino or nel_cestino
@@ -940,11 +931,9 @@ def raccolta_rimasta_all_apertura(torneo, file_del_torneo):
     _edizioni_della_raccolta: segue la strada della guardia. Non lo e'
     nemmeno, e il confronto non si fa, la raccolta identica a quella che il
     torneo scriverebbe, come quella di un torneo aperto e salvato ogni
-    giorno nella finestra, o giocato poi in console, che aggiunge soltanto
-    partite senza PGN. La finestra la chiede a ogni apertura di un torneo,
+    giorno. La finestra la chiede a ogni apertura di un torneo,
     e la passa ad aggiorna_la_raccolta_pgn fra le ritrovate; la
-    finalizzazione, nella finestra e in console, prima di scrivere la
-    raccolta del torneo.
+    finalizzazione, prima di scrivere la raccolta del torneo.
     Nata con la revisione della 10.19.13 (issue 66, decisione di Gabriele
     del 4 novembre 2026): la memoria delle raccolte rimaste nasce vuota a
     ogni avvio, e dopo una chiusura di Tornello il primo PGN nuovo
@@ -956,7 +945,7 @@ def raccolta_rimasta_all_apertura(torneo, file_del_torneo):
     torneo le partite in PGN di una copia, o una copia nella cartella backup
     non riuscita, con il torneo salvato con il suo PGN nuovo, lasciavano
     dopo una chiusura una raccolta con le partite di prima che il primo
-    salvataggio sostituiva senza copia, e cosi' la finalizzazione in console
+    salvataggio sostituiva senza copia, e cosi' la finalizzazione
     (decisione di Gabriele del 4 novembre 2026).
     Una raccolta che non si legge, per esempio perche' un altro programma la
     tiene aperta, e' rimasta, perche' non si puo' dire che non abbia partite
@@ -1021,10 +1010,9 @@ def aggiorna_la_raccolta_pgn(torneo, file_del_torneo, cestino=None, rimaste=None
     """Scrive la raccolta delle partite in PGN del torneo, con il contenuto
     di byte_della_raccolta_pgn, al percorso di file_della_raccolta_pgn: lo
     fa ogni salvataggio della finestra, dopo raccolta_altrui_in_salvo, e
-    dalla 10.19.13 la finalizzazione, nella finestra e in console, perche'
-    l'archivio abbia la raccolta del torneo com'e' alla fine (issue 66). La
-    console la raccolta non la scrive mai, e fino alla 10.19.10 la sua
-    finalizzazione portava in archivio quella che trovava, o nessuna.
+    dalla 10.19.13 la finalizzazione, perche'
+    l'archivio abbia la raccolta del torneo com'e' alla fine (issue 66).
+    Fino alla 10.19.10 la finalizzazione portava in archivio quella che trovava, o nessuna.
     Risponde con una RaccoltaAggiornata.
     Se il torneo non ha piu' partite in PGN, per esempio dopo una Time
     Machine, la raccolta che c'e' va nel cestino con cestino, la funzione
@@ -1064,8 +1052,7 @@ def aggiorna_la_raccolta_pgn(torneo, file_del_torneo, cestino=None, rimaste=None
     raccolta aveva partite che il torneo non ha anche quando era quella del
     torneo. In tutti e due i casi la risposta ha in errore il motivo che da'
     il sistema, che la finestra dice nel suo messaggio: fino alla decisione
-    di Gabriele del 5 novembre 2026 nella finestra c'era soltanto la riga
-    in console.
+    di Gabriele del 5 novembre 2026 la finestra non lo diceva.
     ritrovate e' l'insieme, come chiavi di percorso, delle raccolte rimaste
     ritrovate sul disco all'apertura del loro torneo, dopo una chiusura di
     Tornello, o alla finalizzazione, con raccolta_rimasta_all_apertura: per
@@ -1114,11 +1101,11 @@ def aggiorna_la_raccolta_pgn(torneo, file_del_torneo, cestino=None, rimaste=None
             with open(percorso, "wb") as f:
                 f.write(contenuto)
         except OSError as e:
-            print(_("Errore durante il salvataggio della raccolta PGN: {error}").format(error=e))
+            guasto(_("Errore durante il salvataggio della raccolta PGN: {error}").format(error=e))
             # Dalla proposta 6 del nono giro anche la frase della
             # finalizzazione dice soltanto la descrizione, perche' nomina gia'
             # il file e la cartella: fino alla proposta diceva il testo
-            # intero, con il percorso, che resta in console.
+            # intero, con il percorso, che resta in error.log.
             descrizione = e.strerror or str(e)
             return RaccoltaAggiornata(
                 non_scritta=_("La raccolta delle partite {file} del torneo {nome} non si è potuta scrivere nella cartella {cartella}: {errore}").format(

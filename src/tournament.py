@@ -1,14 +1,13 @@
 import copy
-import errno
 import glob
 import json
 import math
 import os
-import traceback
 from datetime import datetime, timedelta
 
 import criteri_a_squadre
 import tiebreak_criteria
+from avvisi import guasto
 from config import DATE_FORMAT_ISO, DEFAULT_ELO, MAX_ROUNDS, user_data_path
 from engine import (
     genera_stringa_trf_per_bbpairings,
@@ -52,10 +51,8 @@ from squadre import (
 from utils import (
     _ensure_players_dict,
     create_backup,
-    descrizione_del_motivo,
     elo_nei_conti,
     format_date_locale,
-    get_player_by_id,
     sanitize_filename,
     scrivi_json_atomico,
 )
@@ -114,219 +111,6 @@ def _ricalcola_stato_giocatore_da_storico(player_obj):
             player_obj["consecutive_white"] = 0
 
 
-def time_machine_torneo(torneo, percorso=None):
-    """
-    Permette di riavvolgere il torneo a uno stato precedente, cancellando
-    i risultati dei turni successivi a quello scelto.
-    ORA CORREGGE ANCHE next_match_id e ricalcola i punti dei BYE.
-    Restituisce True se il riavvolgimento è stato effettuato, False altrimenti.
-    percorso e' il file del torneo, quello che la console ha aperto: la
-    copia di sicurezza di prima del riavvolgimento si fa da li', come nella
-    finestra. Dalla 10.19.41 la console lo passa sempre; senza, il file e'
-    quello che nasce dal nome, come fino alla 10.19.40, quando per un torneo
-    rinominato dal ramo Dati della finestra, che tiene il file di prima, la
-    copia non si faceva (decisione di Gabriele del 7 novembre 2026).
-    """
-    current_round = torneo.get("current_round", 1)
-    print(_("Time Machine"))
-    print(_("Questa funzione ripristina lo stato del torneo a un turno precedente."))
-    prompt_template_1 = _("Puoi tornare a un qualsiasi turno da 1 a {max_round}.")
-    print(prompt_template_1.format(max_round=current_round))
-    print(
-        _(
-            "Tutti i risultati e gli abbinamenti successivi al turno scelto verranno cancellati."
-        )
-    )
-    try:
-        prompt_template_2 = _(
-            "A quale turno vuoi tornare? (1-{max_round}, o vuoto per annullare): "
-        )
-        prompt_formatted = prompt_template_2.format(max_round=current_round)
-        target_round_str = input(prompt_formatted).strip()
-        if not target_round_str:
-            print(_("Operazione annullata."))
-            return False
-        target_round = int(target_round_str)
-        if not (1 <= target_round <= current_round):
-            print(_("Numero di turno non valido."))
-            return False
-    except ValueError:
-        print(_("Input non valido. Inserisci un numero."))
-        return False
-    print(_("\nATTENZIONE: Stai per eseguire un'operazione distruttiva."))
-    prompt_template_3 = _(
-        "Verranno eliminati tutti i risultati e gli abbinamenti inseriti dal turno {target_round} in poi."
-    )
-    print(prompt_template_3.format(target_round=target_round))
-    confirm = (
-        input(
-            _(
-                "Sei assolutamente sicuro di voler procedere? (scrivi 'si' per confermare): "
-            )
-        )
-        .strip()
-        .lower()
-    )
-    # Anche con l'accento, come si scrive: fino alla 10.20.3 annullava.
-    if confirm not in ("si", "sì"):
-        print(_("Conferma non data. Operazione di riavvolgimento annullata."))
-        return False
-    prompt_template_4 = _("\nAvvio riavvolgimento al Turno {target_round}...")
-    print(prompt_template_4.format(target_round=target_round))
-
-    # Crea un backup del file torneo corrente prima dell'operazione
-    if percorso or "name" in torneo:
-        current_filename = percorso or user_data_path(
-            f"Tornello - {sanitize_filename(torneo['name'])}.json"
-        )
-        if create_backup(current_filename, "pre_timemachine"):
-            print(
-                _("Backup di sicurezza creato: {filename}").format(
-                    filename=current_filename
-                )
-            )
-        else:
-            print(
-                _(
-                    "ATTENZIONE: Impossibile creare il backup di sicurezza. Procedo ugualmente..."
-                )
-            )
-
-    # Il turno di arrivo composto a mano dall'arbitro, dalla 10.12.0 (issue
-    # 38): le sue coppie vanno lette prima di tagliare i turni, perche' dopo
-    # il taglio tornano com'erano invece di passare dal motore. bbpPairings
-    # non aveva trovato un abbinamento valido per quel turno, e rigenerarlo
-    # lo faceva fallire di nuovo: fino alla 10.13.49 la Time Machine si
-    # fermava li' (issue 61).
-    turno_di_arrivo = next(
-        (r for r in torneo.get("rounds", []) if r.get("round") == target_round),
-        None,
-    )
-    coppie_a_mano = None
-    if turno_di_arrivo and turno_di_arrivo.get("manual_pairing"):
-        coppie_a_mano = [
-            (m.get("white_player_id"), m.get("black_player_id"))
-            for m in turno_di_arrivo.get("matches", [])
-        ]
-
-    # I turni che se ne vanno, compreso quello di arrivo, che rinasce senza
-    # risultati: i loro file dei dettagli vanno nel cestino a riavvolgimento
-    # riuscito, dalla 10.13.60 (issue 68).
-    turni_tolti = [
-        r.get("round") for r in torneo.get("rounds", []) if r.get("round", 0) >= target_round
-    ]
-
-    # Azzera lo stato futuro (rimuove i round >= target_round)
-    torneo["rounds"] = [
-        r for r in torneo.get("rounds", []) if r.get("round", 0) < target_round
-    ]
-    for player in torneo.get("players", []):
-        # L'ultimo turno in cui il giocatore compare va letto prima di tagliare
-        # lo storico: dice se il suo ritiro e' avvenuto prima o dopo il punto a
-        # cui si sta tornando.
-        ultimo_turno_giocato = ultimo_turno_nello_storico(player)
-        player["results_history"] = [
-            res
-            for res in player.get("results_history", [])
-            if res.get("round", 0) < target_round
-        ]
-        if player.get("withdrawn", False) and ultimo_turno_giocato >= target_round:
-            player["withdrawn"] = False
-        # Questa funzione azzererà i punti a 0 e li ricalcolerà dalla storia (ora ridotta)
-        _ricalcola_stato_giocatore_da_storico(player)
-    torneo["current_round"] = target_round
-
-    # Ricalcola il prossimo ID partita
-    max_id = 0
-    for r in torneo.get("rounds", []):
-        for m in r.get("matches", []):
-            max_id = max(max_id, m.get("id", 0))
-    torneo["next_match_id"] = max_id + 1
-    print(_("Contatore ID Partita ripristinato a: {}").format(torneo["next_match_id"]))
-
-    # <<< CORREZIONE 3: RIGENERAZIONE ABBINAMENTI PER IL TURNO DI DESTINAZIONE >>>
-    if coppie_a_mano is not None:
-        # Le coppie dell'arbitro, nell'ordine delle scacchiere di allora e
-        # senza risultati, con la forma che crea_partite_turno_manuale da'
-        # alle partite: numeri da next_match_id, BYE per chi riposa.
-        print(
-            _(
-                "Il Turno {target_round} era stato composto a mano: le sue coppie tornano com'erano, senza risultati."
-            ).format(target_round=target_round)
-        )
-        matches_new = []
-        for bianco, nero in coppie_a_mano:
-            numero = torneo["next_match_id"]
-            matches_new.append(
-                {
-                    "id": numero,
-                    "round": target_round,
-                    "white_player_id": bianco,
-                    "black_player_id": nero,
-                    "result": None if nero is not None else "BYE",
-                }
-            )
-            torneo["next_match_id"] = numero + 1
-    else:
-        print(
-            _("Rigenerazione abbinamenti per il Turno {target_round}...").format(
-                target_round=target_round
-            )
-        )
-        matches_new = generate_pairings_for_round(torneo)
-    if matches_new is None:
-        print(_("ERRORE CRITICO: fallita rigenerazione turno post time machine."))
-        torneo["current_round"] = current_round
-        return False
-    valore_bye_torneo = torneo.get("bye_value", 0.5)
-    for match in matches_new:
-        if match.get("result") == "BYE":
-            bye_player_id = match.get("white_player_id")
-            player_obj = get_player_by_id(torneo, bye_player_id)
-            if player_obj:
-                player_obj["points"] = player_obj.get("points", 0.0) + valore_bye_torneo
-                player_obj.setdefault("results_history", []).append(
-                    {
-                        "round": target_round,
-                        "opponent_id": "BYE_PLAYER_ID",
-                        "color": None,
-                        "result": "BYE",
-                        "score": valore_bye_torneo,
-                    }
-                )
-                print(
-                    _(
-                        "Ripristinato {score} punto/i per il BYE al Turno {round} per {name}."
-                    ).format(
-                        score=valore_bye_torneo,
-                        round=target_round,
-                        name=player_obj.get("first_name"),
-                    )
-                )
-
-    # Aggiungiamo il nuovo set di abbinamenti alla lista dei round. Il turno
-    # composto a mano resta tale, con il suo contrassegno.
-    nuovo_turno = {"round": target_round, "matches": matches_new}
-    if coppie_a_mano is not None:
-        nuovo_turno["manual_pairing"] = True
-    torneo.setdefault("rounds", []).append(nuovo_turno)
-
-    # Ricostruisci il dizionario cache per coerenza
-    torneo["players_dict"] = {p["id"]: p for p in torneo.get("players", [])}
-
-    dettagli_dei_turni_nel_cestino(torneo, turni_tolti)
-
-    print(_("\nRiavvolgimento completato con successo!"))
-    prompt_template_5 = _(
-        "Il torneo è ora al Turno {target_round}, pronto per l'inserimento dei risultati."
-    )
-    print(prompt_template_5.format(target_round=target_round))
-    from utils import play_sound
-
-    play_sound("time_machine", torneo)
-    return True
-
-
 def dettagli_dei_turni_nel_cestino(torneo, turni, cestino=None, cartella=None):
     """Manda nel cestino di Windows il file dei dettagli di ciascuno dei
     turni che la Time Machine ha tolto, Tornello - nome - Turno N
@@ -351,7 +135,7 @@ def dettagli_dei_turni_nel_cestino(torneo, turni, cestino=None, cartella=None):
         percorso = file_dei_dettagli_del_turno(torneo, numero, cartella)
         if os.path.isfile(percorso) and not cestino(percorso):
             rimasti.append(percorso)
-            print(
+            guasto(
                 _(
                     "Il file {file} del turno tolto non è andato nel cestino, e resta dov'è."
                 ).format(file=percorso)
@@ -499,16 +283,11 @@ def tornei_nella_cartella_del_programma():
     """I file dei tornei della cartella del programma, con il percorso
     intero: quelli in corso e in preparazione, senza i tornei conclusi non
     ancora archiviati, il database dei giocatori e le impostazioni. Sono i
-    tornei che l'albero della finestra elenca da se', fuori dall'archivio,
-    e dalla 10.19.41 anche quelli che la versione a riga di comando propone
-    all'avvio: fino alla 10.19.40, e gia' nella 10.0.0, la console li
-    cercava nella cartella da cui Tornello era avviato (decisione di
-    Gabriele del 7 novembre 2026).
+    tornei che l'albero della finestra elenca da se', fuori dall'archivio
+    (decisione di Gabriele del 7 novembre 2026).
     La cartella passa da glob.escape, come in omonimi.py: le parentesi
     quadre di un nome come Tornello [prova] sono lettere, e non un insieme
-    di caratteri. Senza, nella prima stesura della 10.19.41, la console
-    avviata da quella cartella non trovava piu' i suoi tornei, che fino
-    alla 10.19.40 trovava, e l'albero non li trovava gia' prima."""
+    di caratteri."""
     from config import PLAYER_DB_FILE
 
     return [
@@ -518,92 +297,6 @@ def tornei_nella_cartella_del_programma():
         and os.path.basename(f) != os.path.basename(PLAYER_DB_FILE)
         and os.path.basename(f) != "Tornello - Settings.json"
     ]
-
-
-def load_tournament(filename_to_load, motivi=None):
-    """Carica lo stato del torneo corrente dal file JSON.
-    Un file che non c'e', o che non si apre, da' None. Dalla 10.19.42 non si
-    apre, come nella finestra, anche un file che non e' UTF-8 o un json
-    annidato oltre il limite di Python: fino alla 10.19.41, e gia' nella
-    10.0.0, l'errore usciva da qui, e fermava la console. Se motivi e' una
-    lista, riceve del motivo la sola descrizione, come in save_tournament, e
-    qui non si stampa niente, perche' il messaggio lo da' la console, con il
-    file (decisione di Gabriele del 7 novembre 2026); senza, il motivo si
-    stampa come prima.
-    Dalla 10.19.47 un file che si legge, ma non ha la forma di un torneo, per
-    esempio una lista, un oggetto senza il nome o con i turni che non sono
-    una lista, solleva FileNonTorneo, con la frase del messaggio Non è un
-    torneo della finestra, e un errore nei dati del torneo, per esempio un
-    iscritto senza il suo identificativo, esce com'e': li dice la console,
-    in _torneo_dal_file. La forma e' quella della finestra, di
-    con_la_forma_di_un_torneo di omonimi.py. Fino alla 10.19.46, e gia' nella
-    10.0.0, un oggetto senza il nome o senza gli iscritti si apriva, con il
-    nome Torneo Sconosciuto o senza iscritti, e gli altri fermavano la
-    console (decisione di Gabriele dell'8 novembre 2026)."""
-    from omonimi import FileNonTorneo, con_la_forma_di_un_torneo
-
-    if os.path.exists(filename_to_load):
-        try:
-            with open(filename_to_load, encoding="utf-8") as f:
-                torneo_data = con_la_forma_di_un_torneo(json.load(f), filename_to_load)
-                torneo_data.setdefault("name", _("Torneo Sconosciuto"))
-                torneo_data.setdefault(
-                    "start_date", datetime.now().strftime(DATE_FORMAT_ISO)
-                )
-                torneo_data.setdefault(
-                    "end_date", datetime.now().strftime(DATE_FORMAT_ISO)
-                )
-                torneo_data.setdefault("total_rounds", 0)
-                torneo_data.setdefault("current_round", 1)
-                torneo_data.setdefault("next_match_id", 1)
-                torneo_data.setdefault("rounds", [])
-                torneo_data.setdefault("players", [])
-                torneo_data.setdefault("launch_count", 0)
-                torneo_data.setdefault("site", _("Luogo Sconosciuto"))
-                torneo_data.setdefault(
-                    "federation_code", "ITA"
-                )  # Federazione del torneo
-                torneo_data.setdefault("chief_arbiter", "N/D")
-                torneo_data.setdefault("deputy_chief_arbiters", "")
-                torneo_data.setdefault("time_control", "Standard")
-                torneo_data.setdefault("bye_value", 0.5)
-                if "players" in torneo_data:
-                    for p in torneo_data["players"]:
-                        p["opponents"] = set(p.get("opponents", []))
-                        p.setdefault("white_games", 0)
-                        p.setdefault("black_games", 0)
-                        p.setdefault(
-                            "received_bye_count", 0
-                        )  # Esempio se avevi aggiunto questo
-                        p.setdefault("received_bye_in_round", [])
-                torneo_data["players_dict"] = {
-                    p["id"]: p for p in torneo_data.get("players", [])
-                }
-                return torneo_data
-        except FileNonTorneo:
-            # E' anche un ValueError, ma non e' un file che non si legge: il
-            # suo messaggio e' un altro.
-            raise
-        except (OSError, ValueError, RecursionError) as e:
-            # ValueError comprende il JSON rovinato e il testo che non e'
-            # UTF-8; RecursionError e' il json annidato oltre il limite di
-            # Python. Sono gli errori che anche la finestra tratta come un
-            # file che non si apre, in MainFrame.load_tournament.
-            if motivi is None:
-                print(
-                    _(
-                        "Errore durante il caricamento del torneo ({filename}): {error}"
-                    ).format(filename=filename_to_load, error=e)
-                )
-            else:
-                motivi.append(descrizione_del_motivo(e))
-            return None
-    if motivi is not None:
-        # Il file che non c'e', per esempio sparito dopo che la console lo
-        # aveva elencato: la descrizione e' quella che il sistema darebbe
-        # aprendolo.
-        motivi.append(os.strerror(errno.ENOENT))
-    return None
 
 
 def _turni_del_torneo(torneo):
@@ -680,12 +373,11 @@ def _numeri_della_classifica_aggiornati(torneo):
     finalizzazione, e un torneo senza giocatori non ha niente da calcolare.
     Fino alla 10.19.30, e gia' nella 10.0.0, li ricalcolava soltanto la
     classifica, scritta dopo il salvataggio: nel file restavano quelli del
-    salvataggio prima, e nella console, che scrive la classifica su una
-    copia del torneo, quelli letti all'apertura (decisione di Gabriele del
+    salvataggio prima (decisione di Gabriele del
     7 novembre 2026).
     Il ricalcolo non impedisce mai il salvataggio: se solleva un errore, i
     giocatori riprendono i numeri di prima, tutti, il torneo si salva con
-    quelli, e la console lo dice."""
+    quelli, e error.log lo dice."""
     if not isinstance(torneo, dict) or torneo.get("concluded", False) or not torneo.get("players"):
         return
     fotografia = None
@@ -710,32 +402,31 @@ def _numeri_della_classifica_aggiornati(torneo):
                 torneo.pop("players_dict", None)
             else:
                 torneo["players_dict"] = players_dict
-        print(
+        guasto(
             _(
                 "Avviso: i numeri della classifica del torneo {name} non si sono potuti ricalcolare prima del salvataggio, e il file li salva come erano: {error}"
             ).format(name=torneo.get("name", ""), error=e)
         )
-        traceback.print_exc()
 
 
 def save_tournament(torneo, filepath=None, motivi=None):
     """Salva lo stato corrente del torneo nel file JSON.
-    Risponde vero se il file e' stato scritto. Gli errori restano stampati e
-    non salgono, come sempre, ma chi deve fermarsi davanti a un salvataggio
+    Risponde vero se il file e' stato scritto. Gli errori vanno in error.log e
+    non salgono, ma chi deve fermarsi davanti a un salvataggio
     mancato ora lo sa: la finalizzazione, fino alla 10.8.8, archiviava e
     toglieva il file di prima, che non conteneva la conclusione.
     Dalla 10.19.19, se motivi e' una lista, il salvataggio che non riesce ci
     aggiunge il motivo: quello che da' il sistema, o la frase del nome
-    mancante, la stessa della console, che non cambia. La finestra lo dice
+    mancante. La finestra lo dice
     nel suo messaggio Torneo non salvato (decisione di Gabriele del 5
-    novembre 2026): fino ad allora lo diceva soltanto la riga in console.
+    novembre 2026).
     Del motivo che da' il sistema va nella lista soltanto la descrizione,
     strerror, per esempio Accesso negato, perche' il percorso del file il
     messaggio lo dice gia'; per un OSError senza descrizione, e per un errore
     che non viene dal sistema, il testo intero. Fino alla revisione della
     10.19.19 c'era sempre il testo intero, che per un file bloccato alla
     sostituzione ha due percorsi con le barre doppie (decisione di Gabriele
-    del 5 novembre 2026). La console stampa il testo intero, come prima.
+    del 5 novembre 2026). In error.log va il testo intero.
     Dalla 10.19.31, prima di scrivere, un torneo in corso o in preparazione
     riceve i numeri della sua classifica, in memoria e nel file: vedi
     _numeri_della_classifica_aggiornati."""
@@ -747,7 +438,7 @@ def save_tournament(torneo, filepath=None, motivi=None):
         tournament_name_for_file = torneo.get("name")
         if not tournament_name_for_file:
             messaggio = _("Errore: Nome del torneo non presente. Impossibile salvare.")
-            print(messaggio)
+            guasto(messaggio)
             motivi.append(messaggio)
             return False
         sanitized_name = sanitize_filename(tournament_name_for_file)
@@ -786,7 +477,7 @@ def save_tournament(torneo, filepath=None, motivi=None):
         scrivi_json_atomico(dynamic_tournament_filename, torneo_to_save)
         _copia_se_torneo_avanza(dynamic_tournament_filename, turni_sul_disco, _turni_del_torneo(torneo_to_save))
     except OSError as e:
-        print(
+        guasto(
             _("Errore durante il salvataggio del torneo ({filename}): {error}").format(
                 filename=dynamic_tournament_filename, error=e
             )
@@ -794,8 +485,7 @@ def save_tournament(torneo, filepath=None, motivi=None):
         motivi.append(e.strerror or str(e))
         return False
     except Exception as e:
-        print(_("Errore imprevisto durante il salvataggio del torneo: {}").format(e))
-        traceback.print_exc()  # Stampa più dettagli in caso di errore non previsto
+        guasto(_("Errore imprevisto durante il salvataggio del torneo: {}").format(e))
         motivi.append(str(e))
         return False
     return True
@@ -827,21 +517,21 @@ def calculate_dates(start_date_str, end_date_str, total_rounds):
         start_date = datetime.strptime(start_date_str, DATE_FORMAT_ISO)
         end_date = datetime.strptime(end_date_str, DATE_FORMAT_ISO)
         if end_date < start_date:
-            print(_("Errore: la data di fine non può precedere la data di inizio."))
+            guasto(_("Errore: la data di fine non può precedere la data di inizio."))
             return None
         total_duration = (end_date - start_date).days + 1
         if total_rounds <= 0:
-            print(_("Errore: Il numero dei turni deve essere positivo."))
+            guasto(_("Errore: Il numero dei turni deve essere positivo."))
             return None
         # Dalla correzione della issue 75 i turni oltre il tetto di config.py,
         # MAX_ROUNDS, si rifiutano qui, prima di costruire la lista, per
-        # riparo: la console e la procedura guidata non li fanno arrivare.
+        # riparo: la procedura guidata non li fa arrivare.
         # Senza, con meno giorni che turni, 10000000 turni darebbero una voce
         # per turno, oltre un minuto e gigabyte di memoria. Fino alla 10.19.73
         # il tetto non c'era, e un numero assurdo si rifiutava soltanto perche'
         # servivano altrettanti giorni.
         if total_rounds > MAX_ROUNDS:
-            print(
+            guasto(
                 _("Errore: Il numero dei turni non può superare {max_rounds}.").format(
                     max_rounds=MAX_ROUNDS
                 )
@@ -852,8 +542,7 @@ def calculate_dates(start_date_str, end_date_str, total_rounds):
         # e ha piu' turni nello stesso giorno (decisione di Gabriele del 21
         # dicembre 2026). Fino alla 10.19.73 il calendario si rifiutava, con
         # La durata totale del torneo (1 giorni) e' inferiore al numero di
-        # turni previsti: la console usciva perdendo tutto, e la finestra
-        # creava il torneo con il calendario vuoto. Con almeno un giorno per
+        # turni previsti, e il torneo nasceva con il calendario vuoto. Con almeno un giorno per
         # turno il calendario e' quello di prima, byte per byte.
         if total_duration < total_rounds:
             return _piu_turni_al_giorno(start_date, total_duration, total_rounds)
@@ -907,7 +596,7 @@ def calculate_dates(start_date_str, end_date_str, total_rounds):
             # turni, ne' fino a 2000 giorni con fino a 40 turni. Resta come
             # riparo.
             if current_end_date >= end_date:
-                print(
+                guasto(
                     _(
                         "Avviso: Spazio insufficiente per i turni rimanenti. Il turno {round_num} inizierà il {date} (ultimo giorno)."
                     ).format(round_num=round_num + 1, date=format_date_locale(end_date))
@@ -918,7 +607,7 @@ def calculate_dates(start_date_str, end_date_str, total_rounds):
                 current_start_date = current_end_date + timedelta(days=1)
         return round_dates
     except ValueError:
-        print(
+        guasto(
             _(
                 "Formato data non valido ('{start_date}' o '{end_date}'). Usa {date_format}."
             ).format(
@@ -929,7 +618,7 @@ def calculate_dates(start_date_str, end_date_str, total_rounds):
         )
         return None
     except Exception as e:
-        print(_("Errore nel calcolo delle date: {error}").format(error=e))
+        guasto(_("Errore nel calcolo delle date: {error}").format(error=e))
         return None
 
 
@@ -1036,17 +725,12 @@ def generate_pairings_for_round(torneo):
     round_number = torneo.get("current_round")
     if round_number is None:
         raise ValueError(_("Numero turno corrente non definito nel torneo."))
-    print(
-        _("Generazione Abbinamenti Turno {round_num} con bbpPairings").format(
-            round_num=round_number
-        )
-    )
     for player in torneo.get("players", []):
         _ricalcola_stato_giocatore_da_storico(player)
     _ensure_players_dict(torneo)
     lista_giocatori_attivi = [p.copy() for p in torneo.get("players", [])]
     if not lista_giocatori_attivi:
-        print(
+        guasto(
             _("Nessun giocatore attivo per il turno {round_num}.").format(
                 round_num=round_number
             )
@@ -1067,7 +751,7 @@ def generate_pairings_for_round(torneo):
         torneo, players_sorted_for_start_rank, mappa_id_a_start_rank
     )
     if not trf_string:
-        print(_("ERRORE: Fallita generazione della stringa TRF per bbpPairings."))
+        guasto(_("ERRORE: Fallita generazione della stringa TRF per bbpPairings."))
         return _abbinamento_fallito(
             torneo, _("Non è stato possibile preparare i dati per bbpPairings.")
         )
@@ -1075,14 +759,13 @@ def generate_pairings_for_round(torneo):
     success, bbp_output_data, bbp_message = run_bbpairings_engine(trf_string)
     all_generated_matches = []
     if success:
-        print(_("bbpPairings eseguito con successo."))
 
         # 4. Parsare l'output delle coppie
         parsed_pairing_list = parse_bbpairings_couples_output(
             bbp_output_data["coppie_raw"], mappa_start_rank_a_id
         )
         if parsed_pairing_list is None:
-            print(_("ERRORE: Fallimento parsing output coppie di bbpPairings."))
+            guasto(_("ERRORE: Fallimento parsing output coppie di bbpPairings."))
             return _abbinamento_fallito(
                 torneo,
                 _("Gli abbinamenti prodotti da bbpPairings non sono leggibili."),
@@ -1105,7 +788,6 @@ def generate_pairings_for_round(torneo):
     else:  # bbpPairings.exe ha fallito
         returncode = bbp_output_data.get("returncode", -1) if bbp_output_data else -1
         if returncode == 1:
-            print(_("ATTENZIONE: bbpPairings non ha trovato abbinamenti validi."))
             return _abbinamento_fallito(
                 torneo,
                 _(
@@ -1113,13 +795,12 @@ def generate_pairings_for_round(torneo):
                 ),
                 esaurito=True,
             )
-        print(
+        guasto(
             _("ERRORE CRITICO da bbpPairings.exe: {message}").format(
                 message=bbp_message
             )
         )
         return _abbinamento_fallito(torneo, bbp_message)
-    print(_("Abbinamenti Turno {} generati.").format(round_number))
     return all_generated_matches
 
 
@@ -1601,8 +1282,7 @@ def registra_bye_del_turno(torneo, matches, round_number):
     ne scrive la voce nello storico, con il conteggio dei bye ricevuti.
 
     Va chiamata subito dopo aver generato gli abbinamenti di un turno. Prima
-    esisteva solo nel percorso testuale, dentro il controller, e l'interfaccia
-    grafica non assegnava nulla: chi riceveva il bye restava a zero punti.
+    la finestra non assegnava nulla: chi riceveva il bye restava a zero punti.
     Restituisce la lista degli identificativi a cui il bye e' stato assegnato.
     """
     valore_bye = torneo.get("bye_value", 0.5)
@@ -1648,9 +1328,8 @@ def registra_turno(torneo, matches, round_number, manuale=False):
     Dalla 10.12.0 la usa anche il turno composto a mano, con manuale vero:
     il turno porta allora il contrassegno manual_pairing (issue 38).
     Un torneo con un turno ha l'iscrizione finita: il contrassegno
-    creation_suspended, che la console scrive sospendendo l'iscrizione, se ne
-    va. Prima della revisione della 10.13.49 la finestra lo lasciava nel
-    json del torneo avviato, e la console vi faceva ripartire la creazione."""
+    creation_suspended, che un file di prima della 13.0.0 puo' avere, se ne
+    va."""
     from models import Match, Round
 
     torneo.pop("creation_suspended", None)
@@ -1790,7 +1469,7 @@ def _apply_match_result_to_players(torneo, match_obj, result_str, w_score, b_sco
     bp_data_obj = torneo["players_dict"].get(bp_id)
 
     if not wp_data_obj or not bp_data_obj:
-        print(
+        guasto(
             f"ERRORE INTERNO: Impossibile trovare i giocatori {wp_id} o {bp_id} per applicare il risultato."
         )
         return
@@ -1832,12 +1511,11 @@ def _apply_match_result_to_players(torneo, match_obj, result_str, w_score, b_sco
                         r["matches"][i]["is_scheduled"] = False
                     break
             break
-    print(_("\nRisultato registrato con successo."))
 
 
 def togli_programmazione(partita):
     """Toglie la programmazione a una partita da giocare, dalla 10.15.0
-    (issue 58), come fa la console: is_scheduled a False e schedule_info
+    (issue 58): is_scheduled a False e schedule_info
     tolto. Non basta spegnere is_scheduled: il pie' di pagina riconosce le
     partite programmate dalla data in schedule_info. Restituisce vero se la
     partita aveva una programmazione. Il salvataggio lo fa chi la chiama."""
@@ -1862,13 +1540,11 @@ def motivo_per_tenere_il_risultato(torneo, numero_turno, partita):
     """Perche' il risultato di una partita non si riporta fra quelle da
     giocare, oppure None se si puo'. Dalla 10.14.0 CANC su una partita
     giocata, nell'albero della finestra, la riporta fra quelle da giocare
-    (issue 71), come [cancella] della console, che vale soltanto per il
-    turno corrente. I motivi sono:
+    (issue 71). I motivi sono:
     torneo_concluso, per un torneo finalizzato;
     senza_risultato, se non c'e' un risultato da togliere;
     riposo, per il bye, che non e' un risultato ma una parte
-    dell'abbinamento: lo assegna il motore, insieme ai suoi punti, e la
-    console non lo propone fra le partite da cancellare;
+    dell'abbinamento: lo assegna il motore, insieme ai suoi punti;
     turno_chiuso, se dopo il turno della partita ne e' gia' stato abbinato
     un altro: i suoi risultati hanno deciso quegli abbinamenti, e il turno si
     riapre con la Time Machine. Il turno corrente con tutti i risultati,
@@ -1997,7 +1673,7 @@ def data_della_partita_pgn(intestazioni, partita, torneo):
 
 def cancella_risultato(torneo, numero_turno, partita):
     """Riporta fra quelle da giocare una partita giocata del turno corrente,
-    dalla 10.14.0 (issue 71). Fa quello che fa [cancella] della console:
+    dalla 10.14.0 (issue 71):
     toglie il risultato e i punteggi della partita, la voce del turno dallo
     storico dei due giocatori, e ricalcola i punti di tutti. In piu':
     - la programmazione torna com'era: il risultato registrato spegne

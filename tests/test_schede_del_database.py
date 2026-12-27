@@ -1,5 +1,5 @@
 # Prove delle schede del Database Locale: la finestra Gestione database, il
-# programma Players_DB.py, il file txt, la sincronizzazione con il FIDE.
+# file txt, la sincronizzazione con il FIDE.
 # Autori: Gabriele Battaglia (IZ4APU) & ClaudIA (Claude Opus 5.6, UltraCode).
 
 """Dalla 10.20.1 (issue 80, 81, 84, 85 e 98) il programma scrive i dati delle
@@ -7,7 +7,6 @@ schede nello stesso modo dappertutto: gli Elo interi, N/D per un dato che
 manca o e' null, mai None, e nelle traduzioni le stesse frasi all'apertura
 della scheda e dopo una modifica."""
 
-import copy
 import gettext
 import os
 import re
@@ -15,7 +14,6 @@ import re
 import pytest
 from test_comandi_delle_finestre import _chiudi, telaio  # noqa: F401 - fixture
 from test_elo_nel_database import _scrivi_il_database, _voci_dell_albero
-from test_prompt_della_console import players_db  # noqa: F401 - fixture
 
 CATALOGHI = os.path.join(os.path.dirname(__file__), "..", "locales")
 ROSSI = {
@@ -182,8 +180,7 @@ class TestLaScheda:
 
     @pytest.mark.parametrize(("posizione", "scritta"), [("", "N/D"), (None, "N/D"), ("RIT", "RIT"), (3, "3")])
     def test_la_posizione_nello_storico(self, gestione, posizione, scritta):
-        """Issue 98: con la posizione vuota, che Players_DB.py salva premendo
-        INVIO, la voce diceva Pos. /12."""
+        """Issue 98: con la posizione vuota la voce diceva Pos. /12."""
         torneo = {"tournament_name": "Torneo del Circolo", "rank": posizione, "total_players": 12, "date_completed": None}
         dlg = gestione({**ROSSI, "tournaments_played": [torneo]})
         assert f"Torneo del Circolo: Pos. {scritta}/12 (N/D)" in _voci_dell_albero(dlg)
@@ -213,36 +210,67 @@ def test_dopo_la_modifica_la_voce_ha_la_stessa_frase(gestione, monkeypatch, ling
     assert dlg.list_players.GetString(0) == atteso
 
 
-class TestPlayersDb:
-    """Players_DB.py, il programma a parte. Il dgt finto restituisce un float
-    quando la domanda e' di quel tipo, come fa quello vero."""
+class TestEloClubEdEsperienza:
+    """Fino alla 12.3.0 li cambiava soltanto il programma a parte del database
+    (issue 100)."""
 
-    @staticmethod
-    def _domande(monkeypatch, players_db, risposte=()):  # noqa: F811
-        risposte = dict(risposte)
+    def test_l_elo_club(self, gestione):
+        dlg = gestione({**ROSSI, "elo_club": 1500.0})
+        gestione.stato["scritto"] = "1550"
+        assert _invio_sulla_voce(dlg, "Elo Club: ") == ("Elo Club: 1500", "Elo Club: 1550")
+        assert _nel_database("elo_club") == 1550
 
-        def dgt_finto(domanda, kind="s", default=None, **opzioni):
-            valore = risposte.get(domanda, default)
-            return float(valore) if kind == "f" else valore
+    @pytest.fixture
+    def scelta(self, monkeypatch):
+        import wx
 
-        monkeypatch.setattr(players_db, "dgt", dgt_finto)
-        monkeypatch.setattr(players_db, "save_players_db", lambda giocatori: True)
-        monkeypatch.setattr("builtins.input", lambda domanda="": risposte.get(domanda.strip(), ""))
+        from gui.dialogs import players_db_dialog as modulo
 
-    @pytest.mark.parametrize(("scritto", "salvato"), [(None, "1500"), (1612.5, "1612.5")])
-    def test_la_modifica_salva_e_scrive_interi(self, monkeypatch, capsys, players_db, scritto, salvato):  # noqa: F811
-        """Issue 98: INVIO a tutto trasformava 1500 in 1500.0, che la finestra
-        poi non accettava. Un Elo con i decimali scritto a mano resta."""
-        self._domande(monkeypatch, players_db, {} if scritto is None else {"Elo Corrente (range 0-3500)": scritto})
-        scheda = {**copy.deepcopy(ROSSI), "current_elo": 1500, "elo_club": 0, "elo_blitz": 0.0, "fide_id_num_str": "0", "federation": "ITA", "fide_title": "", "experienced": False, "tournaments_played": []}
-        database = {"ROSMA001": scheda}
-        players_db.edit_player_data("ROSMA001", database)
-        assert (repr(scheda["current_elo"]), repr(scheda["elo_club"])) == (salvato, "0")
-        capsys.readouterr()
-        players_db.display_player_details(scheda)
-        righe = [riga for riga in capsys.readouterr().out.splitlines() if riga.startswith("Elo ")]
-        assert righe and not [riga for riga in righe if re.search(r"\.0\b", riga)]
-        assert f"{'Elo Standard (FIDE)':<30}: {salvato}" in righe
+        stato = {"proposta": None, "esito": wx.ID_OK, "risposta": 0}
+
+        class Scelta:
+            def __init__(self, genitore, messaggio, titolo, voci):
+                assert voci == ["Sì", "No"]
+
+            def SetSelection(self, indice):
+                stato["proposta"] = indice
+
+            def ShowModal(self):
+                return stato["esito"]
+
+            def GetSelection(self):
+                return stato["risposta"]
+
+            def Destroy(self):
+                pass
+
+        monkeypatch.setattr(modulo.wx, "SingleChoiceDialog", Scelta)
+        return stato
+
+    @pytest.mark.parametrize(("prima", "dopo"), [(None, True), (False, True), (True, False)])
+    def test_l_esperienza(self, gestione, scelta, prima, dopo):
+        """Da qui dipende il fattore K di chi ha meno di trenta partite."""
+        from stats import get_k_factor
+
+        scheda = {**ROSSI, "birth_date": "1980-01-01"} if prima is None else {**ROSSI, "birth_date": "1980-01-01", "experienced": prima}
+        dlg = gestione(scheda)
+        scelta["risposta"] = 0 if dopo else 1
+        parole = {True: "Sì", False: "No"}
+
+        assert _invio_sulla_voce(dlg, "Giocatore esperto: ") == (f"Giocatore esperto: {parole[bool(prima)]}", f"Giocatore esperto: {parole[dopo]}")
+
+        assert scelta["proposta"] == (0 if prima else 1)
+        assert _nel_database("experienced") is dopo
+        assert get_k_factor(dlg.players_db["ROSMA001"], "2026-12-27") == (20 if dopo else 40)
+
+    def test_con_annulla_resta(self, gestione, scelta):
+        import wx
+
+        dlg = gestione({**ROSSI, "experienced": True})
+        prima = _byte_del_database()
+        scelta.update(esito=wx.ID_CANCEL, risposta=1)
+        assert _invio_sulla_voce(dlg, "Giocatore esperto: ") == ("Giocatore esperto: Sì",) * 2
+        assert _byte_del_database() == prima
 
 
 class TestIlFileTxt:
@@ -282,26 +310,84 @@ class TestLaSincronizzazione:
         attesi = {"current_elo": 1500, "elo_rapid": 0, "elo_blitz": "?", "fide_k_factor": "N/D", "fide_title": "N/D", "birth_date": "1990-01-01", "fide_rapid_games": 0, "flag": "N/D"}
         assert {campo: valore_di_prima(scheda, campo) for campo in attesi} == attesi
 
-    @pytest.mark.parametrize("applica", [False, True])
-    def test_in_console(self, monkeypatch, capsys, applica):
-        """Issue 80: uscivano da '0.0' a '1650', da 'None' a '20' e da '' a
-        'FM'."""
-        import db_players
+    def test_i_cambi(self):
+        """Dalla 13.0.0 tutti i dati del FIDE (issue 100); il titolo e la data
+        di nascita soltanto se mancano, un Elo a zero mai."""
+        from db_players import cambi_dal_fide
 
-        _scrivi_il_database(({**ROSSI, "fide_id_num_str": "812345", "fide_title": ""},))
-        prima = _byte_del_database()
-        risposte = [True, applica]
-        monkeypatch.setattr(db_players, "fide_db_exists", lambda: True)
-        monkeypatch.setattr(db_players, "get_player_count", lambda: 1)
-        monkeypatch.setattr(db_players, "get_player_by_fide_id", lambda numero: dict(FIDE))
-        monkeypatch.setattr(db_players, "enter_escape", lambda *a, **k: risposte.pop(0))
-        db_players.sincronizza_db_personale()
-        cambi = [riga.strip() for riga in capsys.readouterr().out.splitlines() if "-> Aggiorna" in riga]
-        for atteso in ("da '1650' a '1700'", "da '0' a '1650'", "da '1612.5' a '1580'", "da 'N/D' a '20'", "da 'N/D' a 'FM'"):
-            assert any(riga.endswith(atteso) for riga in cambi), (atteso, cambi)
-        assert not [riga for riga in cambi if "None" in riga or ".0'" in riga or "''" in riga]
-        assert (_byte_del_database() != prima) is applica
-        assert _nel_database("elo_rapid") == (1650 if applica else 0.0)
+        assert cambi_dal_fide({**ROSSI, "fide_title": ""}, {**FIDE, "games": 9, "rapid_games": 0, "w_title": ""}) == {
+            "current_elo": 1700,
+            "elo_rapid": 1650,
+            "elo_blitz": 1580,
+            "fide_title": "FM",
+            "fide_k_factor": 20,
+            "fide_blitz_k": 20,
+            "fide_standard_games": 9,
+            "fide_rapid_games": 0,
+            "birth_date": "1990-01-01",
+        }
+        scheda = {**ROSSI, "current_elo": 1700, "fide_title": "IM", "birth_date": "1990-05-12", "fide_k_factor": 20, "fide_blitz_k": 20}
+        assert cambi_dal_fide(scheda, {**FIDE, "elo_rapid": 0, "elo_blitz": None}) == {}
+
+    @pytest.fixture
+    def sincronizza(self, telaio, monkeypatch):  # noqa: F811
+        """La finestra vera, con Rossi nel database locale e i record FIDE
+        dati; ogni domanda ha Si\', e fra gli omonimi si sceglie il secondo."""
+        import wx
+
+        from gui.dialogs import sync_database_dialog as modulo
+
+        class Risposta:
+            def __init__(self, *a, **k):
+                pass
+
+            def ShowModal(self):
+                return self.esito
+
+            def Destroy(self):
+                pass
+
+            def GetSelection(self):
+                return 1
+
+            def Update(self, *a):
+                pass
+
+        monkeypatch.setattr(modulo, "AccessibleMsgDialog", type("Si", (Risposta,), {"esito": wx.ID_YES}))
+        monkeypatch.setattr(modulo.wx, "SingleChoiceDialog", type("Scelta", (Risposta,), {"esito": wx.ID_OK}))
+        monkeypatch.setattr(modulo.wx, "ProgressDialog", Risposta)
+        monkeypatch.setattr(modulo, "play_sound", lambda *a, **k: True)
+        monkeypatch.setattr(modulo, "fide_db_exists", lambda: True)
+        monkeypatch.setattr(modulo.SyncDatabaseDialog, "EndModal", lambda self, codice: None)
+        aperti = []
+
+        def apri(scheda, *record):
+            _scrivi_il_database((scheda,))
+            monkeypatch.setattr(modulo, "get_player_by_fide_id", lambda numero: dict(record[0]))
+            monkeypatch.setattr(modulo, "search_players_by_name", lambda nome, cognome: [dict(r) for r in record])
+            aperti.append(modulo.SyncDatabaseDialog(telaio, {}))
+            return aperti[-1]
+
+        yield apri
+        for dialogo in aperti:
+            _chiudi(dialogo)
+
+    @pytest.mark.parametrize("modo", ["on_bulk_sync", "on_step_sync"])
+    @pytest.mark.parametrize("omonimi", [False, True])
+    def test_tutti_i_dati_del_fide_nel_database(self, sincronizza, modo, omonimi):
+        """In blocco e uno per volta, con e senza omonimi. Fino alla 12.3.0
+        Elo rapid e blitz, fattori K e partite arrivavano soltanto a chi aveva
+        un omonimo, e soltanto uno per volta (issue 100)."""
+        scheda = {**ROSSI, "fide_id_num_str": "0" if omonimi else "812345", "birth_date": "1990-05-12"}
+        altro = {**FIDE, "id_fide": 1, "elo_rapid": 1111}
+        dialogo = sincronizza(scheda, *((altro, FIDE) if omonimi else (FIDE,)))
+        if not omonimi:
+            assert " - 3 aggiornamenti di punteggio Elo\n - 2 aggiornamenti di fattori K e partite FIDE\n - 1 " in dialogo.txt_summary.GetValue()
+
+        getattr(dialogo, modo)(None)
+
+        attesi = {"fide_id_num_str": "812345", "current_elo": 1700, "elo_rapid": 1650, "elo_blitz": 1580, "fide_k_factor": 20, "fide_blitz_k": 20, "fide_title": "FM", "birth_date": "1990-05-12"}
+        assert {campo: _nel_database(campo) for campo in attesi} == attesi
 
     def test_nella_finestra(self, telaio, monkeypatch):  # noqa: F811
         """La domanda della sincronizzazione passo passo diceva None ->
@@ -338,17 +424,17 @@ class TestLaSincronizzazione:
             "- Data di nascita: N/D -> 1990-01-01",
             "- ELO Standard: 1650 -> 1700",
             "- Titolo FIDE: N/D -> FM",
-            "- K-Factor: N/D -> 20",
+            "- FIDE Standard K: N/D -> 20",
         ]
 
 
 def test_nessun_none_nelle_ricerche_fide():
     """Il database del FIDE ha la chiave dell'anno di nascita anche quando e'
     null, in quasi trentaquattromila giocatori, e get con un ripiego lasciava
-    passare None: nella consultazione, nell'iscrizione, fra gli omonimi e in
-    console. Si leggono i sorgenti, perche' i punti sono sei."""
+    passare None: nella consultazione, nell'iscrizione e fra
+    gli omonimi. Si leggono i sorgenti, perche' i punti sono piu' d'uno."""
     radice = os.path.join(os.path.dirname(__file__), "..")
-    for nome in ("src/gui/dialogs/fide_query_dialog.py", "src/gui/dialogs/player_enrollment_dialog.py", "src/gui/dialogs/sync_database_dialog.py", "src/db_players.py", "consulta.py"):
+    for nome in ("src/gui/dialogs/fide_query_dialog.py", "src/gui/dialogs/player_enrollment_dialog.py", "src/gui/dialogs/sync_database_dialog.py", "src/db_players.py"):
         with open(os.path.join(radice, nome), encoding="utf-8") as file:
             testo = file.read()
         letti = re.findall(r'\.get\("birth_year"[^)]*\)( or)?', testo)

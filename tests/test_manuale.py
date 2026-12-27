@@ -380,8 +380,7 @@ class TestSeparatori:
         moltiplicando il segno per la lunghezza del nome del criterio, e NVDA
         la leggeva segno per segno. Si cercano le stringhe con una fila di
         tre segni e le stringhe di soli segni moltiplicate per un numero.
-        Anche gli asterischi: la versione a riga di comando incorniciava gli
-        errori con tre per parte."""
+        Anche gli asterischi."""
         segni = set("=-_~#*─═━")
         trovati = []
         for radice, _cartelle, files in os.walk(CARTELLA_SRC):
@@ -503,15 +502,11 @@ class TestCitazioniDelManuale:
 
     def test_le_citazioni_degli_aggiornamenti_sono_scritte_dal_programma(self):
         """La 11.5, sugli aggiornamenti del programma (issue 37), cita le due
-        finestre, la barra di stato e le frasi della versione a riga di
-        comando, che Tornello passa alla traduzione nella tupla delle frasi di
-        GBUtils. Il prompt del paginatore lo compone manuale di GBUtils."""
+        finestre e la barra di stato."""
         sorgenti = (os.path.join("gui", "dialogs", "update_dialog.py"), os.path.join("gui", "main_frame.py"), "aggiornamenti.py")
         trovate = citazioni(sezione(leggi("MANUALE.txt"), (11, 5)))
         assert len(trovate) >= 10
         for citazione in trovate:
-            if citazione == "Novita' (1 / 3)":
-                continue
             assert any(m.fullmatch(citazione) for relativo in sorgenti for m in modelli_del_sorgente(relativo)), citazione
 
     def test_la_riga_dei_risultati_fide_e_quella_del_codice(self):

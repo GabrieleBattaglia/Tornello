@@ -1,476 +1,84 @@
 import io
 import json
 import os
-import traceback
 import xml.etree.ElementTree as ET
 import zipfile
 from datetime import datetime
 
 import requests
 
+from avvisi import guasto
 from config import (
     DATE_FORMAT_ISO,
     DEFAULT_ELO,
-    FIDE_DB_LOCAL_FILE,
     FIDE_XML_DOWNLOAD_URL,
     PLAYER_DB_FILE,
     PLAYER_DB_TXT_FILE,
-    user_data_path,
 )
 from fide_db import (
     bulk_insert_players,
     cleanup_legacy_json,
     create_fide_db,
-    fide_db_exists,
-    get_player_by_fide_id,
-    get_player_count,
-    search_players_by_name,
 )
 from stats import get_k_factor
 from utils import (
     elo_da_scrivere,
-    enter_escape,
     format_date_locale,
     format_rank_ordinal,
     o_nd,
     scrivi_json_atomico,
 )
 
+# I dati che la sincronizzazione prende dal database FIDE: il nome nel record
+# FIDE e quello nella scheda, nell'ordine in cui la finestra li dice.
+CAMPI_DEL_FIDE = (
+    ("elo_standard", "current_elo"),
+    ("elo_rapid", "elo_rapid"),
+    ("elo_blitz", "elo_blitz"),
+    ("title", "fide_title"),
+    ("w_title", "w_title"),
+    ("o_title", "o_title"),
+    ("foa_title", "foa_title"),
+    ("k_factor", "fide_k_factor"),
+    ("rapid_k", "fide_rapid_k"),
+    ("blitz_k", "fide_blitz_k"),
+    ("games", "fide_standard_games"),
+    ("rapid_games", "fide_rapid_games"),
+    ("blitz_games", "fide_blitz_games"),
+    ("flag", "flag"),
+)
 
-def _scrivi_log_errore(messaggio):
-    """
-    Registra su file un errore che altrimenti resterebbe solo in console, dove
-    su un eseguibile senza finestra di console o su una console che scorre
-    sparisce senza che nessuno possa piu' leggerlo.
-    """
-    try:
-        percorso = user_data_path("error.log")
-        timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-        with open(percorso, "a", encoding="utf-8") as f:
-            f.write(f"\n{messaggio}, {timestamp}\n")
-            f.write(traceback.format_exc())
-    except OSError:
-        pass
 
-
-def _cerca_giocatore_nel_db_fide(search_term):
-    """
-    Cerca un giocatore nel DB FIDE locale per nome/cognome o ID FIDE.
-    Restituisce una lista di record corrispondenti.
-    Utilizza il database SQLite locale tramite il modulo fide_db.
-    """
-    if not fide_db_exists():
-        return []
-
-    search_term = search_term.strip()
-    if not search_term:
-        return []
-
-    # Ricerca per ID FIDE esatto
-    if search_term.isdigit():
-        player = get_player_by_fide_id(search_term)
-        return [player] if player else []
-
-    # Ricerca testuale tramite FTS5
-    from fide_db import search_players
-
-    return search_players(search_term, limit=50)
+def cambi_dal_fide(scheda, record):
+    """Che cosa cambia nella scheda di un giocatore con il suo record FIDE:
+    campo e valore nuovo. Un dato che il FIDE non ha, e un Elo a zero, non
+    toccano la scheda; il titolo FIDE e la data di nascita si prendono soltanto
+    se mancano, perche' l'arbitro puo' averli scritti meglio. Fino alla 12.3.0
+    la finestra aggiornava soltanto Elo standard, titolo e anno di nascita, e il
+    resto lo faceva il programma a parte della sincronizzazione (issue 100)."""
+    cambi = {}
+    for nel_fide, nella_scheda in CAMPI_DEL_FIDE:
+        valore = record.get(nel_fide)
+        if valore is None or valore == "" or (nel_fide.startswith("elo_") and not valore):
+            continue
+        if nella_scheda == "fide_title" and scheda.get("fide_title"):
+            continue
+        if valore != scheda.get(nella_scheda):
+            cambi[nella_scheda] = valore
+    if record.get("birth_year") and not scheda.get("birth_date"):
+        cambi["birth_date"] = f"{record['birth_year']}-01-01"
+    return cambi
 
 
 def valore_di_prima(scheda, campo):
     """Il valore di un campo della scheda prima della sincronizzazione, come
-    lo mostrano la console e la finestra accanto a quello nuovo: un Elo
-    intero, con elo_da_scrivere, e N/D quando manca, e' null o e' vuoto. Dalla
-    correzione della issue 80: fino alla 10.20.0 la console scriveva da '0.0'
-    a '1650' e da 'None' a '20', e la finestra None -> 1990-01-01."""
+    lo mostra la finestra accanto a quello nuovo: un Elo intero, con
+    elo_da_scrivere, e N/D quando manca, e' null o e' vuoto. Dalla correzione
+    della issue 80: fino alla 10.20.0 si leggeva None -> 1990-01-01."""
     valore = scheda.get(campo, _("N/D"))
     if "elo" in campo:
         return elo_da_scrivere(valore)
     return _("N/D") if valore is None or valore == "" else valore
-
-
-def sincronizza_db_personale():
-    """
-    Carica il DB FIDE locale e il DB personale, li confronta, e propone
-    aggiornamenti e associazioni di ID FIDE. Mostra un sommario e permette
-    di applicare tutto in blocco o valutare singolarmente.
-    """
-    if not fide_db_exists():
-        print(
-            _("ERRORE: Database FIDE locale '{}' non trovato.").format(
-                FIDE_DB_LOCAL_FILE
-            )
-        )
-        print(_("Esegui prima la funzione di aggiornamento del DB FIDE."))
-        return
-    print(_("Avvio Sincronizzazione Database Personale con Database FIDE Locale"))
-    player_count = get_player_count()
-    print(_("Database FIDE locale disponibile con {} giocatori.").format(player_count))
-    players_db = load_players_db()
-    # Un database che non si legge non e' vuoto: lo si dice (10.13.15).
-    if database_non_letto(players_db):
-        print(messaggio_database_non_letto(players_db))
-        return
-    if not players_db:
-        print(
-            _(
-                "Il tuo database personale dei giocatori è vuoto. Nessuna sincronizzazione da effettuare."
-            )
-        )
-        return
-
-    print(_("Analisi dei giocatori nel tuo database personale..."))
-
-    all_potential_changes = []
-    stats = {
-        "id_associations": 0,
-        "elo_updates": 0,
-        "birth_date_updates": 0,
-        "title_updates": 0,
-        "k_factor_updates": 0,
-    }
-
-    # FASE 1: Colleziona le modifiche in silenzio
-    for player_id, local_player in players_db.items():
-        fide_id_str = local_player.get("fide_id_num_str", "0")
-        fide_record = None
-        new_fide_id = None
-        is_ambiguous = False
-        matches = []
-
-        if fide_id_str and fide_id_str != "0":
-            fide_record = get_player_by_fide_id(fide_id_str)
-        else:  # Cerca per nome/cognome
-            p_first_name = local_player.get("first_name", "")
-            p_last_name = local_player.get("last_name", "")
-
-            if p_first_name and p_last_name:
-                matches = search_players_by_name(p_first_name, p_last_name)
-
-                if len(matches) == 1:
-                    new_fide_id = str(matches[0]["id_fide"])
-                    fide_record = matches[0]
-                elif len(matches) > 1:
-                    is_ambiguous = True
-
-        updates = {}
-        if fide_record:
-            # Elo Standard
-            fide_elo = fide_record.get("elo_standard", 0)
-            if fide_elo > 0 and fide_elo != local_player.get("current_elo"):
-                updates["current_elo"] = fide_elo
-                stats["elo_updates"] += 1
-
-            # Titolo FIDE
-            fide_title = fide_record.get("title", "")
-            if fide_title and not local_player.get("fide_title"):
-                updates["fide_title"] = fide_title
-                stats["title_updates"] += 1
-
-            # K-Factor
-            fide_k = fide_record.get("k_factor")
-            if fide_k is not None and fide_k != local_player.get("fide_k_factor"):
-                updates["fide_k_factor"] = fide_k
-                stats["k_factor_updates"] += 1
-
-            # Anno Nascita
-            fide_birth_year = fide_record.get("birth_year")
-            if fide_birth_year and not local_player.get("birth_date"):
-                updates["birth_date"] = f"{fide_birth_year}-01-01"
-                stats["birth_date_updates"] += 1
-
-            # Nuovi campi FIDE
-            fide_fields_to_sync = [
-                ("elo_rapid", "elo_rapid"),
-                ("elo_blitz", "elo_blitz"),
-                ("games", "fide_standard_games"),
-                ("rapid_games", "fide_rapid_games"),
-                ("rapid_k", "fide_rapid_k"),
-                ("blitz_games", "fide_blitz_games"),
-                ("blitz_k", "fide_blitz_k"),
-                ("w_title", "w_title"),
-                ("o_title", "o_title"),
-                ("foa_title", "foa_title"),
-                ("flag", "flag"),
-            ]
-            for fide_key, local_key in fide_fields_to_sync:
-                fide_val = fide_record.get(fide_key)
-                if (
-                    fide_val is not None
-                    and fide_val != ""
-                    and fide_val != local_player.get(local_key)
-                ):
-                    if "elo" in fide_key and fide_val == 0:
-                        continue
-                    updates[local_key] = fide_val
-                    stats["other_updates"] = stats.get("other_updates", 0) + 1
-
-        if new_fide_id:
-            stats["id_associations"] += 1
-
-        if new_fide_id or updates or is_ambiguous:
-            all_potential_changes.append(
-                {
-                    "player_id": player_id,
-                    "current_data": local_player,
-                    "new_fide_id": new_fide_id,
-                    "updates": updates,
-                    "is_ambiguous": is_ambiguous,
-                    "matches": matches,
-                }
-            )
-
-    # FASE 2: Riepilogo
-    if not all_potential_changes:
-        print(
-            _(
-                "\nAnalisi completata. Il tuo database personale è già perfettamente sincronizzato!"
-            )
-        )
-        return
-
-    print(_("Sommario Aggiornamenti Disponibili"))
-    if stats["id_associations"] > 0:
-        print(
-            _(" - {num} nuovi ID FIDE da associare").format(
-                num=stats["id_associations"]
-            )
-        )
-    if stats["elo_updates"] > 0:
-        print(_(" - {num} aggiornamenti Elo").format(num=stats["elo_updates"]))
-    if stats["birth_date_updates"] > 0:
-        print(
-            _(" - {num} aggiornamenti anno di nascita").format(
-                num=stats["birth_date_updates"]
-            )
-        )
-    if stats["title_updates"] > 0:
-        print(
-            _(" - {num} aggiornamenti titoli FIDE").format(num=stats["title_updates"])
-        )
-    if stats["k_factor_updates"] > 0:
-        print(
-            _(" - {num} aggiornamenti K-Factor").format(num=stats["k_factor_updates"])
-        )
-
-    ambiguous_count = sum(1 for c in all_potential_changes if c["is_ambiguous"])
-    if ambiguous_count > 0:
-        print(
-            _(
-                " - {num} giocatori con omonimi multipli (richiedono risoluzione manuale)"
-            ).format(num=ambiguous_count)
-        )
-
-    # Scelta Modalità (ESCAPE = Tutto, INVIO = Passo-passo)
-    print(_("Premi ESCAPE per aggiornare in massa tutti i giocatori in automatico."))
-    print(
-        _(
-            "Premi INVIO per confermare manualmente l'aggiornamento per ogni singolo giocatore."
-        )
-    )
-
-    step_by_step = enter_escape(
-        _(
-            "Scegli la modalità (INVIO = Conferma singola | ESCAPE = Aggiorna in massa): "
-        )
-    )
-
-    changes_applied = False
-
-    # FASE 3: Applicazione
-    for change in all_potential_changes:
-        player_id = change["player_id"]
-        player = change["current_data"]
-        new_fide_id = change["new_fide_id"]
-        updates = change["updates"]
-        is_ambiguous = change["is_ambiguous"]
-        matches = change["matches"]
-
-        if not step_by_step:
-            # Modalità "Applica Tutti"
-            if is_ambiguous:
-                print(
-                    _(
-                        "\nGiocatore: {} {} (ID Locale: {}) ha {} omonimi nel DB FIDE. Risoluzione manuale richiesta."
-                    ).format(
-                        player.get("first_name"),
-                        player.get("last_name"),
-                        player.get("id"),
-                        len(matches),
-                    )
-                )
-                for i, match in enumerate(matches):
-                    print(
-                        _(
-                            " {}. FIDE ID: {}, FED: {}, Elo: {}, Anno Nascita: {}"
-                        ).format(
-                            i + 1,
-                            match["id_fide"],
-                            match["federation"],
-                            match["elo_standard"],
-                            match.get("birth_year") or _("N/D"),
-                        )
-                    )
-                print(_("   0. Nessuno di questi"))
-                choice = input(_("   Scelta (0-{}): ").format(len(matches))).strip()
-                if choice.isdigit() and 1 <= int(choice) <= len(matches):
-                    chosen_match = matches[int(choice) - 1]
-                    new_fide_id = str(chosen_match["id_fide"])
-                    fide_elo = chosen_match.get("elo_standard", 0)
-                    if fide_elo > 0 and fide_elo != player.get("current_elo"):
-                        updates["current_elo"] = fide_elo
-                    fide_title = chosen_match.get("title", "")
-                    if fide_title and not player.get("fide_title"):
-                        updates["fide_title"] = fide_title
-                    fide_k = chosen_match.get("k_factor")
-                    if fide_k is not None and fide_k != player.get("fide_k_factor"):
-                        updates["fide_k_factor"] = fide_k
-                    fide_birth_year = chosen_match.get("birth_year")
-                    if fide_birth_year and not player.get("birth_date"):
-                        updates["birth_date"] = f"{fide_birth_year}-01-01"
-
-                    # Nuovi campi FIDE
-                    # Il secondo elemento di ogni coppia e' il nome di campo
-                    # usato ovunque nel database locale, lo stesso scritto da
-                    # crea_nuovo_giocatore_nel_db: prima non coincideva, e le
-                    # associazioni finivano su chiavi mai lette da nessun'altra
-                    # parte del programma.
-                    fide_fields_to_sync = [
-                        ("elo_rapid", "elo_rapid"),
-                        ("elo_blitz", "elo_blitz"),
-                        ("games", "fide_standard_games"),
-                        ("rapid_games", "fide_rapid_games"),
-                        ("rapid_k", "fide_rapid_k"),
-                        ("blitz_games", "fide_blitz_games"),
-                        ("blitz_k", "fide_blitz_k"),
-                        ("w_title", "w_title"),
-                        ("o_title", "o_title"),
-                        ("foa_title", "foa_title"),
-                        ("flag", "flag"),
-                    ]
-                    for fide_key, local_key in fide_fields_to_sync:
-                        fide_val = chosen_match.get(fide_key)
-                        if (
-                            fide_val is not None
-                            and fide_val != ""
-                            and fide_val != player.get(local_key)
-                        ):
-                            if "elo" in fide_key and fide_val == 0:
-                                continue
-                            updates[local_key] = fide_val
-                else:
-                    print(_("   Saltato."))
-                    continue
-
-            # Applica in silenzio (salvo i log base)
-            player_record_to_update = players_db[player_id]
-            if new_fide_id:
-                player_record_to_update["fide_id_num_str"] = new_fide_id
-            if updates:
-                player_record_to_update.update(updates)
-            changes_applied = True
-
-        else:
-            # Modalità "Passo-passo"
-            print(
-                _("Modifiche per: {} {} (ID: {})").format(
-                    player.get("first_name"), player.get("last_name"), player.get("id")
-                )
-            )
-
-            if is_ambiguous:
-                print(_("Trovati {} omonimi nel DB FIDE.").format(len(matches)))
-                for i, match in enumerate(matches):
-                    print(
-                        _(
-                            " {}. FIDE ID: {}, FED: {}, Elo: {}, Anno Nascita: {}"
-                        ).format(
-                            i + 1,
-                            match["id_fide"],
-                            match["federation"],
-                            match["elo_standard"],
-                            match.get("birth_year") or _("N/D"),
-                        )
-                    )
-                print(_("   0. Nessuno di questi"))
-                choice = input(_("   Scelta (0-{}): ").format(len(matches))).strip()
-                if choice.isdigit() and 1 <= int(choice) <= len(matches):
-                    chosen_match = matches[int(choice) - 1]
-                    new_fide_id = str(chosen_match["id_fide"])
-                    fide_elo = chosen_match.get("elo_standard", 0)
-                    if fide_elo > 0 and fide_elo != player.get("current_elo"):
-                        updates["current_elo"] = fide_elo
-                    fide_title = chosen_match.get("title", "")
-                    if fide_title and not player.get("fide_title"):
-                        updates["fide_title"] = fide_title
-                    fide_k = chosen_match.get("k_factor")
-                    if fide_k is not None and fide_k != player.get("fide_k_factor"):
-                        updates["fide_k_factor"] = fide_k
-                    fide_birth_year = chosen_match.get("birth_year")
-                    if fide_birth_year and not player.get("birth_date"):
-                        updates["birth_date"] = f"{fide_birth_year}-01-01"
-
-                    # Nuovi campi FIDE
-                    # Il secondo elemento di ogni coppia e' il nome di campo
-                    # usato ovunque nel database locale, lo stesso scritto da
-                    # crea_nuovo_giocatore_nel_db: prima non coincideva, e le
-                    # associazioni finivano su chiavi mai lette da nessun'altra
-                    # parte del programma.
-                    fide_fields_to_sync = [
-                        ("elo_rapid", "elo_rapid"),
-                        ("elo_blitz", "elo_blitz"),
-                        ("games", "fide_standard_games"),
-                        ("rapid_games", "fide_rapid_games"),
-                        ("rapid_k", "fide_rapid_k"),
-                        ("blitz_games", "fide_blitz_games"),
-                        ("blitz_k", "fide_blitz_k"),
-                        ("w_title", "w_title"),
-                        ("o_title", "o_title"),
-                        ("foa_title", "foa_title"),
-                        ("flag", "flag"),
-                    ]
-                    for fide_key, local_key in fide_fields_to_sync:
-                        fide_val = chosen_match.get(fide_key)
-                        if (
-                            fide_val is not None
-                            and fide_val != ""
-                            and fide_val != player.get(local_key)
-                        ):
-                            if "elo" in fide_key and fide_val == 0:
-                                continue
-                            updates[local_key] = fide_val
-                else:
-                    print(_("Saltato."))
-                    continue
-
-            if new_fide_id:
-                print(_(" -> Associa nuovo ID FIDE: {}").format(new_fide_id))
-            if updates:
-                for key, value in updates.items():
-                    print(
-                        _(" -> Aggiorna {}: da '{}' a '{}'").format(
-                            key.replace("_", " ").title(),
-                            valore_di_prima(player, key),
-                            value,
-                        )
-                    )
-
-            if new_fide_id or updates:
-                if enter_escape(
-                    _("Applicare queste modifiche? (INVIO per Sì | ESCAPE per No): ")
-                ):
-                    player_record_to_update = players_db[player_id]
-                    if new_fide_id:
-                        player_record_to_update["fide_id_num_str"] = new_fide_id
-                    if updates:
-                        player_record_to_update.update(updates)
-                    changes_applied = True
-                    print(_("Modifiche applicate."))
-                else:
-                    print(_("Modifiche saltate."))
-    if changes_applied:
-        save_players_db(players_db)
-        print(_("\nSincronizzazione completata e database personale salvato!"))
 
 
 class ProgressFileObject:
@@ -545,9 +153,6 @@ def aggiorna_db_fide_locale(progress_callback=None, stats_output=None, interromp
     discard_temp_db(db_temporaneo)
 
     try:
-        print(
-            _("Download del file ZIP FIDE da: {url}").format(url=FIDE_XML_DOWNLOAD_URL)
-        )
         headers = {
             "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
         }
@@ -578,11 +183,6 @@ def aggiorna_db_fide_locale(progress_callback=None, stats_output=None, interromp
                             pass
 
         download_duration = time.time() - start_download
-        print(
-            _(
-                "Download completato in {duration:.2f}s. Apertura archivio ZIP in memoria..."
-            ).format(duration=download_duration)
-        )
 
         start_processing = time.time()
         zip_data = b"".join(chunks)
@@ -593,17 +193,12 @@ def aggiorna_db_fide_locale(progress_callback=None, stats_output=None, interromp
             )
 
             if not xml_filename:
-                print(_("ERRORE: Nessun file .xml trovato nell'archivio ZIP."))
+                guasto(_("ERRORE: Nessun file .xml trovato nell'archivio ZIP."))
                 return False
 
             xml_info = zf.getinfo(xml_filename)
             xml_size = xml_info.file_size
 
-            print(
-                _(
-                    "Estrazione ed elaborazione del file XML: {filename} ({size_mb:.1f} MB)..."
-                ).format(filename=xml_filename, size_mb=xml_size / (1024 * 1024))
-            )
 
             # Crea il database SQLite vuoto, sul file temporaneo
             create_fide_db(db_temporaneo)
@@ -698,17 +293,9 @@ def aggiorna_db_fide_locale(progress_callback=None, stats_output=None, interromp
                 stats_output["download_time"] = download_duration
                 stats_output["processing_time"] = processing_duration
 
-            print(
-                _(
-                    "Elaborazione completata. Trovati e salvati {count} giocatori FIDE."
-                ).format(count=player_count)
-            )
-
             # Elimina il vecchio file JSON se presente
-            if cleanup_legacy_json():
-                print(_("Vecchio file JSON FIDE rimosso."))
+            cleanup_legacy_json()
 
-            print(_("Database FIDE locale 'fide_ratings.db' salvato con successo."))
             return True
     except AggiornamentoInterrotto:
         return _fallimento_aggiornamento(
@@ -731,7 +318,6 @@ def aggiorna_db_fide_locale(progress_callback=None, stats_output=None, interromp
             _("Errore di rete durante lo scaricamento: {error}").format(error=e_req),
         )
     except Exception as e_main:
-        traceback.print_exc()
         return _fallimento_aggiornamento(
             stats_output,
             db_temporaneo,
@@ -745,12 +331,12 @@ def _fallimento_aggiornamento(stats_output, db_temporaneo, messaggio):
     """
     Chiude un aggiornamento del database FIDE non riuscito: elimina il database
     temporaneo, lasciando intatto quello in uso, riporta il motivo a chi ha
-    chiesto l'operazione e lo stampa anche in console.
+    chiesto l'operazione e lo scrive in error.log.
     """
     from fide_db import discard_temp_db
 
     discard_temp_db(db_temporaneo)
-    print(_("ERRORE: {message}").format(message=messaggio))
+    guasto(_("ERRORE: {message}").format(message=messaggio))
     if stats_output is not None:
         stats_output["error"] = messaggio
     return False
@@ -815,11 +401,6 @@ def load_players_db():
             # Esegui migrazione a schema_version 2 se necessario
             needs_save = False
             if schema_version < 2 or isinstance(raw_data, list):
-                print(
-                    _(
-                        "\nInfo: Rilevato database giocatori in formato obsoleto. Avvio migrazione a schema v2..."
-                    )
-                )
                 needs_save = True
 
             for p in db_list:
@@ -850,7 +431,6 @@ def load_players_db():
 
             if needs_save:
                 save_players_db(players_map)
-                print(_("Migrazione completata con successo."))
 
             return players_map
         # ValueError comprende il JSON rovinato e un file che non e' in
@@ -858,7 +438,7 @@ def load_players_db():
         # primo salvataggio avrebbe sostituito il file con un database nuovo:
         # adesso il file resta com'e', e chi voleva modificarlo lo dice.
         except (OSError, ValueError) as e:
-            print(
+            guasto(
                 _(
                     "Errore durante il caricamento del DB giocatori ({filename}): {error}"
                 ).format(filename=PLAYER_DB_FILE, error=e)
@@ -878,7 +458,7 @@ def save_players_db(players_db):
     la risposta e' falso: il file sul disco ha giocatori che quello in
     memoria non conosce (10.13.15 e 10.13.16)."""
     if database_non_letto(players_db):
-        print(messaggio_database_non_letto(players_db))
+        guasto(messaggio_database_non_letto(players_db))
         return False
     try:
         data_to_save = {"schema_version": 2, "players": list(players_db.values())}
@@ -886,14 +466,14 @@ def save_players_db(players_db):
         # storico di tutti i giocatori, e non si potrebbe ricostruire. Rilievo C1.
         scrivi_json_atomico(PLAYER_DB_FILE, data_to_save)
     except OSError as e:
-        print(
+        guasto(
             _(
                 "Errore durante il salvataggio del DB giocatori ({filename}): {error}"
             ).format(filename=PLAYER_DB_FILE, error=e)
         )
         return False
     except Exception as e:
-        print(
+        guasto(
             _("Errore imprevisto durante il salvataggio del DB: {error}").format(
                 error=e
             )
@@ -906,7 +486,7 @@ def save_players_db(players_db):
 def identita_del_torneo(dati):
     """Identificativo e data di inizio di un torneo, come li usa lo storico
     dei giocatori: un identificativo vuoto lascia il posto al nome.
-    Nata in ui.py con la 10.8.8; sta qui dalla 10.10.0, perche' la usa anche
+    Nata con la 10.8.8; sta qui dalla 10.10.0, perche' la usa anche
     lo storno del ripristino (copie_di_sicurezza.py)."""
     return (dati.get("tournament_id") or dati.get("name"), dati.get("start_date"))
 
@@ -916,9 +496,8 @@ def voce_di_questo_torneo(voce, identificativo, nome, inizio):
     questo identificativo, nome e data di inizio.
     La data di inizio deve coincidere: due edizioni con lo stesso nome hanno
     lo stesso identificativo, perche' la finestra lo ricava dal nome. Una
-    voce senza identificativo si riconosce dal nome: la console, fino alla
-    10.8.7, scriveva nello storico l'identificativo vuoto dei tornei che non
-    lo avevano, e senza questo confronto una seconda finalizzazione sommava
+    voce senza identificativo si riconosce dal nome: fino alla 10.8.7
+    lo storico poteva ricevere un identificativo vuoto, e senza questo confronto una seconda finalizzazione sommava
     di nuovo Elo, partite, voce e medaglia."""
     if voce.get("date_started") != inizio:
         return False
@@ -975,8 +554,8 @@ def togli_torneo_dallo_storico(scheda, indice):
 
 def piazzamento_di_squadra(voce):
     """Il piazzamento di una voce dello storico di un torneo a squadre, che ha
-    team, per esempio 1° su 4 squadre con Alfa. La usano il file TXT del
-    database e Players_DB.py."""
+    team, per esempio 1° su 4 squadre con Alfa. La usa il file TXT del
+    database."""
     return _("{rank} su {total} squadre con {team}").format(
         rank=format_rank_ordinal(voce.get("team_rank")), total=voce.get("total_teams", "?"), team=voce.get("team")
     )
@@ -987,14 +566,10 @@ def storico_dal_piu_recente(storico):
     alla piu' vecchia per la data di fine: una voce senza la data di fine va
     in fondo, come se fosse finita il primo gennaio 1900. Se una data di fine
     non e' nel formato AAAA-MM-GG, le voci restano nell'ordine in cui sono.
-    La usano il file TXT del database e Players_DB.py, il programma a parte
-    del database dei giocatori, nella scheda e nella modifica dello storico.
+    La usa il file TXT del database.
     Nata con la correzione della issue 87: da allora una data di fine null,
-    o vuota, conta come una che manca. Players_DB.py la scrive null quando si
-    aggiunge allo storico un torneo con INVIO alla data. Fino alla 10.19.73
-    strptime riceveva None: la modifica dello storico fermava Players_DB.py
-    con TypeError, senza il salvataggio finale, la sua scheda mostrava lo
-    storico nell'ordine in cui era, e il file TXT si fermava a quel
+    o vuota, conta come una che manca. Fino alla 10.19.73 strptime
+    riceveva None, e il file TXT si fermava a quel
     giocatore, con un errore."""
     try:
         return sorted(
@@ -1179,22 +754,14 @@ def save_players_db_txt(players_db, percorso=None):
                 else:
                     f.write(_("\tNessuno\n"))
     except OSError as e:
-        print(
+        guasto(
             _(
                 "Errore durante il salvataggio del file TXT del DB giocatori ({filename}): {error}"
             ).format(filename=destinazione, error=e)
         )
     except Exception as e:
-        print(
+        guasto(
             _("Errore imprevisto durante il salvataggio del TXT del DB: {}").format(e)
-        )
-        traceback.print_exc()
-        # Il file JSON, l'unico che conta per i dati, e' gia' salvato a
-        # questo punto: qui va solo il TXT leggibile. L'eccezione veniva
-        # solo stampata in console, dove su un eseguibile senza console o
-        # su una finestra che scorre sparisce senza lasciare traccia.
-        _scrivi_log_errore(
-            "Errore durante il salvataggio del TXT del database giocatori"
         )
 
 
@@ -1229,116 +796,6 @@ def generate_player_id(first_name, last_name, players_db_dict):
     if new_id in players_db_dict and current_attempt >= max_attempts:
         return None
     return new_id
-
-
-def crea_nuovo_giocatore_nel_db(
-    players_db,
-    first_name,
-    last_name,
-    elo,
-    fide_title,
-    sex,
-    federation,
-    fide_id_num_str,
-    birth_date,
-    experienced,
-    silent=False,
-    elo_club=0,
-    elo_rapid=0,
-    elo_blitz=0,
-    fide_k_factor=None,
-    fide_rapid_k=None,
-    fide_blitz_k=None,
-    fide_standard_games=0,
-    fide_rapid_games=0,
-    fide_blitz_games=0,
-    w_title="",
-    o_title="",
-    foa_title="",
-    flag="",
-):
-    """
-    Crea SEMPRE un nuovo giocatore nel database principale (players_db),
-    generando un ID univoco che gestisce gli omonimi.
-    Salva il database principale aggiornato.
-    Restituisce il nuovo ID del giocatore creato o None in caso di fallimento.
-    """
-    norm_first = first_name.strip().title()
-    norm_last = last_name.strip().title()
-
-    if not norm_first or not norm_last:
-        print(
-            _(
-                "Errore: Nome e Cognome non possono essere vuoti per la creazione del giocatore nel DB."
-            )
-        )
-        return None
-
-    new_player_id = generate_player_id(norm_first, norm_last, players_db)
-    if not new_player_id:
-        print(
-            _(
-                "ERRORE CRITICO: Impossibile generare ID univoco per {first_name} {last_name}."
-            ).format(first_name=norm_first, last_name=norm_last)
-        )
-        return None
-
-    if not silent:
-        print(
-            _(
-                "Creazione nuovo giocatore nel DB principale: {} {} con il nuovo ID: {}"
-            ).format(norm_first, norm_last, new_player_id)
-        )
-    new_player_data_for_db = {
-        "id": new_player_id,
-        "first_name": norm_first,
-        "last_name": norm_last,
-        "current_elo": elo,
-        "registration_date": datetime.now().strftime(DATE_FORMAT_ISO),
-        "birth_date": birth_date,
-        "games_played": 0,
-        "medals": {"gold": 0, "silver": 0, "bronze": 0, "wood": 0},
-        "tournaments_played": [],
-        "fide_title": fide_title,
-        "sex": sex,
-        "federation": federation,
-        "fide_id_num_str": fide_id_num_str,
-        "experienced": experienced,
-        "elo_club": elo_club,
-        "elo_rapid": elo_rapid,
-        "elo_blitz": elo_blitz,
-        "fide_k_factor": fide_k_factor,
-        "fide_rapid_k": fide_rapid_k,
-        "fide_blitz_k": fide_blitz_k,
-        "fide_standard_games": fide_standard_games,
-        "fide_rapid_games": fide_rapid_games,
-        "fide_blitz_games": fide_blitz_games,
-        "w_title": w_title,
-        "o_title": o_title,
-        "foa_title": foa_title,
-        "flag": flag,
-    }
-    players_db[new_player_id] = new_player_data_for_db
-    # Salva subito il database principale. Se non si scrive, il giocatore
-    # non nasce: fino alla 10.13.14 restava soltanto in memoria, la console
-    # lo iscriveva lo stesso, e il database sul disco non lo aveva.
-    if not save_players_db(players_db):
-        del players_db[new_player_id]
-        print(
-            _(
-                "Il database dei giocatori non si è potuto salvare: {first_name} {last_name} non è stato creato."
-            ).format(first_name=norm_first, last_name=norm_last)
-        )
-        return None
-    if not silent:
-        print(
-            _(
-                "Nuovo giocatore '{first_name} {last_name}' (ID: {player_id}) aggiunto al database principale."
-            ).format(
-                first_name=norm_first, last_name=norm_last, player_id=new_player_id
-            )
-        )
-    return new_player_id
 
 
 def id_fide_vero(valore):
@@ -1377,18 +834,13 @@ def scheda_da_record_fide(record, players_db):
     scheda parte da 1399, come un giocatore creato a mano: con zero la
     finalizzazione di un torneo standard gli sommerebbe la variazione a
     zero. Non la mette nel database e non salva: lo fa aggiungi_dal_fide.
-    Nata con la 10.13.15: fino ad allora la finestra di iscrizione, la
-    consultazione del database FIDE e la console costruivano ciascuna la sua
-    scheda, e la console ne scriveva soltanto una parte, senza gli Elo rapid
-    e blitz e senza i fattori K.
+    Nata con la 10.13.15: fino ad allora la finestra di iscrizione e la
+    consultazione del database FIDE costruivano ciascuna la sua scheda.
     La scheda non ha experienced, e partite giocate a zero: il fattore K lo
     decide soltanto get_k_factor, il K FIDE se e' valido, altrimenti 40,
     come per un giocatore nuovo con meno di trenta partite (articolo 8.3.3
-    del regolamento FIDE sul rating, B.02). Fino alla 10.13.32 la console
-    la segnava esperta, e un adulto senza un K FIDE valido, per esempio
-    senza rating e con k_factor 0, aveva 20 invece di 40; sotto i diciotto
-    anni, con Elo sotto 2300, get_k_factor dava 40 anche all'esperto. Le
-    schede importate cosi' restano segnate esperte."""
+    del regolamento FIDE sul rating, B.02). Le schede importate prima della
+    10.13.33 possono essere segnate esperte: si cambia da Gestione database."""
     sesso, genere = _sesso(record.get("sex"))
     anno = record.get("birth_year")
     return {
@@ -1431,10 +883,8 @@ def aggiungi_dal_fide(players_db, record):
     potuto salvare, e allora la scheda nuova non resta nemmeno in memoria.
     Dalla 10.13.15 la usa l'iscrizione dalla ricerca FIDE, che fino ad
     allora iscriveva il giocatore al torneo con un identificativo FIDE_ e
-    non lo metteva nel database, e con lei la console e la consultazione
-    del database FIDE (Ctrl+K). Fino alla 10.13.32 accettava altri campi da
-    aggiungere alla scheda, e la console ci metteva experienced: dalla
-    10.13.33 la scheda e' la stessa per tutti, e con lei il fattore K."""
+    non lo metteva nel database, e con lei la consultazione del database
+    FIDE (Ctrl+K). Dalla 10.13.33 non accetta altri campi: la scheda e' la stessa per tutti, e con lei il fattore K."""
     esistente = scheda_con_lo_stesso_id_fide(players_db, record.get("id_fide"))
     if esistente is not None:
         return esistente, False
@@ -1542,43 +992,9 @@ def fattore_k_della_finalizzazione(giocatore, players_db, data_di_inizio, catego
     """Il fattore K che la finalizzazione usa per la variazione Elo di un
     iscritto: get_k_factor sulla scheda di scheda_per_la_finalizzazione.
     E' l'unico punto da cui passa il K di un iscritto: la finalizzazione
-    della finestra e della console, la colonna Elo Var. della classifica
-    in corso e, dalla 10.13.33, anche il primo calcolo del controller della
-    console, che fino ad allora dava 20 a chi il database non aveva.
+    e la colonna Elo Var. della classifica in corso.
     categoria e' la cadenza del torneo, tournament_category: dalla 10.13.54
     il K di un rapid o di un blitz viene dai dati di quella cadenza."""
     return get_k_factor(scheda_per_la_finalizzazione(giocatore, players_db), data_di_inizio, categoria)
 
 
-def allinea_giocatori_con_database(players_list, players_db, category="standard"):
-    """
-    Allinea gli initial_elo e i titoli dei giocatori in un torneo con
-    l'ultimo stato presente nel database dei giocatori.
-    Restituisce il numero di giocatori effettivamente aggiornati.
-    """
-    from stats import get_initial_elo_for_tournament
-
-    aggiornati = 0
-    for tp in players_list:
-        # Supporta sia dict (v8) che oggetti Player (v9)
-        p_id = tp.get("id") if isinstance(tp, dict) else tp.id
-        if p_id in players_db:
-            db_p = players_db[p_id]
-            db_elo = get_initial_elo_for_tournament(db_p, category)
-            if isinstance(tp, dict):
-                if db_elo > 0 and db_elo != tp.get("initial_elo"):
-                    tp["initial_elo"] = db_elo
-                    if "elo" in tp:
-                        tp["elo"] = db_elo
-                    aggiornati += 1
-                db_title = db_p.get("fide_title", "")
-                if db_title and db_title != tp.get("fide_title", ""):
-                    tp["fide_title"] = db_title
-            else:
-                if db_elo > 0 and db_elo != tp.initial_elo:
-                    tp.initial_elo = db_elo
-                    aggiornati += 1
-                db_title = db_p.get("fide_title", "")
-                if db_title and db_title != tp.fide_title:
-                    tp.fide_title = db_title
-    return aggiornati

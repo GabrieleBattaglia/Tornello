@@ -3,9 +3,8 @@
 Fino alla 10.6.5 la finestra proponeva l'aggiornamento con un AccessibleMsgDialog
 che diceva le due versioni e taceva le note, lo scaricamento non si vedeva, e
 la proposta si apriva insieme alle domande sul database FIDE e sui backup,
-anche sopra di loro. La console decideva sulle sole due versioni. Dalla 10.7.0
-la finestra ha le note e una finestra di avanzamento, dalla 10.8.0 la console
-le impagina con manuale, dalla 10.8.1 la chiusura per aggiornamento salta
+anche sopra di loro. Dalla 10.7.0 la finestra ha le note e una finestra di
+avanzamento, dalla 10.8.1 la chiusura per aggiornamento salta
 l'invito alla donazione (la prova sta in test_donazione.py) e dalla 10.8.2 la
 proposta, i suoi esiti e le domande dell'avvio si aprono uno alla volta, a
 finestra libera.
@@ -16,10 +15,8 @@ non vengono mai mostrate, e nessuna suona.
 """
 
 import ast
-import importlib.util
 import inspect
 import os
-import sys
 from types import SimpleNamespace
 
 import pytest
@@ -327,101 +324,6 @@ class TestFrasiDiGBUtils:
         frasi = self._frasi_della_tupla()
         assert len(set(frasi)) == len(frasi)
         assert set(frasi) == self._frasi_di_gbutils()
-
-
-class TestConsole:
-    """tornello.py --cli: gestisci_aggiornamento senza avvisa, cosi' le note
-    passano da manuale, con la conferma della console e la traduzione."""
-
-    def test_aggiorna_da_console_passa_gli_argomenti_giusti(self, monkeypatch):
-        import GBUtils
-
-        import aggiornamenti
-        from cli_adapter import CLIAdapter
-        from version import __version__
-
-        chiamate = []
-
-        def finta(*argomenti, **opzioni):
-            chiamate.append((argomenti, opzioni))
-            return False
-
-        monkeypatch.setattr(GBUtils, "gestisci_aggiornamento", finta)
-
-        assert aggiornamenti.aggiorna_da_console() is False
-        (argomenti, opzioni), = chiamate
-        assert argomenti == ("tornello", __version__, aggiornamenti.API_RELEASE)
-        assert aggiornamenti.API_RELEASE == "https://api.github.com/repos/GabrieleBattaglia/Tornello/releases/latest"
-        assert set(opzioni) == {"chiedi", "traduci"}
-        assert opzioni["traduci"] is aggiornamenti._
-        assert opzioni["chiedi"].__func__ is CLIAdapter.confirm
-        assert isinstance(opzioni["chiedi"].__self__, CLIAdapter)
-
-    def test_restituisce_la_risposta_di_gbutils(self, monkeypatch):
-        import GBUtils
-
-        import aggiornamenti
-
-        monkeypatch.setattr(GBUtils, "gestisci_aggiornamento", lambda *a, **k: True)
-        assert aggiornamenti.aggiorna_da_console() is True
-
-    @pytest.fixture
-    def avvio(self, monkeypatch):
-        """tornello.py caricato come modulo, senza eseguirne l'avvio. Il suo
-        gestore delle eccezioni e il percorso dei moduli tornano com'erano."""
-        monkeypatch.setattr(sys, "excepthook", sys.excepthook)
-        monkeypatch.setattr(sys, "path", list(sys.path))
-        specifica = importlib.util.spec_from_file_location("tornello_avvio", os.path.join(RADICE, "tornello.py"))
-        modulo = importlib.util.module_from_spec(specifica)
-        specifica.loader.exec_module(modulo)
-        return modulo
-
-    def test_check_updates_esce_solo_se_l_aggiornamento_e_pronto(self, monkeypatch, avvio):
-        import aggiornamenti
-
-        monkeypatch.setattr(aggiornamenti, "aggiorna_da_console", lambda: False)
-        assert avvio.check_updates() is None
-        monkeypatch.setattr(aggiornamenti, "aggiorna_da_console", lambda: True)
-        with pytest.raises(SystemExit) as uscita:
-            avvio.check_updates()
-        assert uscita.value.code == 0
-
-    def test_check_updates_con_un_guasto_prosegue(self, monkeypatch, avvio, capsys):
-        import aggiornamenti
-        from config import user_data_path
-
-        def guasta():
-            raise OSError("disco pieno")
-
-        monkeypatch.setattr(aggiornamenti, "aggiorna_da_console", guasta)
-        assert avvio.check_updates() is None
-        assert "disco pieno" in capsys.readouterr().out
-        # Dalla 10.20.3 resta anche in error.log, come nella finestra.
-        with open(user_data_path("error.log"), encoding="utf-8") as file:
-            assert "Controllo aggiornamenti non riuscito: disco pieno" in file.read()
-
-    def test_l_aggiornamento_viene_prima_dell_invito_alla_donazione(self):
-        """Nel ramo --cli, check_updates va chiamata prima di atexit.register:
-        chi esce per aggiornarsi non deve ricevere l'invito."""
-        with open(os.path.join(RADICE, "tornello.py"), encoding="utf-8") as f:
-            albero = ast.parse(f.read())
-        ramo = next(
-            nodo
-            for nodo in ast.walk(albero)
-            if isinstance(nodo, ast.If)
-            and isinstance(nodo.test, ast.Compare)
-            and getattr(nodo.test.left, "value", None) == "--cli"
-            and isinstance(nodo.test.ops[0], ast.In)
-        )
-
-        def posizione(nome):
-            return next(
-                i
-                for i, istruzione in enumerate(ramo.body)
-                if any(isinstance(n, ast.Call) and ast.unparse(n.func) == nome for n in ast.walk(istruzione))
-            )
-
-        assert posizione("check_updates") < posizione("atexit.register")
 
 
 class _Registro(list):

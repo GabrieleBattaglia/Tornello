@@ -19,6 +19,7 @@ from version import __authors__, __bbp_info__, __date__, __version__
 _ = getattr(builtins, "_", lambda s: s)
 
 
+import avvisi
 import ponte_orologic
 from config import ARCHIVED_TOURNAMENTS_DIR, MAX_ROUNDS, user_data_path
 from gironi import (
@@ -42,8 +43,8 @@ from gironi import (
 )
 
 # I controlli sui tornei con lo stesso nome e i loro aiuti stanno in
-# omonimi.py dalla 10.19.13, senza wx: la finalizzazione li usa anche in
-# console (issue 66).
+# omonimi.py dalla 10.19.13, senza wx: li usa anche la finalizzazione
+# (issue 66).
 from omonimi import (
     FileNonTorneo,
     _cartella_nell_archivio,
@@ -62,8 +63,7 @@ from squadre import controlla_la_forma, e_a_squadre
 from stats import tempo_da_mostrare
 
 # Del motivo di un errore la sola descrizione, nei messaggi che nominano gia'
-# il file, dalla 10.19.30: dalla 10.19.42 la funzione sta in utils.py, perche'
-# la usa anche la console.
+# il file, dalla 10.19.30: dalla 10.19.42 la funzione sta in utils.py.
 from utils import descrizione_del_motivo as _descrizione_del_motivo
 
 # L'Elo intero, come lo scriveva int(), e ? per un Elo null, come nei file dei
@@ -147,8 +147,7 @@ def _dati_del_file_di_un_torneo(percorso):
     FileNonTorneo, con il motivo da dire, come un file che non si legge.
     Dalla 10.19.36 la usano anche CANC su un iscritto e CANC su un torneo,
     che fino alla 10.19.35 leggevano il file con json.load e basta: un file
-    che era una lista li fermava con un errore che si vedeva soltanto in
-    console."""
+    che era una lista li fermava con un errore che la finestra non diceva."""
     with open(percorso, encoding="utf-8") as f:
         dati = json.load(f)
     if not _ha_la_forma_di_un_torneo(dati):
@@ -173,7 +172,7 @@ class _SenzaLAvvisoSulTasto(wx.Log):
     della tabella degli acceleratori, come CANC: per sapere se il tasto e'
     l'acceleratore di una voce, wxWindow::MSWShouldUseAcceleratorForKey
     chiede a FindItemForAccelKey della barra dei menu, che rilegge l'etichetta
-    di ogni voce con GetAccel. Ogni lettura scriveva in console Unrecognized
+    di ogni voce con GetAccel. Ogni lettura stampava Unrecognized
     accel key 'Canc', accel string ignored., una riga per tasto: 62 righe in
     una prova del banco. La lettura a ogni tasto avviene nel ciclo degli
     eventi, dove una chiamata di Python non si puo' racchiudere in un
@@ -334,7 +333,7 @@ class MainFrame(SquadreFrame, IncontriFrame, OrologicFrame, wx.Frame):
         # bloccate, o perche' non si leggono e quindi non si sostituiscono:
         # il messaggio, con il suono dell'errore, si dice una volta per
         # raccolta, fino alla chiusura di Tornello. Fino alla decisione di
-        # Gabriele del 5 novembre 2026 c'era soltanto la riga in console.
+        # Gabriele del 5 novembre 2026 la finestra non lo diceva.
         self._raccolte_non_scritte = set()
         # I file dei tornei che un salvataggio non ha potuto scrivere, per
         # esempio perche' un altro programma li tiene bloccati, e il cui
@@ -369,6 +368,7 @@ class MainFrame(SquadreFrame, IncontriFrame, OrologicFrame, wx.Frame):
         self._timer_pie_di_pagina.Start(INTERVALLO_PIE_DI_PAGINA_MS)
         # Dalla 12.2.0 le partite si arbitrano anche con Orologic (issue 115).
         self._prepara_orologic()
+        avvisi.ascolta(self._un_avviso_da_dire)
         # Dalla 10.8.2 le domande sul database FIDE e sui backup non partono
         # da qui ma da _controlli_di_avvio, quando l'aggiornamento del
         # programma ha finito di parlare: prima si aprivano tutte insieme, e
@@ -503,7 +503,7 @@ class MainFrame(SquadreFrame, IncontriFrame, OrologicFrame, wx.Frame):
         # Elimina Torneo Attivo. Dopo la tabulazione c'e' Canc, il nome
         # scritto sul tasto, che NVDA legge con la voce: wx non lo riconosce
         # come tasto, e l'acceleratore lo da' _setup_shortcuts. Dalla
-        # revisione della 10.19.15 l'avviso che wx ne scriveva in console,
+        # revisione della 10.19.15 l'avviso che wx ne stampava,
         # qui e a ogni tasto premuto, lo tiene fuori _senza_l_avviso_sul_tasto,
         # e soltanto lui.
         etichetta_canc = _("E&limina o annulla la voce scelta...\tCanc")
@@ -1279,6 +1279,22 @@ class MainFrame(SquadreFrame, IncontriFrame, OrologicFrame, wx.Frame):
         else:
             wx.CallLater(RIPROVA_A_FINESTRA_LIBERA_MS, self._quando_libera, funzione, *argomenti)
 
+    def _un_avviso_da_dire(self):
+        """A cose fatte, e mai sopra un'altra finestra."""
+        if wx.GetApp():
+            wx.CallAfter(self._quando_libera, self._di_gli_avvisi)
+
+    def _di_gli_avvisi(self):
+        """I guasti trovati da chi non conosce la finestra, per esempio un
+        report che non si scrive, in un messaggio solo, a cose fatte. Fino
+        alla 12.3.0 li diceva soltanto una riga stampata (issue 100)."""
+        from utils import play_sound
+
+        frasi = avvisi.in_attesa()
+        if frasi:
+            play_sound("errore")
+            self._dialogo_informativo(_("Qualcosa non è riuscito"), "\n".join(frasi))
+
     def _check_updates_async(self):
         """Avvia il controllo aggiornamenti in un thread asincrono per non bloccare l'avvio della GUI."""
         import threading
@@ -1571,7 +1587,7 @@ class MainFrame(SquadreFrame, IncontriFrame, OrologicFrame, wx.Frame):
             # json annidato oltre il limite di Python, che json.load rifiuta
             # con RecursionError, e' un file che non si legge, come in
             # omonimi.py dalla 10.19.13: dalla 10.13.10 l'errore usciva
-            # dall'apertura, e si vedeva soltanto in console.
+            # dall'apertura, e la finestra non lo diceva.
             self._torneo_non_aperto(filepath, errore, rebuild_tree, tieni_il_precedente)
             return
         try:
@@ -1693,8 +1709,8 @@ class MainFrame(SquadreFrame, IncontriFrame, OrologicFrame, wx.Frame):
             )
         with open(filepath, encoding="utf-8") as f:
             data = json.load(f)
-        # La forma e la frase di Non è un torneo sono quelle della console,
-        # dalla 10.19.47: con_la_forma_di_un_torneo di omonimi.py.
+        # La forma e la frase di Non è un torneo, dalla 10.19.47, vengono
+        # da con_la_forma_di_un_torneo di omonimi.py.
         return con_la_forma_di_un_torneo(data, filepath)
 
     def _conti_dell_apertura(self, data):
@@ -1770,8 +1786,7 @@ class MainFrame(SquadreFrame, IncontriFrame, OrologicFrame, wx.Frame):
         """I file che l'albero legge da se': i tornei della cartella del
         programma, senza il database dei giocatori e le impostazioni, e
         quelli dell'archivio dei tornei conclusi. Due elenchi, in quest'ordine.
-        I primi li cerca tornei_nella_cartella_del_programma di tournament.py,
-        che dalla 10.19.41 usa anche la console.
+        I primi li cerca tornei_nella_cartella_del_programma di tournament.py.
         Dalla 10.19.46 anche la cartella dell'archivio passa da glob.escape,
         come in omonimi.py: in una cartella del programma con le parentesi
         quadre nel nome, come Tornello [prova], glob le leggeva come un
@@ -2068,8 +2083,8 @@ class MainFrame(SquadreFrame, IncontriFrame, OrologicFrame, wx.Frame):
         ripristino dalla finestra Copie di sicurezza, che ricarica il torneo
         ripristinato, chiude la procedura guidata o rilegge l'albero mentre la
         finestra delle copie e' ancora aperta. La finestra principale e'
-        spenta, Windows rifiuta il fuoco a un suo controllo, e wx scriveva nel
-        prompt dei comandi una riga 'SetFocus' failed with error 0x00000057
+        spenta, Windows rifiuta il fuoco a un suo controllo, e wx stampava
+        una riga 'SetFocus' failed with error 0x00000057
         per ogni richiesta: per il SetFocus di _ripristina_la_selezione e per
         ogni voce che DeleteAllItems toglieva sotto il cursore, 23 righe con
         la procedura guidata e 11 fuori, misurate sul desktop nascosto. Il
@@ -3960,8 +3975,8 @@ class MainFrame(SquadreFrame, IncontriFrame, OrologicFrame, wx.Frame):
         AAAA-MM-GG, o None dopo il messaggio. altra e' l'altra data del
         torneo, e la fine non puo' venire prima dell'inizio; un'altra data che
         manca o che non si legge, in un file scritto a mano, non blocca.
-        Dalla correzione della issue 77 valgono le regole della console della
-        10.19.61, nella procedura guidata e nel ramo Dati: si accetta anche
+        Dalla correzione della issue 77 valgono le stesse regole nella
+        procedura guidata e nel ramo Dati: si accetta anche
         AAAAMMGG, e la data si scrive sempre con gli zeri. Fino alla 10.19.79
         20261231 si rifiutava, 2026-12-5 si scriveva com'era, e cosi' passava
         anche la guardia delle edizioni archiviate, che confronta le date come
@@ -3988,7 +4003,7 @@ class MainFrame(SquadreFrame, IncontriFrame, OrologicFrame, wx.Frame):
         messaggio. Il tetto e' della issue 75: con meno giorni che turni il
         calendario ha una voce per turno, e 10000000 turni bloccherebbero la
         creazione del torneo per oltre un minuto (vedi config.py). Dalla
-        correzione della issue 96 c'e' anche il minimo, come in console: fino
+        correzione della issue 96 c'e' anche il minimo: fino
         alla 10.19.79 lo 0 si accettava, e il torneo nasceva senza calendario
         e non partiva. int sta nel try, perche' isdigit accetta anche ² e i
         numeri oltre le 4300 cifre, che int rifiuta."""
@@ -4218,8 +4233,8 @@ class MainFrame(SquadreFrame, IncontriFrame, OrologicFrame, wx.Frame):
                 self.creation_data["start_date"],
             )
             if dlg.ShowModal() == wx.ID_OK:
-                # Una fine che e' ancora quella proposta segue l'inizio nuovo,
-                # come in console; una scritta a mano resta, e l'inizio non
+                # Una fine che e' ancora quella proposta segue l'inizio nuovo;
+                # una scritta a mano resta, e l'inizio non
                 # puo' superarla (issue 96).
                 fine = self.creation_data["end_date"]
                 proposta = fine == fine_proposta(self.creation_data["start_date"])
@@ -4420,7 +4435,7 @@ class MainFrame(SquadreFrame, IncontriFrame, OrologicFrame, wx.Frame):
         if coincidenza is None:
             # I testi del rifiuto della stessa data di inizio e della domanda
             # sulla nuova edizione li da' nuova_edizione_nell_archivio di
-            # omonimi.py dalla 10.19.53, perche' li usa anche la console.
+            # omonimi.py dalla 10.19.53.
             edizione = nuova_edizione_nell_archivio(nome, controllo.get("start_date"), escluso, da_dati=da_dati, nome_suo=nome_suo)
             if edizione is None:
                 return True
@@ -4430,7 +4445,7 @@ class MainFrame(SquadreFrame, IncontriFrame, OrologicFrame, wx.Frame):
             self._dialogo_informativo(_("Nome del torneo già in uso"), edizione.rifiuto)
             return False
         # I testi sono quelli di frase_del_nome_in_uso di omonimi.py dalla
-        # 10.19.48, perche' li usa anche la console.
+        # 10.19.48.
         play_sound("errore")
         self._dialogo_informativo(
             _("Nome del torneo già in uso"),
@@ -4499,9 +4514,9 @@ class MainFrame(SquadreFrame, IncontriFrame, OrologicFrame, wx.Frame):
         novembre 2026). Il Si' accetta soltanto il nome: il file e
         l'identificativo del torneo restano i suoi.
         Fino alla 10.19.52 i testi nascevano qui; dalla 10.19.53 li da'
-        nuova_edizione_nell_archivio di omonimi.py, perche' la console fa la
-        stessa domanda, senza le parole sul pulsante predefinito, che si
-        aggiungono qui, e senza la riga vuota prima della domanda."""
+        nuova_edizione_nell_archivio di omonimi.py, senza le parole sul
+        pulsante predefinito e la riga vuota prima della domanda, che si
+        aggiungono qui."""
         if controllo is None:
             controllo = self.creation_data
         if controllo.get(NUOVA_EDIZIONE_CONFERMATA) == nome:
@@ -4613,7 +4628,7 @@ class MainFrame(SquadreFrame, IncontriFrame, OrologicFrame, wx.Frame):
         messaggio dice che il nome resta quello di prima (decisione di
         Gabriele del 5 novembre 2026). Fino alla 10.19.16, e gia' nella
         10.0.0, si accettava, e da quel momento save_tournament rifiutava
-        ogni salvataggio, dicendolo soltanto con una riga in console."""
+        ogni salvataggio, senza che la finestra lo dicesse."""
         from reports import file_della_raccolta_pgn
         from utils import play_sound
 
@@ -4654,7 +4669,7 @@ class MainFrame(SquadreFrame, IncontriFrame, OrologicFrame, wx.Frame):
         l'errore, un messaggio lo dice, con conclusione in fondo, e la
         risposta e' falso: il torneo non nasce, o non cambia nome, o non
         scrive la sua raccolta. Fino alla 10.19.10 la guardia stava tutta
-        qui, e la finalizzazione in console non la faceva (10.19.13).
+        qui, e la finalizzazione non la faceva (10.19.13).
         La guardia riceve _raccolte_rimaste: una raccolta che il cestino non
         ha preso non si riprova, e il messaggio non si ripete (revisione della
         10.19.13)."""
@@ -4818,8 +4833,7 @@ class MainFrame(SquadreFrame, IncontriFrame, OrologicFrame, wx.Frame):
         # 10.19.73 il torneo nasceva con il calendario dei turni vuoto. Dalla
         # correzione delle issue 77 e 96 la procedura guidata non accetta piu'
         # le date e i turni che calculate_dates rifiuta; se il calendario
-        # manca lo stesso, il torneo nasce, e un avviso lo dice, come in
-        # console dalla 10.19.74.
+        # manca lo stesso, il torneo nasce, e un avviso lo dice.
         # In un girone i turni li danno gli iscritti; finche' sono troppo
         # pochi, o troppi, il calendario resta vuoto, e lo dice l'avvio.
         tipo = self.creation_data["tournament_type"]
@@ -4968,9 +4982,8 @@ class MainFrame(SquadreFrame, IncontriFrame, OrologicFrame, wx.Frame):
         non salvato, con il motivo che da' il sistema: una volta, finche' un
         salvataggio di quel torneo non riesce di nuovo, e allora il
         messaggio puo' tornare (decisione di Gabriele del 5 novembre 2026).
-        Fino alla 10.19.18, e gia' nella 10.0.0, lo diceva soltanto una riga
-        in console, e le modifiche restavano soltanto in memoria senza che la
-        finestra lo dicesse. La console stampa la sua riga come prima. Del
+        Fino alla 10.19.18, e gia' nella 10.0.0, le modifiche restavano
+        soltanto in memoria senza che la finestra lo dicesse. Del
         motivo che da' il sistema il messaggio dice soltanto la descrizione,
         come Accesso negato, che save_tournament mette in motivi: il percorso
         del file c'e' gia' (revisione della 10.19.19).
@@ -5289,10 +5302,7 @@ class MainFrame(SquadreFrame, IncontriFrame, OrologicFrame, wx.Frame):
         # porta in archivio (issue 66).
         # La raccolta di un'edizione archiviata, al posto di quella
         # del torneo, si mette in salvo prima di sostituirla o di
-        # cancellarla, in ogni salvataggio: un torneo nato in
-        # console, che non scrive la raccolta e non passa dalla
-        # procedura guidata, la trovava al primo salvataggio nella
-        # finestra (correzione della revisione della 10.19.7, issue
+        # cancellarla, in ogni salvataggio (correzione della revisione della 10.19.7, issue
         # 66). Se non si mette in salvo, resta com'e', e la raccolta
         # del torneo non si scrive.
         if not self._raccolta_altrui_in_salvo(
@@ -5471,7 +5481,7 @@ class MainFrame(SquadreFrame, IncontriFrame, OrologicFrame, wx.Frame):
                 # leggere il file del torneo, con il testo intero dell'errore.
                 # Dalla 10.19.36 vale anche per un file senza la forma di un
                 # torneo, per esempio una lista: fino alla 10.19.35 CANC si
-                # fermava con un errore che si vedeva soltanto in console.
+                # fermava con un errore che la finestra non diceva.
                 play_sound("errore")
                 self._dialogo_informativo(
                     _("Giocatore non rimosso"),
@@ -5526,7 +5536,7 @@ class MainFrame(SquadreFrame, IncontriFrame, OrologicFrame, wx.Frame):
             # dell'errore, subito e senza la domanda, come il file che non si
             # legge. Nella 10.19.35, prima della correzione, la ricerca
             # dell'iscritto, uscita dal try e messa prima della domanda,
-            # fermava CANC con un errore che si vedeva soltanto in console;
+            # fermava CANC con un errore che la finestra non diceva;
             # fino alla 10.19.34 lo stesso messaggio usciva dopo il Si'.
             play_sound("errore")
             self._dialogo_informativo(
@@ -6162,8 +6172,8 @@ class MainFrame(SquadreFrame, IncontriFrame, OrologicFrame, wx.Frame):
         edizione. Una cartella scritta con maiuscole diverse si legge una
         volta sola."""
         from copie_di_sicurezza import stessa_edizione
+        from finalizzazione import cartella_di_lavoro_esterna
         from tournament import sanitize_filename
-        from ui import cartella_di_lavoro_esterna
         from utils import file_del_torneo
 
         def chiave(percorso):
@@ -6326,7 +6336,7 @@ class MainFrame(SquadreFrame, IncontriFrame, OrologicFrame, wx.Frame):
                 # Dalla 10.19.36 un file che non ha la forma di un torneo, per
                 # esempio una lista, e' un file che non si legge, come per
                 # l'albero: fino alla 10.19.35 CANC si fermava con un errore
-                # che si vedeva soltanto in console.
+                # che la finestra non diceva.
                 data = _dati_del_file_di_un_torneo(filepath)
             except Exception as e:
                 # Dalla 10.19.30 il file di un torneo che non e' quello
@@ -6412,7 +6422,6 @@ class MainFrame(SquadreFrame, IncontriFrame, OrologicFrame, wx.Frame):
                     "Il file del torneo {path} non è andato nel cestino, e il torneo '{t_name}' resta com'è, con tutti i suoi file. Succede su un disco senza cestino, per esempio una cartella di rete, con un file tenuto bloccato da un altro programma, oppure se hai risposto No alla domanda di Windows di cancellarlo per sempre."
                 ).format(t_name=t_name, path=filepath)
                 self.set_status(err_msg)
-                print(err_msg)
                 self._dialogo_informativo(_("Eliminazione non riuscita"), err_msg)
                 return
             # Un torneo senza il suo file non ha niente da mandare nel
@@ -6493,14 +6502,12 @@ class MainFrame(SquadreFrame, IncontriFrame, OrologicFrame, wx.Frame):
             if len(righe_finali) == 1:
                 play_sound("cancellato", self.current_tournament)
                 self.set_status(info_msg)
-                print(info_msg)
                 return
             # Qualcosa e' rimasto fuori: il suono dell'errore, e non quello del
             # successo pieno, poi una finestra con un percorso per riga.
             play_sound("errore", self.current_tournament)
             self.set_status(" ".join(stato))
             testo = "\n".join(righe_finali)
-            print(testo)
             self._dialogo_informativo(_("File rimasti fuori dal cestino"), testo)
         except Exception as e:
             play_sound("errore", self.current_tournament)
@@ -6510,7 +6517,6 @@ class MainFrame(SquadreFrame, IncontriFrame, OrologicFrame, wx.Frame):
                     "Il file del torneo {path} è già nel cestino di Windows, e da lì si può recuperare."
                 ).format(path=filepath)
             self.set_status(err_msg)
-            print(err_msg)
             self._dialogo_informativo(_("Eliminazione non riuscita"), err_msg)
 
     def on_canc(self, event):
@@ -6864,7 +6870,7 @@ class MainFrame(SquadreFrame, IncontriFrame, OrologicFrame, wx.Frame):
     def _registra_programmazione_tolta(self, partita, numero, scacchiera):
         """Toglie la programmazione con togli_programmazione di
         tournament.py, salva, lo dice nella barra di stato e suona il suono
-        della programmazione tolta, quello della console, dalla 10.15.0
+        della programmazione tolta, dalla 10.15.0
         (issue 58). L'albero lo ridisegna chi la chiama."""
         from tournament import togli_programmazione
         from utils import play_sound
@@ -6879,11 +6885,10 @@ class MainFrame(SquadreFrame, IncontriFrame, OrologicFrame, wx.Frame):
     def _cancella_risultato(self, partita, turno):
         """Riporta fra quelle da giocare una partita giocata del turno
         corrente, o di qualunque turno in un girone all'italiana, dalla
-        10.14.0 (issue 71), come [cancella] della console,
-        dopo una domanda con No predefinito che nomina i due giocatori e il
+        10.14.0 (issue 71), dopo una domanda con No predefinito che nomina i due giocatori e il
         risultato. Lo fa cancella_risultato di tournament.py; qui il
         salvataggio, l'albero, l'area centrale, la barra di stato e il suono
-        della cancellazione, lo stesso della console. Un risultato che resta,
+        della cancellazione. Un risultato che resta,
         per i motivi di motivo_per_tenere_il_risultato, fa suonare l'errore e
         un messaggio dice perche' e che cosa fare."""
         from tournament import cancella_risultato, motivo_per_tenere_il_risultato
@@ -8125,11 +8130,12 @@ class MainFrame(SquadreFrame, IncontriFrame, OrologicFrame, wx.Frame):
         # La copia di sicurezza del file com'e' adesso, una sola anche per
         # piu' turni. Se non riesce si va avanti, come la Time Machine ha
         # sempre fatto.
+        copiato = True
         if girone:
             if not self._copia_prima_di_togliere("pre_ritorno_preparazione"):
                 return
-        elif not create_backup(self.active_filename, "pre_rollback" if len(tolti) == 1 else "pre_timemachine"):
-            print(_("ATTENZIONE: Impossibile creare il backup di sicurezza. Procedo ugualmente..."))
+        else:
+            copiato = create_backup(self.active_filename, "pre_rollback" if len(tolti) == 1 else "pre_timemachine")
         if not save_tournament(nuovo, filepath=self.active_filename):
             play_sound("errore", self.current_tournament)
             messaggio = _(
@@ -8138,6 +8144,8 @@ class MainFrame(SquadreFrame, IncontriFrame, OrologicFrame, wx.Frame):
             self.set_status(messaggio)
             self._dialogo_informativo(_("Time Machine non riuscita"), messaggio)
             return
+        if not copiato:
+            avvisi.da_dire(None, _("La copia di sicurezza di prima della Time Machine non è riuscita, e la Time Machine è andata avanti lo stesso."))
         self.current_tournament = nuovo
         # Anche questo e' un salvataggio riuscito: dalla 10.19.19 il
         # messaggio Torneo non salvato puo' tornare al prossimo che non
@@ -8383,10 +8391,9 @@ class MainFrame(SquadreFrame, IncontriFrame, OrologicFrame, wx.Frame):
                 dlg.Destroy()
                 return
 
-            from ui import finalize_tournament
+            from finalizzazione import finalize_tournament
 
-            # Gli avvisi che la finalizzazione stampa in console, qui
-            # altrimenti invisibili: giocatori che avevano gia' il torneo
+            # Gli avvisi della finalizzazione: giocatori che avevano gia' il torneo
             # nello storico, copie di sicurezza non riuscite, file del torneo
             # rimasto al suo posto perche' la copia in archivio non torna.
             avvisi = []
@@ -8983,8 +8990,9 @@ class MainFrame(SquadreFrame, IncontriFrame, OrologicFrame, wx.Frame):
 
                                     p_text = pgn_in_testo(game)
                             except Exception as e:
-                                print(
-                                    _("Errore durante l'elaborazione PGN: {}").format(e)
+                                avvisi.da_dire(
+                                    None,
+                                    _("La partita in PGN non si è potuta leggere: {errore}. Resta scritta come l'hai incollata, senza i dati del torneo.").format(errore=e),
                                 )
 
                         if p_text:

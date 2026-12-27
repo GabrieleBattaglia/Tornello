@@ -69,8 +69,8 @@ def _partita(numero, turno, bianco, nero, risultato=None, **altro):
 
 
 def _come_la_procedura_guidata(dati):
-    """Il torneo come lo scrive il programma: la procedura guidata e la
-    console passano da Tournament.to_dict, che aggiunge schema_version,
+    """Il torneo come lo scrive il programma: la procedura guidata
+    passa da Tournament.to_dict, che aggiunge schema_version,
     come nel json di Autunneo2. I tornei scritti a mano non l'hanno, e con
     quelli soli le prove non vedevano che la copia di un torneo vero passava
     per il database dei giocatori."""
@@ -806,13 +806,13 @@ def ambiente(tmp_path, monkeypatch):
     veri, nella cartella della prova; Percorsi della prova, cestino finto e
     suoni muti."""
     import config
-    import ui
+    import finalizzazione
     from copie_di_sicurezza import Percorsi
     from db_players import load_players_db, save_players_db
 
     assert config.PLAYER_DB_FILE.startswith(str(tmp_path))
-    assert ui.ARCHIVED_TOURNAMENTS_DIR.startswith(str(tmp_path))
-    monkeypatch.setattr(ui, "play_sound", lambda *a, **k: None)
+    assert finalizzazione.ARCHIVED_TOURNAMENTS_DIR.startswith(str(tmp_path))
+    monkeypatch.setattr(finalizzazione, "play_sound", lambda *a, **k: None)
     giocatori = [
         {
             "id": pid,
@@ -833,7 +833,7 @@ def ambiente(tmp_path, monkeypatch):
     percorsi = Percorsi(
         radice=str(tmp_path),
         backup=str(tmp_path / "backup"),
-        archivio=ui.ARCHIVED_TOURNAMENTS_DIR,
+        archivio=finalizzazione.ARCHIVED_TOURNAMENTS_DIR,
         database=config.PLAYER_DB_FILE,
         database_txt=str(tmp_path / "Tornello - Players_db.txt"),
     )
@@ -848,7 +848,7 @@ def ambiente(tmp_path, monkeypatch):
 
 def _finalizza(torneo, percorso):
     from db_players import load_players_db
-    from ui import finalize_tournament
+    from finalizzazione import finalize_tournament
 
     return finalize_tournament(copy.deepcopy(torneo), load_players_db(), percorso, [])
 
@@ -2358,14 +2358,13 @@ class TestDettagliDeiTurniDopoIlRipristino:
         oggi non c'e', come la chiavetta staccata della sezione 4.1 del
         manuale, e i file dei dettagli non ci sono: vanno nella cartella del
         programma, come alla conclusione di un turno, e l'avviso dell'unita'
-        che manca esce nel prompt dei comandi una volta sola, prima dei tre
-        file. Fino alla correzione della 10.19.50 la cartella si cercava due
-        volte per ogni turno, e l'avviso, con la sua riga LOG, usciva due
-        volte per turno: quindici righe al posto di cinque (revisione del
-        tredicesimo giro)."""
+        che manca c'e' una volta sola: la finestra lo dice, e resta in
+        error.log. Fino alla correzione della 10.19.50 la cartella si cercava
+        due volte per ogni turno, e l'avviso usciva due volte per turno."""
         from test_canc_sui_turni import _torneo_vero
         from test_utils import _unita_che_non_esiste
 
+        import avvisi
         from config import user_data_path
         from copie_di_sicurezza import percorsi_del_programma, ripristina
 
@@ -2386,11 +2385,8 @@ class TestDettagliDeiTurniDopoIlRipristino:
 
         assert esito.riuscito, esito.righe
         avviso = f"L'unità '{unita}' non è disponibile. Uso la cartella di default: '{programma}'."
-        salvati = [
-            f"Dettaglio Turno Concluso {n} salvato nel file separato '{os.path.join(programma, f'Tornello - Turni - Turno {n} Dettagli.txt')}'"
-            for n in (3, 2, 1)
-        ]
-        assert capsys.readouterr().out.splitlines() == [f"LOG: {avviso}", avviso, *salvati]
+        assert capsys.readouterr().out.splitlines() == [avviso]
+        assert avvisi.in_attesa() == [avviso]
         assert [n.split(" - ")[-1] for n in self._dettagli_nella(tmp_path)] == ["Turno 1 Dettagli.txt", "Turno 2 Dettagli.txt", "Turno 3 Dettagli.txt"]
         assert cestino_finto.ricevuti == []
 
@@ -2483,7 +2479,7 @@ class TestDettagliDeiTurniCheNonCiSonoPiu:
         turni 2 e 3 vanno nel cestino, dall'ultimo, come con la Time
         Machine, con il loro contenuto; quello del turno 1 resta, byte per
         byte, e non si riscrive. L'esito dice soltanto il ripristino, come
-        prima, e il prompt dei comandi non ha righe nuove."""
+        prima, e non si stampa niente."""
         from copie_di_sicurezza import percorsi_del_programma, ripristina
 
         cartella, oggi, copia = self._oggi_e_la_copia(tmp_path, esterna)
@@ -2545,7 +2541,7 @@ class TestDettagliDeiTurniCheNonCiSonoPiu:
     def test_il_cestino_che_non_prende(self, tmp_path, capsys, cestino_finto):
         """Su un disco senza cestino i file restano dove sono, byte per
         byte: l'esito li ha in dettagli_rimasti, per il messaggio della
-        finestra, e il prompt dei comandi li dice con la riga della Time
+        finestra, e error.log con la riga della Time
         Machine. Il ripristino resta riuscito."""
         from copie_di_sicurezza import percorsi_del_programma, ripristina
 
@@ -2753,10 +2749,10 @@ class TestDettagliDeiTurniCheNonCiSonoPiu:
         quella del programma, come alla conclusione di un turno e nella Time
         Machine, e li' vanno nel cestino i file dei turni 2 e 3 che ci sono,
         per esempio scritti alla conclusione dei turni con la chiavetta
-        staccata. L'avviso dell'unita' che manca esce una volta sola, e il
-        prompt non ha altre righe."""
+        staccata. L'avviso dell'unita' che manca c'e' una volta sola."""
         from test_utils import _unita_che_non_esiste
 
+        import avvisi
         from config import user_data_path
         from copie_di_sicurezza import percorsi_del_programma, ripristina
 
@@ -2774,7 +2770,8 @@ class TestDettagliDeiTurniCheNonCiSonoPiu:
 
         assert esito.riuscito, esito.righe
         avviso = f"L'unità '{unita}' non è disponibile. Uso la cartella di default: '{programma}'."
-        assert capsys.readouterr().out.splitlines() == [f"LOG: {avviso}", avviso]
+        assert capsys.readouterr().out.splitlines() == [avviso]
+        assert avvisi.in_attesa() == [avviso]
         assert cestino_finto.ricevuti == [os.path.join(programma, f"Tornello - Turni - Turno {n} Dettagli.txt") for n in (3, 2)]
         assert list(self._dettagli_nella(tmp_path)) == ["Tornello - Turni - Turno 1 Dettagli.txt"]
 
@@ -3064,8 +3061,9 @@ class TestIscrittoTrovatoPerIdentificativoFide:
     storna anche l'Elo, invece di dire che non e' fra i suoi giocatori."""
 
     def test_lo_storno_trova_il_giocatore_del_torneo(self):
-        from copie_di_sicurezza import storno_finalizzazione
         from test_finalizzazione import _rinomina_nel_torneo
+
+        from copie_di_sicurezza import storno_finalizzazione
 
         archiviato = TestGiocatoriCreatiDallaFinalizzazione()._archiviato()
         _rinomina_nel_torneo(archiviato, "G3", "FIDE_12345")
@@ -3080,11 +3078,12 @@ class TestIscrittoTrovatoPerIdentificativoFide:
         assert (esito["giocatori"]["G3"]["current_elo"], esito["giocatori"]["G3"]["games_played"]) == (1600, 10)
 
     def test_finalizza_e_riapri(self, tmp_path, monkeypatch):
-        import ui
-        from copie_di_sicurezza import Percorsi, prepara_ripristino, ripristina
-        from db_players import load_players_db, save_players_db
         from test_finalizzazione import _finalizza as finalizza_come_la_finestra
         from test_finalizzazione import iscritto_fide_con_la_scheda_altrove, prepara_il_banco
+
+        import finalizzazione
+        from copie_di_sicurezza import Percorsi, prepara_ripristino, ripristina
+        from db_players import load_players_db, save_players_db
 
         banco = prepara_il_banco(tmp_path, monkeypatch)
         iscritto_fide_con_la_scheda_altrove(banco)
@@ -3093,7 +3092,7 @@ class TestIscrittoTrovatoPerIdentificativoFide:
         database_iniziale = _leggi(banco.db)
         assert finalizza_come_la_finestra(banco) is True
         copia = _copie(banco.backup, "pre_finalize_torneo")[0]
-        percorsi = Percorsi(radice=str(tmp_path), backup=banco.backup, archivio=ui.ARCHIVED_TOURNAMENTS_DIR, database=banco.db)
+        percorsi = Percorsi(radice=str(tmp_path), backup=banco.backup, archivio=finalizzazione.ARCHIVED_TOURNAMENTS_DIR, database=banco.db)
 
         piano = prepara_ripristino(copia, percorsi)
 

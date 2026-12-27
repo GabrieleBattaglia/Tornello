@@ -121,8 +121,8 @@ RECORD_FIDE = {
 
 class TestGiocatoreDalDatabaseFide:
     """Dalla 10.13.15 chi si iscrive dalla ricerca FIDE entra anche nel
-    database locale, e la scheda e' una sola per la finestra di iscrizione,
-    la consultazione del database FIDE e la console."""
+    database locale, e la scheda e' una sola per la finestra di iscrizione
+    e la consultazione del database FIDE."""
 
     def test_la_scheda_ha_tutti_i_dati_fide(self):
         from db_players import scheda_da_record_fide
@@ -133,7 +133,7 @@ class TestGiocatoreDalDatabaseFide:
         assert scheda["fide_id_num_str"] == "805165"
         # Senza Elo standard la scheda parte da 1399, non da zero: la
         # finalizzazione di un torneo standard gli sommerebbe la variazione
-        # a zero, come faceva la console fino alla 10.13.14.
+        # a zero.
         assert scheda["current_elo"] == 1399
         assert scheda["elo_rapid"] == 1806
         assert scheda["fide_rapid_k"] == 40
@@ -185,28 +185,11 @@ class TestGiocatoreDalDatabaseFide:
         assert db_players.aggiungi_dal_fide(giocatori, RECORD_FIDE) == (None, False)
         assert giocatori == {}
 
-    def test_crea_nuovo_giocatore_senza_salvataggio_non_lo_crea(self, monkeypatch):
-        """Fino alla 10.13.14 il giocatore restava in memoria e la console lo
-        iscriveva, mentre il database sul disco non lo aveva."""
-        import db_players
-
-        monkeypatch.setattr(db_players, "save_players_db", lambda giocatori: False)
-        giocatori = {}
-
-        nuovo = db_players.crea_nuovo_giocatore_nel_db(
-            giocatori, "Mario", "Rossi", 1500, "", "m", "ITA", "0", None, False, silent=True
-        )
-
-        assert nuovo is None
-        assert giocatori == {}
-
-
 class TestFattoreKDelGiocatoreDalFide:
     """Dalla 10.13.33 un giocatore importato dal database FIDE senza un
     fattore K FIDE valido, come RECORD_FIDE, senza rating standard e con
     k_factor 0, ha K 40, come un giocatore nuovo con meno di trenta partite
-    (B.02, articolo 8.3.3), da qualunque strada venga. Fino alla 10.13.32 la
-    console aggiungeva experienced alla scheda, e il suo K era 20."""
+    (B.02, articolo 8.3.3), da qualunque strada venga. Una scheda importata non e' esperta."""
 
     def test_senza_k_fide_valido_il_k_e_40(self):
         from db_players import scheda_da_record_fide
@@ -226,9 +209,9 @@ class TestFattoreKDelGiocatoreDalFide:
 
     def test_la_scheda_non_si_puo_cambiare_strada_facendo(self):
         """aggiungi_dal_fide non accetta piu' campi da aggiungere alla
-        scheda, e le tre strade, la finestra di iscrizione, la consultazione
-        del database FIDE e la console, la chiamano con il database e il
-        record soltanto: la scheda, e con lei il K, e' una sola."""
+        scheda, e le due strade, la finestra di iscrizione e la consultazione
+        del database FIDE, la chiamano con il database e il record soltanto:
+        la scheda, e con lei il K, e' una sola."""
         import ast
         import inspect
 
@@ -239,7 +222,6 @@ class TestFattoreKDelGiocatoreDalFide:
         assert list(inspect.signature(aggiungi_dal_fide).parameters) == ["players_db", "record"]
         chiamate = {}
         for relativo in (
-            "ui.py",
             os.path.join("gui", "dialogs", "player_enrollment_dialog.py"),
             os.path.join("gui", "dialogs", "fide_query_dialog.py"),
         ):
@@ -412,21 +394,6 @@ class TestDatabaseCheNonSiLegge:
         assert aggiungi_dal_fide(giocatori, RECORD_FIDE) == (None, False)
         assert giocatori == {}
         assert _byte_del_database() == prima
-
-    def test_nuovo_giocatore_non_riscrive_il_database(self, monkeypatch):
-        import config
-        from db_players import crea_nuovo_giocatore_nel_db
-
-        prima = _database_con_giocatori()
-        lettura_bloccata(monkeypatch, config.PLAYER_DB_FILE)
-        giocatori = load_players_db()
-
-        nuovo = crea_nuovo_giocatore_nel_db(giocatori, "Mario", "Rossi", 1500, "", "m", "ITA", "0", None, False, silent=True)
-
-        assert nuovo is None
-        assert giocatori == {}
-        assert _byte_del_database() == prima
-
 
 class TestSchedaNelDatabase:
     """Dalla 10.13.16 la finalizzazione cerca la scheda di un iscritto per

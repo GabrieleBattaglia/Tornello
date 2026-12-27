@@ -344,8 +344,8 @@ class PlayerEnrollmentDialog(wx.Dialog):
         for p in matching_sorted:
             p_id = p.get("id")
             name = self._nome_con_la_squadra(p)
-            # Interi con elo_da_scrivere, come in Gestione database: Players_DB.py
-            # fino alla 10.20.0 salvava l'Elo standard con il punto zero.
+            # Interi con elo_da_scrivere, come in Gestione database: un
+            # database di prima puo' avere l'Elo standard con il punto zero.
             elo_std = elo_da_scrivere(p.get("current_elo") or p.get("elo_standard") or 1399)
             elo_rap = elo_da_scrivere(p.get("elo_rapid") or 0)
             label = _("{name} (Std: {elo_std}, Rap: {elo_rap} - ID: {id})").format(

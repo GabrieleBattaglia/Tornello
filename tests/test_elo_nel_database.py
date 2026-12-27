@@ -8,7 +8,7 @@ Gestione database, Ctrl+D, li scriveva cosi' in ogni voce dell'elenco, per
 esempio (Std: 1837, Rap: 0.0 - ID: ...), mentre la finestra dell'iscrizione
 scrive Rap: 0; e il file Tornello - Players_DB.txt aveva 108 righe con Elo
 Rapid: 0.0 o Elo Blitz: 0.0. Adesso tutti e due li scrivono interi, con
-elo_da_scrivere di utils, la funzione della console e dei file dei
+elo_da_scrivere di utils, la funzione dei file dei
 dettagli: un Elo con i decimali, che i file del programma non hanno, resta
 com'e'. Il database tiene gli Elo come prima.
 Dalla 10.19.65 (decisione di Gabriele del 9 novembre 2026) un Elo null, che
@@ -19,8 +19,7 @@ il giocatore con l'Elo standard null dove starebbe con 1399, come un
 giocatore senza Elo, con elo_nei_conti di utils: fino alla 10.19.73, con
 almeno due giocatori nel database, la finestra non si apriva. Dalla stessa
 correzione la scheda dell'albero scrive ? per un Elo null, e il campo della
-modifica lo propone vuoto; Players_DB.py, il programma a parte del
-database, scrive ? e modifica il giocatore senza fermarsi.
+modifica lo propone vuoto.
 La finestra e' quella vera, aperta con il comando del menu della finestra
 principale vera, mostrate tutte e due sul desktop nascosto delle prove; il
 campo della modifica e' finto. Tutto sta nella cartella temporanea della
@@ -30,7 +29,6 @@ import json
 import sys
 
 import pytest
-from test_prompt_della_console import players_db  # noqa: F401
 
 # Le schede del database: Bianchi ha l'Elo rapid e l'Elo blitz, Rossi no, e
 # Verdi ha l'Elo rapid con i decimali, che i file del programma non hanno.
@@ -453,56 +451,3 @@ def test_la_scheda_con_gli_elo_null(app_grafica, monkeypatch):
     assert visto["voce_dopo_la_modifica"] == "Rossi Mario (Std: 1450, Rap: ? - ID: ROSMA001)"
     assert visto["albero_dopo_la_modifica"] == "ELO Standard: 1450"
     assert suonati == ["timbratura"]
-
-
-def test_players_db_con_gli_elo_null(monkeypatch, capsys, players_db):  # noqa: F811
-    """Players_DB.py, il programma a parte del database, con Mario Rossi che
-    ha l'Elo standard, l'Elo rapid e l'Elo club null: L, la lista, poi la
-    ricerca di rossi, che trova anche Anna Rossi, poi mario, M per la
-    modifica con INVIO a tutto, S e S. La lista, le corrispondenze e la
-    scheda scrivono ? per gli Elo null, N/D per uno che manca, e gli altri
-    interi; la modifica propone 1399 per l'Elo corrente e 0 per l'Elo
-    club, e il programma arriva in fondo. Dalla correzione della issue 79:
-    fino alla 10.19.73 si scriveva None, e la modifica fermava il programma
-    con un TypeError, float() argument must be a string or a real number,
-    not 'NoneType'. I salvataggi sono finti: niente tocca il disco."""
-    mario = {"id": "ROSMA001", "first_name": "Mario", "last_name": "Rossi", "current_elo": None, "elo_rapid": None, "elo_club": None, "fide_title": "", "sex": "m", "federation": "ITA", "fide_id_num_str": "0", "birth_date": None, "experienced": False, "tournaments_played": []}
-    anna = {"id": "ROSAN001", "first_name": "Anna", "last_name": "Rossi", "current_elo": 1500, "elo_rapid": 0.0, "elo_club": 0.0, "fide_title": "", "sex": "w", "federation": "ITA", "fide_id_num_str": "0", "birth_date": None, "experienced": False, "tournaments_played": []}
-    database = {"ROSAN001": anna, "ROSMA001": mario}
-    proposti = []
-    salvataggi = []
-
-    def dgt_finto(domanda, **opzioni):
-        proposti.append((domanda, opzioni.get("default")))
-        return opzioni.get("default")
-
-    monkeypatch.setattr(players_db, "dgt", dgt_finto)
-    monkeypatch.setattr(players_db, "save_players_db", lambda giocatori: salvataggi.append(len(giocatori)) or True)
-    ricerche = ["l", "rossi", "mario", "s"]
-    azioni = ["m", "s"]
-
-    def risposta(domanda=""):
-        if domanda.startswith("Cerca"):
-            return ricerche.pop(0)
-        if "Azione:" in domanda:
-            return azioni.pop(0)
-        return ""
-
-    monkeypatch.setattr("builtins.input", risposta)
-
-    players_db.main_interactive_db_tool_loop(database)
-    stampato = capsys.readouterr().out.splitlines()
-
-    assert ricerche == [] and azioni == []
-    assert f" ID: {'ROSAN001':<10} | Anna Rossi | Elo: 1500" in stampato
-    assert f" ID: {'ROSMA001':<10} | Mario Rossi | Elo: ?" in stampato
-    assert f"  2. ID: {'ROSMA001':<10} - Mario Rossi (Elo: ?)" in stampato
-    for etichetta, valore in (("Elo Standard (FIDE)", "?"), ("Elo Rapid (FIDE)", "?"), ("Elo Blitz (FIDE)", "N/D"), ("Elo Club", "?")):
-        assert f"{etichetta:<30}: {valore}" in stampato, etichetta
-    assert not any("None" in riga for riga in stampato if "Elo" in riga)
-    assert proposti[:2] == [("Elo Corrente (range 0-3500)", 1399.0), ("Elo Club (range 0-3500)", 0.0)]
-    # Dopo la modifica la scheda ha gli Elo proposti, interi dalla correzione
-    # della issue 98: fino alla 10.20.0 si salvavano e si scrivevano 1399.0.
-    assert [repr(mario[campo]) for campo in ("current_elo", "elo_club", "elo_rapid")] == ["1399", "0", "None"]
-    assert f"{'Elo Standard (FIDE)':<30}: 1399" in stampato
-    assert salvataggi == [2, 2]

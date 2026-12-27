@@ -185,13 +185,13 @@ def _gioca(principale, monkeypatch, suoni, cartella, nome, spareggi):
     giocatori sono dispari."""
     import wx
 
+    import finalizzazione
     import gui.main_frame as mf
-    import ui
     from config import PLAYER_DB_FILE
 
     domande = canc._Domande()
     monkeypatch.setattr(mf, "AccessibleMsgDialog", domande)
-    monkeypatch.setattr(ui, "play_sound", lambda *a, **k: None)
+    monkeypatch.setattr(finalizzazione, "play_sound", lambda *a, **k: None)
     monkeypatch.setattr(wx, "MessageBox", lambda *a, **k: pytest.fail(f"MessageBox: {a}"))
     schede = [
         {

@@ -370,7 +370,7 @@ class TestIlTorneoInCorso:
         assert ancora == prima
         assert list(_copie_della_raccolta().values()) == [prima]
         assert _raccolte_nel_cestino(cestino_finto) == []
-        (errore,) = TestRaccoltaSenzaPartiteNelCestino._errori_in_console(capsys)
+        (errore,) = TestRaccoltaSenzaPartiteNelCestino._errori_stampati(capsys)
         assert [titolo for titolo, _testo in copie.finestre] == ["Conferma ripristino", "Raccolta delle partite non scritta", "Ripristino riuscito"]
         assert copie.finestre[1][1] == (
             f"La raccolta delle partite Turni - raccolta partite.pgn, nella cartella {os.path.dirname(raccolta)}, non si è potuta scrivere: "
@@ -506,7 +506,7 @@ class TestIlTorneoInCorso:
         assert [titolo for titolo, _testo in copie.finestre] == titoli
         (testo,) = [testo for titolo, testo in copie.finestre if titolo == "Raccolta delle partite non scritta"]
         if caso == "scrittura":
-            (errore,) = TestRaccoltaSenzaPartiteNelCestino._errori_in_console(capsys)
+            (errore,) = TestRaccoltaSenzaPartiteNelCestino._errori_stampati(capsys)
             assert testo == (
                 f"La raccolta delle partite Turni - raccolta partite.pgn, nella cartella {os.path.dirname(raccolta)}, non si è potuta scrivere: "
                 f"{_descrizione_dell_errore(errore)}. Forse un altro programma la tiene aperta. Il torneo è salvato, e la raccolta si riscrive al prossimo salvataggio."
@@ -722,7 +722,7 @@ class TestLaRaccoltaDiUnAltraEdizione:
     def test_la_raccolta_dell_edizione_archiviata_resta(self, principale, suoni, monkeypatch, cestino_finto, tmp_path, situazione, copia_con_pgn):
         """Correzione della 10.19.58 (decisione di Gabriele dell'8 novembre
         2026: mai toccare la raccolta di un'altra edizione con lo stesso
-        nome). Turni del 2026, nato in console, non ha mai scritto la sua
+        nome). Turni del 2026, nato fuori dalla finestra, non ha mai scritto la sua
         raccolta, e tiene i report in una cartella di lavoro. L'edizione del
         2025, conclusa e archiviata, con le partite del turno 2 in PGN, ha
         lasciato la sua raccolta in quella cartella, al posto di quella di

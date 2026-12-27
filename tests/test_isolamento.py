@@ -17,33 +17,29 @@ RISORSE_IN_SOLA_LETTURA = {"locales_dir", "BBP_SUBDIR", "BBP_EXE_PATH"}
 
 
 def test_user_data_path_va_nella_cartella_temporanea(tmp_path):
+    import avvisi
     import config
-    import db_players
+    import finalizzazione
     import tournament
-    import ui
 
-    for modulo in (config, tournament, ui, db_players):
+    for modulo in (config, tournament, finalizzazione, avvisi):
         assert modulo.user_data_path("x").startswith(str(tmp_path)), modulo.__name__
 
 
 def test_le_costanti_di_percorso_vanno_nella_cartella_temporanea(tmp_path, tmp_path_factory):
-    # Dalla 10.19.41 controller non importa piu' PLAYER_DB_FILE: i tornei
-    # della cartella del programma li cerca per lui tournament.py, con
-    # tornei_nella_cartella_del_programma, che lo chiede a config.
     import config
     import db_players
     import engine
     import fide_db
-    import ui
+    import finalizzazione
 
     attese = [
         (config, "PLAYER_DB_FILE"),
         (db_players, "PLAYER_DB_FILE"),
-        (ui, "PLAYER_DB_FILE"),
+        (finalizzazione, "PLAYER_DB_FILE"),
         (config, "ARCHIVED_TOURNAMENTS_DIR"),
-        (ui, "ARCHIVED_TOURNAMENTS_DIR"),
+        (finalizzazione, "ARCHIVED_TOURNAMENTS_DIR"),
         (fide_db, "FIDE_DB_LOCAL_FILE"),
-        (db_players, "FIDE_DB_LOCAL_FILE"),
     ]
     for modulo, nome in attese:
         valore = getattr(modulo, nome)
@@ -61,12 +57,11 @@ def test_nessun_modulo_tiene_un_percorso_vero_da_scrivere(tmp_path):
     vera: deve essere una risorsa in sola lettura. Un modulo nuovo che si
     calcola un percorso di dati all'importazione fa fallire questa prova, e
     il rimedio e' aggiungere il nome a COSTANTI_DI_DATI in conftest.py."""
-    import controller  # noqa: F401
     import engine  # noqa: F401
     import fide_db  # noqa: F401
+    import finalizzazione  # noqa: F401
     import reports  # noqa: F401
     import stats  # noqa: F401
-    import ui  # noqa: F401
 
     trovate = []
     for modulo in moduli_di_tornello():

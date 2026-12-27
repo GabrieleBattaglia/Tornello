@@ -3,13 +3,14 @@
 Le traduzioni vecchie venivano da un traduttore automatico, che perdeva a capo
 e spazi, traduceva i tasti da premere e metteva la stessa lettera a due voci di
 un menu. Qui si controlla quello che si puo' misurare: la forma di ogni voce,
-le lettere dei menu, i tasti che la console accetta davvero, le parole che non
+le lettere dei menu, i tasti da premere, le parole che non
 devono tornare; le colonne delle tabelle stanno in test_colonne.py. Basta
 Babel, che e' gia' in requirements.txt.
 """
 
 import ast
 import glob
+import json
 import os
 import re
 
@@ -44,7 +45,8 @@ def cataloghi():
 
 @pytest.fixture(scope="module")
 def tradotte(cataloghi):
-    return {lingua: _voci(catalogo) for lingua, catalogo in cataloghi.items()}
+    """Le frasi tradotte: quelle nate dopo la 12.3.0 restano in italiano."""
+    return {lingua: {frase: testo for frase, testo in _voci(catalogo).items() if testo} for lingua, catalogo in cataloghi.items()}
 
 
 def _ai_bordi(testo):
@@ -71,14 +73,24 @@ class TestFormaDelleVoci:
         rotte = [(it[:80], tr[:80]) for it, tr in tradotte[lingua].items() if it != ORDINALE and attaccati(tr) > attaccati(it)]
         assert rotte == []
 
-    def test_nessuna_voce_vuota_ne_incerta_e_babel_non_trova_errori(self, cataloghi, lingua):
+    def test_nessuna_voce_incerta_e_babel_non_trova_errori(self, cataloghi, lingua):
         catalogo = cataloghi[lingua]
-        assert [voce.id for voce in catalogo if voce.id and (not voce.string or voce.fuzzy)] == []
+        assert [voce.id for voce in catalogo if voce.id and voce.fuzzy] == []
         assert [(voce.id, errori) for voce, errori in catalogo.check()] == []
 
-    def test_le_frasi_sono_quelle_del_modello(self, tradotte, lingua):
+    def test_nessuna_traduzione_si_perde(self, cataloghi, lingua):
+        """Dopo la 12.3.0 le frasi nuove restano in italiano, e le traduzioni
+        che ci sono rimangono. Senza traduzione ci sono soltanto le frasi
+        dell'elenco: una in piu' e' una frase nuova, da aggiungere li', oppure
+        una traduzione persa, per esempio perche' la frase italiana e'
+        cambiata."""
+        with open(os.path.join(RADICE, "tests", "attesi", "frasi_solo_in_italiano.json"), encoding="utf-8") as file:
+            attese = json.load(file)
+        assert sorted(frase for frase, testo in _voci(cataloghi[lingua]).items() if not testo) == attese
+
+    def test_le_frasi_sono_quelle_del_modello(self, cataloghi, lingua):
         modello = _voci(_leggi("locales/messages.pot", read_po))
-        assert set(tradotte[lingua]) == set(modello)
+        assert set(_voci(cataloghi[lingua])) == set(modello)
 
     def test_il_mo_dice_quello_che_dice_il_po(self, tradotte, lingua):
         assert _voci(_leggi(f"locales/{lingua}/LC_MESSAGES/messages.mo", read_mo)) == tradotte[lingua]
@@ -135,35 +147,9 @@ class TestLettereDeiMenu:
         assert doppie == {}
 
 
-def _tasti_in_parentesi(testo):
-    """I tasti che una frase dice di premere: (s/n), (m/w), (C)oncludere."""
-    coppie = re.findall(r"\((\w)/(\w)\b", testo)
-    singoli = re.findall(r"\((\w)\)", testo)
-    return sorted(tasto.lower() for coppia in coppie for tasto in coppia), sorted({tasto.lower() for tasto in singoli})
-
-
 @pytest.mark.parametrize("lingua", LINGUE)
 class TestTastiDaPremere:
-    """La console accetta s e n, m e w, si e cancella in tutte le lingue: la
-    traduzione dice i tasti veri. Diceva y/n, o/n, yes, oui, borrar, e chi
-    obbediva annullava l'operazione."""
-
-    def test_le_lettere_sono_quelle_italiane(self, tradotte, lingua):
-        # (F) (W) e simili, scritte da sole, sono segni e non tasti: contano
-        # solo le lettere attaccate alla loro parola, come (C)oncludere.
-        diverse = []
-        for it, tr in tradotte[lingua].items():
-            coppie, singoli = _tasti_in_parentesi(it)
-            if not coppie and not re.search(r"\(\w\)\w", it):
-                continue
-            if (coppie, singoli) != _tasti_in_parentesi(tr):
-                diverse.append((it[:90], tr[:90]))
-        assert diverse == []
-
-    @pytest.mark.parametrize("scritto", ["'si'", "'s'", "'n'", "'c'", "'m'", "'w'", "'t'", "'u'", "[cancella]", "'cancella'", "'fine'"])
-    def test_quello_da_scrivere_non_si_traduce(self, tradotte, lingua, scritto):
-        diverse = [(it[:90], tr[:90]) for it, tr in tradotte[lingua].items() if scritto in it and scritto not in tr]
-        assert diverse == []
+    """INVIO ed ESC si chiamano come sulla tastiera, in tutte le lingue."""
 
     def test_invio_ed_escape(self, tradotte, lingua):
         rotte = [tr[:90] for it, tr in tradotte[lingua].items() if re.search(r"INVIO|ESCAPE", it) and re.search(r"ENTRAR|ESCAPAR|ENTRER|ÉCHAPPER", tr)]
@@ -209,5 +195,5 @@ class TestFileEstratti:
         def si_legge(nome):
             return any(pathmatch(modello, nome) for modello, _metodo in metodi)
 
-        assert all(map(si_legge, ("tornello.py", "Players_DB.py", "src/ui.py", "src/gui/main_frame.py", "src/gui/dialogs/visual_settings_dialog.py")))
+        assert all(map(si_legge, ("tornello.py", "src/finalizzazione.py", "src/gui/main_frame.py", "src/gui/dialogs/visual_settings_dialog.py")))
         assert not any(map(si_legge, ("tests/test_stats.py", "scratch/x.py", "build/x.py", "dist/x.py")))

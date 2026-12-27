@@ -227,7 +227,7 @@ def _senza_le_mie_dll():
 def lancia(orologic, incarico, python=None):
     """Apre Orologic con la partita dell'incarico, e restituisce il processo.
     Solleva OSError se non parte. CREATE_NO_WINDOW da' ai sorgenti una console
-    loro, nascosta: con quella di Tornello, chiudere il terminale ucciderebbe
+    loro, nascosta: con quella da cui parte Tornello, chiudere il prompt ucciderebbe
     Orologic a partita in corso (misurato al banco). L'eseguibile di oggi non
     ha console, e quella nuova la ignora; uno di prima della 9.0.0, che non
     capisce l'incarico, cosi' almeno si vede e si puo' chiudere."""
@@ -269,7 +269,7 @@ def _mutex_preso(nome):
 
 def orologic_aperto():
     """Vero se un Orologic e' aperto, anche uno che non ascolta: uno vecchio,
-    uno col terminale, o il secondo di due."""
+    uno di prima della finestra, o il secondo di due."""
     from GBUtils import IstanzaUnica
 
     return sys.platform == "win32" and _mutex_preso(IstanzaUnica("Orologic").nome_del_mutex())

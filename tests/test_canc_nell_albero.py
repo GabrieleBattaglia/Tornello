@@ -1,7 +1,7 @@
 """CANC sulle voci dell'albero della finestra principale. Issue 71.
 
 Dalla 10.14.0 CANC su una partita giocata del turno corrente la riporta fra
-quelle da giocare, come [cancella] della console, dopo una domanda con No
+quelle da giocare, dopo una domanda con No
 predefinito; il riposo, i turni gia' chiusi, i tornei conclusi e le partite
 con un giocatore ritirato si rifiutano con un messaggio. CANC smista per
 voce scelta: sul torneo e sul giocatore fa quello che faceva, sulle altre
@@ -796,7 +796,7 @@ def test_il_tasto_canc_nell_albero_arriva_a_on_canc_con_la_voce_del_menu(app_gra
 def test_wx_non_scrive_l_avviso_sul_tasto_canc(app_grafica, suoni, monkeypatch):
     """Revisione della 10.19.15 (decisione di Gabriele del 4 novembre 2026).
     wx non riconosce Canc, scritto dopo la tabulazione nell'etichetta della
-    voce Elimina o annulla la voce scelta, e scriveva in console
+    voce Elimina o annulla la voce scelta, e stampava
     Unrecognized accel key 'Canc', accel string ignored. quando la voce
     entrava nel menu e a ogni tasto premuto nella finestra principale,
     cercando fra le voci della barra dei menu quella del tasto. Un
@@ -937,7 +937,7 @@ class TestTogliProgrammazione:
     """Dalla 10.15.0 una programmazione si toglie dal pulsante Togli
     programmazione della finestra di programmazione e con CANC sulla partita
     programmata nell'albero, sempre dopo una domanda con No predefinito
-    (issue 58). Fino alla 10.14.0 la toglieva soltanto la console."""
+    (issue 58). Fino alla 10.14.0 la finestra non la toglieva."""
 
     def test_la_funzione_toglie_segno_e_dati(self):
         from tournament import togli_programmazione

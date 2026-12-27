@@ -5,13 +5,12 @@ Un torneo con meno giorni che turni e' un caso normale, per esempio un rapid
 di un giorno con tre turni: calculate_dates mette piu' turni nello stesso
 giorno, distribuiti il piu' possibile alla pari, con i giorni in piu' ai
 primi. Ogni turno comincia e finisce nel suo giorno, e i turni restano in
-ordine. Fino alla 10.19.73 calculate_dates rifiutava il calendario: la
-versione a riga di comando usciva con il codice 1, e tutto quello che si era
-scritto andava perso; la finestra creava il torneo con il calendario dei
+ordine. Fino alla 10.19.73 calculate_dates rifiutava il calendario, e
+la finestra creava il torneo con il calendario dei
 turni vuoto. Quando i giorni sono almeno quanti i turni il calendario resta
 quello della 10.19.73, byte per byte: i casi e le impronte qui sotto sono
 misurati sulla 10.19.73. Dalla stessa correzione i turni sono al massimo 99
-(decisione di Gabriele del 21 dicembre 2026): oltre, la console, la
+(decisione di Gabriele del 21 dicembre 2026): oltre, la
 procedura guidata e calculate_dates li rifiutano. In fondo, chi legge il
 calendario: il tempo del turno del pie' di pagina, il report del turno e la
 finestra della programmazione, con piu' turni nello stesso giorno.
@@ -24,14 +23,10 @@ import json
 from contextlib import redirect_stdout
 
 import pytest
-import test_console as console
 import test_numeri_nel_file as numeri
-from test_console import Copione, _adattatore
-from test_prompt_della_console import _leggi
 
-# Le fixture delle altre prove: la console muta, la finestra principale mai
+# Le fixture delle altre prove: la finestra principale mai
 # mostrata e le sue finestre di messaggio annotate.
-muto = console.muto
 suoni = numeri.suoni
 finestre = numeri.finestre
 principale = numeri.principale
@@ -227,85 +222,6 @@ class TestIlTettoDeiTurni:
                 assert _calendario(inizio, fine, turni) == (None, OLTRE_IL_TETTO), (giorni, turni)
             calendario, testo = _calendario(inizio, fine, 99)
             assert testo == "" and [rd["round"] for rd in calendario] == list(range(1, 100)), giorni
-
-
-class TestInConsole:
-    def test_un_rapid_di_un_giorno_con_tre_turni(self, monkeypatch, muto, cestino_finto, capsys):
-        """In console: inizio e fine l'8 novembre 2026, tre turni, INVIO
-        alle altre domande, nessun giocatore e s. Il torneo nasce sospeso,
-        con i tre turni l'8 novembre nel calendario, e la console esce con
-        il codice 0 della sospensione. Fino alla 10.19.73, dopo la domanda
-        del Bianco, due righe di errore, Errore fatale nel calcolo delle date
-        dei turni, e l'uscita con il codice 1, senza il file del torneo."""
-        import config
-        from controller import TournamentController
-
-        copione = Copione(monkeypatch, tasti=["Libero", "2026-11-08", "2026-11-08", "3", "", "", "", "", "", "", "s"], conferme=[True])
-        adattatore = _adattatore(copione)
-
-        with pytest.raises(SystemExit) as uscita:
-            TournamentController(adattatore)._create_new_tournament()
-
-        assert uscita.value.code == 0
-        assert copione.tasti == [] and copione.conferme == []
-        libero = _leggi(config.user_data_path("Tornello - Libero.json"))
-        assert (libero["start_date"], libero["end_date"], libero["total_rounds"]) == ("2026-11-08", "2026-11-08", 3)
-        assert libero["round_dates"] == _turni("2026-11-08", "2026-11-08", "2026-11-08")
-        scritto = capsys.readouterr().out
-        assert "ERRORE" not in scritto and "sovrapposizioni" not in scritto
-        assert not any("calcolo delle date" in m or "calendario" in m for m in adattatore.messaggi)
-        assert cestino_finto.tentativi == []
-
-    def test_il_calendario_che_non_si_calcola(self, monkeypatch, muto, cestino_finto):
-        """Se calculate_dates non desse il calendario, la console fa come la
-        finestra: un avviso, il calendario vuoto, e la creazione va avanti,
-        fino alla sospensione. Fino alla 10.19.73 usciva con il codice 1,
-        perdendo tutto."""
-        import config
-        import tournament
-        from controller import TournamentController
-
-        monkeypatch.setattr(tournament, "calculate_dates", lambda *a: None)
-        copione = Copione(monkeypatch, tasti=["Libero", "2026-11-08", "2026-12-31", "3", "", "", "", "", "", "", "s"], conferme=[True])
-        adattatore = _adattatore(copione)
-
-        with pytest.raises(SystemExit) as uscita:
-            TournamentController(adattatore)._create_new_tournament()
-
-        assert uscita.value.code == 0
-        assert copione.tasti == [] and copione.conferme == []
-        assert adattatore.messaggi[:2] == [
-            "Creazione Nuovo Torneo",
-            "Il calendario dei turni non si è potuto calcolare: il torneo nasce senza le date dei turni.",
-        ]
-        libero = _leggi(config.user_data_path("Tornello - Libero.json"))
-        assert (libero["total_rounds"], libero["round_dates"], libero["creation_suspended"]) == (3, [], True)
-        assert cestino_finto.tentativi == []
-
-    def test_il_tetto_dei_turni(self, monkeypatch, muto, cestino_finto):
-        """In console, con inizio e fine l'8 novembre 2026, 100 e 10000000
-        turni si rifiutano, ognuno con Il valore non puo' superare 99., e la
-        domanda dei turni torna; 99 si accetta, e il torneo nasce sospeso con
-        i suoi 99 turni l'8 novembre. Fino alla correzione 100 si accettava,
-        e 10000000, con meno giorni che turni, avrebbe bloccato la console
-        per oltre un minuto."""
-        import config
-        from controller import TournamentController
-
-        copione = Copione(monkeypatch, tasti=["Libero", "2026-11-08", "2026-11-08", "100", "10000000", "99", "", "", "", "", "", "", "s"], conferme=[True])
-        adattatore = _adattatore(copione)
-
-        with pytest.raises(SystemExit) as uscita:
-            TournamentController(adattatore)._create_new_tournament()
-
-        assert uscita.value.code == 0
-        assert copione.tasti == [] and copione.conferme == []
-        assert copione.domande.count("Inserisci il numero totale dei turni: ") == 3
-        assert adattatore.messaggi[:3] == ["Creazione Nuovo Torneo", "Il valore non può superare 99.", "Il valore non può superare 99."]
-        libero = _leggi(config.user_data_path("Tornello - Libero.json"))
-        assert (libero["total_rounds"], libero["creation_suspended"]) == (99, True)
-        assert libero["round_dates"] == _turni(*["2026-11-08"] * 99)
-        assert cestino_finto.tentativi == []
 
 
 class TestNellaFinestra:

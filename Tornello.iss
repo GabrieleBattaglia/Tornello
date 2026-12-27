@@ -9,7 +9,6 @@
 ; Chi ha gia' Tornello portatile sceglie la sua cartella: l'installatore lo riconosce, lo dice, e
 ; sostituisce il solo programma. I dati non si copiano, non si spostano e non si cancellano mai,
 ; nemmeno disinstallando: ci sono dentro anni di tornei (Gabriele, 27 dicembre 2026).
-; Nel menu Start c'e' la sola finestra: la riga di comando se ne va con la issue 100.
 
 #ifndef Versione
   #error Manca la versione: si compila con python setup_maker.py
@@ -56,9 +55,9 @@ WizardStyle=modern
 ShowLanguageDialog=yes
 UninstallDisplayName=Tornello
 UninstallDisplayIcon={app}\tornello.exe
-; Tornello aperto tiene il primo con la finestra e il secondo con la riga di comando (tornello.py):
+; Tornello aperto lo tiene (tornello.py):
 ; installazione e disinstallazione chiedono di chiuderlo.
-AppMutex=Tornello,TornelloConsole
+AppMutex=Tornello
 CloseApplications=yes
 RestartApplications=no
 ; [InstallDelete] viene prima della copia: annullando a meta' resterebbe un Tornello senza _internal.

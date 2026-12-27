@@ -1,5 +1,4 @@
 # Entry point per Tornello v9
-import atexit
 import os
 import sys
 import warnings
@@ -57,34 +56,17 @@ try:
 except AttributeError:
     sys.path.insert(0, os.path.join(os.path.abspath(os.path.dirname(__file__)), "src"))
 
-from GBUtils import Donazione
-
-from cli_adapter import CLIAdapter
 from config import BBP_SUBDIR
-from controller import TournamentController
 
 
-def check_updates():
-    """L'aggiornamento della versione a riga di comando. Dalla 10.8.0 la
-    conversazione la conduce gestisci_aggiornamento di GBUtils, attraverso
-    aggiornamenti.aggiorna_da_console: le note della release si leggono a
-    pagine prima della domanda, mentre fino alla 10.6.5 si decideva sulle sole
-    due versioni. Si chiama prima di registrare l'invito alla donazione, cosi'
-    chi esce per aggiornarsi non lo riceve: lo script che applica
-    l'aggiornamento aspetta la chiusura del programma una trentina di secondi
-    soltanto.
-    """
-    try:
-        from aggiornamenti import aggiorna_da_console
+def avvisa_prima_della_finestra(titolo, messaggio):
+    """Un messaggio quando la finestra di Tornello non c'e' ancora, e non ci
+    sara', perche' il programma non puo' partire."""
+    import wx
 
-        if aggiorna_da_console():
-            sys.exit(0)
-    except Exception as e_update:  # noqa: BLE001 - un controllo aggiornamenti guasto non deve impedire l'avvio
-        print(_("Controllo aggiornamenti fallito: {}").format(e_update))
-        # Come nella finestra, il guasto resta anche in error.log (10.20.3).
-        from db_players import _scrivi_log_errore
-
-        _scrivi_log_errore(f"Controllo aggiornamenti non riuscito: {e_update}")
+    app_avviso = wx.App(False)
+    wx.MessageBox(messaggio, titolo, wx.OK | wx.ICON_ERROR)
+    app_avviso.Destroy()
 
 
 def verifica_permessi_di_scrittura():
@@ -109,42 +91,31 @@ def verifica_permessi_di_scrittura():
         "Sposta la cartella di Tornello dove hai i permessi di scrittura, per "
         "esempio nei tuoi Documenti o sul Desktop, e riavvia il programma."
     ).format(cartella=cartella)
-    print(messaggio)
-    if "--cli" not in sys.argv:
-        try:
-            import wx
-
-            app_avviso = wx.App(False)
-            wx.MessageBox(
-                messaggio, _("Cartella non scrivibile"), wx.OK | wx.ICON_ERROR
-            )
-            app_avviso.Destroy()
-        except (ImportError, RuntimeError):
-            # Senza interfaccia grafica resta il messaggio in console.
-            pass
+    avvisa_prima_della_finestra(_("Cartella non scrivibile"), messaggio)
     return False
 
 
-if __name__ == "__main__":
-    if not verifica_permessi_di_scrittura():
-        sys.exit(1)
+def prepara_la_cartella_del_motore():
+    """La cartella in cui il motore degli abbinamenti scrive i suoi file. Nel
+    pacchetto c'e' gia'; se manca e non si crea, Tornello non parte. Fino alla
+    12.3.0 lo diceva soltanto una riga stampata, e la finestra non si apriva
+    senza un perche' (issue 100)."""
+    try:
+        os.makedirs(BBP_SUBDIR, exist_ok=True)
+        return True
+    except OSError as errore:
+        avvisa_prima_della_finestra(
+            _("Cartella del motore non creata"),
+            _("Tornello non può creare la cartella del motore degli abbinamenti, e senza non può partire:\n{cartella}\n\n{errore}").format(
+                cartella=BBP_SUBDIR, errore=errore.strerror or errore
+            ),
+        )
+        return False
 
-    if not os.path.exists(BBP_SUBDIR):
-        try:
-            os.makedirs(BBP_SUBDIR)
-            print(
-                _("Info: Creata sottocartella '{}' per i file di bbpPairings.").format(
-                    BBP_SUBDIR
-                )
-            )
-        except OSError as e:
-            print(
-                _("ATTENZIONE: Impossibile creare la sottocartella '{}': {}").format(
-                    BBP_SUBDIR, e
-                )
-            )
-            print(_("bbpPairings potrebbe non funzionare correttamente."))
-            sys.exit(1)
+
+if __name__ == "__main__":
+    if not verifica_permessi_di_scrittura() or not prepara_la_cartella_del_motore():
+        sys.exit(1)
 
     import installazione
 
@@ -152,26 +123,11 @@ if __name__ == "__main__":
     # aggiornamento automatico (issue 93).
     installazione.all_avvio()
 
-    # Avvia controller con CLI adapter se --cli è presente, altrimenti avvia la GUI
-    if "--cli" in sys.argv:
-        import ponte_orologic
+    import ponte_orologic
+    from gui import TornelloApp
 
-        # Lo cerca l'installatore, per non togliere i file da sotto (issue 93).
-        # Il nome non e' quello della finestra: Orologic guarda quello per
-        # sapere se il risultato arriva subito, e qui non arriverebbe.
-        ponte_orologic.tieni_il_mutex("TornelloConsole")
-        check_updates()
-        from config import lingua_rilevata
-
-        atexit.register(lambda: Donazione(lang=lingua_rilevata))
-        adapter = CLIAdapter()
-        controller = TournamentController(adapter)
-        controller.start()
-    else:
-        import ponte_orologic
-        from gui import TornelloApp
-
-        # Orologic ci guarda per sapere se Tornello e' aperto (issue 115).
-        ponte_orologic.tieni_il_mutex()
-        app = TornelloApp()
-        app.MainLoop()
+    # Orologic ci guarda per sapere se Tornello e' aperto (issue 115), e
+    # l'installatore per non togliere i file da sotto (issue 93).
+    ponte_orologic.tieni_il_mutex()
+    app = TornelloApp()
+    app.MainLoop()

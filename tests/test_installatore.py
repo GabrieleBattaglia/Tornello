@@ -123,12 +123,12 @@ class TestRicetta:
                 assert _appid(file.read()) != mio, percorso
 
     def test_i_mutex_sono_quelli_di_tornello_aperto(self, ricetta, importa):
-        """La finestra tiene il suo, che Orologic guarda, e la riga di comando
-        un altro: senza, disinstallando si toglierebbero i file da sotto."""
+        """Lo guarda anche Orologic: senza, disinstallando si toglierebbero i
+        file da sotto."""
         finestra = inspect.signature(importa("ponte_orologic").tieni_il_mutex).parameters["nome"].default
         presi = [chiamata.args[0].value if chiamata.args else finestra for chiamata in _chiamate("tieni_il_mutex")]
-        assert sorted(presi) == ["Tornello", "TornelloConsole"]
-        assert "\nAppMutex=Tornello,TornelloConsole\n" in ricetta
+        assert presi == ["Tornello"]
+        assert "\nAppMutex=Tornello\n" in ricetta
 
     def test_i_dati_restano_fuori_e_il_programma_entra(self, ricetta):
         motivi = _esclusi(ricetta)

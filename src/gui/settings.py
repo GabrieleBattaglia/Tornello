@@ -3,27 +3,11 @@ import os
 
 import wx
 
+from avvisi import scrivi_nel_log as _registra
 from config import user_data_path
 
 SETTINGS_FILE = user_data_path("Tornello - Settings.json")
 
-
-def _registra(messaggio):
-    """Scrive in error.log un guasto che l'utente non vedrebbe altrimenti.
-
-    La funzione vera sta in db_players, e si importa qui dentro e non in cima
-    perche' quel modulo si porta dietro requests e mezzo programma: il costo si
-    paga solo quando qualcosa e' andato storto davvero.
-    """
-    try:
-        from db_players import _scrivi_log_errore
-
-        _scrivi_log_errore(messaggio)
-    except Exception:
-        # Siamo gia' dentro la gestione di un guasto: se anche il log non si
-        # scrive non c'e' altro da fare, e alzare qui nasconderebbe l'errore
-        # vero.
-        pass
 
 DEFAULT_SETTINGS = {
     "font_size": 12,

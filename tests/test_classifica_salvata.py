@@ -18,13 +18,11 @@ import copy
 import json
 import os
 import re
-from types import SimpleNamespace
 
 import pytest
 from test_finalizzazione import (
     _cartella_archivio,
     _finalizza,
-    _finalizza_in_console,
     _json_in_archivio,
     _leggi,
     _scrivi,
@@ -354,8 +352,7 @@ class TestPosizioniAPariMerito:
         assert posizioni_con_i_pari_merito([], lambda e: e, lambda e: False) == []
         assert posizioni_con_i_pari_merito([None], lambda e: e, lambda e: False) == [1]
 
-    @pytest.mark.parametrize("strada", ["finestra", "console"])
-    def test_due_pari_su_tutto_condividono_la_posizione(self, banco, strada):
+    def test_due_pari_su_tutto_condividono_la_posizione(self, banco):
         """G3 e G4 pattano fra loro: mezzo punto ciascuno e lo stesso
         Buchholz, con e senza Cut-1, gli unici criteri del torneo. Hanno
         tutti e due la seconda posizione, nella classifica in corso, nel
@@ -370,7 +367,7 @@ class TestPosizioniAPariMerito:
         attese = {"CognomeG1, NomeG1": "1", "CognomeG3, NomeG3": "2", "CognomeG4, NomeG4": "2", "CognomeG2, NomeG2": "4"}
         assert _posizioni(get_standings_text(copy.deepcopy(banco.torneo))) == attese
 
-        assert (_finalizza(banco) if strada == "finestra" else _finalizza_in_console(banco)) is True
+        assert _finalizza(banco) is True
 
         archiviato = _leggi(_json_in_archivio())
         assert {g["id"]: g["final_rank"] for g in archiviato["players"]} == {"G1": 1, "G3": 2, "G4": 2, "G2": 4}
@@ -382,31 +379,3 @@ class TestPosizioniAPariMerito:
         assert {pid: database[pid]["tournaments_played"][-1]["rank"] for pid in ("G1", "G2", "G3", "G4")} == {"G1": 1, "G2": 4, "G3": 2, "G4": 2}
         medaglie = {pid: {m for m, n in database[pid]["medals"].items() if n} for pid in ("G1", "G2", "G3", "G4")}
         assert medaglie == {"G1": {"gold"}, "G2": {"wood"}, "G3": {"silver"}, "G4": {"silver"}}
-
-    def test_con_punti_diversi_la_posizione_non_si_condivide(self, banco):
-        """Con il solo criterio delle vittorie col nero, che nel torneo del
-        banco valgono zero per tutti, i quattro giocatori differiscono
-        soltanto nei punti. Il primo calcolo del controller della console
-        escludeva i punti dalla chiave, e fino alla 10.13.34 dava a tutti e
-        quattro la prima posizione; adesso da' quella della finalizzazione,
-        con G3 e G4 pari a mezzo punto."""
-        import controller
-        from db_players import load_players_db
-        from models import Tournament
-
-        banco.torneo["tiebreaks"] = [{"key": "BWG", "modifiers": {}}]
-        _scrivi(banco.file_torneo, banco.torneo)
-        messaggi = []
-        finto = SimpleNamespace(
-            tournament=Tournament.from_dict(copy.deepcopy(banco.torneo)),
-            players_db=load_players_db(),
-            active_filename=banco.file_torneo,
-            ui=SimpleNamespace(show_message=messaggi.append, show_error=messaggi.append),
-        )
-
-        assert controller.TournamentController._finalize_tournament(finto) is True
-
-        dal_controller = {p.id: p.final_rank for p in finto.tournament.players}
-        archiviate = {g["id"]: g["final_rank"] for g in _leggi(_json_in_archivio())["players"]}
-        assert dal_controller == {"G1": 1, "G3": 2, "G4": 2, "G2": 4}
-        assert dal_controller == archiviate

@@ -485,9 +485,9 @@ def test_finalize_usa_gli_stessi_criteri_della_classifica():
     dalla 10.23.0 ordina proprio con la chiave della classifica."""
     import inspect
 
-    import ui
+    import finalizzazione
 
-    sorgente = inspect.getsource(ui.finalize_tournament)
+    sorgente = inspect.getsource(finalizzazione.finalize_tournament)
     assert "tiebreak_order_final" in sorgente
     assert "criteri_di_spareggio(torneo)" in sorgente
     assert "chiave_della_classifica(torneo, tiebreak_order_final)" in sorgente

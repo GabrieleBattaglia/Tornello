@@ -232,6 +232,10 @@ def dati_in_cartella_temporanea(tmp_path, tmp_path_factory, monkeypatch):
     # fixture, cosi' anche un modulo importato per la prima volta dentro una
     # prova si copia i valori gia' deviati.
     assert config.PLAYER_DB_FILE.startswith(str(tmp_path))
+    # Quello che una prova ha detto non deve far tacere la seguente.
+    import avvisi
+
+    avvisi.dimentica()
 
 
 def devia_la_cartella_del_programma(monkeypatch, radice, motore=None):

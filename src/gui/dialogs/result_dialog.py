@@ -449,8 +449,8 @@ class ScheduleDialog(wx.Dialog):
 
         selected_time = f"{self.choice_hour.GetStringSelection()}:{self.choice_min.GetStringSelection()}"
         non_serve = self.chk_no_arbiter.GetValue()
-        # Con la casella attiva il campo porta la dicitura, cosi' resoconti,
-        # albero e console, che leggono solo il campo, dicono Non necessario;
+        # Con la casella attiva il campo porta la dicitura, cosi' resoconti
+        # e albero, che leggono solo il campo, dicono Non necessario;
         # l'indicatore e' quello che conta per l'AR del pie' di pagina.
         return {
             "date": selected_date,

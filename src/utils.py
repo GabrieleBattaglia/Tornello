@@ -7,7 +7,6 @@ import shutil
 import tempfile
 
 from babel.dates import format_date
-from GBUtils import enter_escape as enter_escape_condivisa
 
 from config import DATE_FORMAT_ISO, DEFAULT_ELO, _, lingua_rilevata
 
@@ -111,8 +110,8 @@ def copia_di_sicurezza(filepath, context="backup", cartella_backup=None):
     ripetuta che mette da parte i suoi file (10.8.9).
     Due copie dello stesso file e dello stesso contesto nello stesso secondo
     avrebbero lo stesso nome: fino alla 10.8.10 la seconda cancellava la
-    prima senza dire niente, per esempio le due copie pre_finalize_db che la
-    console faceva di fila. Adesso la seconda prende il suffisso _2, la terza
+    prima senza dire niente, per esempio due copie pre_finalize_db di
+    fila. Adesso la seconda prende il suffisso _2, la terza
     _3 e cosi' via, e nessuna copia viene mai sovrascritta.
     cartella_backup e' la radice delle copie; senza, quella accanto al
     programma. Dalla 10.10.0 la passa il ripristino (copie_di_sicurezza.py),
@@ -218,7 +217,7 @@ def descrizione_del_motivo(errore):
     descrizione, come un file che non e' JSON, il testo intero. Senza il
     punto in fondo, che il messaggio mette da se'. Nasce con la 10.19.30 in
     gui/main_frame.py, come _descrizione_del_motivo, e dalla 10.19.42 sta
-    qui, perche' la usa anche la console, per i file che non si aprono."""
+    qui."""
     return (getattr(errore, "strerror", None) or str(errore)).rstrip(".")
 
 
@@ -311,16 +310,6 @@ def rimuovi_cartelle_vuote(radice):
     return rimosse
 
 
-def enter_escape(prompt=""):
-    """Attende Invio o Escape, restituendo vero sul primo e falso sul secondo.
-    La logica sta in GBUtils, come tutte le utilita' condivise: qui resta solo
-    il passaggio del messaggio di guida nella lingua scelta, che la funzione
-    condivisa non puo' tradurre da sola."""
-    return enter_escape_condivisa(
-        prompt, guida=_("Conferma con invio o annulla con escape")
-    )
-
-
 def o_nd(valore):
     """Il valore da mostrare, o N/D nella lingua in uso quando manca. N/D e'
     anche quello che il file del torneo tiene per il luogo e l'arbitro non
@@ -394,19 +383,16 @@ def elo_intero_da_scrivere(elo):
 
 
 def elo_da_scrivere(elo):
-    """L'Elo come lo scrivono i file dei dettagli dei turni, la versione a
-    riga di comando e i suoi file: intero, 1844, anche quando e' tenuto con
-    il punto zero, 1844.0, come lo tengono Player di models, e quindi la
-    console, e i tornei nati nella finestra, che lo prendono da
+    """L'Elo come lo scrivono i file dei dettagli dei turni e le
+    finestre: intero, 1844, anche quando e' tenuto con
+    il punto zero, 1844.0, come lo tengono Player di models e i tornei
+    nati nella finestra, che lo prendono da
     get_initial_elo_for_tournament. Un Elo con i decimali, che i file del
     programma non hanno, e uno che non e' un numero, come il ? di un Elo che
     manca, restano come sono, perche' non si perda niente.
     Nata con la 10.19.57 per i file dei dettagli, come _elo_dei_dettagli di
     reports; dalla 10.19.63 (decisione di Gabriele del 9 novembre 2026) sta
-    qui, e la usano anche l'elenco delle partite da registrare e la ricerca
-    per nome della console, la lista Riepilogo Giocatori Iscritti al Torneo e
-    il file del torneo sospeso, che fino alla 10.19.62 scrivevano l'Elo
-    com'era, per esempio 1844.0. Dalla 10.19.64 (decisione di Gabriele del 9
+    qui. Dalla 10.19.64 (decisione di Gabriele del 9
     novembre 2026) la usano anche le voci dell'elenco della finestra Gestione
     database, per l'Elo standard e l'Elo rapid, e il file Tornello -
     Players_DB.txt, per l'Elo standard, l'Elo rapid e l'Elo blitz di ogni
@@ -566,8 +552,8 @@ def fine_proposta(inizio):
     """La data di fine proposta per un torneo che comincia in inizio, tutte e
     due AAAA-MM-GG: sessanta giorni dopo, e mai oltre il 31 dicembre 9999,
     l'ultimo giorno che datetime sa scrivere (issue 76). Dalla correzione
-    della issue 96 la usano la console e la procedura guidata: fino alla
-    10.19.79 la procedura proponeva sessanta giorni da oggi, anche dopo che si
+    della issue 96 la usa la procedura guidata, che fino alla
+    10.19.79 proponeva sessanta giorni da oggi, anche dopo che si
     era scelto un altro inizio."""
     from datetime import date, datetime, timedelta
 
@@ -982,7 +968,6 @@ def resolve_and_verify_save_path(path, default_fallback=None):
     Verifica se il percorso personalizzato è valido e accessibile.
     - Se l'unità (drive letter) non è disponibile: fallback alla cartella di default + avviso.
     - Se la cartella specificata non esiste: prova a crearla. Se fallisce, fallback + avviso.
-    - Logga l'operazione su console/stdout.
     Restituisce una tupla (resolved_path, warning_message).
     """
     if default_fallback is None:
@@ -1006,18 +991,12 @@ def resolve_and_verify_save_path(path, default_fallback=None):
             msg = _(
                 "L'unità '{drive}' non è disponibile. Uso la cartella di default: '{fallback}'."
             ).format(drive=drive, fallback=default_fallback)
-            print(f"LOG: {msg}")
             return default_fallback, msg
 
     # 2. Verifica/creazione della cartella
     if not os.path.exists(path):
         try:
             os.makedirs(path, exist_ok=True)
-            # Log dell'operazione di creazione
-            msg_log = _("Creata cartella di salvataggio inesistente: '{path}'").format(
-                path=path
-            )
-            print(f"LOG: {msg_log}")
             msg_user = _("La cartella '{path}' non esisteva ed è stata creata.").format(
                 path=path
             )
@@ -1026,7 +1005,6 @@ def resolve_and_verify_save_path(path, default_fallback=None):
             msg = _(
                 "Impossibile creare la cartella '{path}': {error}. Uso la cartella di default: '{fallback}'."
             ).format(path=path, error=e, fallback=default_fallback)
-            print(f"LOG: {msg}")
             return default_fallback, msg
 
     # Verifica se la cartella esistente è scrivibile
@@ -1034,7 +1012,6 @@ def resolve_and_verify_save_path(path, default_fallback=None):
         msg = _(
             "La cartella '{path}' non è scrivibile. Uso la cartella di default: '{fallback}'."
         ).format(path=path, fallback=default_fallback)
-        print(f"LOG: {msg}")
         return default_fallback, msg
 
     return path, None

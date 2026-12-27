@@ -59,10 +59,8 @@ class Player:
     buchholz_cut1: float | None = None
     # L'ARO si ricalcola ogni volta che serve, dallo storico: il valore
     # salvato e' la fotografia scritta con la classifica, come il Buchholz, e
-    # nessun calcolo lo rilegge. Dalla 10.8.3 il modello lo conserva, cosi' il
-    # json salvato dalla console ha le stesse chiavi di quello della finestra,
-    # e l'ARO che la finalizzazione della console assegna al giocatore arriva
-    # nel dizionario come gli altri spareggi (issue 56).
+    # nessun calcolo lo rilegge. Dalla 10.8.3 il modello lo conserva, come gli
+    # altri spareggi (issue 56).
     aro: float | None = None
     performance_rating: float | None = None
     elo_change: float | None = None
@@ -166,11 +164,9 @@ class Player:
         # elo_nei_conti di utils, per l'utente si scrive ?, e il file del
         # torneo lo tiene null. Dalla correzione della issue 83 (decisione di
         # Gabriele del 21 dicembre 2026): fino alla 10.19.73 diventava l'Elo
-        # standard del giocatore nel torneo, current_elo, o 1399, la console
-        # lo scriveva nel file al primo salvataggio, e la sua finalizzazione
-        # dava al database un risultato diverso da quella della finestra.
+        # standard del giocatore nel torneo, current_elo, o 1399.
         # Dalla correzione della issue 97 vale lo stesso per una chiave che
-        # manca, e la console la scrive null al primo salvataggio; uno 0 e gli
+        # manca; uno 0 e gli
         # altri valori restano come prima.
         initial_elo = d.get("initial_elo")
         if initial_elo is not None:
@@ -375,17 +371,13 @@ class Tournament:
     # I criteri di spareggio scelti dall'arbitro, come li scrive la finestra
     # degli spareggi: una lista di voci {"key", "modifiers"}, oppure, nei file
     # vecchi, di nomi. None vuol dire mai scelti, cioe' quelli predefiniti, e
-    # la chiave non si scrive. Fino alla 10.8.2 il modello non li conosceva:
-    # la console classificava e finalizzava con quelli predefiniti, e salvando
-    # li perdeva (issue 56). Il formato vecchio resta com'e': lo convertono
+    # la chiave non si scrive. Fino alla 10.8.2 il modello non li conosceva
+    # (issue 56). Il formato vecchio resta com'e': lo convertono
     # migrate_old_tiebreaks e chi li legge.
     tiebreaks: list[Any] | None = None
-    # Vero per un torneo la cui iscrizione dei giocatori e' stata sospesa
-    # dalla console, con la S alla fine dell'inserimento: il controller lo
-    # riconosce e fa riprendere la creazione. Nel json la chiave compare
-    # solo quando e' vera, come manual_pairing dei turni. Fino alla 10.13.48
-    # il modello non la conosceva e la scartava: la ripresa non partiva
-    # mai, e il torneo si apriva come se l'iscrizione fosse finita (issue 60).
+    # Vero per un torneo la cui iscrizione e' stata sospesa con una versione
+    # precedente alla 13.0.0 (issue 60). Nel json la chiave compare solo
+    # quando e' vera, e avviando il torneo se ne va.
     creation_suspended: bool = False
     # La tipologia del torneo (issue 92): svizzero, oppure girone all'italiana
     # di sola andata o di andata e ritorno, con i valori di gironi.py. Nel

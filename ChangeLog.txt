@@ -1,5 +1,16 @@
 CHANGELOG DI TORNELLO
 
+13.0.0 (2026.12.27)
+	Tornello è soltanto una finestra: la versione a riga di comando non c'è più (issue 100).
+	+ Rimosso: L'opzione --cli, con cui Tornello si usava dal prompt dei comandi. I tornei nati lì si aprono dalla finestra come gli altri.
+	+ Rimosso: Dai sorgenti, Players_DB.py, Sync_DB.py e consulta.py: quello che facevano sta nelle finestre Gestione Database, Ctrl+D, Sincronizzazione Database, Ctrl+Y, e Consulta Database FIDE, Ctrl+K. Non ci sono più soltanto l'aggiunta a mano di un torneo allo storico di un giocatore e l'identificativo rifatto quando ne cambia il nome.
+	+ Novità: Aprendo Tornello non si apre più la finestra nera, e nemmeno per un attimo quando il motore abbina un turno.
+	+ Novità: Quello che si leggeva soltanto nella finestra nera lo dice adesso il messaggio Qualcosa non è riuscito, con il suono dell'errore e una volta sola finché non torna a posto: la classifica, il turno corrente e i dettagli di un turno che non si scrivono, la cartella di salvataggio che non si raggiunge, la copia prima della Time Machine non riuscita, una partita in PGN che non si legge. Gli altri errori vanno in error.log. Se manca la cartella del motore e non si può creare, all'avvio lo dice una finestra.
+	+ Novità: In Gestione Database si cambiano anche l'Elo Club, fra ELO e Titoli, e la voce Giocatore esperto, nell'Anagrafica, da cui dipende il fattore K di chi ha meno di trenta partite.
+	+ Novità: La Sincronizzazione Database aggiorna tutti i dati che la FIDE pubblica, anche gli Elo rapid e blitz, i tre fattori K, le partite FIDE, gli altri titoli e il flag. Prima, a chi non ha omonimi, aggiornava soltanto l'Elo standard, il titolo e l'anno di nascita che mancavano.
+	+ Correzione: Scegliendo fra gli omonimi FIDE, il titolo e la data di nascita già scritti nella scheda restano: prima la data diventava il primo gennaio di quell'anno.
+	+ Manuale: via le parti sulla riga di comando; le sezioni 2.2, 10.1 e 10.3 raccontano le novità.
+
 12.3.0 (2026.12.27), pubblicata su GitHub il 27 dicembre 2026
 	Tornello ha un installatore, accanto allo zip di sempre (issue 93).
 	+ Novità: Tornello-Setup.exe installa Tornello per l'utente che lo lancia, senza chiedere i permessi di amministratore, con la voce nel menu Start e in App installate. Parla italiano, inglese, spagnolo, francese e portoghese. Chi preferisce lo zip continua a usarlo come prima.

@@ -1,4 +1,4 @@
-"""Prove sulla finalizzazione di un torneo, nella finestra e in console, e
+"""Prove sulla finalizzazione di un torneo, e
 sull'archiviazione del suo file (issue 39, prima parte).
 
 Tutto lavora nella cartella temporanea della prova: la deviazione del
@@ -92,12 +92,12 @@ def prepara_il_banco(tmp_path, monkeypatch):
     """Il lavoro della fixture banco, come funzione: la usano anche le prove
     della classifica dei tornei conclusi (test_classifica_salvata.py)."""
     import config
-    import ui
+    import finalizzazione
 
     assert config.PLAYER_DB_FILE.startswith(str(tmp_path))
-    assert ui.PLAYER_DB_FILE.startswith(str(tmp_path))
-    assert ui.ARCHIVED_TOURNAMENTS_DIR.startswith(str(tmp_path))
-    monkeypatch.setattr(ui, "play_sound", lambda *a, **k: None)
+    assert finalizzazione.PLAYER_DB_FILE.startswith(str(tmp_path))
+    assert finalizzazione.ARCHIVED_TOURNAMENTS_DIR.startswith(str(tmp_path))
+    monkeypatch.setattr(finalizzazione, "play_sound", lambda *a, **k: None)
 
     giocatori_db = [
         {
@@ -143,11 +143,11 @@ def _giocatori_del_db(percorso):
 def _cartella_archivio():
     from datetime import datetime
 
-    import ui
+    import finalizzazione
     from utils import cartella_per_data
 
     mese = cartella_per_data(
-        ui.ARCHIVED_TOURNAMENTS_DIR, datetime.strptime(INIZIO, "%Y-%m-%d"), crea=False
+        finalizzazione.ARCHIVED_TOURNAMENTS_DIR, datetime.strptime(INIZIO, "%Y-%m-%d"), crea=False
     )
     return os.path.join(mese, NOME)
 
@@ -163,33 +163,11 @@ def _finalizza(banco, avvisi=None):
     """Finalizza come fa la finestra: database appena letto dal disco e il
     torneo come lo tiene in memoria."""
     from db_players import load_players_db
-    from ui import finalize_tournament
+    from finalizzazione import finalize_tournament
 
     return finalize_tournament(
         copy.deepcopy(banco.torneo), load_players_db(), banco.file_torneo, avvisi
     )
-
-
-def _finalizza_in_console(banco, messaggi=None):
-    """Finalizza come fa la versione a riga di comando: il controller con il
-    suo modello del torneo e il database che tiene aperto. messaggi, se
-    c'e', riceve i messaggi e gli errori del controller."""
-    import controller
-    from db_players import load_players_db
-    from models import Tournament
-
-    if messaggi is None:
-        messaggi = []
-    interfaccia = types.SimpleNamespace(
-        show_message=messaggi.append, show_error=messaggi.append
-    )
-    finto = types.SimpleNamespace(
-        tournament=Tournament.from_dict(copy.deepcopy(banco.torneo)),
-        players_db=load_players_db(),
-        active_filename=banco.file_torneo,
-        ui=interfaccia,
-    )
-    return controller.TournamentController._finalize_tournament(finto)
 
 
 def _json_in_archivio(cartella=None):
@@ -254,8 +232,8 @@ class TestFinalizzazioneRipetuta:
         assert not any("storico" in a for a in avvisi)
 
     def test_una_voce_senza_identificativo_si_riconosce_dal_nome(self, banco):
-        """La console, fino alla 10.8.7, scriveva nello storico
-        l'identificativo vuoto dei tornei che non lo avevano. Con la sola
+        """Lo storico di prima della 10.8.8 puo' avere l'identificativo
+        vuoto. Con la sola
         ricerca per identificativo quella voce non si trovava, e una seconda
         finalizzazione sommava di nuovo Elo, partite, voce e medaglia."""
         dati = _leggi(banco.db)
@@ -415,16 +393,16 @@ class TestArchiviazione:
         """E la finalizzazione risponde di no: il torneo e' concluso e il
         database aggiornato, ma l'archivio non ha il json. Fino alla 10.8.8
         la finestra lo annunciava archiviato."""
-        import ui
+        import finalizzazione
 
-        vera = ui.create_backup
+        vera = finalizzazione.create_backup
 
         def create_backup_finta(percorso, contesto="backup"):
             if contesto == "pre_archiviazione":
                 return False
             return vera(percorso, contesto)
 
-        monkeypatch.setattr(ui, "create_backup", create_backup_finta)
+        monkeypatch.setattr(finalizzazione, "create_backup", create_backup_finta)
         gia_presente = self._prepara_archivio(banco, vecchio=True)
         avvisi = []
 
@@ -441,7 +419,7 @@ class TestArchiviazione:
     def test_se_la_copia_riletta_non_torna_il_torneo_resta(self, banco, monkeypatch):
         import shutil
 
-        import ui
+        import finalizzazione
 
         def copia_guasta(origine, destinazione):
             with open(origine, "rb") as f:
@@ -450,7 +428,7 @@ class TestArchiviazione:
                 f.write(dati[: len(dati) // 2])
 
         monkeypatch.setattr(
-            ui, "shutil", types.SimpleNamespace(copy2=copia_guasta, move=shutil.move)
+            finalizzazione, "shutil", types.SimpleNamespace(copy2=copia_guasta, move=shutil.move)
         )
         avvisi = []
 
@@ -614,8 +592,7 @@ class TestCartellaDiLavoroEsterna:
 class TestCartelleConLeParentesiQuadre:
     """10.19.46 (decisione di Gabriele dell'8 novembre 2026). La cartella
     del programma, o la cartella di lavoro scelta, ha le parentesi quadre
-    nel nome, come Tornello [prova]: la finalizzazione, dalla finestra e
-    dalla console, trova i report del torneo, e li porta in archivio con il
+    nel nome, come Tornello [prova]: la finalizzazione trova i report del torneo, e li porta in archivio con il
     json. Fino alla 10.19.45, e gia' nella 10.0.0, glob leggeva le parentesi
     come un insieme di caratteri, e non trovava niente: i report restavano
     dov'erano, e in archivio andavano soltanto il json e, dalla 10.19.7, la
@@ -624,19 +601,12 @@ class TestCartelleConLeParentesiQuadre:
     DETTAGLI = f"Tornello - {NOME} - Turno 1 Dettagli.txt"
     CLASSIFICA = f"Tornello - {NOME} - Classifica.txt"
 
-    @staticmethod
-    def _finalizza_dalla(strada, banco):
-        if strada == "finestra":
-            return _finalizza(banco)
-        return _finalizza_in_console(banco)
-
-    @pytest.mark.parametrize("strada", ["finestra", "console"])
-    def test_la_cartella_del_programma(self, programma_con_le_parentesi, tmp_path, monkeypatch, cestino_finto, strada):
+    def test_la_cartella_del_programma(self, programma_con_le_parentesi, tmp_path, monkeypatch, cestino_finto):
         banco = prepara_il_banco(tmp_path, monkeypatch)
         assert banco.file_torneo.startswith(str(programma_con_le_parentesi))
         (programma_con_le_parentesi / self.DETTAGLI).write_text("dettagli", encoding="utf-8")
 
-        assert self._finalizza_dalla(strada, banco) is True
+        assert _finalizza(banco) is True
 
         assert _nella_radice(programma_con_le_parentesi) == []
         assert sorted(os.listdir(_cartella_archivio())) == [self.CLASSIFICA, self.DETTAGLI, f"Tornello - {NOME}.json"]
@@ -644,8 +614,7 @@ class TestCartelleConLeParentesiQuadre:
             assert f.read() == "dettagli"
         assert cestino_finto.ricevuti == []
 
-    @pytest.mark.parametrize("strada", ["finestra", "console"])
-    def test_la_cartella_di_lavoro_scelta(self, banco, tmp_path, cestino_finto, strada):
+    def test_la_cartella_di_lavoro_scelta(self, banco, tmp_path, cestino_finto):
         """La cartella di lavoro esterna tiene i report, e l'archivio ne ha
         una copia."""
         esterna = tmp_path / "Lavoro [sociale]"
@@ -654,7 +623,7 @@ class TestCartelleConLeParentesiQuadre:
         _scrivi(banco.file_torneo, banco.torneo)
         (esterna / self.DETTAGLI).write_text("dettagli", encoding="utf-8")
 
-        assert self._finalizza_dalla(strada, banco) is True
+        assert _finalizza(banco) is True
 
         assert sorted(os.listdir(_cartella_archivio())) == [self.CLASSIFICA, self.DETTAGLI, f"Tornello - {NOME}.json"]
         assert sorted(os.listdir(esterna)) == [self.CLASSIFICA, self.DETTAGLI, f"Tornello - {NOME}.json"]
@@ -681,7 +650,7 @@ class TestScrittureNonRiuscite:
     ):
         import db_players
         from db_players import load_players_db
-        from ui import finalize_tournament
+        from finalizzazione import finalize_tournament
 
         database_prima = _leggi_byte(banco.db)
         giocatori = load_players_db()
@@ -705,7 +674,7 @@ class TestScrittureNonRiuscite:
     ):
         import tournament
         from db_players import load_players_db
-        from ui import finalize_tournament
+        from finalizzazione import finalize_tournament
 
         database_prima = _leggi_byte(banco.db)
         torneo_prima = _leggi_byte(banco.file_torneo)
@@ -750,36 +719,6 @@ class TestMessaggioFinale:
 
         assert testo.startswith("La finalizzazione non è andata fino in fondo")
         assert testo.endswith("motivo")
-
-
-class TestFinalizzazioneInConsole:
-    """La console calcolava e scriveva Elo e partite per conto suo, poi
-    chiamava la finalizzazione comune, che li scriveva di nuovo: ogni
-    giocatore riceveva la variazione due volte, e la seconda copia
-    pre_finalize_db nasceva con gli Elo gia' cambiati. Dalla 10.8.10 il
-    database lo tocca solo la finalizzazione comune, una volta."""
-
-    def test_elo_applicato_una_volta_e_copia_del_database_pulita(self, banco):
-        with open(banco.db, "rb") as f:
-            database_prima = f.read()
-
-        assert _finalizza_in_console(banco) is True
-
-        archiviato = _leggi(
-            os.path.join(_cartella_archivio(), f"Tornello - {NOME}.json")
-        )
-        variazioni = {p["id"]: p for p in archiviato["players"]}
-        dopo = _giocatori_del_db(banco.db)
-        for pid, elo in ELO_INIZIALI.items():
-            attesa = elo + variazioni[pid]["elo_change"]
-            assert dopo[pid]["current_elo"] == pytest.approx(attesa), pid
-            assert dopo[pid]["games_played"] == 11, pid
-
-        copie_db = _copie(banco.backup, "pre_finalize_db")
-        assert len(copie_db) == 1
-        with open(copie_db[0], "rb") as f:
-            assert f.read() == database_prima
-        assert len(_copie(banco.backup, "pre_finalize_torneo")) == 1
 
 
 # Gli Elo delle cadenze nel database della prova. G4 non ne ha nessuno: nei
@@ -916,27 +855,6 @@ class TestEloDellaCadenza:
         assert (g4["games_played"], g4["games_played_rapid"]) == (11, 1)
         assert voce["rank"] == "RIT"
 
-    @pytest.mark.parametrize("categoria", ["rapid", "blitz", "standard"])
-    def test_la_console_fa_come_la_finestra(self, banco, categoria):
-        """Lo stesso torneo finalizzato dalla finestra e, rimesso tutto
-        com'era, dalla console: il database deve venire uguale."""
-        import shutil
-
-        prima = _con_la_cadenza(banco, categoria)
-        database_prima = _leggi_byte(banco.db)
-        assert _finalizza(banco) is True
-        dalla_finestra = _giocatori_del_db(banco.db)
-
-        with open(banco.db, "wb") as f:
-            f.write(database_prima)
-        _scrivi(banco.file_torneo, banco.torneo)
-        shutil.rmtree(_cartella_archivio())
-        assert _finalizza_in_console(banco) is True
-
-        assert _giocatori_del_db(banco.db) == dalla_finestra
-        campo = {"rapid": "elo_rapid", "blitz": "elo_blitz"}.get(categoria, "current_elo")
-        assert dalla_finestra["G1"][campo] > prima["G1"][campo]
-
     def test_una_seconda_finalizzazione_non_raddoppia_l_elo_rapid(self, banco):
         """La guardia della 10.8.8 vale anche per l'Elo della cadenza."""
         _con_la_cadenza(banco, "rapid")
@@ -990,7 +908,7 @@ class TestEloDellaCadenzaSenzaPartiteValide:
         di prova passa da load_players_db, che lo metterebbe a zero, e
         questa prova gli toglie il campo dopo."""
         from db_players import load_players_db
-        from ui import finalize_tournament
+        from finalizzazione import finalize_tournament
 
         _g3_vince_a_forfait(banco.torneo)
         _con_la_cadenza(banco, "rapid")
@@ -1033,27 +951,6 @@ class TestEloDellaCadenzaSenzaPartiteValide:
         assert g4["elo_rapid"] == ELO_INIZIALI["G4"] + _variazioni_archiviate()["G4"]
         assert g4["tournaments_played"][-1]["elo_field"] == "elo_rapid"
 
-    def test_la_console_fa_come_la_finestra(self, banco):
-        """Il torneo con i forfait, finalizzato dalla finestra e, rimesso
-        tutto com'era, dalla console: il database deve venire uguale."""
-        import shutil
-
-        _g3_vince_a_forfait(banco.torneo)
-        _con_la_cadenza(banco, "rapid")
-        database_prima = _leggi_byte(banco.db)
-        assert _finalizza(banco) is True
-        dalla_finestra = _giocatori_del_db(banco.db)
-
-        with open(banco.db, "wb") as f:
-            f.write(database_prima)
-        _scrivi(banco.file_torneo, banco.torneo)
-        shutil.rmtree(_cartella_archivio())
-        assert _finalizza_in_console(banco) is True
-
-        assert _giocatori_del_db(banco.db) == dalla_finestra
-        assert dalla_finestra["G4"]["elo_rapid"] == 0
-
-
 def _togli_dal_database(banco, *identificativi):
     dati = _leggi(banco.db)
     dati["players"] = [g for g in dati["players"] if g["id"] not in identificativi]
@@ -1095,23 +992,6 @@ class TestIscrittiCheIlDatabaseNonHa:
             f"2 giocatori non erano nel database dei giocatori: {nomi}. La finalizzazione li ha creati con i dati che avevano nel torneo, e ha dato loro Elo, partite giocate, storico e medaglie come agli altri."
         ]
 
-    def test_uno_solo_e_al_singolare_anche_in_console(self, banco, capsys):
-        """La console scrive gli avvisi sullo schermo, con print."""
-        _togli_dal_database(banco, "G2")
-        capsys.readouterr()
-
-        assert _finalizza_in_console(banco) is True
-
-        uscita = capsys.readouterr().out
-        assert (
-            "Un giocatore non era nel database dei giocatori: NomeG2 CognomeG2. La finalizzazione lo ha creato con i dati che aveva nel torneo, e gli ha dato Elo, partite giocate, storico e medaglia come agli altri."
-            in uscita
-        )
-        assert "giocatori non erano nel database" not in uscita
-        database = _giocatori_del_db(banco.db)
-        assert database["G2"]["tournaments_played"][-1]["created_by_finalization"] is True
-        assert database["G2"]["games_played"] == 1
-
     def test_l_avviso_al_singolare(self, banco):
         _togli_dal_database(banco, "G2")
         avvisi = []
@@ -1123,17 +1003,16 @@ class TestIscrittiCheIlDatabaseNonHa:
         ]
 
     def test_se_il_database_non_si_salva_non_restano_in_memoria(self, banco, monkeypatch):
-        """La console tiene il database aperto: una scheda creata e rimasta
-        in memoria farebbe passare il giocatore per registrato alla
+        """Una scheda creata e rimasta in memoria farebbe passare il giocatore per registrato alla
         finalizzazione successiva."""
-        import ui
+        import finalizzazione
         from db_players import load_players_db
 
         _togli_dal_database(banco, "G3")
         giocatori = load_players_db()
-        monkeypatch.setattr(ui, "save_players_db", lambda giocatori: False)
+        monkeypatch.setattr(finalizzazione, "save_players_db", lambda giocatori: False)
 
-        esito = ui.finalize_tournament(copy.deepcopy(banco.torneo), giocatori, banco.file_torneo, [])
+        esito = finalizzazione.finalize_tournament(copy.deepcopy(banco.torneo), giocatori, banco.file_torneo, [])
 
         assert esito is False
         assert "G3" not in giocatori
@@ -1190,19 +1069,13 @@ class TestColonnaEloVarDellaClassificaInCorso:
         assert {p["k_factor"] for p in in_corso["players"]} == {20}
 
 
-class TestFattoreKDellaConsole:
+class TestFattoreKSenzaIlFide:
     """Dalla 10.13.33 il fattore K passa da un punto solo,
-    fattore_k_della_finalizzazione, anche nel primo calcolo del controller
-    della console, che fino alla 10.13.32 dava 20 a chi il database non
-    aveva, mentre la finalizzazione gli crea la scheda e, senza un K FIDE
-    valido, gli da' 40. Un giocatore importato dal FIDE senza K valido, come
-    G1 qui, ha 40."""
+    fattore_k_della_finalizzazione. Un giocatore importato dal FIDE senza K
+    valido, come G1 qui, ha 40; chi il database non ha riceve una scheda, e
+    40; un esperto con piu' di trenta partite 20; un K FIDE valido resta."""
 
-    def test_il_k_del_controller_e_quello_applicato(self, banco):
-        import controller
-        from db_players import load_players_db
-        from models import Tournament
-
+    def test_il_k_applicato(self, banco):
         dati = _leggi(banco.db)
         for scheda in dati["players"]:
             if scheda["id"] == "G1":
@@ -1213,20 +1086,11 @@ class TestFattoreKDellaConsole:
                 scheda["fide_k_factor"] = 10
         dati["players"] = [g for g in dati["players"] if g["id"] != "G3"]
         _scrivi(banco.db, dati)
-        messaggi = []
-        finto = types.SimpleNamespace(
-            tournament=Tournament.from_dict(copy.deepcopy(banco.torneo)),
-            players_db=load_players_db(),
-            active_filename=banco.file_torneo,
-            ui=types.SimpleNamespace(show_message=messaggi.append, show_error=messaggi.append),
-        )
 
-        assert controller.TournamentController._finalize_tournament(finto) is True
+        assert _finalizza(banco) is True
 
-        dal_controller = {p.id: p.k_factor for p in finto.tournament.players}
         applicati = {p["id"]: p["k_factor"] for p in _leggi(_json_in_archivio())["players"]}
-        assert dal_controller == {"G1": 40, "G2": 20, "G3": 40, "G4": 10}
-        assert dal_controller == applicati
+        assert applicati == {"G1": 40, "G2": 20, "G3": 40, "G4": 10}
 
 
 def _con_altri_soci(banco, numero=30):
@@ -1254,7 +1118,7 @@ class TestDatabaseCheNonSiLegge:
     gli iscritti e scritto un database con loro soli, e gli altri soci, con
     storici, medaglie ed Elo, sarebbero spariti. Adesso il database non letto
     arriva come DatabaseNonLetto, la finalizzazione non parte e niente
-    cambia; la console lo rilegge prima di rinunciare."""
+    cambia."""
 
     def _niente_e_cambiato(self, banco, database_prima, torneo_prima, esito, torneo):
         assert esito is False
@@ -1265,9 +1129,10 @@ class TestDatabaseCheNonSiLegge:
         assert _copie(banco.backup, "pre_finalize_db") == []
 
     def test_con_la_lettura_bloccata_non_parte(self, banco, monkeypatch):
-        from db_players import load_players_db
         from test_db import lettura_bloccata
-        from ui import finalize_tournament
+
+        from db_players import load_players_db
+        from finalizzazione import finalize_tournament
 
         _con_altri_soci(banco)
         database_prima = _leggi_byte(banco.db)
@@ -1290,7 +1155,7 @@ class TestDatabaseCheNonSiLegge:
 
     def test_con_il_json_rovinato_non_parte(self, banco):
         from db_players import load_players_db
-        from ui import finalize_tournament
+        from finalizzazione import finalize_tournament
 
         _con_altri_soci(banco)
         intero = _leggi_byte(banco.db)
@@ -1304,43 +1169,13 @@ class TestDatabaseCheNonSiLegge:
 
         self._niente_e_cambiato(banco, database_prima, torneo_prima, esito, torneo)
 
-    def test_in_console_si_rilegge_e_a_blocco_passato_si_finalizza(self, banco, monkeypatch):
-        """Il controller legge il database all'avvio: se allora era
-        bloccato, la finalizzazione lo rilegge, e a blocco passato va."""
-        from test_db import lettura_bloccata
-
-        _con_altri_soci(banco)
-        lettura_bloccata(monkeypatch, banco.db)
-
-        assert _finalizza_in_console(banco) is True
-
-        database = _giocatori_del_db(banco.db)
-        assert len(database) == 34
-        assert database["G1"]["tournaments_played"][-1]["tournament_name"] == NOME
-
-    def test_in_console_se_ancora_non_si_legge_non_parte(self, banco, monkeypatch):
-        from test_db import lettura_bloccata
-
-        _con_altri_soci(banco)
-        database_prima = _leggi_byte(banco.db)
-        torneo_prima = _leggi_byte(banco.file_torneo)
-        lettura_bloccata(monkeypatch, banco.db, volte=2)
-        messaggi = []
-
-        assert _finalizza_in_console(banco, messaggi) is False
-
-        assert _leggi_byte(banco.db) == database_prima
-        assert _leggi_byte(banco.file_torneo) == torneo_prima
-        assert not os.path.exists(_json_in_archivio())
-        assert messaggi[0].startswith("Il database dei giocatori, Tornello - Players_db.json, c'è ma non si è potuto leggere: ")
-        assert messaggi[1].startswith("La finalizzazione non parte: il torneo resta da concludere")
-
     def test_la_colonna_elo_var_dice_nd(self, banco, monkeypatch):
         """Durante il torneo la classifica rilegge il database a ogni
         salvataggio: letto vuoto, la colonna direbbe per tutti la variazione
         di un giocatore nuovo, con K 40."""
-        from reports import get_standings_text
         from test_db import lettura_bloccata
+
+        from reports import get_standings_text
 
         lettura_bloccata(monkeypatch, banco.db)
         in_corso = copy.deepcopy(banco.torneo)
@@ -1449,29 +1284,6 @@ class TestPartiteGiocateSenzaForfait:
         archiviati = {p["id"]: p["games_this_tournament"] for p in _leggi(_json_in_archivio())["players"]}
         assert archiviati == {"G1": 1, "G2": 1, "G3": 0, "G4": 0}
 
-    def test_la_console_fa_come_la_finestra(self, banco):
-        """La console conta le partite come la finestra: il database viene
-        uguale, e il suo primo calcolo dice le stesse partite."""
-        import unittest.mock
-
-        import controller
-
-        _g3_vince_a_forfait(banco.torneo)
-        _scrivi(banco.file_torneo, banco.torneo)
-        contate = {}
-        originale = controller.partite_giocate_nel_torneo
-
-        def annota(giocatore, giocatori, categoria="standard"):
-            contate[giocatore["id"]] = originale(giocatore, giocatori, categoria)
-            return contate[giocatore["id"]]
-
-        with unittest.mock.patch.object(controller, "partite_giocate_nel_torneo", annota):
-            assert _finalizza_in_console(banco) is True
-
-        assert contate == {"G1": 1, "G2": 1, "G3": 0, "G4": 0}
-        dopo = _giocatori_del_db(banco.db)
-        assert {pid: dopo[pid]["games_played"] for pid in ELO_INIZIALI} == {"G1": 11, "G2": 11, "G3": 10, "G4": 10}
-
     def test_il_k_conta_le_partite_senza_i_forfait(self, banco):
         """Con 29 partite e un forfait, G3 resta a 29 partite valide: il K
         del torneo dopo resta 40, mentre con una partita giocata scende a
@@ -1495,8 +1307,7 @@ class TestPartiteGiocateSenzaForfait:
 
 class TestFattoreKDellaCadenzaAllaFinalizzazione:
     """Dalla 10.13.54 (issue 65) nei rapid e nei blitz il fattore K viene
-    dai dati della cadenza, alla finalizzazione, nella console e nella
-    colonna Elo Var. della classifica in corso, e le partite del torneo si
+    dai dati della cadenza, alla finalizzazione e nella colonna Elo Var. della classifica in corso, e le partite del torneo si
     contano anche a parte, nel campo della cadenza, che la voce dello
     storico ricorda come games_field. Fino alla 10.13.53 il K veniva dai
     dati standard, e le partite di una cadenza non si contavano."""
@@ -1587,29 +1398,6 @@ class TestFattoreKDellaCadenzaAllaFinalizzazione:
         archiviati = {p["id"]: (p["k_factor"], p["elo_change"]) for p in _leggi(_json_in_archivio())["players"]}
         assert colonna == archiviati
 
-    def test_il_k_del_controller_della_console_e_quello_della_cadenza(self, banco):
-        """Il primo calcolo della console, prima della finalizzazione
-        comune, usa lo stesso K della cadenza."""
-        import unittest.mock
-
-        import controller
-
-        _con_la_cadenza(banco, "blitz")
-        self._schede(banco, G1={"fide_k_factor": 40, "fide_blitz_k": 10})
-        chiesti = []
-        originale = controller.fattore_k_della_finalizzazione
-
-        def annota(giocatore, database, inizio, categoria="standard"):
-            chiesti.append((giocatore["id"], categoria))
-            return originale(giocatore, database, inizio, categoria)
-
-        with unittest.mock.patch.object(controller, "fattore_k_della_finalizzazione", annota):
-            assert _finalizza_in_console(banco) is True
-
-        assert set(chiesti) == {(pid, "blitz") for pid in ELO_INIZIALI}
-        assert {p["id"]: p["k_factor"] for p in _leggi(_json_in_archivio())["players"]}["G1"] == 10
-
-
 def _ritira_g4(banco):
     """G4 si ritira dopo il turno, con la sua partita giocata o a forfait."""
     banco.torneo["players"][3]["withdrawn"] = True
@@ -1628,7 +1416,7 @@ class TestPartiteDeiRitirati:
     due giocatori hanno fatto almeno una mossa, e lasciano fuori soltanto
     quelle non giocate, per forfait o per qualunque altro motivo. Il
     ritirato riceve variazione, partite giocate e voce dello storico con i
-    campi dell'Elo, nella finestra e nella console, e la colonna Elo Var.
+    campi dell'Elo, e la colonna Elo Var.
     della classifica in corso dice la stessa variazione. Fino alla 10.19.0
     restava senza variazione e senza partite, mentre i suoi avversari
     avevano le partite giocate con lui.
@@ -1664,44 +1452,17 @@ class TestPartiteDeiRitirati:
         assert (dopo["G4"]["current_elo"], dopo["G4"]["games_played"]) == (1500, 10)
 
     @pytest.mark.parametrize(("categoria", "variazione"), [("standard", 6), ("rapid", 6), ("blitz", 4)])
-    def test_la_console_fa_come_la_finestra(self, banco, categoria, variazione):
-        """Lo stesso torneo con il ritirato, finalizzato dalla finestra e,
-        rimesso tutto com'era, dalla console: il database viene uguale, e il
-        primo calcolo del controller dice le stesse partite e la stessa
-        variazione. Nel blitz G3 ha 1580: D -80, PD 0,39, +0,11 per 40,
-        +4,4, cioe' +4."""
-        import shutil
-
-        import controller
-        from db_players import load_players_db
-        from models import Tournament
-
+    def test_la_variazione_va_sull_elo_della_cadenza(self, banco, categoria, variazione):
+        """Nel blitz G3 ha 1580: D -80, PD 0,39, +0,11 per 40, +4,4, cioe'
+        +4."""
         prima = _con_la_cadenza(banco, categoria)
         _ritira_g4(banco)
-        database_prima = _leggi_byte(banco.db)
+
         assert _finalizza(banco) is True
-        dalla_finestra = _giocatori_del_db(banco.db)
-        archiviati = _dati_archiviati()
 
-        with open(banco.db, "wb") as f:
-            f.write(database_prima)
-        _scrivi(banco.file_torneo, banco.torneo)
-        shutil.rmtree(_cartella_archivio())
-        messaggi = []
-        finto = types.SimpleNamespace(
-            tournament=Tournament.from_dict(copy.deepcopy(banco.torneo)),
-            players_db=load_players_db(),
-            active_filename=banco.file_torneo,
-            ui=types.SimpleNamespace(show_message=messaggi.append, show_error=messaggi.append),
-        )
-        assert controller.TournamentController._finalize_tournament(finto) is True
-
-        assert _giocatori_del_db(banco.db) == dalla_finestra
-        dal_controller = {p.id: (p.k_factor, p.games_this_tournament, p.elo_change) for p in finto.tournament.players}
-        assert dal_controller == archiviati
-        assert archiviati["G4"][1:] == (1, variazione)
+        assert _dati_archiviati()["G4"][1:] == (1, variazione)
         campo = {"rapid": "elo_rapid", "blitz": "elo_blitz"}.get(categoria, "current_elo")
-        assert dalla_finestra["G4"][campo] == (prima["G4"][campo] or prima["G4"]["current_elo"]) + variazione
+        assert _giocatori_del_db(banco.db)["G4"][campo] == (prima["G4"][campo] or prima["G4"]["current_elo"]) + variazione
 
     def test_la_colonna_elo_var_della_classifica_in_corso(self, banco):
         """La classifica in corso dice per il ritirato la variazione che la
@@ -1777,8 +1538,7 @@ def _con_gli_elo(banco, categoria, **per_giocatore):
 
 
 class TestRegoleFideAllaFinalizzazione:
-    """Dalla 10.19.5 (issue 73) la finalizzazione, nella finestra e nella
-    console, e la colonna Elo Var. della classifica in corso passano la
+    """Dalla 10.19.5 (issue 73) la finalizzazione e la colonna Elo Var. della classifica in corso passano la
     cadenza del torneo al calcolo della variazione: la soglia dei 400 punti
     dell'articolo 8.3.1 del B.02 vale negli standard soltanto sotto 2650, e
     nei rapid e nei blitz per tutti (articolo 7.3.1), dove una partita con
@@ -1810,9 +1570,8 @@ class TestRegoleFideAllaFinalizzazione:
         archiviati = _dati_archiviati()
         assert (archiviati["G1"][2], archiviati["G2"][2]) == (3, -3)
 
-    @pytest.mark.parametrize("dove", ["finestra", "console"])
     @pytest.mark.parametrize(("categoria", "campo"), [("rapid", "elo_rapid"), ("blitz", "elo_blitz")])
-    def test_una_partita_con_600_punti_non_si_valuta(self, banco, categoria, campo, dove):
+    def test_una_partita_con_600_punti_non_si_valuta(self, banco, categoria, campo):
         """G1, 2700 nella cadenza, batte G2, 2000: 700 punti e un giocatore
         sopra 2600, la partita non si valuta. Tutti e due restano con la
         variazione zero, l'Elo della cadenza di prima e le partite di prima;
@@ -1825,7 +1584,7 @@ class TestRegoleFideAllaFinalizzazione:
         in_corso = copy.deepcopy(banco.torneo)
         get_standings_text(in_corso)
 
-        assert (_finalizza(banco) if dove == "finestra" else _finalizza_in_console(banco)) is True
+        assert _finalizza(banco) is True
 
         archiviati = _dati_archiviati()
         assert {pid: valori[1:] for pid, valori in archiviati.items()} == {"G1": (0, 0), "G2": (0, 0), "G3": (1, -6), "G4": (1, 6)}
@@ -1881,18 +1640,16 @@ def _con_la_raccolta(banco, cartella=None):
 
 class TestRaccoltaDellePartiteInArchivio:
     """Dalla 10.19.7 (issue 66, decisione di Gabriele del 4 novembre 2026)
-    la raccolta delle partite in PGN va in archivio con i report, nella
-    finestra e in console, e segue la loro strada: spostata dalla cartella
+    la raccolta delle partite in PGN va in archivio con i report, e segue la loro strada: spostata dalla cartella
     del programma, copiata dalla cartella di lavoro esterna, messa nella
     cartella backup da una finalizzazione ripetuta. Fino alla 10.19.5
     restava nella cartella di salvataggio, dove la nuova edizione con lo
     stesso nome la cancellava o la sostituiva."""
 
-    @pytest.mark.parametrize("dove", ["finestra", "console"])
-    def test_va_in_archivio_e_lascia_la_cartella(self, banco, dove):
+    def test_va_in_archivio_e_lascia_la_cartella(self, banco):
         raccolta, contenuto = _con_la_raccolta(banco)
 
-        assert (_finalizza(banco) if dove == "finestra" else _finalizza_in_console(banco)) is True
+        assert _finalizza(banco) is True
 
         assert _leggi_byte(os.path.join(_cartella_archivio(), RACCOLTA)) == contenuto
         assert not os.path.exists(raccolta)
@@ -1987,13 +1744,12 @@ class TestEdizioneRinominataDaDati:
             f.write(contenuto)
         return seconda, contenuto
 
-    @pytest.mark.parametrize("dove", ["finestra", "console"])
     @pytest.mark.parametrize(
         ("file_della_prima", "file_della_seconda"),
         [(f"Tornello - {NOME}.json", "Tornello - Alfa.json"), ("Tornello - Alfa.json", f"Tornello - {NOME}.json")],
         ids=["rinominata la seconda", "rinominata la prima"],
     )
-    def test_ognuna_nella_sua_cartella(self, banco, dove, file_della_prima, file_della_seconda):
+    def test_ognuna_nella_sua_cartella(self, banco, file_della_prima, file_della_seconda):
         import config
 
         # La prima edizione, con la sua raccolta, nel file file_della_prima.
@@ -2009,10 +1765,7 @@ class TestEdizioneRinominataDaDati:
         banco.torneo, contenuto_seconda = self._seconda_edizione(file_della_seconda)
         banco.file_torneo = config.user_data_path(file_della_seconda)
         avvisi = []
-        if dove == "finestra":
-            assert _finalizza(banco, avvisi) is True
-        else:
-            assert _finalizza_in_console(banco) is True
+        assert _finalizza(banco, avvisi) is True
 
         assert _contenuto_della_cartella(cartella) == prima
         cartella_seconda = f"{cartella}_{self.SECONDA}"
@@ -2020,8 +1773,7 @@ class TestEdizioneRinominataDaDati:
         assert _leggi(os.path.join(cartella_seconda, file_della_seconda))["tournament_id"] == "ALFA"
         assert os.path.exists(os.path.join(cartella_seconda, f"Tornello - {NOME} - Classifica.txt"))
         assert _copie(banco.backup, "pre_archiviazione") == []
-        if dove == "finestra":
-            assert any(cartella_seconda in a for a in avvisi)
+        assert any(cartella_seconda in a for a in avvisi)
 
     def test_una_cartella_con_un_json_che_non_si_legge_non_si_usa(self, banco):
         """Un json rovinato con un altro nome, nella cartella con il nome del
@@ -2068,12 +1820,12 @@ def _prima_edizione_con_la_raccolta_lasciata(file_della_prima=f"Tornello - {NOME
     Dati prima di finalizzarla. Restituisce la sua cartella d'archivio e il
     contenuto della raccolta."""
     import config
-    import ui
+    import finalizzazione
 
     prima = copy.deepcopy(_torneo_finito())
     prima.update(start_date="2026-06-01", end_date="2026-06-02", concluded=True)
     prima["rounds"][0]["matches"][0]["pgn"] = PGN_DELLA_PRIMA
-    cartella = os.path.join(ui.ARCHIVED_TOURNAMENTS_DIR, "2026", "06 Giugno", NOME)
+    cartella = os.path.join(finalizzazione.ARCHIVED_TOURNAMENTS_DIR, "2026", "06 Giugno", NOME)
     os.makedirs(cartella)
     _scrivi(os.path.join(cartella, file_della_prima), prima)
     contenuto = _raccolta_di(PGN_DELLA_PRIMA)
@@ -2084,21 +1836,18 @@ def _prima_edizione_con_la_raccolta_lasciata(file_della_prima=f"Tornello - {NOME
 
 class TestRaccoltaDiUnAltraEdizioneAllaFinalizzazione:
     """Dalla 10.19.13 (issue 66, decisione di Gabriele del 4 novembre 2026)
-    la finalizzazione, nella finestra e in console, scrive prima la raccolta
+    la finalizzazione scrive prima la raccolta
     delle partite del torneo, come l'ultimo salvataggio della finestra, e
     porta in archivio soltanto quella. La raccolta identica a quella di
     un'altra edizione archiviata con lo stesso nome, anche rinominata dal
     ramo Dati, va nella cartella d'archivio di quell'edizione, con una copia
     riletta, e l'originale nel cestino. Fino alla 10.19.10 la finalizzazione
     portava nel suo archivio la raccolta che trovava al suo percorso,
-    qualunque fosse, e la console, che la raccolta non la scrive, ne portava
-    una vecchia, o nessuna. Il cestino e' finto."""
+    qualunque fosse. Il cestino e' finto."""
 
-    @pytest.mark.parametrize("dove", ["finestra", "console"])
     @pytest.mark.parametrize("file_della_prima", [f"Tornello - {NOME}.json", "Tornello - Alfa.json"], ids=["stesso file", "rinominata da Dati"])
-    def test_va_nella_cartella_della_sua_edizione(self, banco, tmp_path, capsys, cestino_finto, dove, file_della_prima):
-        """La nuova edizione, senza partite in PGN, nata e finalizzata in
-        console, trova la raccolta della prima: va nella cartella d'archivio
+    def test_va_nella_cartella_della_sua_edizione(self, banco, tmp_path, cestino_finto, file_della_prima):
+        """La nuova edizione, senza partite in PGN, trova la raccolta della prima: va nella cartella d'archivio
         della prima, l'originale nel cestino, e l'archivio della nuova
         edizione resta senza raccolta. Una riga lo dice."""
         import config
@@ -2107,7 +1856,7 @@ class TestRaccoltaDiUnAltraEdizioneAllaFinalizzazione:
         lasciata = config.user_data_path(RACCOLTA)
         avvisi = []
 
-        assert (_finalizza(banco, avvisi) if dove == "finestra" else _finalizza_in_console(banco)) is True
+        assert _finalizza(banco, avvisi) is True
 
         assert _leggi_byte(os.path.join(cartella_prima, RACCOLTA)) == contenuto
         assert cestino_finto.tentativi == [os.path.abspath(lasciata)]
@@ -2119,13 +1868,9 @@ class TestRaccoltaDiUnAltraEdizioneAllaFinalizzazione:
             f"Nella cartella {os.path.dirname(lasciata)} c'era la raccolta delle partite {RACCOLTA} del torneo {NOME}, concluso e archiviato nella cartella {archivio}: il torneo {NOME} l'avrebbe sostituita con la sua raccolta, o cancellata.\n"
             f"Una copia identica, riletta, adesso è nella cartella d'archivio di quel torneo, e quella della cartella {os.path.dirname(lasciata)} è andata nel cestino di Windows."
         )
-        if dove == "finestra":
-            assert frase in avvisi
-        else:
-            assert frase in capsys.readouterr().out
+        assert frase in avvisi
 
-    @pytest.mark.parametrize("dove", ["finestra", "console"])
-    def test_il_torneo_con_le_sue_partite_porta_in_archivio_la_sua(self, banco, cestino_finto, dove):
+    def test_il_torneo_con_le_sue_partite_porta_in_archivio_la_sua(self, banco, cestino_finto):
         """La nuova edizione ha la sua partita in PGN: la raccolta della prima
         va nella sua cartella, e nell'archivio della nuova c'e' la sua."""
         import config
@@ -2134,19 +1879,17 @@ class TestRaccoltaDiUnAltraEdizioneAllaFinalizzazione:
         banco.torneo["rounds"][0]["matches"][0]["pgn"] = PGN_DELLA_PROVA
         _scrivi(banco.file_torneo, banco.torneo)
 
-        assert (_finalizza(banco) if dove == "finestra" else _finalizza_in_console(banco)) is True
+        assert _finalizza(banco) is True
 
         assert _leggi_byte(os.path.join(cartella_prima, RACCOLTA)) == contenuto
         assert _leggi_byte(os.path.join(_cartella_archivio(), RACCOLTA)) == _raccolta_di(PGN_DELLA_PROVA)
         assert not os.path.exists(config.user_data_path(RACCOLTA))
 
-    @pytest.mark.parametrize("dove", ["finestra", "console"])
     @pytest.mark.parametrize("di_prima", [False, True], ids=["senza raccolta", "con la raccolta di prima"])
-    def test_in_archivio_la_raccolta_del_torneo_com_e_alla_fine(self, banco, dove, di_prima):
+    def test_in_archivio_la_raccolta_del_torneo_com_e_alla_fine(self, banco, di_prima):
         """Le due partite del torneo hanno il PGN, e la raccolta sul disco
-        non c'e', come per un torneo giocato in console, o ha soltanto la
-        prima. In archivio va la raccolta con tutte e due, come dalla
-        finestra, che la scrive a ogni salvataggio."""
+        non c'e', o ha soltanto la prima. In archivio va la raccolta con
+        tutte e due."""
         import config
 
         banco.torneo["rounds"][0]["matches"][0]["pgn"] = PGN_DELLA_PROVA
@@ -2157,7 +1900,7 @@ class TestRaccoltaDiUnAltraEdizioneAllaFinalizzazione:
             with open(raccolta, "wb") as f:
                 f.write(_raccolta_di(PGN_DELLA_PROVA))
 
-        assert (_finalizza(banco) if dove == "finestra" else _finalizza_in_console(banco)) is True
+        assert _finalizza(banco) is True
 
         attesa = _raccolta_di(PGN_DELLA_PROVA, TestEdizioneRinominataDaDati.PGN_SECONDA)
         assert _leggi_byte(os.path.join(_cartella_archivio(), RACCOLTA)) == attesa
@@ -2220,8 +1963,8 @@ class TestRaccoltaDiUnAltraEdizioneAllaFinalizzazione:
                 f"Il torneo {NOME} non ha più partite in PGN, e la sua raccolta delle partite {RACCOLTA}, nella cartella {os.path.dirname(raccolta)}, doveva andare nel cestino di Windows, che non l'ha presa, per esempio perché quel disco non ha il cestino. Resta dov'è, con le partite di prima: Tornello non la cancella per sempre. Non va in archivio con il torneo."
             ]
 
-    @pytest.mark.parametrize("dove", ["finestra", "console", "finestra, gia' detta"])
-    def test_la_raccolta_dell_altra_edizione_che_resta_la_dice_un_avviso_solo(self, banco, capsys, cestino_finto, dove):
+    @pytest.mark.parametrize("dove", ["finestra", "finestra, gia' detta"])
+    def test_la_raccolta_dell_altra_edizione_che_resta_la_dice_un_avviso_solo(self, banco, cestino_finto, dove):
         """Revisione della 10.19.13 (issue 66, decisione di Gabriele del 4
         novembre 2026). La nuova edizione, senza partite in PGN, trova la
         raccolta della prima, e il cestino non la prende, come su un disco
@@ -2234,21 +1977,17 @@ class TestRaccoltaDiUnAltraEdizioneAllaFinalizzazione:
         finalizzazione non dice niente, e non riprova il cestino."""
         import config
         from db_players import load_players_db
+        from finalizzazione import finalize_tournament
         from omonimi import _chiave_del_percorso
-        from ui import finalize_tournament
 
         cartella_prima, contenuto = _prima_edizione_con_la_raccolta_lasciata()
         lasciata = config.user_data_path(RACCOLTA)
         cestino_finto.prende = False
         avvisi = []
 
-        if dove == "console":
-            assert _finalizza_in_console(banco) is True
-            detti = [capsys.readouterr().out]
-        else:
-            rimaste = {_chiave_del_percorso(lasciata)} if dove != "finestra" else None
-            assert finalize_tournament(copy.deepcopy(banco.torneo), load_players_db(), banco.file_torneo, avvisi, rimaste) is True
-            detti = [a for a in avvisi if RACCOLTA in a]
+        rimaste = {_chiave_del_percorso(lasciata)} if dove != "finestra" else None
+        assert finalize_tournament(copy.deepcopy(banco.torneo), load_players_db(), banco.file_torneo, avvisi, rimaste) is True
+        detti = [a for a in avvisi if RACCOLTA in a]
 
         assert _leggi_byte(lasciata) == contenuto
         assert _leggi_byte(os.path.join(cartella_prima, RACCOLTA)) == contenuto
@@ -2264,11 +2003,7 @@ class TestRaccoltaDiUnAltraEdizioneAllaFinalizzazione:
             f"Nella cartella {cartella} c'era la raccolta delle partite {RACCOLTA} del torneo {NOME}, concluso e archiviato nella cartella {archivio}: il torneo {NOME} l'avrebbe sostituita con la sua raccolta, o cancellata.\n"
             f"Una copia identica, riletta, adesso è nella cartella d'archivio di quel torneo. Quella della cartella {cartella} non è andata nel cestino, e resta dov'è: la copia nella cartella d'archivio basta, e se vuoi la puoi cancellare tu."
         )
-        if dove == "finestra":
-            assert detti == [frase]
-        else:
-            assert detti[0].count(frase) == 1
-            assert "non ha più partite in PGN" not in detti[0]
+        assert detti == [frase]
 
     def test_la_raccolta_rimasta_del_torneo_gia_detta_dalla_finestra_ha_il_suo_avviso(self, banco, cestino_finto):
         """Revisione della 10.19.13 (issue 66). Il torneo non ha piu'
@@ -2283,8 +2018,8 @@ class TestRaccoltaDiUnAltraEdizioneAllaFinalizzazione:
         archivio."""
         import config
         from db_players import load_players_db
+        from finalizzazione import finalize_tournament
         from omonimi import _chiave_del_percorso
-        from ui import finalize_tournament
 
         raccolta = config.user_data_path(RACCOLTA)
         contenuto = _raccolta_di(PGN_DELLA_PROVA)
@@ -2315,7 +2050,7 @@ class TestRaccoltaDiUnAltraEdizioneAllaFinalizzazione:
         banco.torneo["name"] = NOME.lower()
         _scrivi(banco.file_torneo, banco.torneo)
 
-        assert _finalizza_in_console(banco) is True
+        assert _finalizza(banco) is True
 
         assert sorted(os.listdir(cartella_prima)) == [RACCOLTA, f"Tornello - {NOME}.json"]
         assert _leggi_byte(os.path.join(cartella_prima, RACCOLTA)) == contenuto
@@ -2330,20 +2065,20 @@ class TestRaccoltaDiUnAltraEdizioneAllaFinalizzazione:
         le da'. Fino alla revisione della 10.19.13 ci andava con il nome
         Coppa_Prova, e per il ripristino di Beta era un file estraneo."""
         import config
-        import ui
+        import finalizzazione
         from copie_di_sicurezza import _file_estranei
 
         prima = copy.deepcopy(_torneo_finito())
         prima.update(name="Beta", start_date="2026-06-01", end_date="2026-06-02", concluded=True)
         prima["rounds"][0]["matches"][0]["pgn"] = PGN_DELLA_PRIMA
-        cartella_prima = os.path.join(ui.ARCHIVED_TOURNAMENTS_DIR, "2026", "06 Giugno", "Beta")
+        cartella_prima = os.path.join(finalizzazione.ARCHIVED_TOURNAMENTS_DIR, "2026", "06 Giugno", "Beta")
         os.makedirs(cartella_prima)
         _scrivi(os.path.join(cartella_prima, f"Tornello - {NOME}.json"), prima)
         contenuto = _raccolta_di(PGN_DELLA_PRIMA)
         with open(config.user_data_path(RACCOLTA), "wb") as f:
             f.write(contenuto)
 
-        assert _finalizza_in_console(banco) is True
+        assert _finalizza(banco) is True
 
         assert sorted(os.listdir(cartella_prima)) == ["Beta - raccolta partite.pgn", f"Tornello - {NOME}.json"]
         assert _leggi_byte(os.path.join(cartella_prima, "Beta - raccolta partite.pgn")) == contenuto
@@ -2358,15 +2093,15 @@ class TestRaccoltaRimastaAllaFinalizzazione:
     della finestra. Una raccolta che non si puo'
     scrivere, per esempio tenuta aperta da un altro programma, lo dice un
     avviso: fino ad allora l'archivio restava senza raccolta, e l'errore
-    andava soltanto sulla console, che la finestra non mostra."""
+    non lo diceva nessuno."""
 
     @pytest.mark.parametrize("riesce", [True, False], ids=["copia riuscita", "copia non riuscita"])
     def test_la_raccolta_rimasta_va_nella_cartella_backup(self, banco, monkeypatch, riesce):
         import config
         import utils
         from db_players import load_players_db
+        from finalizzazione import finalize_tournament
         from omonimi import _chiave_del_percorso
-        from ui import finalize_tournament
 
         raccolta = config.user_data_path(RACCOLTA)
         rimasta = _raccolta_di(PGN_DELLA_PRIMA)
@@ -2404,16 +2139,15 @@ class TestRaccoltaRimastaAllaFinalizzazione:
         [((PGN_DELLA_PRIMA, PGN_DELLA_PROVA), True), ((PGN_DELLA_PROVA, PGN_DELLA_PRIMA), True), ((PGN_DELLA_PROVA,), False)],
         ids=["con una partita che il torneo non ha", "con la partita che il torneo non ha dopo una sua", "con le sole partite del torneo"],
     )
-    def test_dalla_console_la_raccolta_con_partite_che_il_torneo_non_ha_va_nella_cartella_backup(self, banco, di_prima, con_la_copia):
+    def test_la_raccolta_con_partite_che_il_torneo_non_ha_va_nella_cartella_backup(self, banco, di_prima, con_la_copia):
         """Revisione della 10.19.13 (decisione di Gabriele del 4 novembre
-        2026). La finalizzazione nella versione a riga di comando non ha
-        raccolte rimaste da ricordare, e usa la regola dell'apertura nella
-        finestra: la raccolta al posto di quella del torneo, che ha una
+        2026). Senza raccolte rimaste da ricordare la finalizzazione usa la
+        regola dell'apertura nella finestra: la raccolta al posto di quella del torneo, che ha una
         partita che il torneo non ha, va nella cartella backup prima di
         essere sostituita, e in archivio va quella del torneo. Una raccolta
         con le sole partite del torneo, qui la prima, come quella di un
         torneo che ha poi una partita in PGN in piu', si sostituisce senza
-        copie. Fino ad allora la console la sostituiva sempre senza copia."""
+        copie."""
         import config
 
         raccolta = config.user_data_path(RACCOLTA)
@@ -2424,7 +2158,7 @@ class TestRaccoltaRimastaAllaFinalizzazione:
         banco.torneo["rounds"][0]["matches"][1]["pgn"] = TestEdizioneRinominataDaDati.PGN_SECONDA
         _scrivi(banco.file_torneo, banco.torneo)
 
-        assert _finalizza_in_console(banco) is True
+        assert _finalizza(banco) is True
 
         copie = _copie(banco.backup, "pre_sostituzione_raccolta")
         assert [_leggi_byte(c) for c in copie] == ([vecchia] if con_la_copia else [])
@@ -2432,15 +2166,14 @@ class TestRaccoltaRimastaAllaFinalizzazione:
         assert _leggi_byte(os.path.join(_cartella_archivio(), RACCOLTA)) == attesa
         assert not os.path.exists(raccolta)
 
-    @pytest.mark.parametrize("dove", ["finestra", "console"])
-    def test_la_raccolta_che_non_si_scrive_lo_dice_un_avviso(self, banco, capsys, dove):
+    def test_la_raccolta_che_non_si_scrive_lo_dice_un_avviso(self, banco, capsys):
         """La raccolta vecchia, in sola lettura come un file tenuto aperto da
         un altro programma, non si riscrive: la finalizzazione va in fondo,
         la raccolta non va in archivio, e un avviso dice che non e' stata
         scritta e dove resta quella vecchia. Dalla proposta 6 del nono giro
         l'avviso dice del motivo soltanto la descrizione, come Permission
-        denied, perche' nomina gia' il file e la cartella; la console tiene
-        il testo intero, con il numero dell'errore e il percorso."""
+        denied, perche' nomina gia' il file e la cartella; error.log ha il
+        testo intero, con il numero dell'errore e il percorso."""
         import re
         import stat
 
@@ -2454,7 +2187,7 @@ class TestRaccoltaRimastaAllaFinalizzazione:
         os.chmod(raccolta, stat.S_IREAD)
         avvisi = []
         try:
-            assert (_finalizza(banco, avvisi) if dove == "finestra" else _finalizza_in_console(banco)) is True
+            assert _finalizza(banco, avvisi) is True
             nell_archivio = os.listdir(_cartella_archivio())
             vecchia = _leggi_byte(raccolta)
         finally:
@@ -2474,16 +2207,12 @@ class TestRaccoltaRimastaAllaFinalizzazione:
         trovato = re.fullmatch(r"Errore durante il salvataggio della raccolta PGN: \[(?:WinError|Errno) \d+\] (.+?): '.*'", righe[0])
         assert trovato, righe[0]
         avviso = inizio + trovato.group(1) + fine
-        if dove == "finestra":
-            assert [a for a in avvisi if RACCOLTA in a] == [avviso]
-        else:
-            assert uscita.count(avviso) == 1
+        assert [a for a in avvisi if RACCOLTA in a] == [avviso]
 
-    @pytest.mark.parametrize("dove", ["finestra", "console"])
-    def test_l_errore_senza_descrizione_lo_dice_intero(self, banco, capsys, monkeypatch, dove):
+    def test_l_errore_senza_descrizione_lo_dice_intero(self, banco, capsys, monkeypatch):
         """Proposta 6 del nono giro. La scrittura della raccolta solleva un
         OSError senza descrizione, come disco pieno: l'avviso della
-        finalizzazione dice il testo intero, disco pieno, come la console,
+        finalizzazione dice il testo intero, disco pieno,
         perche' non c'e' una descrizione da dire al suo posto. Senza il
         ripiego direbbe None."""
         import builtins
@@ -2504,7 +2233,7 @@ class TestRaccoltaRimastaAllaFinalizzazione:
         monkeypatch.setattr(omonimi, "open", apri, raising=False)
         avvisi = []
 
-        assert (_finalizza(banco, avvisi) if dove == "finestra" else _finalizza_in_console(banco)) is True
+        assert _finalizza(banco, avvisi) is True
 
         assert RACCOLTA not in os.listdir(_cartella_archivio())
         cartella = os.path.dirname(raccolta)
@@ -2514,7 +2243,4 @@ class TestRaccoltaRimastaAllaFinalizzazione:
         )
         uscita = capsys.readouterr().out
         assert "Errore durante il salvataggio della raccolta PGN: disco pieno" in uscita.splitlines()
-        if dove == "finestra":
-            assert [a for a in avvisi if RACCOLTA in a] == [avviso]
-        else:
-            assert uscita.count(avviso) == 1
+        assert [a for a in avvisi if RACCOLTA in a] == [avviso]

@@ -1,4 +1,5 @@
 import copy
+import json
 
 from models import Tournament
 
@@ -57,10 +58,9 @@ def test_rollback_to_previous_round(sample_tournament_dict):
     assert t_dict["current_round"] == 1
 
 
-# Dalla 10.8.3 (issue 56): la console lavora sul modello e salva con
-# Tournament.to_dict, che scrive solo le chiavi che conosce. Fino alla 10.8.2
-# un torneo passato dalla console perdeva i criteri di spareggio, e i giocatori
-# l'ARO. Le prove che seguono caricano un json intero nel modello, lo
+# Dalla 10.8.3 (issue 56): Tournament.to_dict scrive solo le chiavi che
+# conosce. Fino alla 10.8.2 un torneo passato dal modello perdeva i criteri di
+# spareggio, e i giocatori l'ARO. Le prove che seguono caricano un json intero nel modello, lo
 # riscrivono e cercano le chiavi sparite, a ogni livello. Coprono le chiavi
 # del torneo campione e quelle elencate in torneo_della_finestra, che e'
 # scritto a mano: una chiave che la finestra comincia a scrivere va aggiunta
@@ -273,8 +273,8 @@ def test_le_chiavi_escluse_restano_fuori():
     assert CHIAVI_ESCLUSE.isdisjoint(riscritto)
 
 
-def test_i_criteri_di_spareggio_passano_dalla_console():
-    """I criteri arrivano ai dizionari che la console passa a classifica,
+def test_i_criteri_di_spareggio_passano_dal_modello():
+    """I criteri arrivano ai dizionari che si passano a classifica,
     finalizzazione e salvataggio, anche nel formato vecchio a nomi, e una
     modifica al dizionario non tocca il torneo in memoria."""
     torneo = torneo_della_finestra()
@@ -326,9 +326,8 @@ def test_il_turno_composto_a_mano_si_riconosce():
 
 
 def test_la_creazione_sospesa_passa_dal_modello():
-    """Il contrassegno creation_suspended, che la console scrive sospendendo
-    l'iscrizione dei giocatori: fino alla 10.13.48 il modello lo scartava, e
-    il controller, che lo cerca sul modello, non riprendeva mai la creazione
+    """Il contrassegno creation_suspended, dei file di prima della 13.0.0:
+    fino alla 10.13.48 il modello lo scartava
     (issue 60). Nel json compare solo quando e' vero, come manual_pairing, e
     un torneo che non lo ha vale non sospeso: il torneo della finestra resta
     identico."""
@@ -341,3 +340,59 @@ def test_la_creazione_sospesa_passa_dal_modello():
     finito = Tournament.from_dict(torneo_della_finestra())
     assert finito.creation_suspended is False
     assert "creation_suspended" not in finito.to_dict()
+
+
+class TestEloDiPartenzaNull:
+    def test_l_elo_null_resta_null(self):
+        """Player.from_dict tiene None per un Elo di partenza null, e to_dict
+        lo scrive null: lo stesso il torneo intero, avanti e indietro. Fino
+        alla 10.19.73 diventava 1700.0, l'Elo standard del giocatore."""
+        from models import Player, Tournament
+
+        giocatore = Player.from_dict({"id": "G2", "first_name": "Nome", "last_name": "Cognome", "initial_elo": None, "current_elo": 1700.0})
+
+        assert giocatore.initial_elo is None
+        assert giocatore.current_elo == 1700.0
+        assert giocatore.to_dict()["initial_elo"] is None
+        torneo = Tournament.from_dict({"name": "Null", "players": [giocatore.to_dict()]})
+        assert json.loads(json.dumps(torneo.to_dict()))["players"][0]["initial_elo"] is None
+        # Senza l'Elo standard, l'Elo standard resta 1399, come prima.
+        senza = Player.from_dict({"id": "X", "initial_elo": None})
+        assert (senza.initial_elo, senza.current_elo) == (None, 1399.0)
+
+    def test_gli_altri_casi_come_prima(self):
+        """Uno 0, un testo vuoto, un numero scritto come testo e un Elo
+        standard null restano come prima: l'Elo di partenza che vale zero e'
+        l'Elo standard. Una chiave che manca, dalla correzione della issue 97,
+        e' un null: fino alla 10.20.0 prendeva l'Elo standard, o 1399."""
+        from models import Player
+
+        casi = [
+            ({"current_elo": 1700.0}, (None, 1700.0)),
+            ({"initial_elo": 0, "current_elo": 1700.0}, (1700.0, 1700.0)),
+            ({"initial_elo": "", "current_elo": 1700.0}, (1700.0, 1700.0)),
+            ({}, (None, 1399.0)),
+            ({"initial_elo": "1650"}, (1650.0, 1650.0)),
+            ({"initial_elo": 1800.0, "current_elo": None}, (1800.0, 1800.0)),
+        ]
+        for dati, attesi in casi:
+            giocatore = Player.from_dict({"id": "X", **dati})
+            assert (giocatore.initial_elo, giocatore.current_elo) == attesi, dati
+
+
+def test_avviando_il_torneo_il_contrassegno_della_sospensione_se_ne_va():
+    """creation_suspended sta soltanto nei file di prima della 13.0.0: fino
+    alla revisione della 10.13.49 restava nel json del torneo avviato."""
+    from tornei import torneo_al_primo_turno
+
+    from tournament import registra_turno
+
+    torneo = torneo_al_primo_turno().to_dict()
+    partite = torneo["rounds"].pop()["matches"]
+    torneo["current_round"] = 0
+    torneo["creation_suspended"] = True
+
+    registra_turno(torneo, partite, 1)
+
+    assert "creation_suspended" not in torneo
+    assert [r["round"] for r in torneo["rounds"]] == [1]

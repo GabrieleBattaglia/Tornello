@@ -1,8 +1,8 @@
 import os
 import re
-import traceback
 from datetime import datetime
 
+from avvisi import a_posto, da_dire, guasto
 from config import DATE_FORMAT_ISO
 from criteri_a_squadre import catena_valida
 from gironi import (
@@ -43,6 +43,7 @@ from tiebreak_criteria import (
 )
 from utils import (
     _ensure_players_dict,
+    descrizione_del_motivo,
     elo_da_scrivere,
     elo_intero_da_scrivere,
     format_date_locale,
@@ -355,14 +356,31 @@ def cartella_dei_report(torneo):
     """La cartella dei report del torneo: quella scelta per il torneo, e
     senza una cartella scelta quella del programma. Una cartella scelta che
     non si raggiunge, per esempio su una chiavetta staccata, la sostituisce
-    resolve_and_verify_save_path con quella del programma, e l'avviso esce
-    nel prompt dei comandi."""
+    resolve_and_verify_save_path con quella del programma, e la finestra lo
+    dice, una volta finche' la cartella non torna (issue 100)."""
     from utils import resolve_and_verify_save_path
 
-    cartella, avviso = resolve_and_verify_save_path(torneo.get("custom_save_path"))
-    if avviso:
-        print(avviso)
+    scelta = torneo.get("custom_save_path")
+    cartella, avviso = resolve_and_verify_save_path(scelta)
+    if scelta:
+        chiave = os.path.normcase(os.path.abspath(scelta))
+        if avviso and os.path.normcase(cartella) != chiave:
+            da_dire(chiave, avviso)
+        else:
+            a_posto(chiave)
     return cartella
+
+
+def _report_non_scritto(percorso, frase, errore, riprova=False, **dati):
+    """La finestra dice, una volta finche' il file non si scrive di nuovo, che
+    un report non si e' scritto. frase nomina il report, il file e il motivo;
+    riprova e' vero per quelli che ogni salvataggio riscrive (issue 100)."""
+    frasi = [frase.format(file=percorso, errore=descrizione_del_motivo(errore), **dati)]
+    if riprova:
+        frasi.append(_("Tornello ci riprova a ogni salvataggio."))
+    if isinstance(errore, OSError):
+        frasi.append(_("Se un altro programma tiene aperto il file, chiudilo."))
+    da_dire(percorso, " ".join(frasi))
 
 
 def _nella_cartella_dei_report(torneo, nome_file):
@@ -380,7 +398,7 @@ def save_current_tournament_round_file(torneo):
     """
     current_round_num = torneo.get("current_round")
     if current_round_num is None:
-        print(_("Salvataggio file turno corrente: Numero turno non definito."))
+        guasto(_("Salvataggio file turno corrente: Numero turno non definito."))
         return
 
     tournament_name_for_file = torneo.get("name", "Torneo_Senza_Nome")
@@ -392,24 +410,9 @@ def save_current_tournament_round_file(torneo):
         text = get_current_round_report_text(torneo, current_round_num)
         with open(filename, "w", encoding="utf-8-sig") as f:
             f.write(text)
-        print(
-            _("File {filename} aggiornato con raggruppamento ritirati.").format(
-                filename=filename
-            )
-        )
-    except OSError as e:
-        print(
-            _("Errore durante la sovrascrittura del file stato turno corrente '{filename}': {error}").format(
-                filename=filename, error=e
-            )
-        )
-    except Exception as e_general:
-        print(
-            _(
-                "Errore imprevisto in save_current_tournament_round_file: {error}"
-            ).format(error=e_general)
-        )
-        traceback.print_exc()
+        a_posto(filename)
+    except Exception as errore:  # noqa: BLE001 - un report guasto non ferma il salvataggio
+        _report_non_scritto(filename, _("Il turno corrente non si è potuto scrivere nel file {file}: {errore}."), errore, riprova=True)
 
 
 def file_dei_dettagli_del_turno(torneo, numero, cartella=None):
@@ -572,7 +575,7 @@ def numeri_delle_scacchiere(round_data):
     il dettaglio della partita e le domande di CANC e di Togli
     programmazione, il ramo Partite PGN dell'albero, la raccolta delle
     partite nell'area centrale, il cursore che dopo un risultato passa alla
-    partita successiva, il calendario ics e la console. Con due partite con
+    partita successiva, e il calendario ics. Con due partite con
     lo stesso identificativo, che i file del programma non hanno, vale
     l'ultima, come nell'albero."""
     partite = sorted(round_data.get("matches", []), key=lambda m: m.get("id", 0))
@@ -750,7 +753,7 @@ def append_completed_round_to_history_file(torneo, completed_round_number, carte
     round_data = _turno_del_torneo(torneo, completed_round_number)
 
     if round_data is None or "matches" not in round_data:
-        print(
+        guasto(
             _(
                 "Dati o partite del turno concluso {round_num} non trovati per il salvataggio."
             ).format(round_num=completed_round_number)
@@ -765,24 +768,14 @@ def append_completed_round_to_history_file(torneo, completed_round_number, carte
             for riga in _righe_dei_dettagli_del_turno(torneo, round_data, completed_round_number, partite):
                 f.write(riga)
             f.write(f"\n\nTornello ({VERSIONE})\n")
-        print(
-            _(
-                "Dettaglio Turno Concluso {round_num} salvato nel file separato '{filename}'"
-            ).format(round_num=completed_round_number, filename=filename)
+        a_posto(filename)
+    except Exception as errore:  # noqa: BLE001 - un report guasto non ferma il salvataggio
+        _report_non_scritto(
+            filename,
+            _("I dettagli del turno {turno} non si sono potuti scrivere nel file {file}: {errore}."),
+            errore,
+            turno=completed_round_number,
         )
-    except OSError as e:
-        print(
-            _(
-                "Errore durante il salvataggio del file del turno '{filename}': {error}"
-            ).format(filename=filename, error=e)
-        )
-    except Exception as general_e:
-        print(
-            _(
-                "Errore inatteso durante il salvataggio del file del turno: {error}"
-            ).format(error=general_e)
-        )
-        traceback.print_exc()
 
 
 def _numeri_dei_turni_completati(torneo):
@@ -848,8 +841,8 @@ def allinea_i_dettagli_dei_turni(torneo, cestino=None, riaperti=()):
     esce una volta, e nel cestino vanno soltanto i file dei turni che il
     torneo non ha che stanno nella cartella del programma, come con la Time
     Machine: quelli della chiavetta restano dove sono. Fino alla correzione
-    della 10.19.50 la cartella si cercava due volte per ogni turno, e nel
-    prompt dei comandi uscivano quattro righe d'avviso per turno. Fino alla
+    della 10.19.50 la cartella si cercava due volte per ogni turno, con
+    quattro righe d'avviso per turno. Fino alla
     10.19.50 la cartella si cercava soltanto per un torneo con turni
     completati. Restituisce i file che il cestino non ha preso, e che restano
     dove sono.
@@ -1305,8 +1298,7 @@ def posizioni_con_i_pari_merito(ordinati, chiave_di, e_ritirato):
     10.13.35), e per restare nel 4.2 il regolamento del torneo deve dirlo,
     come ricorda la sezione 9.1 del manuale.
     Una regola sola per la classifica in corso, per quella di un torneo
-    concluso ricavata dai valori salvati e per la finalizzazione, della
-    finestra e della console. Fino alla 10.13.34 la finalizzazione non
+    concluso ricavata dai valori salvati e per la finalizzazione. Fino alla 10.13.34 la finalizzazione non
     faceva mai condividere una posizione: la chiave dell'ultimo confronto
     non si aggiornava mai, e per di piu' non conteneva i punti."""
     posizioni = []
@@ -1818,8 +1810,7 @@ def get_standings_text(torneo, final=False, players_db=None, con_tabellone=False
             # ordina_la_classifica_in_corso, che usa anche save_tournament.
             players_sorted = ordina_la_classifica_in_corso(torneo, final, tiebreak_order)
     except Exception as e:
-        print(_("Errore durante l'ordinamento dei giocatori per la classifica: {error}").format(error=e))
-        traceback.print_exc()
+        guasto(_("Errore durante l'ordinamento dei giocatori per la classifica: {error}").format(error=e))
         players_sorted = players
     if not concluso:
         posizioni = {p.get("id"): p.get("display_rank", "?") for p in players}
@@ -2073,7 +2064,6 @@ def save_standings_text(torneo, final=False):
     """
     players = torneo.get("players", [])
     if not players:
-        print(_("Attenzione: Nessun giocatore per generare la classifica."))
         return
 
     tournament_name_file = torneo.get("name", "Torneo_Senza_Nome")
@@ -2085,206 +2075,9 @@ def save_standings_text(torneo, final=False):
         text = get_standings_text(torneo, final, con_tabellone=True)
         with open(filename, "w", encoding="utf-8-sig") as f:
             f.write(text)
-        print(
-            _("File classifica '{filename}' salvato/sovrascritto.").format(
-                filename=filename
-            )
-        )
-    except OSError as e:
-        print(
-            _(
-                "Errore durante il salvataggio del file classifica '{filename}': {error}"
-            ).format(filename=filename, error=e)
-        )
-    except Exception as general_e:
-        print(_("Errore inatteso durante save_standings_text: {error}").format(error=general_e))
-        traceback.print_exc()
-
-
-def display_status(torneo):
-    """Mostra lo stato attuale del torneo."""
-    print(_("Stato del torneo"))
-    print(_("Nome: {name}").format(name=torneo.get("name", "N/D")))
-    start_d_str = torneo.get("start_date")
-    end_d_str = torneo.get("end_date")
-    print(
-        _("Periodo: {start} - {end}").format(
-            start=format_date_locale(start_d_str), end=format_date_locale(end_d_str)
-        )
-    )
-    current_r = torneo.get("current_round", "?")
-    total_r = torneo.get("total_rounds", "?")
-    print(
-        _("Turno Corrente: {current} / {total}").format(
-            current=current_r, total=total_r
-        )
-    )
-    datetime.now()
-    # Mostra date turno corrente
-    round_dates_list = torneo.get("round_dates", [])
-    current_round_dates = next(
-        (rd for rd in round_dates_list if rd.get("round") == current_r), None
-    )
-    if current_round_dates:
-        r_start_str = current_round_dates.get("start_date")
-        r_end_str = current_round_dates.get("end_date")
-        print(
-            _("Periodo Turno {round_num}: {start} - {end}").format(
-                round_num=current_r,
-                start=format_date_locale(r_start_str),
-                end=format_date_locale(r_end_str),
-            )
-        )
-        try:
-            # Calcola giorni rimanenti per il turno
-            time_left_round = calcola_tempo_rimanente(r_end_str)
-            if time_left_round:
-                if time_left_round.total_seconds() < 0:
-                    print(
-                        _(" -> Termine turno superato da {days} giorni.").format(
-                            days=abs(time_left_round.days)
-                        )
-                    )
-                else:
-                    days_left_round = time_left_round.days
-                    if days_left_round == 0 and time_left_round.total_seconds() > 0:
-                        print(_(" -> Ultimo giorno per completare il turno."))
-                    elif days_left_round > 0:
-                        print(
-                            _(" -> Giorni rimanenti per il turno: {days}").format(
-                                days=days_left_round
-                            )
-                        )
-        except (ValueError, TypeError):
-            # Ignora errore se le date non sono valide
-            pass
-    # Mostra giorni rimanenti alla fine del torneo
-    try:
-        time_left_tournament = calcola_tempo_rimanente(end_d_str)
-        if time_left_tournament:
-            if time_left_tournament.total_seconds() < 0:
-                print(_("Termine torneo superato."))
-            else:
-                days_left_tournament = time_left_tournament.days
-                if (
-                    days_left_tournament == 0
-                    and time_left_tournament.total_seconds() > 0
-                ):
-                    print("Ultimo giorno del torneo.")
-                elif days_left_tournament > 0:
-                    print(
-                        _("Giorni rimanenti alla fine del torneo: {days}").format(
-                            days=days_left_tournament
-                        )
-                    )
-        else:
-            raise ValueError()
-    except (ValueError, TypeError):
-        print(
-            _(
-                "Data fine torneo ('{date}') non valida per calcolo giorni rimanenti."
-            ).format(date=format_date_locale(end_d_str))
-        )
-    # Conta partite pendenti nel turno corrente
-    pending_match_count = 0
-    found_current_round_data = False
-    for r in torneo.get("rounds", []):
-        if r.get("round") == current_r:
-            found_current_round_data = True
-            if "matches" in r:
-                for m in r["matches"]:
-                    # Pendente se non ha risultato e non è un BYE
-                    if m.get("result") is None and m.get("black_player_id") is not None:
-                        pending_match_count += 1
-            break  # Trovato il round corrente, esci dal loop
-    if found_current_round_data:
-        if pending_match_count > 0:
-            print(
-                _(
-                    "\nPartite da giocare/registrare per il Turno {round_num}: {count}"
-                ).format(round_num=current_r, count=pending_match_count)
-            )
-            # La lista dettagliata verrà mostrata da update_match_result
-        else:
-            # Se il turno corrente è valido e non ci sono partite pendenti
-            if current_r is not None and total_r is not None and current_r <= total_r:
-                print(
-                    _(
-                        "\nTutte le partite del Turno {round_num} sono state registrate."
-                    ).format(round_num=current_r)
-                )
-    # Caso: il torneo è finito (turno corrente > totale)
-    elif current_r is not None and total_r is not None and current_r > total_r:
-        print(_("\nIl torneo è concluso."))
-    else:  # Caso: dati del turno corrente non trovati (potrebbe essere un errore)
-        print(
-            _("\nDati per il Turno {round_num} non trovati o turno non valido.").format(
-                round_num=current_r
-            )
-        )
-
-
-def save_suspended_tournament_summary(torneo_obj, filename_base):
-    """Genera un file di testo riepilogativo per un torneo con creazione sospesa."""
-    try:
-        report_filename = f"{filename_base}_sospeso.txt"
-        with open(report_filename, "w", encoding="utf-8") as f:
-            f.write(
-                _("Riepilogo del torneo in preparazione: {}\n").format(
-                    torneo_obj.get("name", _("Senza Nome"))
-                )
-            )
-            f.write(_("Luogo: {}\n").format(torneo_obj.get("site", _("N/D"))))
-            f.write(
-                _("Date: {} - {}\n").format(
-                    torneo_obj.get("start_date", _("N/D")),
-                    torneo_obj.get("end_date", _("N/D")),
-                )
-            )
-            f.write(
-                _("Turni previsti: {}\n").format(
-                    torneo_obj.get("total_rounds", _("N/D"))
-                )
-            )
-            # Dalla correzione della issue 86 il tempo si scrive come nella
-            # domanda Controllo del Tempo, per esempio 90+30: fino alla
-            # 10.19.79 usciva il dizionario interno, con le parentesi graffe.
-            tempo = torneo_obj.get("time_control")
-            if tempo and isinstance(tempo, dict):
-                tempo = f"{tempo.get('minutes', 60)}+{tempo.get('increment', 0)}"
-            f.write(
-                _("Tempo di riflessione: {}\n\n").format(tempo or _("N/D"))
-            )
-
-            players = torneo_obj.get("players", [])
-            f.write(_("Giocatori inseriti: {}\n").format(len(players)))
-            if not players:
-                f.write(_("Nessun giocatore inserito finora.\n"))
-            else:
-                for idx, p in enumerate(players, 1):
-                    nome_cognome = (
-                        f"{p.get('last_name', '')} {p.get('first_name', '')}".strip()
-                    )
-                    id_player = p.get("id", "")
-                    # Intero, con elo_da_scrivere, dalla 10.19.63 (decisione
-                    # di Gabriele del 9 novembre 2026): fino alla 10.19.62 i
-                    # giocatori iscritti in una sessione di prima, che la
-                    # console tiene in Player di models, avevano il punto
-                    # zero, 1844.0, e quelli iscritti nella sessione no.
-                    elo = elo_da_scrivere(p.get("initial_elo"))
-                    f.write(
-                        _("{idx:02d}. {name} (ID: {id}, Elo: {elo})\n").format(
-                            idx=idx, name=nome_cognome, id=id_player, elo=elo
-                        )
-                    )
-            f.write(f"\n\nTornello ({VERSIONE})\n")
-        print(
-            _("Riepilogo promemoria salvato in: '{report}'").format(
-                report=report_filename
-            )
-        )
-    except Exception as e:
-        print(_("Errore nel salvataggio del riepilogo sospeso: {e}").format(e=e))
+        a_posto(filename)
+    except Exception as errore:  # noqa: BLE001 - un report guasto non ferma il salvataggio
+        _report_non_scritto(filename, _("La classifica non si è potuta scrivere nel file {file}: {errore}."), errore, riprova=not final)
 
 
 def generate_ics_content(torneo):

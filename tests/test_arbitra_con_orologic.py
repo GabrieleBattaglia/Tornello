@@ -144,7 +144,7 @@ class TestIlComando:
         assert banco.lanciati == [(r"E:\orologic\orologic.exe", incarico.percorso, None)]
 
     def test_mai_un_secondo_orologic(self, banco):
-        """Uno vecchio, o col terminale: il mutex c'e' e nessuno risponde."""
+        """Uno vecchio: il mutex c'e' e nessuno risponde."""
         banco.accettata, banco.aperto = False, True
         banco.apre()
         assert banco.arbitra() is None

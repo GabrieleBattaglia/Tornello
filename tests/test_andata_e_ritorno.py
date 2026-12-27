@@ -125,7 +125,7 @@ class TestGironeIntero:
     @pytest.mark.parametrize("ritiro", [None, "presto", "tardi"])
     @pytest.mark.parametrize("quanti", range(3, 9))
     def test_dal_calendario_all_archivio(self, principale, suoni, monkeypatch, cestino_finto, quanti, ritiro):  # noqa: F811
-        import ui
+        import finalizzazione
         from db_players import load_players_db
 
         caso = random.Random(quanti * 10 + len(ritiro or ""))
@@ -153,7 +153,7 @@ class TestGironeIntero:
         principale.on_finalize_tournament(None)
 
         assert principale.current_tournament is None
-        (archiviato,) = glob.glob(os.path.join(ui.ARCHIVED_TOURNAMENTS_DIR, "**", "Tornello - Girone*.json"), recursive=True)
+        (archiviato,) = glob.glob(os.path.join(finalizzazione.ARCHIVED_TOURNAMENTS_DIR, "**", "Tornello - Girone*.json"), recursive=True)
         finito = _nel_file(archiviato)
         assert {p["id"]: p["points"] for p in finito["players"]} == attesi
         posizioni = {p["id"]: p["final_rank"] for p in finito["players"]}

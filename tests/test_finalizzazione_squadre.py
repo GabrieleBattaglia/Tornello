@@ -17,12 +17,11 @@ import types
 
 import pytest
 import test_finalizzazione
-import test_schede_del_database
 from test_comandi_delle_finestre import telaio  # noqa: F401 - fixture
 from test_elo_nel_database import _voci_dell_albero
-from test_prompt_della_console import players_db  # noqa: F401 - fixture
 from test_schede_del_database import ROSSI, _invio_sulla_voce, gestione  # noqa: F401 - fixture
 from test_squadre import gioca, torneo_a_squadre
+from tornei import leggi_il_torneo
 
 NUMERI = {"S1": 1, "S2": 2, "S3": 3, "S4": 4}
 CHI_MANCA = "ALF01"
@@ -104,11 +103,11 @@ def banco(monkeypatch):
     """Una funzione che mette un girone e il suo database nella cartella
     della prova: BET01 ha gia' due ori suoi e un argento di squadra."""
     import config
-    import ui
+    import finalizzazione
     from db_players import load_players_db, save_players_db
     from tournament import save_tournament
 
-    monkeypatch.setattr(ui, "play_sound", lambda *a, **k: None)
+    monkeypatch.setattr(finalizzazione, "play_sound", lambda *a, **k: None)
 
     def prepara(torneo=None, **opzioni):
         torneo = torneo or girone_giocato(**opzioni)
@@ -127,10 +126,9 @@ def banco(monkeypatch):
 def _finalizza(percorso):
     """Finalizza come fa la finestra: torneo e database appena letti."""
     from db_players import load_players_db
-    from tournament import load_tournament
-    from ui import finalize_tournament
+    from finalizzazione import finalize_tournament
 
-    torneo, avvisi = load_tournament(percorso), []
+    torneo, avvisi = leggi_il_torneo(percorso), []
     return finalize_tournament(torneo, load_players_db(), percorso, avvisi), torneo, avvisi
 
 
@@ -328,14 +326,13 @@ class TestSeQualcosaNonRiesce:
 
     def test_il_database_che_non_si_salva(self, banco, monkeypatch):
         """Le schede in memoria tornano quelle di prima, medaglie comprese."""
-        import ui
+        import finalizzazione
         from db_players import load_players_db
-        from tournament import load_tournament
 
         messo = banco()
-        monkeypatch.setattr(ui, "save_players_db", lambda giocatori: False)
-        torneo, in_memoria = load_tournament(messo.percorso), load_players_db()
-        assert ui.finalize_tournament(torneo, in_memoria, messo.percorso, []) is False
+        monkeypatch.setattr(finalizzazione, "save_players_db", lambda giocatori: False)
+        torneo, in_memoria = leggi_il_torneo(messo.percorso), load_players_db()
+        assert finalizzazione.finalize_tournament(torneo, in_memoria, messo.percorso, []) is False
         assert in_memoria == messo.schede and torneo["concluded"] is False
         assert _leggi(messo.percorso)["concluded"] is False and _archiviati() == []
 
@@ -454,18 +451,6 @@ class TestDatabase:
         ]
         assert scheda("ALF03")[0].startswith("\tData Nascita: ")
         assert scheda("ALF03")[-1] == f"\t1° su 4 squadre con Alfa {torneo}"
-
-    def test_players_db(self, monkeypatch, players_db, capsys):  # noqa: F811
-        """Il programma a parte, nella modifica dello storico e nella
-        scheda."""
-        test_schede_del_database.TestPlayersDb._domande(monkeypatch, players_db)
-        scheda = {**copy.deepcopy(ROSSI), "current_elo": 1500, "elo_club": 0, "fide_id_num_str": "0", "federation": "ITA", "tournaments_played": [VOCE, INDIVIDUALE]}
-        players_db.edit_player_data("ROSMA001", {"ROSMA001": scheda})
-        nella_modifica, nella_scheda = capsys.readouterr().out.split("Gestione completata.")
-        for stampato in (nella_modifica, nella_scheda):
-            righe = stampato.splitlines()
-            assert "  1. 1° su 4 squadre con Alfa in 'Campionato'" in righe
-            assert "  2. 3° su 12 in 'Coppa'" in righe
 
     def test_la_scheda_nella_gestione_database(self, gestione):  # noqa: F811
         """Il ramo delle medaglie di squadra c'e' soltanto con una medaglia."""

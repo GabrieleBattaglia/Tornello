@@ -7,8 +7,7 @@ installate resterebbe la versione di partenza. All'avvio, dal programma
 compilato, all_avvio la corregge, come installazione.py di Orologic, ma solo
 se la voce e' quella di questa cartella: una copia portatile, da zip, accanto
 a una installata non la tocca.
-I mutex che l'installatore cerca con AppMutex li prende tornello.py, uno per la
-finestra e uno per la riga di comando."""
+Il mutex che l'installatore cerca con AppMutex lo prende tornello.py."""
 
 import os
 import sys

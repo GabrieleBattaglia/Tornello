@@ -2,13 +2,13 @@ import json
 import os
 
 from db_players import load_players_db
+from finalizzazione import finalize_tournament
 from models import Match, Player, ResultEntry, Round
 from tournament import (
     _apply_match_result_to_players,
     generate_pairings_for_round,
     ricalcola_punti_tutti_giocatori,
 )
-from ui import finalize_tournament
 
 
 def test_e2e_tournament_flow(tmp_path, monkeypatch):
@@ -74,14 +74,14 @@ def test_e2e_tournament_flow(tmp_path, monkeypatch):
     # Applica il monkeypatch
     import config
     import db_players
-    import ui
+    import finalizzazione
 
     monkeypatch.setattr(db_players, "PLAYER_DB_FILE", str(db_file))
     monkeypatch.setattr(db_players, "PLAYER_DB_TXT_FILE", str(db_txt))
     monkeypatch.setattr(config, "PLAYER_DB_FILE", str(db_file))
     monkeypatch.setattr(config, "ARCHIVED_TOURNAMENTS_DIR", str(closed_dir))
-    monkeypatch.setattr(ui, "PLAYER_DB_FILE", str(db_file))
-    monkeypatch.setattr(ui, "ARCHIVED_TOURNAMENTS_DIR", str(closed_dir))
+    monkeypatch.setattr(finalizzazione, "PLAYER_DB_FILE", str(db_file))
+    monkeypatch.setattr(finalizzazione, "ARCHIVED_TOURNAMENTS_DIR", str(closed_dir))
     # Anche le copie di sicurezza vanno nella cartella temporanea: senza questo
     # ogni esecuzione della suite lasciava una manciata di file dentro la
     # cartella backup vera, ed e' da li' che venivano quasi tutti gli
@@ -246,14 +246,14 @@ def test_e2e_complex_tournament_flow_bye_withdrawals(tmp_path, monkeypatch):
     # Applica il monkeypatch
     import config
     import db_players
-    import ui
+    import finalizzazione
 
     monkeypatch.setattr(db_players, "PLAYER_DB_FILE", str(db_file))
     monkeypatch.setattr(db_players, "PLAYER_DB_TXT_FILE", str(db_txt))
     monkeypatch.setattr(config, "PLAYER_DB_FILE", str(db_file))
     monkeypatch.setattr(config, "ARCHIVED_TOURNAMENTS_DIR", str(closed_dir))
-    monkeypatch.setattr(ui, "PLAYER_DB_FILE", str(db_file))
-    monkeypatch.setattr(ui, "ARCHIVED_TOURNAMENTS_DIR", str(closed_dir))
+    monkeypatch.setattr(finalizzazione, "PLAYER_DB_FILE", str(db_file))
+    monkeypatch.setattr(finalizzazione, "ARCHIVED_TOURNAMENTS_DIR", str(closed_dir))
     # Anche le copie di sicurezza vanno nella cartella temporanea: senza questo
     # ogni esecuzione della suite lasciava una manciata di file dentro la
     # cartella backup vera, ed e' da li' che venivano quasi tutti gli
@@ -328,7 +328,7 @@ def test_e2e_complex_tournament_flow_bye_withdrawals(tmp_path, monkeypatch):
                 # Partita di BYE: il motore assegna automaticamente il risultato "BYE"
                 match["result"] = "BYE"
                 # Il punteggio del BYE viene applicato automaticamente
-                # nel controller/main_frame, ma qui lo simuliamo per il test:
+                # dalla finestra, ma qui lo simuliamo per il test:
                 bye_player = torneo_dict["players_dict"].get(match["white_player_id"])
                 if bye_player:
                     bye_player.setdefault("results_history", []).append(

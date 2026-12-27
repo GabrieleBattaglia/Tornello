@@ -450,7 +450,6 @@ class TestFideUpdateLocale:
 
         import requests
 
-        import db_players
         from db_players import aggiorna_db_fide_locale
 
         # 1. Crea uno ZIP mock in memoria contenente un XML FIDE minimale
@@ -503,9 +502,8 @@ class TestFideUpdateLocale:
                     pos += chunk_size
                     yield chunk
 
-        # Patch di requests.get e dei path del database in db_players
+        # Il database va dove dice fide_db_path
         monkeypatch.setattr(requests, "get", lambda *args, **kwargs: MockResponse())
-        monkeypatch.setattr(db_players, "FIDE_DB_LOCAL_FILE", fide_db_path[0])
 
         # Callback per catturare il progresso
         progress_events = []
@@ -638,7 +636,6 @@ class TestImportazioneNonDistruttiva:
     def _prepara(self, fide_db_path, monkeypatch):
         import requests
 
-        import db_players
 
         db_path = fide_db_path[0]
         create_fide_db()
@@ -646,7 +643,6 @@ class TestImportazioneNonDistruttiva:
         monkeypatch.setattr(
             requests, "get", lambda *a, **k: _RispostaFinta(_zip_fide_finto())
         )
-        monkeypatch.setattr(db_players, "FIDE_DB_LOCAL_FILE", db_path)
         return db_path
 
     def test_il_database_precedente_sopravvive_a_un_errore(

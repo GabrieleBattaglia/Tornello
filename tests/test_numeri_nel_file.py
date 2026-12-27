@@ -8,13 +8,11 @@ fattore K, variazione Elo, la posizione in display_rank e RIT in final_rank
 per un ritirato. Fino alla 10.19.30 li ricalcolava soltanto la classifica,
 scritta dopo il salvataggio, e nel file restavano quelli del salvataggio
 prima: il 6 novembre 2026, in Autunneo2, il salvataggio del PGN di una
-partita ha scritto i numeri del risultato inserito prima. In console, che
-scrive la classifica su una copia del torneo, restavano quelli letti
-all'apertura.
-Le prove passano dalla finestra principale vera, mai mostrata, dalla
-console guidata da un copione e da save_tournament. Un ricalcolo che non
+partita ha scritto i numeri del risultato inserito prima.
+Le prove passano dalla finestra principale vera, mai mostrata, e da
+save_tournament. Un ricalcolo che non
 riesce non ferma il salvataggio: il torneo si salva con i numeri di prima,
-e la console lo dice. Un torneo concluso tiene i valori della
+e error.log lo dice. Un torneo concluso tiene i valori della
 finalizzazione. Tutto sta nella cartella temporanea della prova, i suoni
 sono muti e le finestre di messaggio finte."""
 
@@ -344,42 +342,8 @@ class TestNellaFinestra:
         assert finestre == []
 
 
-class TestInConsole:
-    """La console salva il torneo con _save_state del controller, che scrive
-    la classifica su una copia del torneo: fino alla 10.19.30 nel file
-    restavano i numeri letti all'apertura, o quelli di un torneo appena
-    creato, senza posizione, K e variazione."""
-
-    def test_i_risultati_portano_nel_file_i_numeri_della_classifica(self, monkeypatch):
-        from test_console import Copione, _adattatore, _controller, _torneo_al_primo_turno
-
-        import utils
-        from config import user_data_path
-
-        monkeypatch.setattr(utils, "play_sound", lambda *a, **k: True)
-        # Scacchiera 1: G1 batte G3; scacchiera 2: G4 e G2 pattano; INVIO
-        # vuoto chiude l'inserimento. Ogni risultato chiede conferma.
-        copione = Copione(monkeypatch, tasti=["1", "1-0", "2", "1/2", ""], conferme=[True, True])
-        adattatore = _adattatore(copione)
-        guida = _controller(adattatore, _torneo_al_primo_turno())
-
-        assert adattatore.update_match_results(guida.tournament) is True
-        guida._save_state()
-
-        salvato = _dal_file(guida.active_filename)
-        numeri = _numeri(salvato)
-        assert {pid: n["display_rank"] for pid, n in numeri.items()} == {"G1": 1, "G4": 2, "G2": 3, "G3": 4}
-        assert numeri["G3"]["buchholz"] == 1.0
-        assert all(n["k_factor"] == 40 and n["elo_change"] is not None for n in numeri.values())
-        assert numeri == _numeri_della_classifica(salvato)
-        righe = _righe_della_classifica(user_data_path("Tornello - Console_Prova - Classifica.txt"))
-        for giocatore in salvato["players"]:
-            dal_file, dalla_classifica = _come_nella_classifica(giocatore, righe[giocatore["last_name"]])
-            assert dal_file == dalla_classifica, giocatore["last_name"]
-
-
 class TestSaveTournament:
-    """save_tournament, la strada di tutti i salvataggi: finestra, console,
+    """save_tournament, la strada di tutti i salvataggi: finestra,
     Time Machine e rimozione di un iscritto da un torneo che non e' aperto."""
 
     @pytest.mark.parametrize("arrivo", [1, 0])
@@ -404,8 +368,8 @@ class TestSaveTournament:
     def test_un_ricalcolo_che_non_riesce_non_ferma_il_salvataggio(self, tmp_path, monkeypatch, capsys):
         """Se il calcolo solleva un errore, il torneo si salva lo stesso,
         con il risultato nuovo e con i numeri di prima, tutti, anche quelli
-        che il calcolo aveva gia' cambiato, nel file e in memoria, e la
-        console lo dice."""
+        che il calcolo aveva gia' cambiato, nel file e in memoria, e
+        error.log lo dice."""
         import reports
         from tournament import _apply_match_result_to_players, save_tournament
 

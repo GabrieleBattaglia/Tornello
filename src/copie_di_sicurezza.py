@@ -216,7 +216,7 @@ def tipo_del_contenuto(dati):
     """Che cosa contiene una copia letta: "torneo", "database" oppure
     "sconosciuto". Il torneo si riconosce per primo, dalla lista dei turni o
     dal nome: schema_version non dice niente, perche' ce l'hanno anche i
-    tornei nati dalla procedura guidata o dalla console, che passano da
+    tornei nati dalla procedura guidata, che passano da
     Tournament.to_dict, come Autunneo2. Un database e' un dizionario con i
     giocatori, senza turni e senza nome, oppure la lista dei giocatori dello
     schema 1."""
@@ -1030,7 +1030,7 @@ CAMPI_DELL_ELO = ("current_elo", "elo_rapid", "elo_blitz")
 def campo_della_variazione(voce):
     """Il campo dell'Elo su cui la finalizzazione ha messo la variazione del
     torneo, letto dalla voce dello storico del giocatore: dalla 10.13.4
-    ui.finalize_tournament lo scrive in elo_field, con il valore di prima,
+    finalize_tournament lo scrive in elo_field, con il valore di prima,
     elo_before, se il campo c'era, e quello scritto, elo_after. Una voce
     senza elo_field e' di una finalizzazione fino alla 10.13.3, che la
     variazione la metteva sempre su current_elo, anche nei rapid e nei

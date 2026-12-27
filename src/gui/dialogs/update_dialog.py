@@ -18,7 +18,7 @@ from gui.settings import apply_visual_settings
 _ = getattr(builtins, "_", lambda s: s)
 
 # Ogni quanti punti percentuali la finestra dello scaricamento riscrive il suo
-# messaggio: come gestisci_aggiornamento di GBUtils nella versione da console,
+# messaggio: come fa gestisci_aggiornamento di GBUtils quando parla da se',
 # perche' cento annunci sarebbero un muro di parole per lo screen reader.
 PASSO_DELL_AVANZAMENTO = 20
 
@@ -52,8 +52,8 @@ def testo_delle_note(versione_attuale, versione_nuova, note):
 
 def testo_dell_avanzamento(percento, preso, totale):
     """Il messaggio dello scaricamento, come 40%, 37,5 MB su 93,6 MB. I
-    megabyte hanno un decimale e la virgola, come li scrive la versione da
-    console e come NVDA li legge in italiano."""
+    megabyte hanno un decimale e la virgola, come NVDA li legge in
+    italiano."""
 
     def mb(byte):
         return f"{byte / BYTE_PER_MB:.1f}".replace(".", ",")
@@ -75,7 +75,7 @@ class UpdateDialog(wx.Dialog):
     arriva, e NVDA la legge subito, mentre un testo statico sopra il campo
     potrebbe non leggerlo da solo, come insegna AccessibleMsgDialog. Le righe
     si percorrono e si rileggono con le frecce.
-    INVIO aggiorna, come la conferma della versione a riga di comando; ESC e
+    INVIO aggiorna; ESC e
     la chiusura della finestra valgono Non adesso.
     Il modello e' la finestra di Dadillo e di Cartella, con la misura presa da
     GBwx come nelle altre finestre di Tornello dalla 10.6.3.
@@ -149,8 +149,8 @@ class UpdateProgressDialog(wx.Dialog):
     la distrugge chi l'ha aperta.
     Il fuoco sta sulla barra, che NVDA segue come fa con quella
     dell'aggiornamento FIDE, e ogni venti per cento il messaggio sopra la
-    barra dice a che punto si e', con i megabyte scritti come nella versione
-    da console, virgola compresa. Il messaggio e' anche il nome della barra,
+    barra dice a che punto si e', con i megabyte scritti con la
+    virgola. Il messaggio e' anche il nome della barra,
     e a ogni cambio lo si notifica allo screen reader: NVDA legge il nome
     nuovo del controllo che ha il fuoco.
     La finestra e' larga quanto il messaggio piu' lungo che potra' mostrare,

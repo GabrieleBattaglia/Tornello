@@ -54,6 +54,7 @@ def _user32():
     user32 = ctypes.WinDLL("user32")
     user32.PostMessageW.argtypes = [wintypes.HWND, wintypes.UINT, wintypes.WPARAM, wintypes.LPARAM]
     user32.SetForegroundWindow.argtypes = [wintypes.HWND]
+    user32.SetActiveWindow.argtypes = [wintypes.HWND]
     return user32
 
 
@@ -346,10 +347,22 @@ def _parti_da(principale, nome_del_controllo):
 
 
 def _torna_su(partenza):
+    """Se il fuoco torna sul controllo di partenza, e dov'e'.
+    Dopo due finestre chiuse una dopo l'altra, con la macchina carica, Windows
+    a volte non ridà l'attivazione a nessuno (issue 101). Sul desktop nascosto
+    non c'e' una finestra in primo piano a cui la ridarebbe di sicuro, e la
+    prova cadeva con il fuoco su nessun controllo. Allora la si rida' qui, come
+    quando si torna sulla finestra: quello che si prova e' che il fuoco vada al
+    suo controllo, e non resti sulla cornice o sul dialogo chiuso. Se
+    l'attivazione si perde anche dal vivo lo dice soltanto chi usa Tornello."""
     import wx
 
     tornato = _attendi(lambda: wx.Window.FindFocus() is partenza)
-    return tornato, _descrivi(wx.Window.FindFocus())
+    if not tornato and wx.GetActiveWindow() is None and wx.Window.FindFocus() is None:
+        _user32().SetActiveWindow(partenza.GetTopLevelParent().GetHandle())
+        tornato = _attendi(lambda: wx.Window.FindFocus() is partenza)
+    attiva = wx.GetActiveWindow()
+    return tornato, f"{_descrivi(wx.Window.FindFocus())}, e la finestra attiva e' {'nessuna' if attiva is None else type(attiva).__name__}"
 
 
 @pytest.mark.parametrize(("finestra", "chiusura"), CASI)
@@ -384,6 +397,29 @@ def test_il_fuoco_torna_sul_controllo_di_partenza(principale, finestra, chiusura
     assert codice == atteso
     tornato, dove = _torna_su(partenza)
     assert tornato, f"{finestra}, chiusa con {chiusura}: il fuoco e' su {dove}"
+
+
+def test_senza_l_attivazione_la_prova_la_rida(principale):
+    """Il caso della issue 101, fatto succedere: chiusa la finestra nessuna e'
+    attiva e nessun controllo ha il fuoco. Riattivata la principale, il fuoco
+    va al controllo di partenza."""
+    import wx
+
+    partenza = _parti_da(principale, "tree_ctrl")
+    altra = wx.Frame(None, title="Un'altra finestra")
+    altra.Show()
+    _user32().SetActiveWindow(altra.GetHandle())
+    assert _attendi(lambda: wx.GetActiveWindow() is altra)
+    principale.Disable()
+    altra.Destroy()
+    assert _attendi(lambda: not altra)
+    principale.Enable()
+    if wx.GetActiveWindow() is not None:
+        pytest.skip("Windows ha ridato l'attivazione da se'")
+
+    tornato, dove = _torna_su(partenza)
+
+    assert tornato, f"il fuoco e' su {dove}"
 
 
 @pytest.mark.parametrize("chiusura", CHIUSURE)
@@ -613,7 +649,7 @@ class TestNessunFuocoConLeCopieAperte:
     """10.19.49 (decisione di Gabriele dell'8 novembre 2026). Mentre la
     finestra Copie di sicurezza e' aperta, modale, la finestra principale e'
     spenta, e Windows rifiuta il fuoco ai suoi controlli: ogni richiesta
-    faceva scrivere a wx, nel prompt dei comandi, la riga
+    faceva stampare a wx la riga
     ..\\..\\src\\msw\\window.cpp(557): 'SetFocus' failed with error 0x00000057.
     Le richieste arrivavano dal ripristino, che ricarica il torneo
     ripristinato, chiude la procedura guidata o rilegge l'albero con la

@@ -707,23 +707,3 @@ class TestPreparazione:
 
         with pytest.raises(ValueError):
             generate_pairings_for_round(torneo_a_squadre(6, 2, tipo=SVIZZERO))
-
-
-class TestConsole:
-    def test_la_console_rifiuta_e_non_tocca_il_file(self, tmp_path):
-        """Come per i gironi: dice che si apre dalla finestra."""
-        from types import SimpleNamespace
-
-        from controller import TournamentController
-
-        for tipo in (SVIZZERO, ANDATA):
-            torneo = torneo_a_squadre(4, 2, tipo=tipo)
-            torneo.pop("players_dict")
-            percorso = tmp_path / f"{tipo}.json"
-            percorso.write_text(json.dumps(torneo, default=list), encoding="utf-8")
-            prima = percorso.read_bytes()
-            detti = []
-            falso = SimpleNamespace(ui=SimpleNamespace(show_error=detti.append))
-            assert TournamentController._rifiuta_il_girone(falso, str(percorso)) is True
-            assert detti == ["Squadre è un torneo a squadre, e la versione a riga di comando non lo gestisce: aprilo dalla finestra di Tornello, che si avvia senza --cli. Il file non è stato toccato."]
-            assert percorso.read_bytes() == prima

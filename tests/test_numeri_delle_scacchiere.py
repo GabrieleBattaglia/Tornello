@@ -10,8 +10,7 @@ adesso la chiamano: get_board_num della finestra, per la finestra del
 risultato, il dettaglio della partita e le domande di CANC e di Togli
 programmazione, il ramo Partite PGN dell'albero, la raccolta delle partite
 nell'area centrale, il cursore che dopo un risultato passa alla partita
-successiva, il calendario ics e la console, nell'elenco delle partite da
-registrare, nella ricerca per nome e nella scelta del numero. I numeri che
+successiva e il calendario ics. I numeri che
 si vedono restano gli stessi.
 Il turno 2 del torneo delle prove ha nel file le partite fuori ordine di
 identificativo, e il riposo in mezzo: ogni posto deve dare i numeri scritti
@@ -20,8 +19,7 @@ numeri_delle_scacchiere, che per esempio numera da 0 o al contrario, fa
 cadere ogni prova: segno che ogni posto il numero lo prende da li'.
 Le prove della finestra girano sulla finestra principale vera, mai
 mostrata, con le domande finte di test_canc_nell_albero, che annotano
-titolo e testo, e la finestra del risultato finta; quelle della console con
-le risposte a copione di test_console. Tutto sta nella cartella temporanea
+titolo e testo, e la finestra del risultato finta. Tutto sta nella cartella temporanea
 della prova."""
 
 import json
@@ -29,15 +27,12 @@ from types import SimpleNamespace
 
 import pytest
 import test_canc_nell_albero as canc
-import test_console as console
 from test_canc_nell_albero import _canc, _domande
-from test_console import Copione
 
 # La finestra principale, mai mostrata, con i suoni annotati, come nelle
-# prove di CANC; i suoni muti della console.
+# prove di CANC.
 principale = canc.principale
 suoni = canc.suoni
-muto = console.muto
 
 GIOCATORI = (
     ("ALF", "Alfieri", "Anna", 2000),
@@ -78,7 +73,7 @@ PUNTI = {"1-0": (1.0, 0.0), "0-1": (0.0, 1.0), "1/2-1/2": (0.5, 0.5), "BYE": (0.
 
 
 def _nome(codice, al_contrario=True):
-    """Il nome come lo scrive l'albero, cognome e nome, o come la console,
+    """Il nome come lo scrive l'albero, cognome e nome, o
     nome e cognome."""
     _c, cognome, nome, _elo = next(g for g in GIOCATORI if g[0] == codice)
     return f"{cognome} {nome}" if al_contrario else f"{nome} {cognome}"
@@ -351,52 +346,3 @@ def test_il_calendario_ics():
         "SUMMARY:Turno 2 - Scacchiera 2: Caruso Carla vs Delfini Dario",
     ]
     assert [r.split("\\n")[2] for r in righe if r.startswith("DESCRIPTION:")] == ["Scacchiera: 5", "Scacchiera: 2"]
-
-
-class TestInConsole:
-    """La richiesta dei risultati del turno corrente nella versione a riga
-    di comando, ui.update_match_result, con le risposte a copione."""
-
-    def _richiesta(self, monkeypatch, tasti, conferme):
-        import config
-        import ui
-
-        torneo = _torneo()
-        percorso = config.user_data_path("Tornello - Numeri.json")
-        copione = Copione(monkeypatch, tasti=tasti, conferme=conferme)
-        ui.update_match_result(torneo, percorso)
-        assert copione.tasti == [] and copione.conferme == []
-        risultati = {m["id"]: m["result"] for m in torneo["rounds"][1]["matches"]}
-        return copione, risultati
-
-    def test_l_elenco_e_il_numero(self, monkeypatch, muto, capsys):
-        """L'elenco delle partite da registrare dice Sc. con il numero della
-        funzione, la domanda li elenca, e 5 sceglie la Scacchiera 5."""
-        copione, risultati = self._richiesta(monkeypatch, ["5", "1-0", ""], [True])
-
-        uscita = capsys.readouterr().out.splitlines()
-        assert [r.split(" - ", 1)[0] for r in uscita if r.startswith("    Sc. ")] == ["    Sc. 2  (IDG:7)", "    Sc. 5  (IDG:10)", "    Sc. 2  (IDG:7)"]
-        assert copione.domande[0].endswith("\nR|T|SC|nome|cognome [2-5]: ")
-        assert "Partita selezionata per risultato: Giulia Galli vs Luca Lombardi (ID Glob: 10)" in uscita
-        assert copione.domande[-1].endswith("\nR|T|SC|nome|cognome [2]: ")
-        assert risultati == {9: "0-1", 6: "1-0", 10: "1-0", 8: "BYE", 7: None}
-
-    def test_la_ricerca_per_nome(self, monkeypatch, muto, capsys):
-        """La ricerca per nome con una partita sola: la console dice il suo
-        numero."""
-        _copione, risultati = self._richiesta(monkeypatch, ["lomb", "1/2", ""], [True])
-
-        uscita = capsys.readouterr().out.splitlines()
-        assert "Trovata partita unica (Sc. 5): Giulia Galli vs Luca Lombardi" in uscita
-        assert risultati[10] == "1/2-1/2" and risultati[7] is None
-
-    def test_la_scelta_fra_le_partite_trovate(self, monkeypatch, muto, capsys):
-        """Con due partite trovate per nome la console le elenca con i loro
-        numeri, e 5 sceglie la Scacchiera 5."""
-        copione, risultati = self._richiesta(monkeypatch, ["ar", "5", "1-0", ""], [True])
-
-        uscita = capsys.readouterr().out.splitlines()
-        inizio = uscita.index("Trovate 2 partite pendenti per 'ar':")
-        assert [r.split(" - ", 1)[0] for r in uscita[inizio + 1 : inizio + 3]] == ["  Sc. 2  (IDG:7)", "  Sc. 5  (IDG:10)"]
-        assert copione.domande[1] == "Inserisci il N.Scacchiera (del turno) desiderato dalla lista sopra: "
-        assert risultati[10] == "1-0" and risultati[7] is None

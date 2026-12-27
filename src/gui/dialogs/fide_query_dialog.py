@@ -294,7 +294,7 @@ class FideQueryDialog(wx.Dialog):
             return
 
         # La scheda la costruisce db_players, la stessa della finestra di
-        # iscrizione e della console dalla 10.13.15. Se il database non si
+        # iscrizione dalla 10.13.15. Se il database non si
         # salva, il giocatore non resta nemmeno in memoria, e lo si dice:
         # fino alla 10.13.14 la finestra lo dava per importato lo stesso.
         new_player, _creata = aggiungi_dal_fide(self.players_db, fide_player)

@@ -12,7 +12,7 @@ from percorsi import resource_path, user_data_path
 locales_dir = resource_path("locales")
 project_root = user_data_path("")
 
-# Inizializzazione silente della lingua al primo avvio per evitare prompt in console
+# Inizializzazione silente della lingua al primo avvio per evitare la domanda di polipo
 selected_lang_file = os.path.join(project_root, "selected_language.json")
 if not os.path.exists(selected_lang_file):
     import json
@@ -66,7 +66,7 @@ DATE_FORMAT_ISO = "%Y-%m-%d"
 DEFAULT_ELO = 1399.0
 DEFAULT_K_FACTOR = 20
 # Il tetto del numero dei turni, dalla correzione della issue 75 (decisione
-# di Gabriele del 21 dicembre 2026): la console, la procedura guidata e
+# di Gabriele del 21 dicembre 2026): la procedura guidata e
 # calculate_dates rifiutano i turni oltre il tetto. Con meno giorni che turni
 # il calendario ha una voce per turno, e senza tetto un numero assurdo, come
 # 10000000 per un tasto ripetuto, bloccherebbe Tornello per oltre un minuto

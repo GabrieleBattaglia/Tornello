@@ -10,28 +10,23 @@ file erano in ordine di Elo medio, dal piu' alto: nel Turno 3 di Prova time
 machine, sul banco del collaudo, la scacchiera 1 del file era la Scacchiera
 2 dell'albero.
 I tornei sono abbinati dal vero bbpPairings: Turni, il torneo di otto
-giocatori di test_canc_sui_turni, e quello di quattro giocatori delle prove
-della console. Le prove della finestra girano sulla finestra principale
-vera, mai mostrata, con i suoni annotati e la finestra del risultato finta;
-quelle della console con le risposte a copione. Tutto sta nella cartella
+giocatori di test_canc_sui_turni, e quello di quattro giocatori di
+tornei.py. Le prove della finestra girano sulla finestra principale
+vera, mai mostrata, con i suoni annotati e la finestra del risultato finta.
+Tutto sta nella cartella
 temporanea della prova."""
 
 import io
-import os
 import re
 from contextlib import redirect_stdout
 from types import SimpleNamespace
 
 import test_canc_sui_turni as turni
-import test_console as console
 from test_canc_nell_albero import _voce_della_partita
-from test_console import Copione, _adattatore, _controller, _torneo_al_primo_turno
 
-# Le fixture della finestra principale, come nelle prove di CANC sui turni,
-# e i suoni muti della console.
+# Le fixture della finestra principale, come nelle prove di CANC sui turni.
 principale = turni.principale
 suoni = turni.suoni
-muto = console.muto
 
 # Il Turno 3 del torneo Turni come lo abbina bbpPairings, in ordine di
 # identificativo: scacchiera, identificativo, bianco e nero; Caruso riposa.
@@ -245,52 +240,6 @@ class TestNellaFinestra:
             assert principale.main_text.GetValue().splitlines()[:2] == ["DETTAGLIO PARTITA - TURNO 3", f"Scacchiera Numero: {scacchiera}"]
 
 
-class TestInConsole:
-    """Il torneo di quattro giocatori della console: nel turno 1 vincono G3
-    e G4, e bbpPairings mette alla scacchiera 1 del turno 2 G3 e G4, a un
-    punto, e alla 2 G1 e G2, a zero, che hanno l'Elo medio piu' alto. I
-    risultati del turno 2 lo concludono, e la console scrive il file."""
-
-    def test_il_file_numera_le_scacchiere_come_la_console(self, monkeypatch, muto, capsys):
-        import config
-        from tournament import load_tournament
-
-        # Turno 1: G3 batte G1, G4 batte G2; INVIO vuoto, si continua, e si
-        # abbina il turno 2. Turno 2: 1-0 alla scacchiera 1, patta alla 2;
-        # INVIO vuoto, si continua, il turno 2 si conclude, e il turno 3 non
-        # si abbina.
-        copione = Copione(
-            monkeypatch,
-            tasti=["1", "0-1", "2", "1-0", "", "1", "1-0", "2", "1/2", ""],
-            conferme=[True, True, True, True, True, True, True, False],
-        )
-        guida = _controller(_adattatore(copione), _torneo_al_primo_turno())
-
-        guida._main_loop()
-
-        assert copione.tasti == [] and copione.conferme == []
-        salvato = load_tournament(guida.active_filename)
-        turno_2 = sorted(salvato["rounds"][1]["matches"], key=lambda m: m["id"])
-        assert [{m["white_player_id"], m["black_player_id"]} for m in turno_2] == [{"G3", "G4"}, {"G1", "G2"}]
-        assert [m["id"] for m in turno_2] == [3, 4]
-        assert _per_elo_medio(salvato, 2) == [4, 3]
-        nomi = {p["id"]: f"{p['first_name']} {p['last_name']}" for p in salvato["players"]}
-        uscita = capsys.readouterr().out.splitlines()
-        # La console mostra le partite da registrare con i numeri
-        # dell'albero.
-        inizio = uscita.index("Partite del turno 2 ancora da registrare (N. Scacchiera del Turno):")
-        assert [r.split(" - ", 1)[0] for r in uscita[inizio + 3 : inizio + 5]] == ["    Sc. 1  (IDG:3)", "    Sc. 2  (IDG:4)"]
-        dettagli = os.path.abspath(config.user_data_path("Tornello - Console_Prova - Turno 2 Dettagli.txt"))
-        assert f"Dettaglio Turno Concluso 2 salvato nel file separato '{dettagli}'" in uscita
-        assert _righe_delle_partite(dettagli) == [
-            ("1", 3, nomi[turno_2[0]["white_player_id"]], nomi[turno_2[0]["black_player_id"]], "1-0"),
-            ("2", 4, nomi[turno_2[1]["white_player_id"]], nomi[turno_2[1]["black_player_id"]], "1/2-1/2"),
-        ]
-        # Il turno 1 aveva lo stesso ordine anche per Elo medio.
-        primo = os.path.abspath(config.user_data_path("Tornello - Console_Prova - Turno 1 Dettagli.txt"))
-        assert [(s, i) for s, i, *_resto in _righe_delle_partite(primo)] == [("1", 1), ("2", 2)]
-
-
 class TestDopoIlRipristino:
     """I file scritti fino alla 10.19.53 restano come sono finche' il turno
     non si conclude di nuovo, o finche' un ripristino non li allinea con
@@ -324,7 +273,5 @@ class TestDopoIlRipristino:
             turno = next(r for r in torneo["rounds"] if r["round"] == numero)
             in_ordine = sorted(m["id"] for m in turno["matches"] if m.get("black_player_id"))
             assert [(s, i) for s, i, *_resto in _righe_delle_partite(percorso) if s != "bye"] == [(str(n), i) for n, i in enumerate(in_ordine, 1)]
-        assert [r for r in uscita.getvalue().splitlines() if r.startswith("Dettaglio Turno Concluso")] == [
-            f"Dettaglio Turno Concluso {n} salvato nel file separato '{turni._dettagli(torneo, n)}'" for n in (3, 2)
-        ]
+        assert uscita.getvalue() == ""
         assert [(s, i) for s, i, *_resto in _righe_delle_partite(turni._dettagli(torneo, 3))] == [("1", 9), ("2", 10), ("3", 11), ("bye", 12)]

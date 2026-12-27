@@ -414,8 +414,8 @@ def test_il_lancio_dell_eseguibile_e_dei_sorgenti(lanciati):
     ponte.lancia(r"E:\git\orologic\orologic.py", "x.incarico.json", r"C:\Python\python.exe")
     assert lanciati[0][0] == [r"C:\Programmi\Orologic\orologic.exe", "--incarico", r"C:\una cartella\x.incarico.json"]
     assert lanciati[1][0] == [r"C:\Python\python.exe", r"E:\git\orologic\orologic.py", "--incarico", "x.incarico.json"]
-    # Con la console di Tornello, chiudere il terminale lo ucciderebbe; un
-    # eseguibile vecchio, di quando Orologic era solo nel terminale, si vede.
+    # Con la finestra nera da cui parte Tornello, chiuderla lo ucciderebbe; un
+    # eseguibile vecchio, di prima che Orologic avesse la finestra, si vede.
     assert [opzioni["creationflags"] for _comando, opzioni in lanciati] == [subprocess.CREATE_NEW_CONSOLE, subprocess.CREATE_NO_WINDOW]
     assert not any("shell" in opzioni for _comando, opzioni in lanciati)
     assert lanciati[0][1]["cwd"] == r"C:\Programmi\Orologic"
