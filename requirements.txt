@@ -4,4 +4,7 @@ python-dateutil>=2.9.0
 
 pytest>=9.0.0
 chess==2.0.0
+# Lo screen reader e il display braille, con GBsintesi di GBUtils; pywin32 per la voce di Windows.
+accessible-output2>=0.17
+pywin32>=312
 

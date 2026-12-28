@@ -13,6 +13,7 @@ import types
 import pytest
 
 RADICE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DLL_PROPRIETARIE = ("PCTKUSR.dll", "PCTKUSR64.dll", "ZDSRAPI.dll", "ZDSRAPI_x64.dll", "dolapi.dll", "SAAPI32.dll")
 DEL_MOTORE = {"bbpPairings.exe", "Apache-2.0.txt", "LICENSE-BBPpairings.txt", "README-BBPpairings.txt"}
 
 
@@ -21,12 +22,15 @@ def analisi(monkeypatch):
     """Quello che tornello.spec chiede a PyInstaller, che qui non parte."""
     monkeypatch.chdir(RADICE)
     chiesto = {}
+    # Quello che l'analisi vera raccoglie da se', col gancio di
+    # accessible_output2, oltre a quello che le si chiede.
+    raccolte = [(f"accessible_output2\\lib\\{nome}", f"C:\\lib\\{nome}", "BINARY") for nome in (*DLL_PROPRIETARIE, "nvdaControllerClient32.dll", "nvdaControllerClient64.dll")]
 
     def annota(script, **opzioni):
         chiesto.update(opzioni, script=script)
-        return types.SimpleNamespace(pure=[], zipped_data=[], scripts=[], binaries=[], zipfiles=[], datas=[])
+        return types.SimpleNamespace(pure=[], zipped_data=[], scripts=[], binaries=list(raccolte), zipfiles=[], datas=list(raccolte))
 
-    finte = {nome: (lambda *_a, **_o: None) for nome in ("PYZ", "COLLECT")}
+    finte = {"PYZ": lambda *_a, **_o: None, "COLLECT": lambda _exe, binari, _zip, dati, **_o: chiesto.update(raccolti=[*binari, *dati])}
     finte["EXE"] = lambda *_a, **opzioni: chiesto.update(eseguibile=opzioni)
     runpy.run_path(os.path.join(RADICE, "tornello.spec"), init_globals={"SPECPATH": RADICE, "Analysis": annota, **finte})
     return chiesto
@@ -36,6 +40,14 @@ class TestSpec:
     def test_del_motore_entrano_solo_l_eseguibile_e_le_licenze(self, analisi):
         dentro = {os.path.basename(sorgente) for sorgente, dove in analisi["datas"] if dove == "bbppairings"}
         assert dentro == DEL_MOTORE
+
+    def test_le_voci_degli_screen_reader(self, analisi):
+        """Quella di NVDA a 64 bit, e nessuna delle DLL proprietarie."""
+        voci = {os.path.basename(sorgente).lower() for sorgente, dove in analisi["datas"] if dove.replace("\\", "/").startswith("accessible_output2")}
+        assert {v for v in voci if v.endswith(".dll")} == {"nvdacontrollerclient64.dll"}
+        # E nemmeno quelle che PyInstaller raccoglie da se'.
+        assert {nome.rsplit("\\", 1)[-1] for nome, *_resto in analisi["raccolti"]} == {"nvdaControllerClient64.dll"}
+        assert {f"accessible_output2.outputs.{nome}" for nome in ("nvda", "jaws", "sapi5")} <= set(analisi["hiddenimports"])
 
     def test_ogni_voce_e_un_file_che_c_e(self, analisi):
         """Una cartella intera porta con se' tutto quello che ci si scrive."""
@@ -51,7 +63,7 @@ class TestSpec:
         assert analisi["eseguibile"]["console"] is False
 
     def test_non_si_nominano_moduli_che_non_si_usano(self, analisi):
-        assert analisi["hiddenimports"] == []
+        assert [m for m in analisi["hiddenimports"] if not m.startswith("accessible_output2.outputs")] == []
 
 
 class TestArchivio:

@@ -207,6 +207,9 @@ class TestChiusura:
                 # Dalla 12.2.0 anche quello di Orologic (issue 115).
                 self._timer_orologic = SimpleNamespace(Stop=lambda: passi["timer"].append("orologic"))
 
+            def _sigle_all_uscita(self):
+                passi["timer"].append("sigle")
+
             def _si_puo_lasciare_il_torneo(self):
                 # Dalla 10.19.21 la chiusura chiede prima se si puo'
                 # lasciare il torneo aperto: qui non ce n'e' uno.
@@ -233,7 +236,7 @@ class TestChiusura:
 
         assert chiamate == []
         assert registro["dialoghi"] == []
-        assert passi["timer"] == ["stop", "orologic"]
+        assert passi["timer"] == ["stop", "sigle", "orologic"]
         assert passi["copie"] == ["Tornello - Prova.json"]
         assert passi["suoni"] == ["chiusura"]
         assert passi["skip"] == 1

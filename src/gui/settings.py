@@ -3,6 +3,7 @@ import os
 
 import wx
 
+import annunci
 from avvisi import scrivi_nel_log as _registra
 from config import user_data_path
 
@@ -23,6 +24,8 @@ DEFAULT_SETTINGS = {
     # fabbrica (issue 107, vedi gui/misure.py).
     "tree_width_percent": None,
     "status_height_percent": None,
+    # Dove vanno le frasi per lo screen reader, e con quale sintesi (issue 118).
+    **annunci.DI_PARTENZA,
 }
 
 

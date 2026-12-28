@@ -49,24 +49,34 @@ CAMPI_DEL_FIDE = (
 )
 
 
+# La data di nascita che le finestre danno a chi si aggiunge a mano, e che
+# nessuno ha scritto.
+NASCITA_DI_COMODO = "1990-01-01"
+# Il FIDE scrive zero quando l'Elo, o il fattore K, il giocatore non ce l'ha.
+ZERO_E_NIENTE = frozenset({"elo_standard", "elo_rapid", "elo_blitz", "k_factor", "rapid_k", "blitz_k"})
+
+
 def cambi_dal_fide(scheda, record):
     """Che cosa cambia nella scheda di un giocatore con il suo record FIDE:
-    campo e valore nuovo. Un dato che il FIDE non ha, e un Elo a zero, non
-    toccano la scheda; il titolo FIDE e la data di nascita si prendono soltanto
-    se mancano, perche' l'arbitro puo' averli scritti meglio. Fino alla 12.3.0
+    campo e valore nuovo. Un dato che il FIDE non ha, e un Elo o un fattore K
+    a zero, non toccano la scheda; il titolo FIDE e la data di nascita si
+    prendono soltanto se mancano, perche' l'arbitro puo' averli scritti
+    meglio, e una data di comodo e' come se mancasse. Fino alla 12.3.0
     la finestra aggiornava soltanto Elo standard, titolo e anno di nascita, e il
     resto lo faceva il programma a parte della sincronizzazione (issue 100)."""
     cambi = {}
     for nel_fide, nella_scheda in CAMPI_DEL_FIDE:
         valore = record.get(nel_fide)
-        if valore is None or valore == "" or (nel_fide.startswith("elo_") and not valore):
+        if valore is None or valore == "" or (nel_fide in ZERO_E_NIENTE and not valore):
             continue
         if nella_scheda == "fide_title" and scheda.get("fide_title"):
             continue
         if valore != scheda.get(nella_scheda):
             cambi[nella_scheda] = valore
-    if record.get("birth_year") and not scheda.get("birth_date"):
-        cambi["birth_date"] = f"{record['birth_year']}-01-01"
+    if record.get("birth_year") and scheda.get("birth_date") in (None, "", NASCITA_DI_COMODO):
+        nascita = f"{record['birth_year']}-01-01"
+        if nascita != scheda.get("birth_date"):
+            cambi["birth_date"] = nascita
     return cambi
 
 

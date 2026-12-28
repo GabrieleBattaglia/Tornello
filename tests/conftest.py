@@ -261,6 +261,38 @@ def devia_la_cartella_del_programma(monkeypatch, radice, motore=None):
                 monkeypatch.setattr(modulo, nome, nuovo)
 
 
+@pytest.fixture(autouse=True)
+def voce_finta(monkeypatch):
+    """Nessuna prova parla ne' scrive sul display braille di chi le lancia: le
+    uscite di GBsintesi sono finte, come nelle prove di MESS. detti e braille
+    raccolgono quello che direbbero, come (uscita, testo); attive sono quelle
+    che rispondono, NVDA e la voce di Windows."""
+    import GBsintesi
+
+    import annunci
+
+    stato = SimpleNamespace(detti=[], braille=[], attive={"nvda", "sapi5"})
+
+    class Finta:
+        def __init__(self, chiave):
+            self.chiave = chiave
+
+        def is_active(self):
+            return self.chiave in stato.attive
+
+        def speak(self, testo, interrupt=False):
+            assert interrupt is False
+            stato.detti.append((self.chiave, testo))
+
+        def braille(self, testo):
+            if self.chiave in GBsintesi.CON_IL_BRAILLE:
+                stato.braille.append((self.chiave, testo))
+
+    monkeypatch.setattr(GBsintesi, "_crea", Finta)
+    monkeypatch.setattr(annunci, "_voce", GBsintesi.Sintesi())
+    return stato
+
+
 @pytest.fixture
 def programma_con_le_parentesi(tmp_path, monkeypatch):
     """La cartella del programma con le parentesi quadre nel nome, Tornello

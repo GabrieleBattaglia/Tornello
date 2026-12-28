@@ -165,9 +165,14 @@ class TestIReport:
 
         monkeypatch.setattr(reports, "get_standings_text", guasta)
         reports.save_standings_text(principale.current_tournament)
-        reports.save_standings_text(principale.current_tournament, final=True)
-        assert detti() == [f"La classifica non si è potuta scrivere nel file {aperto.classifica}: un conto.{RIPROVA}"]
+        reports.save_standings_text(principale.current_tournament)
+        frase = f"La classifica non si è potuta scrivere nel file {aperto.classifica}: un conto."
+        assert detti() == [frase + RIPROVA]
         assert "ValueError: un conto" in _log()
+        # Quella finale si scrive una volta sola: si dice anche se la stessa
+        # classifica aveva gia' avuto il suo avviso, e senza promesse.
+        reports.save_standings_text(principale.current_tournament, final=True)
+        assert detti() == [frase]
 
     def test_la_cartella_che_non_si_raggiunge(self, principale, detti):  # noqa: F811
         """Una volta sola, anche con piu' report e piu' salvataggi."""

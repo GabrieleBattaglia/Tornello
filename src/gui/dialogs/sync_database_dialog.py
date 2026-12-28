@@ -10,7 +10,7 @@ from fide_db import (
     search_players_by_name,
 )
 from gui.dialogs.accessible_msg_dialog import AccessibleMsgDialog
-from gui.dialogs.players_db_dialog import nome_del_campo
+from gui.dialogs.players_db_dialog import dice_se_non_salvato, nome_del_campo
 from gui.settings import apply_visual_settings
 from utils import play_sound
 
@@ -168,7 +168,9 @@ class SyncDatabaseDialog(wx.Dialog):
         apply_visual_settings(self.txt_summary, self.settings)
 
     def on_bulk_sync(self, event):
-        """Applica tutte le modifiche non ambigue in blocco."""
+        """Applica tutte le modifiche non ambigue in blocco. Qui e nelle altre
+        due strade, se il database non si salva la finestra si chiude: il
+        confronto si rifa' da capo riaprendola, sui dati del disco."""
         play_sound("fide_attesa")
         dlg_prog = wx.ProgressDialog(
             _("Sincronizzazione in corso"),
@@ -207,7 +209,9 @@ class SyncDatabaseDialog(wx.Dialog):
             applied_count += 1
 
         dlg_prog.Destroy()
-        save_players_db(self.players_db)
+        if not dice_se_non_salvato(self, save_players_db(self.players_db)):
+            self.EndModal(wx.ID_CANCEL)
+            return
 
         # Se ci sono omonimi ambigui, li risolviamo subito uno ad uno
         if ambiguous_list:
@@ -270,7 +274,9 @@ class SyncDatabaseDialog(wx.Dialog):
 
             dlg.Destroy()
 
-        save_players_db(self.players_db)
+        if not dice_se_non_salvato(self, save_players_db(self.players_db)):
+            self.EndModal(wx.ID_CANCEL)
+            return
         play_sound("salvato")
         dlg_res = AccessibleMsgDialog(
             self,
@@ -344,7 +350,6 @@ class SyncDatabaseDialog(wx.Dialog):
                         )
                     )
 
-
                 for k, v in change["updates"].items():
                     old_val = valore_di_prima(local_p, k)
                     f_name = _("Data di nascita") if k == "birth_date" else nome_del_campo(k)
@@ -372,8 +377,9 @@ class SyncDatabaseDialog(wx.Dialog):
                     play_sound("salto")
                 dlg.Destroy()
 
-        if applied_count > 0:
-            save_players_db(self.players_db)
+        if applied_count > 0 and not dice_se_non_salvato(self, save_players_db(self.players_db)):
+            self.EndModal(wx.ID_CANCEL)
+            return
 
         msg_fin = _(
             "Sincronizzazione completata.\nApplicati: {app} | Saltati: {skp}"

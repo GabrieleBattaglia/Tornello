@@ -251,6 +251,11 @@ def _telaio_del_focus(mf, **attributi):
         "main_text": object(),
         "tree_ctrl": object(),
         "_mostra_acronimi": lambda: None,
+        # Le sigle si provano in test_sigle.py.
+        "_ricorda_il_cursore": lambda: None,
+        "_posto_da_tenere": lambda: None,
+        "_sigle_all_arrivo": lambda: None,
+        "_sigle_all_uscita": lambda: None,
     }
     stato.update(attributi)
     return Telaio(**stato)
@@ -270,6 +275,8 @@ class TestRegolaDiAggiornamento:
             last_status_msg="Pronto.",
             current_tournament=torneo,
             _testo_pie_di_pagina=None,
+            _ricorda_il_cursore=lambda: None,
+            _posto_da_tenere=lambda: None,
             status_text=_CampoFinto(),
             settings={},
             _data_backup_piu_vecchio=lambda: None,
@@ -515,6 +522,8 @@ class TestRegolaDiAggiornamento:
                 settings={},
                 _data_backup_piu_vecchio=lambda: None,
                 _data_database_fide=lambda: None,
+                _ricorda_il_cursore=lambda: None,
+                _posto_da_tenere=lambda: None,
             )
             main_frame.MainFrame.update_status_display(telaio)
             righe = campo.GetValue().splitlines()
@@ -539,6 +548,7 @@ class TestRegolaDiAggiornamento:
         monkeypatch.setattr(utils, "copie_di_chiusura", copie_rotte)
         telaio = SimpleNamespace(
             _timer_pie_di_pagina=SimpleNamespace(Stop=lambda: registro.append("stop")),
+            _sigle_all_uscita=lambda: registro.append("sigle"),
             _timer_orologic=SimpleNamespace(Stop=lambda: registro.append("orologic")),
             active_filename=None,
             # Dalla 10.19.21 la chiusura chiede prima se si puo' lasciare il
@@ -547,7 +557,7 @@ class TestRegolaDiAggiornamento:
         )
         with pytest.raises(RuntimeError):
             main_frame.MainFrame.on_close(telaio, SimpleNamespace(CanVeto=lambda: True))
-        assert registro == ["stop", "orologic"]
+        assert registro == ["stop", "sigle", "orologic"]
 
 
 # Un manuale in miniatura, con la sezione degli acronimi fra altre due.

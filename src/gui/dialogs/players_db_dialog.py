@@ -1,10 +1,12 @@
 import builtins
+from copy import deepcopy
 
 import wx
 from GBwx import STILE_ADATTABILE, adatta_finestra, pannello_scorrevole
 
 from db_players import (
     MEDAGLIE_DI_SQUADRA,
+    NASCITA_DI_COMODO,
     generate_player_id,
     load_players_db,
     save_players_db,
@@ -16,6 +18,27 @@ from gui.settings import apply_visual_settings
 from utils import elo_da_scrivere, elo_intero_da_scrivere, elo_nei_conti, play_sound
 
 _ = getattr(builtins, "_", lambda s: s)
+
+
+def dice_se_non_salvato(finestra, salvato):
+    """salvato e' la risposta di save_players_db, e torna com'e'. Se il
+    database non si e' scritto, il suono dell'errore e un messaggio: fino alla
+    12.3.0 lo diceva soltanto la finestra nera, e intanto qui si sentiva il
+    suono di quando va bene (issue 100). Che la modifica non resti nemmeno in
+    memoria e' compito di chi chiama."""
+    if not salvato:
+        play_sound("errore")
+        dlg = AccessibleMsgDialog(
+            finestra,
+            _("Errore"),
+            _(
+                "Il database dei giocatori non si è potuto salvare, e le ultime modifiche non sono state fatte. Il motivo più comune è un file tenuto bloccato da un altro programma, per esempio Dropbox o l'antivirus: riprova più tardi."
+            ),
+            settings=finestra.settings,
+        )
+        dlg.ShowModal()
+        dlg.Destroy()
+    return salvato
 
 
 # I campi della scheda, nell'ordine dell'albero, e quelli che sono numeri
@@ -290,8 +313,10 @@ class PlayersDbDialog(wx.Dialog):
 
         matching = []
         for p_id, p in self.players_db.items():
-            full_name = f"{p.get('first_name', '')} {p.get('last_name', '')}".lower()
-            if not search_terms or all(t in full_name for t in search_terms):
+            # Anche identificativo, ID FIDE e titolo, come faceva il programma
+            # a parte del database, tolto con la 13.0.0 (issue 100).
+            dove = " ".join(str(p.get(campo) or "") for campo in ("first_name", "last_name", "id", "fide_title", "fide_id_num_str")).lower()
+            if all(t in dove for t in search_terms):
                 matching.append((p_id, p))
 
         # Ordina per ELO decrescente. Dalla correzione della issue 79 l'Elo
@@ -450,6 +475,7 @@ class PlayersDbDialog(wx.Dialog):
         else:
             nuovo = scritto
 
+        prima = self._com_e_adesso(p)
         if campo in MEDAGLIE:
             if not p.get("medals"):
                 p["medals"] = {}
@@ -467,7 +493,8 @@ class PlayersDbDialog(wx.Dialog):
         else:
             p[campo] = nuovo
 
-        save_players_db(self.players_db)
+        if not self._salva_o_annulla(prima):
+            return
         play_sound("timbratura")
 
         # La voce si riscrive sul posto, e il cursore dell'albero resta lì.
@@ -482,6 +509,22 @@ class PlayersDbDialog(wx.Dialog):
             sel = self.list_players.GetSelection()
             if sel != wx.NOT_FOUND:
                 self.list_players.SetString(sel, _voce_dell_elenco(self.players_map[sel], p))
+
+    def _com_e_adesso(self, scheda=None):
+        """Il database com'e' prima di una modifica, con una copia della
+        scheda che sta per cambiare."""
+        return {chiave: deepcopy(valore) if valore is scheda else valore for chiave, valore in self.players_db.items()}
+
+    def _salva_o_annulla(self, prima):
+        """Salva la modifica appena fatta. Se il database non si scrive, un
+        messaggio lo dice e si torna a prima, preso con _com_e_adesso: la
+        finestra mostra sempre quello che c'e' sul disco, e riprovare e'
+        rifare la stessa modifica."""
+        if dice_se_non_salvato(self, save_players_db(self.players_db)):
+            return True
+        self.players_db.clear()
+        self.players_db.update(prima)
+        return False
 
     def _cambia_l_esperienza(self, voce, p):
         """INVIO su Giocatore esperto: si sceglie fra Sì e No, con quello di
@@ -501,8 +544,10 @@ class PlayersDbDialog(wx.Dialog):
         if not confermato:
             return
         if esperto != bool(p.get("experienced")):
+            prima = self._com_e_adesso(p)
             p["experienced"] = esperto
-            save_players_db(self.players_db)
+            if not self._salva_o_annulla(prima):
+                return
             self.tree_ctrl.SetItemText(voce, _voce_del_campo(p, "experienced"))
         play_sound("timbratura")
 
@@ -536,9 +581,10 @@ class PlayersDbDialog(wx.Dialog):
                     # La voce se ne va con la sua medaglia: lo stesso lavoro
                     # dello storno di un torneo riaperto da una copia di
                     # sicurezza, scritto una volta sola in db_players.
+                    prima = self._com_e_adesso(p)
                     togli_torneo_dallo_storico(p, idx)
-                    save_players_db(self.players_db)
-                    self.populate_player_tree()
+                    if self._salva_o_annulla(prima):
+                        self.populate_player_tree()
                 dlg.Destroy()
             return
 
@@ -558,10 +604,11 @@ class PlayersDbDialog(wx.Dialog):
             settings=self.settings,
         )
         if dlg.ShowModal() == wx.ID_YES:
+            prima = self._com_e_adesso()
             del self.players_db[player_id]
-            save_players_db(self.players_db)
-            play_sound("rimozione_giocatore")
-            self.on_search_changed(None)
+            if self._salva_o_annulla(prima):
+                play_sound("rimozione_giocatore")
+                self.on_search_changed(None)
         dlg.Destroy()
 
     def on_add_player(self, event):
@@ -602,7 +649,7 @@ class PlayersDbDialog(wx.Dialog):
             "last_name": last_name,
             "current_elo": 1399,
             "registration_date": datetime.now().strftime(DATE_FORMAT_ISO),
-            "birth_date": "1990-01-01",
+            "birth_date": NASCITA_DI_COMODO,
             "sex": "m",
             "gender": "M",
             "federation": "ITA",
@@ -616,8 +663,10 @@ class PlayersDbDialog(wx.Dialog):
             "opponents": [],
         }
 
+        prima = self._com_e_adesso()
         self.players_db[new_id] = new_player
-        save_players_db(self.players_db)
+        if not self._salva_o_annulla(prima):
+            return
         play_sound("aggiunta_giocatore")
 
         self.search_input.SetValue("")  # Resetta ricerca per mostrare il nuovo

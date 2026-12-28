@@ -2834,7 +2834,7 @@ class TestImpostazioni:
         self._preferenze_finte(monkeypatch, getattr(wx, esito), registro)
         for nome in ("main_text", "tree_ctrl", "status_text"):
             getattr(principale, nome).SetFocus = lambda nome=nome: registro.append(f"fuoco {nome}")
-        monkeypatch.setattr(wx.Window, "FindFocus", lambda: principale.status_text)
+        monkeypatch.setattr(wx.Window, "FindFocus", staticmethod(lambda: principale.status_text))
         principale.on_preferences(None)
         assert registro == atteso
 

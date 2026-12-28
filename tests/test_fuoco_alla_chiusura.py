@@ -346,10 +346,11 @@ def _parti_da(principale, nome_del_controllo):
     return partenza
 
 
-def _torna_su(partenza):
+def _torna_su(partenza, riattiva=False):
     """Se il fuoco torna sul controllo di partenza, e dov'e'.
-    Dopo due finestre chiuse una dopo l'altra, con la macchina carica, Windows
-    a volte non ridà l'attivazione a nessuno (issue 101). Sul desktop nascosto
+    riattiva e' per la composizione manuale chiusa con OK: dopo due finestre
+    chiuse una dopo l'altra, con la macchina carica, Windows a volte non ridà
+    l'attivazione a nessuno (issue 101). Sul desktop nascosto
     non c'e' una finestra in primo piano a cui la ridarebbe di sicuro, e la
     prova cadeva con il fuoco su nessun controllo. Allora la si rida' qui, come
     quando si torna sulla finestra: quello che si prova e' che il fuoco vada al
@@ -358,7 +359,7 @@ def _torna_su(partenza):
     import wx
 
     tornato = _attendi(lambda: wx.Window.FindFocus() is partenza)
-    if not tornato and wx.GetActiveWindow() is None and wx.Window.FindFocus() is None:
+    if riattiva and not tornato and wx.GetActiveWindow() is None and wx.Window.FindFocus() is None:
         _user32().SetActiveWindow(partenza.GetTopLevelParent().GetHandle())
         tornato = _attendi(lambda: wx.Window.FindFocus() is partenza)
     attiva = wx.GetActiveWindow()
@@ -395,7 +396,7 @@ def test_il_fuoco_torna_sul_controllo_di_partenza(principale, finestra, chiusura
             valore.Stop()
     dlg.Destroy()
     assert codice == atteso
-    tornato, dove = _torna_su(partenza)
+    tornato, dove = _torna_su(partenza, riattiva=poi is not None)
     assert tornato, f"{finestra}, chiusa con {chiusura}: il fuoco e' su {dove}"
 
 
@@ -417,7 +418,9 @@ def test_senza_l_attivazione_la_prova_la_rida(principale):
     if wx.GetActiveWindow() is not None:
         pytest.skip("Windows ha ridato l'attivazione da se'")
 
-    tornato, dove = _torna_su(partenza)
+    # Per le altre finestre l'attivazione persa resta un difetto, e si vede.
+    assert not _torna_su(partenza)[0]
+    tornato, dove = _torna_su(partenza, riattiva=True)
 
     assert tornato, f"il fuoco e' su {dove}"
 

@@ -4,6 +4,7 @@ import os
 import wx
 from GBwx import STILE_ADATTABILE, adatta_finestra, pannello_scorrevole
 
+import annunci
 from config import resource_path
 from gui.accessibility import NomeAccessibile, NomeAccessibileTesto
 from gui.misure import ALBERO_MASSIMO, ALBERO_MINIMO, BARRA_MASSIMA, Misure
@@ -425,6 +426,34 @@ class VisualSettingsDialog(wx.Dialog):
         tab_misure.SetSizer(vbox_misure)
         self.notebook.AddPage(tab_misure, _("Disposizione"))
 
+        # 6. TAB: ANNUNCI (issue 118)
+        tab_annunci = wx.Panel(self.notebook)
+        vbox_annunci = wx.BoxSizer(wx.VERTICAL)
+        sb_annunci = wx.StaticBox(tab_annunci, label=_("Spiegazioni delle sigle del piè di pagina"))
+        sbs_annunci = wx.StaticBoxSizer(sb_annunci, wx.VERTICAL)
+        dove = {
+            "entrambi": _("Alla sintesi e al braille"),
+            "sintesi": _("Solo alla sintesi"),
+            "braille": _("Solo al braille"),
+            annunci.SPENTI: _("Da nessuna parte"),
+        }
+        sintesi = {
+            annunci.AUTOMATICA: _("Automatica, lo screen reader attivo o la voce di Windows"),
+            "nvda": "NVDA",
+            "jaws": "JAWS",
+            "sapi5": _("La voce di Windows, SAPI5"),
+        }
+        sbs_annunci.Add(wx.StaticText(sb_annunci, label=_("Dove vanno gli annunci:")), 0, wx.LEFT | wx.RIGHT | wx.TOP, 5)
+        self.choice_dove = wx.Choice(sb_annunci, choices=[dove[chiave] for chiave in annunci.DOVE])
+        sbs_annunci.Add(self.choice_dove, 0, wx.EXPAND | wx.ALL, 5)
+        sbs_annunci.Add(wx.StaticText(sb_annunci, label=_("Sintesi:")), 0, wx.LEFT | wx.RIGHT | wx.TOP, 5)
+        self.choice_sintesi = wx.Choice(sb_annunci, choices=[sintesi[chiave] for chiave in annunci.SINTESI])
+        sbs_annunci.Add(self.choice_sintesi, 0, wx.EXPAND | wx.ALL, 5)
+        self._mostra_gli_annunci(self.settings)
+        vbox_annunci.Add(sbs_annunci, 0, wx.EXPAND | wx.ALL, 10)
+        tab_annunci.SetSizer(vbox_annunci)
+        self.notebook.AddPage(tab_annunci, _("Annunci"))
+
         main_vbox.Add(self.notebook, 1, wx.EXPAND | wx.ALL, 10)
 
         # --- BOTTONI ---
@@ -446,6 +475,11 @@ class VisualSettingsDialog(wx.Dialog):
         main_vbox.Add(btn_sizer, 0, wx.EXPAND | wx.ALL, 10)
 
         panel.SetSizer(main_vbox)
+
+    def _mostra_gli_annunci(self, impostazioni):
+        dove, sintesi = annunci.scelte(impostazioni)
+        self.choice_dove.SetSelection(annunci.DOVE.index(dove))
+        self.choice_sintesi.SetSelection(annunci.SINTESI.index(sintesi))
 
     def on_change(self, event):
         self._update_preview()
@@ -519,6 +553,7 @@ class VisualSettingsDialog(wx.Dialog):
         self.spin_dialog_bb.SetValue(self.default_dialog_rgb_back[2])
 
         self._ripristina_le_misure()
+        self._mostra_gli_annunci(annunci.DI_PARTENZA)
         self.on_volume_change(None)
         self._update_preview()
 
@@ -618,4 +653,6 @@ class VisualSettingsDialog(wx.Dialog):
             "check_fide_at_startup": self.chk_fide.GetValue(),
             "tree_width_percent": self._misura_scelta("tree_width_percent", self.spin_albero),
             "status_height_percent": self._misura_scelta("status_height_percent", self.spin_barra),
+            "annunci_dove": annunci.DOVE[self.choice_dove.GetSelection()],
+            "annunci_sintesi": annunci.SINTESI[self.choice_sintesi.GetSelection()],
         }

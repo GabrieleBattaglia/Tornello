@@ -10,6 +10,7 @@ della scheda e dopo una modifica."""
 import gettext
 import os
 import re
+from types import SimpleNamespace
 
 import pytest
 from test_comandi_delle_finestre import _chiudi, telaio  # noqa: F401 - fixture
@@ -43,7 +44,7 @@ def gestione(telaio, monkeypatch):  # noqa: F811
     stato = {"suoni": [], "messaggi": [], "proposti": [], "scritto": None}
 
     class CampoFinto:
-        def __init__(self, genitore, messaggio, titolo, valore):
+        def __init__(self, genitore, messaggio, titolo, valore=""):
             stato["proposti"].append(valore)
 
         def ShowModal(self):
@@ -90,6 +91,14 @@ def _invio_sulla_voce(dlg, inizio):
     prima = dlg.tree_ctrl.GetItemText(voce)
     dlg.on_tree_item_activated(type("Evento", (), {"GetItem": lambda self: voce})())
     return prima, dlg.tree_ctrl.GetItemText(voce)
+
+
+def _canc_sulla_voce(dlg, inizio):
+    import wx
+
+    voce = next(v for testo, v in _voci_dell_albero(dlg).items() if testo.startswith(inizio))
+    dlg.tree_ctrl.SelectItem(voce)
+    dlg.on_tree_key_down(SimpleNamespace(GetKeyCode=lambda: wx.WXK_DELETE, Skip=lambda: None))
 
 
 def _byte_del_database():
@@ -210,6 +219,140 @@ def test_dopo_la_modifica_la_voce_ha_la_stessa_frase(gestione, monkeypatch, ling
     assert dlg.list_players.GetString(0) == atteso
 
 
+@pytest.mark.parametrize(
+    ("filtro", "trovati"),
+    [("rosma001", ["ROSMA001"]), ("8123", ["ROSMA001"]), ("fm", ["ROSMA001"]), ("Bianchi", ["BIALU001"]), ("bialu fm", []), ("rossi 812345", ["ROSMA001"]), ("", ["ROSMA001", "BIALU001"]), ("zzz", []), ("none", [])],
+)
+def test_il_filtro(gestione, monkeypatch, filtro, trovati):
+    """Per nome e cognome, e dalla 13.0.0 anche per identificativo, ID FIDE e
+    titolo, come faceva il programma a parte del database (issue 100)."""
+    dlg = gestione({**ROSSI, "fide_title": "FM", "fide_id_num_str": "812345"})
+    dlg.players_db["BIALU001"] = {**ROSSI, "id": "BIALU001", "first_name": "Luca", "last_name": "Bianchi", "current_elo": 1500, "fide_title": None, "fide_id_num_str": None}
+    dlg.search_input.ChangeValue(filtro)
+    dlg.on_search_changed(None)
+    assert dlg.players_map == trovati
+
+
+@pytest.fixture
+def scelta(monkeypatch):
+    """La domanda Giocatore esperto, finta."""
+    import wx
+
+    from gui.dialogs import players_db_dialog as modulo
+
+    stato = {"proposta": None, "esito": wx.ID_OK, "risposta": 0}
+
+    class Scelta:
+        def __init__(self, genitore, messaggio, titolo, voci):
+            assert voci == ["Sì", "No"]
+
+        def SetSelection(self, indice):
+            stato["proposta"] = indice
+
+        def ShowModal(self):
+            return stato["esito"]
+
+        def GetSelection(self):
+            return stato["risposta"]
+
+        def Destroy(self):
+            pass
+
+    monkeypatch.setattr(modulo.wx, "SingleChoiceDialog", Scelta)
+    return stato
+
+
+@pytest.fixture
+def disco_guasto(monkeypatch):
+    """Il file del database che, con rotto vero, non si puo' scrivere, come
+    quando lo tiene bloccato un altro programma. Dopo gestione, se ci sono
+    tutte e due: i messaggi e i suoni li raccoglie questa."""
+    import db_players
+    from gui.dialogs import players_db_dialog as modulo
+
+    stato = SimpleNamespace(rotto=False, detti=[], suoni=[])
+    vero = db_players.scrivi_json_atomico
+
+    def scrivi(percorso, dati, *a, **k):
+        if stato.rotto:
+            raise PermissionError(13, "in uso", percorso)
+        return vero(percorso, dati, *a, **k)
+
+    class Messaggio:
+        def __init__(self, genitore, titolo, testo, *a, **k):
+            stato.detti.append(testo)
+
+        def ShowModal(self):
+            import wx
+
+            return wx.ID_YES
+
+        def Destroy(self):
+            pass
+
+    monkeypatch.setattr(db_players, "scrivi_json_atomico", scrivi)
+    monkeypatch.setattr(modulo, "AccessibleMsgDialog", Messaggio)
+    monkeypatch.setattr(modulo, "play_sound", lambda nome, *a, **k: stato.suoni.append(nome))
+    return stato
+
+
+class TestSeIlDatabaseNonSiSalva:
+    """Fino alla 12.3.0 lo diceva soltanto la finestra nera, e qui si sentiva
+    il suono di quando va bene (issue 100)."""
+
+    @pytest.mark.parametrize(
+        ("voce", "campo", "scritto", "prima", "dopo"),
+        [("Elo Club: ", "elo_club", "1550", 1500, 1550), ("Cognome: ", "last_name", "Russo", "Rossi", "Russo"), ("Bronzi (Bronzo): ", "bronze", "4", 1, 4), ("Giocatore esperto: ", "experienced", None, False, True)],
+    )
+    def test_si_riprova_sulla_stessa_voce(self, gestione, disco_guasto, scelta, voce, campo, scritto, prima, dopo):
+        """La voce resta quella del disco, e rifare la stessa modifica la
+        salva: se restava in memoria, il secondo OK trovava il campo gia'
+        cambiato, e suonava senza salvare."""
+
+        def sul_disco():
+            return _nel_database("medals")["bronze"] if campo == "bronze" else _nel_database(campo)
+
+        dlg = gestione({**ROSSI, "elo_club": 1500, "experienced": False})
+        gestione.stato["scritto"] = scritto
+        disco_guasto.rotto = True
+        com_era, dopo_l_errore = _invio_sulla_voce(dlg, voce)
+        assert dopo_l_errore == com_era and sul_disco() == prima
+        assert disco_guasto.suoni == ["errore"] and "le ultime modifiche non sono state fatte" in disco_guasto.detti[0]
+        disco_guasto.rotto = False
+        assert _invio_sulla_voce(dlg, voce)[1] != com_era
+        assert disco_guasto.suoni == ["errore", "timbratura"] and len(disco_guasto.detti) == 1
+        assert sul_disco() == dopo
+
+    def test_eliminare_un_giocatore(self, gestione, disco_guasto):
+        dlg = gestione(ROSSI)
+        disco_guasto.rotto = True
+        dlg.delete_player("ROSMA001")
+        assert disco_guasto.suoni == ["errore"] and len(disco_guasto.detti) == 2
+        assert _nel_database("id") == "ROSMA001" and dlg.list_players.GetCount() == 1 and list(dlg.players_db) == ["ROSMA001"]
+
+    def test_aggiungere_un_giocatore(self, gestione, disco_guasto):
+        """Restando in memoria, al secondo tentativo ce n'erano due."""
+        dlg = gestione(ROSSI)
+        gestione.stato["scritto"] = "Verdi"
+        disco_guasto.rotto = True
+        dlg.on_add_player(None)
+        assert disco_guasto.suoni == ["errore"] and list(dlg.players_db) == ["ROSMA001"]
+        disco_guasto.rotto = False
+        dlg.on_add_player(None)
+        assert disco_guasto.suoni == ["errore", "aggiunta_giocatore"] and len(dlg.players_db) == 2
+
+    def test_togliere_un_torneo_dallo_storico(self, gestione, disco_guasto):
+        torneo = {"tournament_name": "Torneo del Circolo", "rank": 1, "total_players": 12, "date_completed": None}
+        dlg = gestione({**ROSSI, "tournaments_played": [torneo]})
+        voci = list(_voci_dell_albero(dlg))
+        for rotto, tornei in ((True, 1), (False, 0)):
+            disco_guasto.rotto = rotto
+            _canc_sulla_voce(dlg, "Torneo del Circolo")
+            assert len(_nel_database("tournaments_played")) == len(dlg.players_db["ROSMA001"]["tournaments_played"]) == tornei
+            assert (list(_voci_dell_albero(dlg)) == voci) is rotto
+        assert disco_guasto.suoni[0] == "errore"
+
+
 class TestEloClubEdEsperienza:
     """Fino alla 12.3.0 li cambiava soltanto il programma a parte del database
     (issue 100)."""
@@ -219,33 +362,6 @@ class TestEloClubEdEsperienza:
         gestione.stato["scritto"] = "1550"
         assert _invio_sulla_voce(dlg, "Elo Club: ") == ("Elo Club: 1500", "Elo Club: 1550")
         assert _nel_database("elo_club") == 1550
-
-    @pytest.fixture
-    def scelta(self, monkeypatch):
-        import wx
-
-        from gui.dialogs import players_db_dialog as modulo
-
-        stato = {"proposta": None, "esito": wx.ID_OK, "risposta": 0}
-
-        class Scelta:
-            def __init__(self, genitore, messaggio, titolo, voci):
-                assert voci == ["Sì", "No"]
-
-            def SetSelection(self, indice):
-                stato["proposta"] = indice
-
-            def ShowModal(self):
-                return stato["esito"]
-
-            def GetSelection(self):
-                return stato["risposta"]
-
-            def Destroy(self):
-                pass
-
-        monkeypatch.setattr(modulo.wx, "SingleChoiceDialog", Scelta)
-        return stato
 
     @pytest.mark.parametrize(("prima", "dopo"), [(None, True), (False, True), (True, False)])
     def test_l_esperienza(self, gestione, scelta, prima, dopo):
@@ -329,6 +445,24 @@ class TestLaSincronizzazione:
         scheda = {**ROSSI, "current_elo": 1700, "fide_title": "IM", "birth_date": "1990-05-12", "fide_k_factor": 20, "fide_blitz_k": 20}
         assert cambi_dal_fide(scheda, {**FIDE, "elo_rapid": 0, "elo_blitz": None}) == {}
 
+    def test_un_k_a_zero_non_cancella_quello_della_scheda(self):
+        """Il FIDE scrive zero a chi non ha Elo in quella cadenza: il K scritto
+        dall'arbitro spariva, e i conti prendevano il 40."""
+        from db_players import cambi_dal_fide
+        from stats import get_k_factor
+
+        scheda = {**ROSSI, "fide_k_factor": 20, "birth_date": "1980-01-01", "fide_title": "FM", "current_elo": 1700}
+        cambi = cambi_dal_fide(scheda, {**FIDE, "elo_rapid": 0, "elo_blitz": 0, "k_factor": 0, "rapid_k": 0, "blitz_k": 0, "games": 0})
+        assert cambi == {"fide_standard_games": 0}
+        assert get_k_factor({**scheda, **cambi}, "2026-12-27") == 20
+
+    @pytest.mark.parametrize(("nascita", "anno", "dopo"), [("1990-01-01", 2012, "2012-01-01"), ("1990-01-01", 1990, None), ("1990-01-01", None, None), ("1990-01-02", 2012, None), (None, 2012, "2012-01-01")])
+    def test_la_data_di_comodo_conta_come_mancante(self, nascita, anno, dopo):
+        """1990-01-01 la scrivono le finestre a chi si aggiunge a mano."""
+        from db_players import cambi_dal_fide
+
+        assert cambi_dal_fide({**ROSSI, "birth_date": nascita}, {**FIDE, "birth_year": anno}).get("birth_date") == dopo
+
     @pytest.fixture
     def sincronizza(self, telaio, monkeypatch):  # noqa: F811
         """La finestra vera, con Rossi nel database locale e i record FIDE
@@ -388,6 +522,51 @@ class TestLaSincronizzazione:
 
         attesi = {"fide_id_num_str": "812345", "current_elo": 1700, "elo_rapid": 1650, "elo_blitz": 1580, "fide_k_factor": 20, "fide_blitz_k": 20, "fide_title": "FM", "birth_date": "1990-05-12"}
         assert {campo: _nel_database(campo) for campo in attesi} == attesi
+
+    @pytest.mark.parametrize("modo", ["on_bulk_sync", "on_step_sync"])
+    @pytest.mark.parametrize("omonimi", [False, True])
+    def test_se_il_database_non_si_salva(self, telaio, sincronizza, disco_guasto, monkeypatch, modo, omonimi):  # noqa: F811
+        """Fino alla 12.3.0 si leggeva completata con successo. La finestra si
+        chiude senza dirlo, e riaperta ritrova le stesse modifiche."""
+        import wx
+
+        from gui.dialogs import sync_database_dialog as modulo
+
+        scheda = {**ROSSI, "fide_id_num_str": "0" if omonimi else "812345"}
+        dialogo = sincronizza(scheda, *(({**FIDE, "id_fide": 1}, FIDE) if omonimi else (FIDE,)))
+        suoni, chiusure = [], []
+        monkeypatch.setattr(modulo, "play_sound", lambda nome, *a, **k: suoni.append(nome))
+        monkeypatch.setattr(modulo.SyncDatabaseDialog, "EndModal", lambda self, codice: chiusure.append(codice))
+        disco_guasto.rotto = True
+        getattr(dialogo, modo)(None)
+        assert len(disco_guasto.detti) == 1 and disco_guasto.suoni == ["errore"]
+        assert "salvato" not in suoni and chiusure == [wx.ID_CANCEL] and _nel_database("current_elo") == 1650
+
+        disco_guasto.rotto = False
+        riaperta = modulo.SyncDatabaseDialog(telaio, {})
+        try:
+            assert len(riaperta.changes) == 1
+            getattr(riaperta, modo)(None)
+        finally:
+            _chiudi(riaperta)
+        assert suoni[-1] == "salvato" and chiusure[1:] == [wx.ID_OK] and _nel_database("current_elo") == 1700
+        assert len(disco_guasto.detti) == 1
+
+    def test_il_disco_si_guasta_mentre_si_scelgono_gli_omonimi(self, sincronizza, disco_guasto, monkeypatch):
+        """In blocco i salvataggi sono due: il primo riesce, il secondo no."""
+        import wx
+
+        from gui.dialogs import sync_database_dialog as modulo
+
+        dialogo = sincronizza({**ROSSI, "fide_id_num_str": "0"}, {**FIDE, "id_fide": 1}, FIDE)
+        suoni, chiusure = [], []
+        monkeypatch.setattr(modulo, "play_sound", lambda nome, *a, **k: suoni.append(nome))
+        monkeypatch.setattr(modulo.SyncDatabaseDialog, "EndModal", lambda self, codice: chiusure.append(codice))
+        monkeypatch.setattr(modulo.wx.SingleChoiceDialog, "ShowModal", lambda self: setattr(disco_guasto, "rotto", True) or wx.ID_OK)
+        dialogo.on_bulk_sync(None)
+        assert len(disco_guasto.detti) == 1 and disco_guasto.suoni == ["errore"]
+        assert "omonimi_ambigui" in suoni and "salvato" not in suoni and chiusure == [wx.ID_CANCEL]
+        assert _nel_database("current_elo") == 1650
 
     def test_nella_finestra(self, telaio, monkeypatch):  # noqa: F811
         """La domanda della sincronizzazione passo passo diceva None ->

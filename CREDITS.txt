@@ -19,6 +19,7 @@ Supporter Club. Un ringraziamento di cuore va a tutti coloro che hanno deciso di
 Questo software integra:
 - Il motore di abbinamento svizzero bbpPairings v6.0.0 di Bierema Boyz Programming (regole FIDE 2026).
 - La libreria grafica accessibile wxPython per l'interfaccia utente.
+- La libreria accessible_output2, che parla allo screen reader e al display braille, con il client di controllo di NVDA.
 - Il pacchetto GBUtils con il modulo Acusticator per la riproduzione di suoni e feedback acustici spazializzati, di Gabriele Battaglia.
 
 Sviluppato con passione per rendere gli scacchi accessibili a tutti.

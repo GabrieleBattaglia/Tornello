@@ -371,16 +371,19 @@ def cartella_dei_report(torneo):
     return cartella
 
 
-def _report_non_scritto(percorso, frase, errore, riprova=False, **dati):
+def _report_non_scritto(percorso, frase, errore, riprova=False, sempre=False, **dati):
     """La finestra dice, una volta finche' il file non si scrive di nuovo, che
     un report non si e' scritto. frase nomina il report, il file e il motivo;
-    riprova e' vero per quelli che ogni salvataggio riscrive (issue 100)."""
+    riprova e' vero per quelli che ogni salvataggio riscrive (issue 100).
+    sempre vale per la classifica finale: si scrive una volta sola, e si dice
+    anche se la stessa classifica aveva gia' avuto un avviso a torneo in
+    corso."""
     frasi = [frase.format(file=percorso, errore=descrizione_del_motivo(errore), **dati)]
     if riprova:
         frasi.append(_("Tornello ci riprova a ogni salvataggio."))
     if isinstance(errore, OSError):
         frasi.append(_("Se un altro programma tiene aperto il file, chiudilo."))
-    da_dire(percorso, " ".join(frasi))
+    da_dire(None if sempre else percorso, " ".join(frasi))
 
 
 def _nella_cartella_dei_report(torneo, nome_file):
@@ -2077,7 +2080,7 @@ def save_standings_text(torneo, final=False):
             f.write(text)
         a_posto(filename)
     except Exception as errore:  # noqa: BLE001 - un report guasto non ferma il salvataggio
-        _report_non_scritto(filename, _("La classifica non si è potuta scrivere nel file {file}: {errore}."), errore, riprova=not final)
+        _report_non_scritto(filename, _("La classifica non si è potuta scrivere nel file {file}: {errore}."), errore, riprova=not final, sempre=final)
 
 
 def generate_ics_content(torneo):

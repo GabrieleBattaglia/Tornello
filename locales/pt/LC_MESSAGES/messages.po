@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tornello 8.3.0\n"
 "Report-Msgid-Bugs-To: gabriele.battaglia@gmail.com\n"
-"POT-Creation-Date: 2026-12-27 22:34+0100\n"
+"POT-Creation-Date: 2026-12-27 23:47+0100\n"
 "PO-Revision-Date: 2025-06-24 16:23+0200\n"
 "Last-Translator: Gabriele Battaglia <gabriele.battaglia@gmail.com>\n"
 "Language-Team: pt <LL@li.org>\n"
@@ -826,6 +826,9 @@ msgstr ""
 "No tabuleiro {board} faltam os dois jogadores, e a dupla ausência já está "
 "registrada."
 
+msgid "Alla sintesi e al braille"
+msgstr ""
+
 #, python-brace-format
 msgid ""
 "Altezza della barra di stato, in percentuale della finestra, da {minimo} a "
@@ -889,6 +892,9 @@ msgstr "Cancelar rodada"
 
 msgid "Annulla ritiro"
 msgstr "Anular a retirada"
+
+msgid "Annunci"
+msgstr ""
 
 msgid "Anteprima Visuale"
 msgstr "Pré-visualização"
@@ -1016,6 +1022,9 @@ msgstr "Áudio"
 
 msgid "Audio e Lingua"
 msgstr "Áudio e Idioma"
+
+msgid "Automatica, lo screen reader attivo o la voce di Windows"
+msgstr ""
 
 #, python-brace-format
 msgid "Avvertimenti {numero}"
@@ -1865,6 +1874,9 @@ msgstr "A jogar na primeira volta: {andata}, na segunda: {ritorno}"
 msgid "Da giocare: {count}"
 msgstr "A jogar: {count}"
 
+msgid "Da nessuna parte"
+msgstr ""
+
 msgid ""
 "Dai turni del torneo si tolgono le sconfitte a forfait; il turno di riposo "
 "non si toglie (Articolo 7.6, 15.2)."
@@ -2093,6 +2105,9 @@ msgstr ""
 #, python-brace-format
 msgid "Doppi forfait: {count}"
 msgstr "Ausências duplas: {count}"
+
+msgid "Dove vanno gli annunci:"
+msgstr ""
 
 msgid ""
 "Dà più valore ai punti delle prime scacchiere, e il numero più basso è il "
@@ -3048,6 +3063,12 @@ msgid ""
 msgstr ""
 "Não foi possível ler o banco de dados de jogadores: sem ele, os efeitos do "
 "torneio não podem ser removidos."
+
+msgid ""
+"Il database dei giocatori non si è potuto salvare, e le ultime modifiche non"
+" sono state fatte. Il motivo più comune è un file tenuto bloccato da un "
+"altro programma, per esempio Dropbox o l'antivirus: riprova più tardi."
+msgstr ""
 
 msgid ""
 "Il database dei giocatori non si è potuto salvare: Elo, partite giocate, "
@@ -4857,6 +4878,9 @@ msgstr ""
 "A variação deste torneio está no Elo principal, onde a colocavam as "
 "finalizações feitas antes da versão 10.13.4, e é retirada de lá: {numero} "
 "jogadores."
+
+msgid "La voce di Windows, SAPI5"
+msgstr ""
 
 #, python-brace-format
 msgid ""
@@ -7820,6 +7844,9 @@ msgid ""
 msgstr ""
 "Sincronização em massa concluída com sucesso! {num} jogadores atualizados."
 
+msgid "Sintesi:"
+msgstr ""
+
 msgid "Sistema Koya"
 msgstr "Sistema Koya"
 
@@ -7850,6 +7877,12 @@ msgstr "Sistema pronto e acessível."
 #, python-brace-format
 msgid "Sito: {site}, Data Inizio Torneo: {start_date}\n"
 msgstr "Local: {site}, Data de Início do Torneio: {start_date}\n"
+
+msgid "Solo al braille"
+msgstr ""
+
+msgid "Solo alla sintesi"
+msgstr ""
 
 msgid ""
 "Somma dei punteggi dopo ogni turno. Il Cut-1 toglie quello dopo il primo "
@@ -8062,6 +8095,9 @@ msgstr "Espaço ocupado: {mb:.1f} MB"
 
 msgid "Spiegazione regola"
 msgstr "Explicação da regra"
+
+msgid "Spiegazioni delle sigle del piè di pagina"
+msgstr ""
 
 msgid "Sposta &giù"
 msgstr "Mover para &baixo"

@@ -14,6 +14,7 @@ import os
 from pathlib import Path
 
 import GBUtils
+from PyInstaller.utils.hooks import collect_data_files, collect_submodules
 
 COLLEZIONE_SUONI = os.path.join(os.path.dirname(GBUtils.__file__), 'Acu_Collection.json')
 
@@ -34,6 +35,18 @@ MOTORE = [
     for nome in ('bbpPairings.exe', 'Apache-2.0.txt', 'LICENSE-BBPpairings.txt', 'README-BBPpairings.txt')
 ]
 
+# Le DLL con cui accessible_output2 parla agli screen reader, come in MESS.spec
+# (issue 118). Fuori restano quelle proprietarie, di PC-Talker, ZDSR, Dolphin e
+# System Access, che non si possono ridistribuire, e quella a 32 bit di NVDA.
+FUORI = {'pctkusr.dll', 'pctkusr64.dll', 'zdsrapi.dll', 'zdsrapi_x64.dll', 'dolapi.dll', 'saapi32.dll', 'nvdacontrollerclient32.dll'}
+
+
+def _dentro(voce):
+    return os.path.basename(voce[0]).lower() not in FUORI
+
+
+VOCI = [voce for voce in collect_data_files('accessible_output2', include_py_files=False) if _dentro(voce)]
+
 a = Analysis(
     ['tornello.py'],
     pathex=[src_path, gbutils_path],
@@ -43,8 +56,9 @@ a = Analysis(
         ('ChangeLog.txt', '.'),
         ('CREDITS.txt', '.'),
         (COLLEZIONE_SUONI, '.'),  # Collezione condivisa di GBUtils (v9.3.16)
-    ] + MOTORE + CATALOGHI,
-    hiddenimports=[],
+    ] + MOTORE + CATALOGHI + VOCI,
+    # GBsintesi apre le voci per nome, con importlib.
+    hiddenimports=collect_submodules('accessible_output2.outputs'),
     hookspath=[],
     runtime_hooks=[],
     excludes=['tkinter', 'doctest', 'pdb', 'PyQt5',
@@ -52,6 +66,9 @@ a = Analysis(
     cipher=None,
     noarchive=False,
 )
+
+a.binaries = [voce for voce in a.binaries if _dentro(voce)]
+a.datas = [voce for voce in a.datas if _dentro(voce)]
 
 pyz = PYZ(a.pure, a.zipped_data, cipher=None)
 

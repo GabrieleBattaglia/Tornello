@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-27 22:34+0100\n"
+"POT-Creation-Date: 2026-12-27 23:47+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -749,6 +749,9 @@ msgid ""
 "forfait è già scritto."
 msgstr ""
 
+msgid "Alla sintesi e al braille"
+msgstr ""
+
 #, python-brace-format
 msgid ""
 "Altezza della barra di stato, in percentuale della finestra, da {minimo} "
@@ -804,6 +807,9 @@ msgid "Annulla Turno"
 msgstr ""
 
 msgid "Annulla ritiro"
+msgstr ""
+
+msgid "Annunci"
 msgstr ""
 
 msgid "Anteprima Visuale"
@@ -920,6 +926,9 @@ msgid "Audio"
 msgstr ""
 
 msgid "Audio e Lingua"
+msgstr ""
+
+msgid "Automatica, lo screen reader attivo o la voce di Windows"
 msgstr ""
 
 #, python-brace-format
@@ -1648,6 +1657,9 @@ msgstr ""
 msgid "Da giocare: {count}"
 msgstr ""
 
+msgid "Da nessuna parte"
+msgstr ""
+
 msgid ""
 "Dai turni del torneo si tolgono le sconfitte a forfait; il turno di "
 "riposo non si toglie (Articolo 7.6, 15.2)."
@@ -1840,6 +1852,9 @@ msgstr ""
 
 #, python-brace-format
 msgid "Doppi forfait: {count}"
+msgstr ""
+
+msgid "Dove vanno gli annunci:"
 msgstr ""
 
 msgid ""
@@ -2687,6 +2702,12 @@ msgstr ""
 msgid ""
 "Il database dei giocatori non si legge: senza, gli effetti del torneo non"
 " si possono togliere."
+msgstr ""
+
+msgid ""
+"Il database dei giocatori non si è potuto salvare, e le ultime modifiche "
+"non sono state fatte. Il motivo più comune è un file tenuto bloccato da "
+"un altro programma, per esempio Dropbox o l'antivirus: riprova più tardi."
 msgstr ""
 
 msgid ""
@@ -4159,6 +4180,9 @@ msgid ""
 "La variazione di questo torneo è sull'Elo principale, dove la mettevano "
 "le finalizzazioni fatte prima della versione 10.13.4, e si toglie da lì: "
 "{numero} giocatori."
+msgstr ""
+
+msgid "La voce di Windows, SAPI5"
 msgstr ""
 
 #, python-brace-format
@@ -6769,6 +6793,9 @@ msgid ""
 "giocatori."
 msgstr ""
 
+msgid "Sintesi:"
+msgstr ""
+
 msgid "Sistema Koya"
 msgstr ""
 
@@ -6794,6 +6821,12 @@ msgstr ""
 
 #, python-brace-format
 msgid "Sito: {site}, Data Inizio Torneo: {start_date}\n"
+msgstr ""
+
+msgid "Solo al braille"
+msgstr ""
+
+msgid "Solo alla sintesi"
 msgstr ""
 
 msgid ""
@@ -6963,6 +6996,9 @@ msgid "Spazio occupato: {mb:.1f} MB"
 msgstr ""
 
 msgid "Spiegazione regola"
+msgstr ""
+
+msgid "Spiegazioni delle sigle del piè di pagina"
 msgstr ""
 
 msgid "Sposta &giù"

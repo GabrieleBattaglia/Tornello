@@ -281,7 +281,7 @@ class TestAlPostoDellaCampanella:
         monkeypatch.setattr(modulo, "play_sound", lambda nome, *a, **k: suoni.append(nome))
         monkeypatch.setattr(modulo.wx, "ProgressDialog", Avanzamento)
         monkeypatch.setattr(modulo, "AccessibleMsgDialog", Messaggio)
-        monkeypatch.setattr(modulo, "save_players_db", lambda db: None)
+        monkeypatch.setattr(modulo, "save_players_db", lambda db: True)
         dialogo = modulo.SyncDatabaseDialog(None, {})
         risolti = []
         try:

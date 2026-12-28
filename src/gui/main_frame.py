@@ -13,6 +13,7 @@ from gui.dialogs import AccessibleMsgDialog, VisualSettingsDialog
 from gui.incontri_frame import IncontriFrame
 from gui.orologic_frame import OrologicFrame, col_segno_di_orologic
 from gui.settings import apply_visual_settings, salva_impostazione, save_settings
+from gui.sigle_frame import SigleFrame
 from gui.squadre_frame import SquadreFrame
 from version import __authors__, __bbp_info__, __date__, __version__
 
@@ -59,6 +60,7 @@ from omonimi import (
     nome_di_soli_simboli,
     nuova_edizione_nell_archivio,
 )
+from sigle import SEZIONE_DEGLI_ACRONIMI
 from squadre import controlla_la_forma, e_a_squadre
 from stats import tempo_da_mostrare
 
@@ -75,10 +77,6 @@ from utils import elo_intero_da_scrivere, o_nd
 # focus. Il valore che si muove piu' in fretta, TT, con un decimale cambia
 # ogni 23 minuti circa in un turno di 16 giorni: un minuto basta e avanza.
 INTERVALLO_PIE_DI_PAGINA_MS = 60 * 1000
-
-# La sezione del manuale che spiega gli acronimi del pie' di pagina, mostrata
-# nell'area principale quando il focus arriva sulla barra (issue 54).
-SEZIONE_DEGLI_ACRONIMI = "2.3.1"
 
 # Ogni quanto riprovano la proposta di aggiornamento, i suoi esiti e le
 # domande dell'avvio quando li trovano con un dialogo aperto (issue 37).
@@ -243,7 +241,7 @@ def _seguito_dell_etichetta(etichetta, nome):
     return etichetta[len(nome):] if etichetta.startswith(f"{nome} (") else None
 
 
-class MainFrame(SquadreFrame, IncontriFrame, OrologicFrame, wx.Frame):
+class MainFrame(SquadreFrame, IncontriFrame, OrologicFrame, SigleFrame, wx.Frame):
     """
     Finestra principale (MainFrame) di Tornello v9.0.
     Implementa la barra dei menu, l'area centrale dei report, l'albero di navigazione
@@ -468,6 +466,7 @@ class MainFrame(SquadreFrame, IncontriFrame, OrologicFrame, wx.Frame):
         self.status_text.SetName(_("Barra di stato"))
         self.status_text.Bind(wx.EVT_SET_FOCUS, self._on_focus_pie_di_pagina)
         self.status_text.Bind(wx.EVT_KILL_FOCUS, self._on_uscita_pie_di_pagina)
+        self._prepara_le_sigle()
         main_layout.Add(self.lbl_status, 0, wx.LEFT | wx.RIGHT, 5)
         main_layout.Add(
             self.status_text, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 5
@@ -899,8 +898,12 @@ class MainFrame(SquadreFrame, IncontriFrame, OrologicFrame, wx.Frame):
         if testo == self._testo_pie_di_pagina:
             return
         self._testo_pie_di_pagina = testo
+        posto = self._posto_da_tenere()
         self.status_text.ChangeValue(testo)
         apply_visual_settings(self.status_text, self.settings, force_dialog=True)
+        if posto is not None:
+            self._rimetti_il_cursore(posto)
+        self._ricorda_il_cursore()
 
     def _on_timer_pie_di_pagina(self, event):
         """Ricalcola il pie' di pagina ogni minuto, ma non mentre ha il focus
@@ -968,9 +971,13 @@ class MainFrame(SquadreFrame, IncontriFrame, OrologicFrame, wx.Frame):
         ritorno = self._pie_di_pagina_col_focus and (
             provenienza is None or provenienza is self
         )
-        self._pie_di_pagina_col_focus = True
+        # Chi sta arrivando non e' ancora sulla barra: se il testo cambia si
+        # riparte dal messaggio di stato (_posto_da_tenere).
+        self._pie_di_pagina_col_focus = ritorno
         if not ritorno:
             self._ricalcola_pie_di_pagina()
+        self._pie_di_pagina_col_focus = True
+        self._sigle_all_arrivo()
         if provenienza is self.main_text or provenienza is self.tree_ctrl:
             self._mostra_acronimi()
 
@@ -1008,6 +1015,7 @@ class MainFrame(SquadreFrame, IncontriFrame, OrologicFrame, wx.Frame):
         cornice, ci passa soltanto. In quei casi il focus logico resta sulla
         barra, dove tornera'."""
         event.Skip()
+        self._sigle_all_uscita()
         destinazione = event.GetWindow()
         if destinazione is not None and destinazione is not self:
             self._pie_di_pagina_col_focus = False
@@ -7617,6 +7625,7 @@ class MainFrame(SquadreFrame, IncontriFrame, OrologicFrame, wx.Frame):
         # Il timer del pie' di pagina si ferma per primo: un timer ancora
         # acceso dopo la chiusura scatterebbe su controlli ormai distrutti.
         self._timer_pie_di_pagina.Stop()
+        self._sigle_all_uscita()
         # Una partita ancora in Orologic non ferma la chiusura: il risultato
         # resta nella cartella di scambio fino alla riapertura (issue 115).
         self._timer_orologic.Stop()
