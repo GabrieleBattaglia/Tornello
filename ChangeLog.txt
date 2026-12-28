@@ -1,6 +1,6 @@
 CHANGELOG DI TORNELLO
 
-13.0.0 (2026.12.27)
+13.0.0 (2026.12.28)
 	Tornello è soltanto una finestra: la versione a riga di comando non c'è più (issue 100).
 	+ Rimosso: L'opzione --cli, con cui Tornello si usava dal prompt dei comandi. I tornei nati lì si aprono dalla finestra come gli altri.
 	+ Rimosso: Dai sorgenti, Players_DB.py, Sync_DB.py e consulta.py: quello che facevano sta nelle finestre Gestione Database, Ctrl+D, Sincronizzazione Database, Ctrl+Y, e Consulta Database FIDE, Ctrl+K. Non ci sono più soltanto l'aggiunta a mano di un torneo allo storico di un giocatore e l'identificativo rifatto quando ne cambia il nome.
