@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: gabriele.battaglia@gmail.com\n"
-"POT-Creation-Date: 2026-12-27 23:47+0100\n"
+"POT-Creation-Date: 2026-12-28 07:52+0100\n"
 "PO-Revision-Date: 2025-06-27 22:45+0200\n"
 "Last-Translator: Gabriele Battaglia <gabriele.battaglia@gmail.com>\n"
 "Language-Team: es <LL@li.org>\n"
@@ -3050,6 +3050,11 @@ msgstr ""
 "Se recomienda comprobar y descargar la actualización más reciente.\n"
 "¿Quieres continuar con la comprobación y la descarga ahora?"
 
+msgid ""
+"Il database FIDE manca, o non si può leggere, e il confronto non si è potuto fare.\n"
+"Per scaricarlo scegli Verifica Aggiornamenti FIDE dal menu Strumenti: alla fine Tornello ti propone di fare la sincronizzazione."
+msgstr ""
+
 #, python-brace-format
 msgid "Il database attuale non si legge: {errore}"
 msgstr "La base de datos actual no se puede leer: {errore}"
@@ -5957,6 +5962,12 @@ msgid ""
 msgstr ""
 "Cada fila tiene los resultados de un jugador contra los números escritos "
 "arriba, que son los del sorteo."
+
+#, python-brace-format
+msgid ""
+"Omonimi risolti: {risolti}. Saltati: {saltati}. Quelli saltati si "
+"ripropongono alla prossima sincronizzazione."
+msgstr ""
 
 msgid "Operazione non riuscita"
 msgstr "Operación fallida"

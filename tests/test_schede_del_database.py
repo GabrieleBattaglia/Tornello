@@ -456,6 +456,18 @@ class TestLaSincronizzazione:
         assert cambi == {"fide_standard_games": 0}
         assert get_k_factor({**scheda, **cambi}, "2026-12-27") == 20
 
+    @pytest.mark.parametrize(
+        ("scheda", "fide", "cambio"),
+        [("i", None, {"flag": ""}), ("i", "", {"flag": ""}), ("wi", "w", {"flag": "w"}), ("", "i", {"flag": "i"}), ("", None, {}), (None, None, {}), ("i", "i", {})],
+    )
+    def test_il_flag_segue_il_fide(self, scheda, fide, cambio):
+        """Anche quando il FIDE lo toglie: fino alla 13.0.0 restava quello di
+        prima, per esempio a un inattivo tornato attivo (issue 119)."""
+        from db_players import cambi_dal_fide
+
+        cambi = cambi_dal_fide({**ROSSI, "flag": scheda}, {**FIDE, "flag": fide})
+        assert {campo: valore for campo, valore in cambi.items() if campo == "flag"} == cambio
+
     @pytest.mark.parametrize(("nascita", "anno", "dopo"), [("1990-01-01", 2012, "2012-01-01"), ("1990-01-01", 1990, None), ("1990-01-01", None, None), ("1990-01-02", 2012, None), (None, 2012, "2012-01-01")])
     def test_la_data_di_comodo_conta_come_mancante(self, nascita, anno, dopo):
         """1990-01-01 la scrivono le finestre a chi si aggiunge a mano."""
@@ -551,6 +563,92 @@ class TestLaSincronizzazione:
             _chiudi(riaperta)
         assert suoni[-1] == "salvato" and chiusure[1:] == [wx.ID_OK] and _nel_database("current_elo") == 1700
         assert len(disco_guasto.detti) == 1
+
+    def test_il_flag_tolto_nella_finestra(self, sincronizza, monkeypatch):
+        """La domanda passo passo dice N/D, e la scheda resta senza flag."""
+        import wx
+
+        from gui.dialogs import sync_database_dialog as modulo
+
+        dialogo = sincronizza({**ROSSI, "fide_id_num_str": "812345", "flag": "i"}, FIDE)
+        testi = []
+
+        class Messaggio:
+            def __init__(self, genitore, titolo, testo, *a, **k):
+                testi.append(testo)
+
+            def ShowModal(self):
+                return wx.ID_YES
+
+            def Destroy(self):
+                pass
+
+        monkeypatch.setattr(modulo, "AccessibleMsgDialog", Messaggio)
+        dialogo.on_step_sync(None)
+        assert "\n - Flag (Caratteristica): i -> N/D" in testi[0]
+        assert _nel_database("flag") == ""
+
+    def test_senza_il_database_fide(self, telaio, monkeypatch):  # noqa: F811
+        """Fino alla 13.0.0 diceva gia' perfettamente sincronizzato (issue
+        119)."""
+        from gui.dialogs import sync_database_dialog as modulo
+
+        _scrivi_il_database((ROSSI,))
+        monkeypatch.setattr(modulo, "fide_db_exists", lambda: False)
+        dialogo = modulo.SyncDatabaseDialog(telaio, {})
+        try:
+            testo = dialogo.txt_summary.GetValue()
+            assert "database FIDE manca" in testo and "Verifica Aggiornamenti FIDE" in testo and "sincronizzato" not in testo
+            assert not hasattr(dialogo, "btn_bulk")
+        finally:
+            _chiudi(dialogo)
+
+    @pytest.mark.parametrize(
+        ("scelte", "fine", "suono"),
+        [
+            ("ESC ESC", "Omonimi risolti: 0. Saltati: 2. Quelli saltati si ripropongono alla prossima sincronizzazione.", "salto"),
+            ("OK ESC", "Omonimi risolti: 1. Saltati: 1. Quelli saltati si ripropongono alla prossima sincronizzazione.", "salvato"),
+            ("OK OK", "Tutti gli omonimi sono stati risolti e salvati.", "salvato"),
+        ],
+    )
+    def test_gli_omonimi_saltati_si_contano(self, telaio, sincronizza, monkeypatch, scelte, fine, suono):  # noqa: F811
+        """Con Aggiorna Tutto, ESC a una scelta fra gli omonimi la salta: fino
+        alla 13.0.0 il messaggio li diceva tutti risolti (issue 119). Quelli
+        saltati tornano davvero alla volta dopo."""
+        import wx
+
+        from gui.dialogs import sync_database_dialog as modulo
+
+        sincronizza({**ROSSI, "fide_id_num_str": "0"}, {**FIDE, "id_fide": 1}, FIDE)
+        _scrivi_il_database(({**ROSSI, "fide_id_num_str": "0"}, {**ROSSI, "id": "ROSMA002", "fide_id_num_str": "0"}))
+        monkeypatch.setattr(modulo, "get_player_by_fide_id", lambda numero: None)
+        testi, suoni = [], []
+
+        class Messaggio:
+            def __init__(self, genitore, titolo, testo, *a, **k):
+                testi.append(testo)
+
+            def ShowModal(self):
+                return wx.ID_OK
+
+            def Destroy(self):
+                pass
+
+        risposte = [wx.ID_OK if scelta == "OK" else wx.ID_CANCEL for scelta in scelte.split()]
+        monkeypatch.setattr(modulo, "AccessibleMsgDialog", Messaggio)
+        monkeypatch.setattr(modulo, "play_sound", lambda nome, *a, **k: suoni.append(nome))
+        monkeypatch.setattr(modulo.wx.SingleChoiceDialog, "ShowModal", lambda self: risposte.pop(0))
+        dialogo = modulo.SyncDatabaseDialog(telaio, {})
+        dopo = None
+        try:
+            dialogo.on_bulk_sync(None)
+            dopo = modulo.SyncDatabaseDialog(telaio, {})
+            assert len(dopo.changes) == scelte.split().count("ESC")
+        finally:
+            _chiudi(dialogo)
+            if dopo is not None:
+                _chiudi(dopo)
+        assert (testi[-1], suoni[-1]) == (fine, suono)
 
     def test_il_disco_si_guasta_mentre_si_scelgono_gli_omonimi(self, sincronizza, disco_guasto, monkeypatch):
         """In blocco i salvataggi sono due: il primo riesce, il secondo no."""

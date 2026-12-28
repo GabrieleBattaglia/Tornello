@@ -61,7 +61,9 @@ def cambi_dal_fide(scheda, record):
     campo e valore nuovo. Un dato che il FIDE non ha, e un Elo o un fattore K
     a zero, non toccano la scheda; il titolo FIDE e la data di nascita si
     prendono soltanto se mancano, perche' l'arbitro puo' averli scritti
-    meglio, e una data di comodo e' come se mancasse. Fino alla 12.3.0
+    meglio, e una data di comodo e' come se mancasse. Il flag invece si svuota
+    quando il FIDE l'ha tolto, per esempio a chi torna attivo: decisione di
+    Gabriele del 28 dicembre 2026, issue 119. Fino alla 12.3.0
     la finestra aggiornava soltanto Elo standard, titolo e anno di nascita, e il
     resto lo faceva il programma a parte della sincronizzazione (issue 100)."""
     cambi = {}
@@ -73,6 +75,8 @@ def cambi_dal_fide(scheda, record):
             continue
         if valore != scheda.get(nella_scheda):
             cambi[nella_scheda] = valore
+    if "flag" in record and not record["flag"] and scheda.get("flag"):
+        cambi["flag"] = ""
     if record.get("birth_year") and scheda.get("birth_date") in (None, "", NASCITA_DI_COMODO):
         nascita = f"{record['birth_year']}-01-01"
         if nascita != scheda.get("birth_date"):

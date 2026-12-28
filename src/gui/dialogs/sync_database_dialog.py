@@ -112,7 +112,14 @@ class SyncDatabaseDialog(wx.Dialog):
 
         # Testo di Riepilogo
         summary_text = ""
-        if not self.changes:
+        if not self.fide_db_available:
+            # Fino alla 13.0.0 diceva gia' perfettamente sincronizzato, senza
+            # aver confrontato niente (issue 119).
+            summary_text = _(
+                "Il database FIDE manca, o non si può leggere, e il confronto non si è potuto fare.\n"
+                "Per scaricarlo scegli Verifica Aggiornamenti FIDE dal menu Strumenti: alla fine Tornello ti propone di fare la sincronizzazione."
+            )
+        elif not self.changes:
             summary_text = _(
                 "Il tuo database personale è già perfettamente sincronizzato con il DB FIDE locale!"
             )
@@ -235,7 +242,10 @@ class SyncDatabaseDialog(wx.Dialog):
             self.EndModal(wx.ID_OK)
 
     def _resolve_ambiguous_changes(self, ambiguous_list):
-        """Risolve omonimi multipli uno ad uno presentando una lista di opzioni."""
+        """Risolve omonimi multipli uno ad uno presentando una lista di
+        opzioni. Con ESC un omonimo si salta, e il messaggio finale lo conta:
+        fino alla 13.0.0 li diceva tutti risolti (issue 119)."""
+        risolti = 0
         for change in ambiguous_list:
             player = change["local_player"]
             matches = change["matches"]
@@ -271,18 +281,20 @@ class SyncDatabaseDialog(wx.Dialog):
                 # Associa ID e aggiorna
                 local_p["fide_id_num_str"] = str(selected_match["id_fide"])
                 local_p.update(cambi_dal_fide(local_p, selected_match))
+                risolti += 1
 
             dlg.Destroy()
 
-        if not dice_se_non_salvato(self, save_players_db(self.players_db)):
+        if risolti and not dice_se_non_salvato(self, save_players_db(self.players_db)):
             self.EndModal(wx.ID_CANCEL)
             return
-        play_sound("salvato")
-        dlg_res = AccessibleMsgDialog(
-            self,
-            _("Sincronizzazione Completata"),
-            _("Tutti gli omonimi sono stati risolti e salvati."),
-        )
+        saltati = len(ambiguous_list) - risolti
+        if saltati:
+            testo = _("Omonimi risolti: {risolti}. Saltati: {saltati}. Quelli saltati si ripropongono alla prossima sincronizzazione.").format(risolti=risolti, saltati=saltati)
+        else:
+            testo = _("Tutti gli omonimi sono stati risolti e salvati.")
+        play_sound("salvato" if risolti else "salto")
+        dlg_res = AccessibleMsgDialog(self, _("Sincronizzazione Completata"), testo)
         dlg_res.ShowModal()
         dlg_res.Destroy()
         self.EndModal(wx.ID_OK)
@@ -353,7 +365,9 @@ class SyncDatabaseDialog(wx.Dialog):
                 for k, v in change["updates"].items():
                     old_val = valore_di_prima(local_p, k)
                     f_name = _("Data di nascita") if k == "birth_date" else nome_del_campo(k)
-                    summary.append(f" - {f_name}: {old_val} -> {v}")
+                    # Vuoto e' il flag che il FIDE ha tolto.
+                    nuovo = _("N/D") if v == "" else v
+                    summary.append(f" - {f_name}: {old_val} -> {nuovo}")
 
                 summary_str = "\n".join(summary)
                 msg = _(

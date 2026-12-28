@@ -1,5 +1,12 @@
 CHANGELOG DI TORNELLO
 
+13.0.1 (2026.12.28)
+	La Sincronizzazione Database, Ctrl+Y, non dice più che va tutto bene quando non è vero (issue 119).
+	+ Correzione: Senza il database FIDE dice che manca e come si scarica. Prima diceva che il tuo database era già perfettamente sincronizzato, senza aver confrontato niente.
+	+ Correzione: Con Aggiorna Tutto, il messaggio finale conta gli omonimi risolti e quelli saltati con ESC. Prima li diceva tutti risolti e salvati.
+	+ Correzione: Un flag che la FIDE ha tolto, per esempio quello di un giocatore inattivo che torna attivo, se ne va anche dalla scheda. Prima restava.
+	+ Manuale: la sezione 10.3 lo racconta.
+
 13.0.0 (2026.12.28)
 	Tornello è soltanto una finestra: la versione a riga di comando non c'è più (issue 100).
 	+ Rimosso: L'opzione --cli, con cui Tornello si usava dal prompt dei comandi. I tornei nati lì si aprono dalla finestra come gli altri.
