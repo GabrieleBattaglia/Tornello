@@ -1,5 +1,9 @@
 CHANGELOG DI TORNELLO
 
+13.0.2 (2026.12.28)
+	Una ricerca senza il database FIDE non ne crea più uno vuoto (issue 120).
+	+ Correzione: Cercando un giocatore in Consulta Database FIDE, Ctrl+K, o nell'iscrizione, quando il database FIDE non era sul computer, Tornello ne creava uno vuoto e lo credeva aggiornato oggi: per 30 giorni non proponeva più di scaricarlo, e Verifica Aggiornamenti FIDE lo diceva aggiornato 0 giorni fa. Se quel file vuoto ce l'hai già, adesso conta come un database che manca: all'avvio Tornello propone di scaricarlo, e nel piè di pagina FD vale --.
+
 13.0.1 (2026.12.28)
 	La Sincronizzazione Database, Ctrl+Y, non dice più che va tutto bene quando non è vero (issue 119).
 	+ Correzione: Senza il database FIDE dice che manca e come si scarica. Prima diceva che il tuo database era già perfettamente sincronizzato, senza aver confrontato niente.

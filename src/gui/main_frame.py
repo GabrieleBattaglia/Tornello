@@ -1038,14 +1038,9 @@ class MainFrame(SquadreFrame, IncontriFrame, OrologicFrame, SigleFrame, wx.Frame
     @staticmethod
     def _data_database_fide():
         """Data di modifica del database FIDE locale; None se non c'e'."""
-        from datetime import datetime
+        from fide_db import data_del_database
 
-        from config import FIDE_DB_LOCAL_FILE
-
-        try:
-            return datetime.fromtimestamp(os.path.getmtime(FIDE_DB_LOCAL_FILE))
-        except OSError:
-            return None
+        return data_del_database()
 
     def append_log(self, text):
         """Aggiunge testo all'area centrale posizionando il cursore all'inizio del blocco inserito."""
@@ -1181,7 +1176,8 @@ class MainFrame(SquadreFrame, IncontriFrame, OrologicFrame, SigleFrame, wx.Frame
         if not fide_db_exists() and os.path.exists(FIDE_DB_JSON_LEGACY):
             cleanup_legacy_json()
 
-        if os.path.exists(FIDE_DB_LOCAL_FILE):
+        # Un file vuoto e' come se non ci fosse (issue 120).
+        if self._data_database_fide() is not None:
             from datetime import datetime
 
             # Nel try ci sta soltanto la lettura della data del file, che e'
@@ -7541,7 +7537,7 @@ class MainFrame(SquadreFrame, IncontriFrame, OrologicFrame, SigleFrame, wx.Frame
             cleanup_legacy_json()
 
         msg = ""
-        if os.path.exists(FIDE_DB_LOCAL_FILE):
+        if self._data_database_fide() is not None:
             file_mod_timestamp = os.path.getmtime(FIDE_DB_LOCAL_FILE)
             file_age_days = (
                 datetime.now() - datetime.fromtimestamp(file_mod_timestamp)

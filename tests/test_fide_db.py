@@ -2,6 +2,8 @@
 
 import os
 import sqlite3
+import time
+from types import SimpleNamespace
 
 import pytest
 
@@ -151,6 +153,93 @@ class TestFideDbExists:
 
     def test_returns_true_when_populated(self, populated_fide_db):
         assert fide_db_exists() is True
+
+
+class TestSenzaIlDatabase:
+    """Issue 120: fino alla 13.0.1 una ricerca senza il database FIDE ne creava
+    uno vuoto, che Tornello credeva aggiornato oggi."""
+
+    @pytest.mark.parametrize(
+        "cerca",
+        [
+            lambda: search_players("Rossi"),
+            lambda: search_players("=Mario Rossi"),
+            lambda: search_players("1503014"),
+            lambda: search_players_by_name("Mario", "Rossi"),
+            lambda: [g for g in [get_player_by_fide_id(1503014)] if g],
+        ],
+        ids=["parola", "frase", "numero", "nome e cognome", "identificativo"],
+    )
+    def test_una_ricerca_non_crea_il_file(self, fide_db_path, cerca):
+        assert cerca() == []
+        assert os.listdir(os.path.dirname(fide_db_path[0])) == []
+
+    @pytest.fixture
+    def finestra(self, fide_db_path, monkeypatch):
+        """I metodi veri della finestra principale; alle domande si risponde
+        No, e si raccolgono."""
+        import wx
+
+        import config
+        from gui import main_frame
+
+        domande = []
+
+        class Domanda:
+            def __init__(self, genitore, titolo, testo, *a, **k):
+                domande.append((titolo, testo))
+
+            def ShowModal(self):
+                return wx.ID_NO
+
+            def Destroy(self):
+                pass
+
+        monkeypatch.setattr(config, "FIDE_DB_LOCAL_FILE", fide_db_path[0])
+        monkeypatch.setattr(config, "FIDE_DB_JSON_LEGACY", fide_db_path[1])
+        monkeypatch.setattr(main_frame, "AccessibleMsgDialog", Domanda)
+        telaio = SimpleNamespace(settings={}, _data_database_fide=main_frame.MainFrame._data_database_fide)
+        return SimpleNamespace(
+            domande=domande,
+            avvio=lambda: main_frame.MainFrame._check_fide_db_on_startup(telaio),
+            verifica=lambda: main_frame.MainFrame.on_fide_update(telaio, None),
+            data=main_frame.MainFrame._data_database_fide,
+        )
+
+    @pytest.mark.parametrize("vuoto", [False, True], ids=["manca", "vuoto"])
+    def test_un_file_vuoto_e_come_se_mancasse(self, finestra, fide_db_path, vuoto):
+        if vuoto:
+            open(fide_db_path[0], "w").close()
+        finestra.avvio()
+        finestra.verifica()
+        assert [titolo for titolo, _testo in finestra.domande] == ["Database FIDE Mancante", "Verifica Aggiornamenti FIDE"]
+        assert finestra.domande[1][1].startswith("Nessun database FIDE locale trovato.")
+        assert finestra.data() is None
+
+    def test_un_file_che_non_si_legge_non_e_un_file_che_manca(self, finestra, fide_db_path):
+        """Bloccato da un altro programma, o rovinato: non si dice che non
+        c'e', e non si propone di riscaricarlo."""
+        with open(fide_db_path[0], "wb") as file:
+            file.write(b"non un database" * 100)
+        assert fide_db_exists() is False
+        finestra.avvio()
+        assert finestra.domande == []
+        finestra.verifica()
+        assert "è stato aggiornato 0 giorni fa" in finestra.domande[0][1]
+
+    def test_col_database_vero(self, finestra, populated_fide_db):
+        """Di oggi l'avvio tace, di quaranta giorni fa propone di aggiornarlo."""
+        finestra.avvio()
+        assert finestra.domande == []
+        finestra.verifica()
+        assert "è stato aggiornato 0 giorni fa" in finestra.domande.pop()[1]
+        # Mezza giornata in piu', perche' il conto torni anche a cavallo del
+        # cambio dell'ora.
+        passato = time.time() - 40.5 * 86400
+        os.utime(populated_fide_db[0], (passato, passato))
+        finestra.avvio()
+        assert finestra.domande[0][0] == "Aggiornamento Database FIDE" and "40 giorni fa" in finestra.domande[0][1]
+        assert abs(finestra.data().timestamp() - passato) < 2
 
 
 class TestCleanupLegacyJson:

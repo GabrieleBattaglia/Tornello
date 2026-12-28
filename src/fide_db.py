@@ -12,6 +12,7 @@ import builtins
 import os
 import re
 import sqlite3
+from datetime import datetime
 
 from config import FIDE_DB_JSON_LEGACY, FIDE_DB_LOCAL_FILE
 
@@ -32,6 +33,18 @@ def _get_connection(db_path=None):
     conn = sqlite3.connect(db_path or FIDE_DB_LOCAL_FILE)
     conn.row_factory = sqlite3.Row
     return conn
+
+
+def _connessione_per_leggere():
+    """
+    Una connessione al database definitivo, per una ricerca. Se il file manca
+    e' un errore, che le ricerche trattano come nessun risultato: connettersi
+    lo stesso ne creerebbe uno vuoto, e fino alla 13.0.1 Tornello lo prendeva
+    per un database aggiornato oggi (issue 120).
+    """
+    if not os.path.exists(FIDE_DB_LOCAL_FILE):
+        raise FileNotFoundError(FIDE_DB_LOCAL_FILE)
+    return _get_connection()
 
 
 def temp_db_path():
@@ -102,6 +115,20 @@ def _row_to_dict(row):
 # ---------------------------------------------------------------------------
 # Stato del database
 # ---------------------------------------------------------------------------
+
+
+def data_del_database():
+    """
+    Data dell'ultimo aggiornamento del database FIDE, che e' quella del file.
+    None se manca, o se e' vuoto: fino alla 13.0.1 una ricerca ne creava uno
+    cosi' (issue 120). Un file che c'e' e non si legge, per esempio perche' un
+    altro programma lo tiene bloccato, la sua data ce l'ha.
+    """
+    try:
+        file = os.stat(FIDE_DB_LOCAL_FILE)
+        return datetime.fromtimestamp(file.st_mtime) if file.st_size else None
+    except OSError:
+        return None
 
 
 def fide_db_exists():
@@ -331,7 +358,7 @@ def _riempi_tabelle(
 def get_player_by_fide_id(fide_id):
     """Restituisce i dati di un giocatore dato il suo ID FIDE, o None se non trovato."""
     try:
-        conn = _get_connection()
+        conn = _connessione_per_leggere()
         cursor = conn.execute(
             "SELECT * FROM players WHERE fide_id = ?", (int(fide_id),)
         )
@@ -348,7 +375,7 @@ def search_players_by_name(first_name, last_name):
     Utilizzato dalla sincronizzazione del database personale con il DB FIDE.
     """
     try:
-        conn = _get_connection()
+        conn = _connessione_per_leggere()
         cursor = conn.execute(
             "SELECT * FROM players "
             "WHERE first_name = ? COLLATE NOCASE AND last_name = ? COLLATE NOCASE",
@@ -400,7 +427,7 @@ def search_players(query, limit=None, exclude_fide_ids=None):
 
     if fts_query:
         try:
-            conn = _get_connection()
+            conn = _connessione_per_leggere()
             sql = (
                 "SELECT p.* FROM players p "
                 "JOIN players_fts fts ON fts.rowid = p.fide_id "
@@ -535,7 +562,7 @@ def _search_like_fallback(query, limit, exclude_fide_ids=None):
         return []
 
     try:
-        conn = _get_connection()
+        conn = _connessione_per_leggere()
         where_parts = []
         params = []
 
